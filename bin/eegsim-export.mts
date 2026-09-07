@@ -62,7 +62,7 @@ function main(): void {
   const known = new Set(['profile', 'seed', 'state', 'epochs', 'out', 'snr-db', 'movement-artifact',
     'amplitude-modulation', 'chi-modulation', 'no-resp-event-coupling', 'chi-mod-depth',
     'resp-amp-mod-depth', 'resp-rate', 'independent-chi-mod-freq', 'no-graphoelements',
-    'no-infraslow-cortical', 'no-infraslow-modulation', 'line-noise', 'line-freq', 'respiration-mode']);
+    'no-infraslow-cortical', 'no-infraslow-modulation', 'line-noise', 'line-freq', 'respiration-mode', 'csv']);
   for (const key of Object.keys(args)) if (!known.has(key)) throw new Error(`Unknown option --${key}`);
   const profile = args['profile'] ?? 'released';
   if (profile !== 'released' && profile !== 'isolated') throw new Error('Expected --profile released or isolated');
@@ -91,6 +91,7 @@ function main(): void {
   }
 
   const seed = Number(args['seed'] ?? scalarValue('snr_calibration_seed'));
+  const csv = flag('csv', true);
   const stateArg = args['state'] ?? 'n3';
   if (!isStateId(stateArg)) {
     console.error(`unknown state '${stateArg}'; expected one of ${STATE_IDS.join(', ')}`);
@@ -282,7 +283,7 @@ function main(): void {
       byteOrder: 'little',
       units: 'uV',
     };
-    writeEpoch(outDir, { signal, sidecar });
+    writeEpoch(outDir, { signal, sidecar }, { csv });
   }
 
   writeEventList(outDir, makeEventList(composed.events));

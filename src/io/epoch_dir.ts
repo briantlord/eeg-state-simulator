@@ -225,11 +225,11 @@ export interface EpochWrite {
   readonly sidecar: EpochSidecar;
 }
 
-export function writeEpoch(runDir: string, epoch: EpochWrite): string {
+export function writeEpoch(runDir: string, epoch: EpochWrite, options: { csv?: boolean } = {}): string {
   const dir = join(runDir, `epoch_${String(epoch.sidecar.epochIndex).padStart(5, '0')}`);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'signal.f64'), encodeSignal(epoch.signal));
-  writeFileSync(join(dir, 'signal.csv'), encodeCsv(epoch.signal, epoch.sidecar.channels));
+  if (options.csv !== false) writeFileSync(join(dir, 'signal.csv'), encodeCsv(epoch.signal, epoch.sidecar.channels));
   writeFileSync(join(dir, 'sidecar.json'), JSON.stringify(epoch.sidecar, null, 2) + '\n');
   return dir;
 }

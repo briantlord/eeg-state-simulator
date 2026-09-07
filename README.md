@@ -1,7 +1,7 @@
 # EEG State Simulator
 
-A browser-based simulator of multichannel EEG, respiration, and ECG, with reproducible signal
-generation and a command-line exporter. Use it to explore how arousal state, physiological
+A simulator of multichannel EEG, respiration, and ECG, with a browser app, reproducible signal
+generation, a command-line exporter, and local batch dataset generation. Use it to explore how arousal state, physiological
 mechanisms, referencing, and filtering affect synthetic signals.
 
 **All displayed waveforms are synthetic.** The generator records its injected events and
@@ -109,6 +109,20 @@ modulation; its other released mechanisms remain enabled.
 Epoch/physiology schema is **7** and event-list schema is **2**. The former event field
 `prominence` is now `inclusionTag`: it is a random inclusion tag with no event-quality meaning.
 See the [scoring, configuration, and migration contract](docs/Scoring-Contract.md) for details.
+
+## Generate large local datasets
+
+Use the batch CLI to generate independent records in parallel, with binary-only signals,
+SHA-256 completion receipts, reproducible seeds, resumable jobs, and storage admission limits:
+
+```sh
+npm run batch -- --out prep/out/datasets/pilot --records 6 --epochs 2 --workers 2 --max-gib 1
+```
+
+Add `--dry-run` to estimate a larger job, `--resume` to continue the same recipe, or `--verify`
+to check every completed record. Each record is continuous internally; separate records are
+independent. See [large local dataset generation](docs/Batch-Generation.md) for scaling,
+resource limits, storage location, and Python reading examples.
 
 ## Model and evidence
 

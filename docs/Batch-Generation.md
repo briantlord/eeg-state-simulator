@@ -1,0 +1,128 @@
+# Large local synthetic datasets
+
+`npm run batch` drives the headless generator in separate Node processes. No browser, Python,
+network service, or reference recordings are needed. It scales the number of independent
+records while limiting record duration and concurrent workers. It does not turn the simulator
+into a physiological population model: all seeds use the same template anatomy and the model's
+existing realism limitations still apply.
+
+## Plan, generate, resume
+
+Run from the repository root. Start with a pilot:
+
+```sh
+npm run batch -- --out prep/out/datasets/pilot --records 6 --epochs 2 --workers 2 --max-gib 1 --dry-run
+npm run batch -- --out prep/out/datasets/pilot --records 6 --epochs 2 --workers 2 --max-gib 1
+```
+
+This generates six independent 60-second records, one per state. Each contains two contiguous
+30-second epochs. It writes about 15 MiB of binary signals plus truth and metadata. The dry run
+prints raw signal size, a conservative disk reservation, estimated worker RAM, total simulated
+hours, and the seed range. It creates no files and does not generate signals.
+
+For a much larger run, first check the plan:
+
+```sh
+npm run batch -- --out prep/out/datasets/large --records 10000 --epochs 10 --workers 4 --max-gib 400 --min-free-gib 10 --dry-run
+```
+
+This represents approximately 833 simulated hours and 120 GiB of raw EEG, spread across 10,000
+five-minute records. Remove `--dry-run` to generate. Actual wall time depends on hardware and
+storage; benchmark a pilot on the intended drive. For large jobs, point `--out` at a dedicated
+local data drive outside cloud-synchronized folders. Paths are resolved from the current working
+directory. `prep/out/` is Git-ignored but may still be synchronized by OneDrive.
+
+Repeat the same command with `--resume` after interruption. Resume hashes every completed
+record, retains it unchanged, and generates missing records. Change worker count or storage
+limits freely, but keep the data recipe unchanged. To extend a dataset, create a second output
+directory with a non-overlapping seed range rather than changing its record count.
+
+Use `--verify` in place of `--resume` to verify that every expected record is complete and its
+file hashes and export metadata agree. This verifies integrity, not physiological realism.
+
+## Controls and reproducibility
+
+| Option | Meaning |
+| --- | --- |
+| `--out`, `--records` | Required destination and finite record count. New runs refuse existing directories. |
+| `--epochs` | 1–20 contiguous 30-second epochs per record; default 10. Memory depends on this length. |
+| `--seed` | Initial unsigned 32-bit seed; default 20260728. Record `i` uses `seed + i`; wraparound is rejected. |
+| `--states` | Comma-separated state IDs, default all six. Assignment cycles through this list. |
+| `--profile` | `released` (default) or `isolated`, using the existing exporter's profile definitions. |
+| `--workers` | Concurrent exporter processes, 1–32; default 1. Each exits after one record, releasing its memory. |
+| `--max-gib` | Conservative dataset admission budget; default 10 GiB. An over-budget plan is refused. |
+| `--min-free-gib` | Disk space to leave available; default 2 GiB. Checked before launching each record. |
+| `--dry-run`, `--resume`, `--verify` | Mutually exclusive operating modes. With none, create and generate a new dataset. |
+
+Completed records are independent of worker scheduling. Recipe identity includes model,
+calibration and exporter source hashes, Node version, operating system, architecture, and all
+generation arguments. Resume fails if those change. Keep the original checkout/runtime to
+resume an older run. Source identity is checked again before publishing each generated record.
+No machine username, absolute output path or private Git email is stored in dataset metadata.
+
+Records are independent realizations, with run-relative event times. Do not concatenate record
+boundaries as though they were continuous physiology. There are no automated hypnograms or
+state transitions. Seeds are not independent human anatomies. When constructing train/test
+sets, keep all epochs from one record together to avoid splitting adjacent signal across sets.
+
+## Files and reading
+
+```text
+dataset.json                 immutable recipe and reproduction fingerprints
+progress.json                last progress snapshot; completion receipts are authoritative
+record_0000000000/
+  complete.json              seed, state, recipe identity, per-file SHA-256 and sizes
+  manifest.json
+  events.json
+  physiology.json
+  epoch_00000/signal.f64
+  epoch_00000/sidecar.json
+  ...
+record_0000000001/ ...
+```
+
+Signals remain channel-major little-endian float64 in microvolts, 21 channels at 256 Hz.
+The existing event, epoch and physiology schemas are unchanged. EEG is exported before display
+filtering/referencing; auxiliary respiration/ECG waveforms are still represented by their truth
+metadata rather than additional signal channels. Bulk runs omit CSV. The standalone exporter
+still writes CSV by default; add `--csv false` to omit it there too.
+
+The existing Python reader works on each record directory:
+
+```python
+from pathlib import Path
+import numpy as np
+from prep.epochio import load_run
+
+dataset = Path('prep/out/datasets/pilot')
+for record in sorted(dataset.glob('record_*')):
+    run = load_run(record)
+    for epoch in run.epochs():
+        assert np.isfinite(epoch.signal).all()
+        # Analyze epoch.signal (channels × samples) and epoch.truth here.
+```
+
+For direct memory mapping of a single epoch, read its sidecar's `shape` and use
+`np.memmap(path, dtype='<f8', mode='r', shape=shape)`. This avoids loading an entire dataset.
+
+## Failure and resource boundaries
+
+Records are generated under unique `.partial-*` directories, validated, checksummed and then
+renamed into place on the same filesystem. A record without its verified completion receipt is
+never accepted as complete. Corrupted completed records cause an error and are preserved for
+inspection. Interrupted partial directories are also retained and counted against the budget;
+resume starts a fresh attempt for a missing record.
+
+Ctrl+C stops workers; completed records remain. A power loss or forced process termination can
+leave `.batch.lock`. Confirm the PID recorded there and any exporter children have stopped,
+then remove only that lock file before resuming. Never remove a live batch's lock. Only one
+orchestrator may own a dataset directory.
+An abrupt failure during a progress-file write can also leave a `progress.json.tmp-*` file;
+inspect and move it outside the dataset before resuming if reported as an unexpected file.
+
+RAM estimates and disk reservations are conservative admission checks, not OS-enforced quotas.
+Other applications, filesystem overhead, or unexpectedly large metadata can still exhaust
+resources; a failed record stays partial. Reduce worker count or epochs when RAM is constrained.
+Resume and verification re-read all completed data for integrity, which can take substantial
+time for a large corpus. A generation run is finite and runs only while its local process is
+active; these commands do not install an unattended service or schedule future generation.
