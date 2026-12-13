@@ -1,0 +1,13 @@
+{
+  "numpy": "1.26.4",
+  "scipy": "1.15.3",
+  "samples": 73858,
+  "a": {
+    "maxFilterErrorUv": 0.0,
+    "recoveredUv": 9.056554958490542
+  },
+  "b": {
+    "maxFilterErrorUv": 5.544009695768182e-12,
+    "recoveredUv": 0.763363314964288
+  }
+}

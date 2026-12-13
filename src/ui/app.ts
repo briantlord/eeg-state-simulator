@@ -30,6 +30,7 @@ import { LivePreview } from './live-preview.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { RELEASE_MECHANISMS } from '../core/profile.ts';
 import { RELEASE_PROFILE_ID, RELEASE_CALIBRATION } from '../core/release.ts';
+import { mountFixedPanel } from './fixed-panel.ts';
 import { mountFullBandPanel } from './fullband-panel.ts';
 import { sleepModelLabel, type SleepModel } from './fullband.ts';
 import {
@@ -345,7 +346,7 @@ function stopAnimation(): void {
 }
 
 function schedulePlayback(): void {
-  if (ui.running && stream.ready && animation === null && !document.hidden) {
+  if (ui.running && stream.ready && animation === null && !document.hidden && !$('live-mode').hidden) {
     animation = requestAnimationFrame(loop);
   }
 }
@@ -368,7 +369,7 @@ function loop(now: number): void {
 
 /** Invalidation while paused paints synchronously, then goes idle. */
 function repaint(): void {
-  if (!stream.ready) return;
+  if (!stream.ready || $('live-mode').hidden) return;
   updateObservables();
   drawFrame();
 }
@@ -1176,6 +1177,39 @@ function mount(): void {
     repaint();
   });
 
+  const openFixed = mountFixedPanel(() => ({
+    state: ui.state, seed: ui.seed, reference: ui.reference, compose: composition(),
+    durationS: Number($<HTMLSelectElement>('fullband-duration').value),
+  }));
+  const live = $('live-mode');
+  const fixed = $('fixed-mode');
+  const full = $<HTMLDetailsElement>('fullband');
+  let reopen = false;
+  function switchMode(toFixed: boolean) {
+    if (live.hidden === toFixed) return;
+    $('mode-live').setAttribute('aria-pressed', String(!toFixed));
+    $('mode-fixed').setAttribute('aria-pressed', String(toFixed));
+    live.hidden = toFixed;
+    fixed.hidden = !toFixed;
+    $('version').hidden = toFixed;
+    if (toFixed) {
+      stopAnimation();
+      reopen = full.open;
+      full.open = false;
+      fullbandPanel?.invalidate();
+      openFixed();
+    } else {
+      if (stream.ready) {
+        measurementKey = '';
+        repaint();
+        schedulePlayback();
+      }
+      full.open = reopen;
+      fullbandPanel?.invalidate();
+    }
+  }
+  $('mode-live').addEventListener('click', () => switchMode(false));
+  $('mode-fixed').addEventListener('click', () => switchMode(true));
   renderInvented();
   restart();
 }

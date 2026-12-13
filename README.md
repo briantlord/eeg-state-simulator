@@ -8,7 +8,14 @@ mechanisms, referencing, and filtering affect synthetic signals.
 mechanism settings so analysis can be compared with known inputs. Those inputs describe the
 model; they do not establish that its output reproduces human physiology.
 
-**Application 0.19.0** moves the scrolling preview and continuous recording to
+**Application 0.20.0** adds **Fixed recording** alongside **Live preview**.
+Generate one continuous recording, compare two high-pass cutoffs on exactly the
+same samples and measure the effect on breathing-related voltage. Export the
+paired samples, original 21-lead EEG and a replayable JSON report. See the
+[Phase 10 experiment and independent checks](docs/validation/0.20.0/README.md).
+The generator remains at **0.18.1**.
+
+**Application 0.19.0** moved the scrolling preview and continuous recording to
 independent background workers. A reference change on an existing five-minute
 recording took a median 34 ms in the local Chrome test, down from 2.04 seconds.
 The initial recording still took about two seconds. **Generator 0.18.1** and
@@ -71,7 +78,11 @@ can fail because of browser module restrictions. Relative asset paths support ho
 subdirectory, including a GitHub Pages project path. The GitHub workflow runs verification;
 publishing a site is a separate step.
 
-Include the hashed worker script when deploying. Both workers must be able to load
+For a single local HTML file, run `npm run standalone` after installing dependencies.
+Open `prep/out/phase10/EEG-Simulator-0.20.0.html` directly in Chrome. This offline
+build embeds the application and all three workers.
+
+Include the hashed worker script when deploying the hosted build. All workers must be able to load
 from the page's origin. See [Hosting](HOSTING.md) for the complete file list.
 
 The production app generates and analyzes signals locally in the browser. It has no backend,
@@ -82,6 +93,7 @@ provides development assets and live reload.
 
 | Area | Current behavior |
 | --- | --- |
+| Fixed recording | Generate 120, 300 or 600 s. Pick a lead, reference, two cutoffs and a common crop. The traces, belt, spectra and measurements use the same recording. Replay a saved JSON report in the original browser to verify exact reproduction. |
 | States | Wake with eyes open (`wake_eo`), wake with eyes closed (`wake_ec`), N1 (`n1`), N2 (`n2`), N3 (`n3`), and REM (`rem`). Select one state at a time; changing state restarts the signal. |
 | Sleep spectrum | Pause and switch between Reference, HMC v3, HMC v4, Regional v5, Traveling v6, Adaptive v7 and Individual v8 at a matched seed and playhead. Equivalent fits share one signal. A new N3 model can require replay to restore controller and filter history. |
 | Participant | In N3 with Regional v5, Traveling v6, Adaptive v7 or Individual v8, enter an integer from 0 to 4294967295 or leave it blank for the prototype. The v8 prototype keeps its calibrated offsets. Hold that number fixed and change the recording seed for another realization. |
@@ -194,7 +206,7 @@ Respiratory electrode-motion artifact has a separate electrode-space topography.
 projection does not establish the correctness of source amplitudes, timing, or state differences;
 many settings remain provisional in the [parameter ledger](docs/PARAMETERS.md).
 
-See the [0.19.0 validation](docs/validation/0.19.0/README.md), the [0.18.1 validation](docs/validation/0.18.1/README.md), the [0.18.0 validation](docs/validation/0.18.0/README.md), the [0.17.0 validation](docs/validation/0.17.0/README.md), the [0.16.0 validation](docs/validation/0.16.0/README.md), the
+See the [0.20.0 validation](docs/validation/0.20.0/README.md), the [0.19.0 validation](docs/validation/0.19.0/README.md), the [0.18.1 validation](docs/validation/0.18.1/README.md), the [0.18.0 validation](docs/validation/0.18.0/README.md), the [0.17.0 validation](docs/validation/0.17.0/README.md), the [0.16.0 validation](docs/validation/0.16.0/README.md), the
 [0.15.0 validation](docs/validation/0.15.0/README.md), the
 [0.14.0 validation](docs/validation/0.14.0/README.md), the
 [0.13.0 validation](docs/validation/0.13.0/README.md), the
@@ -205,7 +217,7 @@ See the [0.19.0 validation](docs/validation/0.19.0/README.md), the [0.18.1 valid
 | Evaluation | Result and scope |
 | --- | --- |
 | Individual v8 | Across 40 simulated pairs, frontal sigma rank stability fell from 0.802 to 0.125. On three human scalp recordings the sigma covariance distance increased 72.6% for simulated profiles. The multichannel reversal score changed in the expected direction in all ten simulations. |
-| Software verification | 0.19.0 passed 210 Node, 362 Python and 18 Chrome tests on Windows. All 94 projection entries matched. |
+| Software verification | 0.20.0 passed 222 Node, 362 Python and 22 Chrome tests on Windows. All 94 projection entries matched. |
 | Traveling N3 | On six new ANPHY-Sleep nights, spatial summary error decreased by 13.2% versus v5 but sigma covariance error increased by 31.1%. In the paired-night study, neither model reproduced the stability of frontal sigma power. |
 | Regional N3 | Delta log-power correlation dropped from 0.750 in v4 to 0.651 in v5. The median for three new people was 0.488. Across ten other nights, median detected waves per minute were 3.63, compared with 3.80 for v4 and 4.40 for v5. |
 | Calibration and scoring | The saved full-precision SNR replays its fixture. TypeScript and SciPy agree on filtered samples within numerical tolerances and on occupancy for shared fixtures. This is an operational central-derivation slow-wave proxy, not expert sleep staging. |
@@ -285,7 +297,7 @@ dependency is not counted as a pass.
 | Production build | Compile the static browser app. |
 | Core tests | Check generators, determinism, mechanism isolation, streaming, and release/calibration contracts. |
 | Harness tests | Check exported data, scoring agreement, and scientific-analysis boundaries in Python. |
-| Browser integration | Exercise page controls, spectrum refresh, continuous overview, and voltage polarity. |
+| Browser integration | Exercise controls, spectrum refresh, continuous overview, polarity, fixed recordings, downloads and replay. |
 | Gate ledger | Run seven positive arms and seven matched nulls; a missing arm prevents evaluation. |
 
 Each validation invocation writes a separate report under `prep/out/report/runs/`.
@@ -361,6 +373,7 @@ record-only, without a general physiological-realism acceptance threshold.
 | `docs/validation/0.11.1/` | Corrected G3 results, respiratory controls and waveform checks. |
 | `docs/validation/0.12.0/` | Phase 1 signal probes, gate results, synthetic replay and limitations. |
 | `docs/validation/0.13.0/` | Phase 2 spectral calibration, paired validation, interactive comparison and event checks. |
+| `docs/validation/0.20.0/` | Phase 10 high-pass experiment, replayable reports, independent SciPy check and validation. |
 | `docs/validation/0.19.0/` | Phase 9 production browser runs, paired reference timings, signal equality and full release checks. |
 | `docs/validation/0.18.1/` | Phase 8 slow-wave experiment, compatibility, integrity and full validation coverage. |
 | `docs/validation/0.18.0/` | Phase 7 participant gains, independent paired nights and slow-wave direction experiments. |

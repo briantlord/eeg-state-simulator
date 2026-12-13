@@ -1,6 +1,6 @@
 {
   "name": "eeg-state-simulator",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "description": "Generator of realistic multichannel EEG for arousal states. A model, not a measurement.",
   "license": "BSD-3-Clause",
@@ -11,6 +11,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "prestandalone": "npm run calibration:check",
+    "standalone": "node tools/build/standalone.mjs",
+    "replay": "node --experimental-strip-types --no-warnings tools/replay/fixed.mts",
     "registry:emit": "node tools/registry/emit.mjs",
     "registry:check": "node tools/registry/emit.mjs --check",
     "projection:emit": "python -m prep.leadfield.make_projection",

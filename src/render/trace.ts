@@ -248,7 +248,7 @@ function drawLane(
  * EEG and auxiliary lanes deliberately share this path: changing units or vertical scaling must
  * never change whether the pen remains continuous.
  */
-function drawContinuousSignal(
+export function drawContinuousSignal(
   ctx: CanvasRenderingContext2D,
   data: Float64Array,
   left: number,

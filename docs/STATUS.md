@@ -1,6 +1,7 @@
-# Current status - Application 0.19.0 and generator 0.18.1
+# Current status - Application 0.20.0 and generator 0.18.1
 
-Updated 13 December 2026. See the [Phase 9 measurements](validation/0.19.0/README.md),
+Updated 13 December 2026. See the [Phase 10 fixed-recording experiment](validation/0.20.0/README.md),
+[Phase 9 measurements](validation/0.19.0/README.md),
 [Phase 8 findings](validation/0.18.1/README.md),
 [slow-wave comparison](validation/0.18.1/Slow-Wave-Comparison.html),
 [Phase 7 findings](validation/0.18.0/README.md),
@@ -23,7 +24,9 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 
 | Area | Result | Scope |
 | --- | --- | --- |
-| Browser | Independent preview and continuous workers | Local median reference change fell from 2,044.6 to 33.6 ms on a 300 s N3 record. Initial generation still took about two seconds. |
+| Paired high-pass experiment | Same continuous recording and shared sample bounds | Fz phase-fit amplitude changed from 9.057 to 0.763 µV in the 300 s example. All 30,720 data rows in the crop agreed with the original. |
+| Replay | Local HTML, report, paired CSV and full EEG | Chrome replayed the production report offline. Keep original files because exact regeneration depends on runtime math. |
+| Browser | Independent preview, continuous and fixed-recording workers | Local median reference change fell from 2,044.6 to 33.6 ms on a 300 s N3 record. Initial generation still took about two seconds. |
 | Signal reuse | One continuous record and up to four preview streams | Preview cache is limited to 96 MiB of typed arrays. Paused traces repaint on edits and resize. |
 | Phase 9 compatibility | All 15 paired numerical comparisons matched | All three records of a Phase 8 batch verified and resumed without regeneration. |
 | Phase 8 compatibility | 50 paired 0.18.0 cases matched | All six states, seven choices and eight N3 participant settings. |
@@ -39,7 +42,7 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 | Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
 | Export and batch | Schema 9 | Staged publication, SHA-256 receipts for all new exports and verified signal and physiology reads. See [batch usage](Batch-Generation.md). |
 | Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
-| Verification | 210 Node, 362 Python and 18 Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Verification | 222 Node, 362 Python and 22 Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
 | Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
 | Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
 | Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |
@@ -62,9 +65,10 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 
 ## Next engineering work
 
-Separate synthesis from display, reuse a single recording for re-referencing
-and avoid drawing idle traces. Keep segmented preview distinct from fixed
-records. See the [architecture review](Architecture-Review-0.18.0.md).
+Extend the shared recording and measurement definitions to the Python research
+workflows. Prioritize one verified array per analysis, named hash layouts and
+versioned offline replay of historical measurements. Preserve legacy digests.
+See the [architecture review](Architecture-Review-0.18.0.md).
 
 ## Next modeling decision
 

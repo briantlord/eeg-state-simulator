@@ -1,6 +1,12 @@
 # Hosting the EEG State Simulator
 
-The simulator runs in the visitor's browser. It needs static HTTP or HTTPS hosting and a browser with JavaScript modules and Web Workers.
+The simulator runs locally in a browser with JavaScript modules and Web Workers. Choose the standalone file for desktop use or the static build for a website.
+
+## Standalone file
+
+Run `npm run standalone` from the project with dependencies installed. Open `prep/out/phase10/EEG-Simulator-0.20.0.html` in Chrome. This version embeds its stylesheet and application scripts, including the worker script, and can run with the network disconnected. Keep the file with your saved experiment reports if you need to reproduce a comparison. Browser math can vary by version.
+
+The standalone build uses an embedded worker data URL. Use the separate hosted build for deployments with a same-origin worker policy.
 
 ## Build and preview
 
@@ -11,7 +17,7 @@ npm run build
 npx vite preview --host 127.0.0.1
 ```
 
-Open the local address printed by Vite. Confirm that the EEG scrolls, open the continuous view and change the reference. Opening the HTML directly from disk can block module and worker loading.
+Open the local address printed by Vite. Confirm that the EEG scrolls, open the continuous view and change the reference. Opening the hosted build directly from disk can block module and worker loading. The standalone file is designed for that case.
 
 ## Deploy
 
@@ -22,12 +28,12 @@ Upload the contents of `dist/` together, including the directory structure. A su
 | `index.html` | Application entry page |
 | `assets/index-<hash>.css` | Styling |
 | `assets/index-<hash>.js` | Controls, measurements and rendering |
-| `assets/signal-worker-<hash>.js` | One script used by two independent workers |
+| `assets/signal-worker-<hash>.js` | One script used by three independent workers |
 | `assets/*.map` | Optional debugging information |
 
 Serve JavaScript with its correct MIME type. If you use a content security policy, allow same-origin workers (`worker-src 'self'`). Route requests for worker scripts to the actual assets. A fallback that returns HTML will prevent the simulator from starting.
 
-Upload new hashed assets before updating the HTML. Keep old assets available while existing tabs might still request them. The continuous worker starts only when its panel opens. The page and worker can request scripts from the host even after the first screen appears. A cached page alone does not guarantee offline operation.
+Upload new hashed assets before updating the HTML. Keep old assets available while existing tabs might still request them. Continuous and fixed workers start on demand. Use HTTPS or localhost so the fixed worker can compute SHA-256 with Web Crypto. The page and worker can request scripts from the host even after the first screen appears. A cached page alone does not guarantee offline operation.
 
 ## Local computation
 

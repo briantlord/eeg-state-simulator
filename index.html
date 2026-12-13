@@ -78,7 +78,11 @@
         <span id="version"></span>
       </p>
 
-      <div class="layout">
+      <div id="modes" role="group" aria-label="Recording mode">
+        <button id="mode-live" aria-controls="live-mode" aria-pressed="true">Live preview</button>
+        <button id="mode-fixed" aria-controls="fixed-mode" aria-pressed="false">Fixed recording</button>
+      </div>
+      <div class="layout" id="live-mode">
         <div>
           <div class="transport">
             <button id="play" aria-pressed="true">pause</button>
@@ -292,6 +296,128 @@
 
         </div>
       </div>
+      <section id="fixed-mode" aria-label="Fixed recording" data-busy="false" data-generations="0" hidden>
+        <div class="fx-line">
+          <h2>Breathing and the high-pass filter</h2>
+          <button id="fixed-edit" hidden>New recording</button>
+        </div>
+        <p class="fx-sub">How much breathing-related voltage survives a change in cutoff? Compare two filters on the same continuous synthetic EEG.</p>
+
+        <form id="fixed-setup" class="fx-box">
+          <h3>Recording settings</h3>
+          <div class="fx-fields">
+            <label>Recording state<select id="fixed-state"></select></label>
+            <label>Model for sleep<select id="fixed-model"></select></label>
+            <label id="fixed-participant-label" hidden>Seed for participant<input id="fixed-participant" type="number" min="0" step="1" placeholder="Prototype"></label>
+            <label>Seed for this record<input type="number" required min="0" step="1" id="fixed-seed"></label>
+            <label>Record length (s)<select id="fixed-duration"></select></label>
+            <label>Breathing<select id="fixed-resp"><option value="natural">Natural</option><option value="regular">Regular</option></select></label>
+            <label>Mains noise<select id="fixed-line"><option value="0">Off</option></select></label>
+          </div>
+          <div class="fx-line fx-checks">
+            <label><input type="checkbox" id="fixed-movement"> Electrode movement</label>
+            <label><input type="checkbox" id="fixed-isf"> Cortical infra-slow voltage</label>
+            <label><input type="checkbox" id="fixed-modulation"> Infra-slow modulation</label>
+          </div>
+          <p class="fx-sub">The first setup uses your live settings. This creates a new continuous record. Even with the same seed, its samples can differ from the live preview.</p>
+          <div class="fx-line">
+            <button type="submit" id="fixed-generate" class="fx-primary">Generate recording</button>
+            <button type="button" id="fixed-replay">Replay saved report</button>
+            <input id="fixed-file" type="file" accept=".json,application/json" aria-label="Saved recording report" hidden>
+            <button type="button" id="fixed-back" hidden>Keep current recording</button>
+          </div>
+        </form>
+
+        <div id="fixed-info" class="fx-box" hidden>
+          <div class="fx-line">
+            <strong id="fixed-title"></strong>
+            <span id="fixed-verified" hidden>Exact replay verified</span>
+            <code id="fixed-id"></code>
+          </div>
+          <div id="fixed-options"></div>
+        </div>
+        <div id="fixed-controls" class="fx-box" hidden>
+          <div class="fx-fields">
+            <label>Scalp lead<select id="fixed-channel"></select></label>
+            <label>Shared reference<select id="fixed-reference"></select></label>
+            <label class="fx-a">A · High-pass (Hz)<input type="number" min="0" step="any" id="fixed-hp-a" value="0" required></label>
+            <label class="fx-b">B · High-pass (Hz)<input type="number" min="0" step="any" id="fixed-hp-b" value="0.5" required></label>
+            <label>Crop start (s)<input type="number" min="0" step="any" id="fixed-start" value="0" required></label>
+            <label>Crop end (s)<input type="number" min="0" step="any" id="fixed-end" required></label>
+          </div>
+          <div class="fx-line">
+            <span id="fixed-method"></span>
+            <button id="fixed-reset">Reset comparison</button>
+          </div>
+        </div>
+        <div class="fx-line" id="fixed-progress">
+          <span role="status" id="fixed-status"></span>
+          <button id="fixed-cancel" hidden>Cancel</button>
+        </div>
+
+        <div id="fixed-results" hidden>
+          <div id="fixed-support" aria-hidden="true"><div></div></div>
+          <div class="fx-line fx-caption">
+            <span id="fixed-bounds"></span>
+            <label><input type="checkbox" id="fixed-reveal" checked> Show generator truth</label>
+          </div>
+          <div class="fx-grid">
+            <section class="fx-chart">
+              <div class="fx-line">
+                <h3 id="fixed-trace-title">Synchronized traces</h3>
+                <div class="fx-line fx-compact">
+                  <label>View (s)<select id="fixed-window"></select></label>
+                  <label>µV/mm<select id="fixed-scale"></select></label>
+                </div>
+              </div>
+              <canvas id="fixed-traces" role="img" aria-labelledby="fixed-trace-title" aria-describedby="fixed-point"></canvas>
+              <input id="fixed-cursor" type="range" step="1" aria-label="Shared sample cursor">
+              <output for="fixed-cursor" id="fixed-point"></output>
+            </section>
+            <section class="fx-box fx-metrics">
+              <h3>Breathing-related voltage</h3>
+              <p>Amplitude fitted to respiratory phase in the measured EEG, in µV.</p>
+              <div id="fixed-values">
+                <div class="fx-a"><span>A</span><strong id="fixed-a"></strong></div>
+                <div class="fx-b"><span>B</span><strong id="fixed-b"></strong></div>
+                <div><span>B − A</span><strong id="fixed-diff"></strong></div>
+              </div>
+              <p id="fixed-caution"></p>
+              <div id="fixed-truth">
+                <h4>Known electrode movement</h4>
+                <p id="fixed-injection"></p>
+                <p id="fixed-isolated"></p>
+              </div>
+              <p id="fixed-predict" hidden>Predict how much of the fitted signal comes from electrode movement, then reveal the generator truth.</p>
+            </section>
+            <section class="fx-chart">
+              <div class="fx-line">
+                <h3>Power spectrum</h3>
+                <span id="fixed-legend"></span>
+              </div>
+              <canvas id="fixed-spectrum" role="img" aria-label="Power spectra of A and B over the shared interval" aria-describedby="fixed-resolution"></canvas>
+              <p id="fixed-resolution"></p>
+            </section>
+            <section class="fx-box fx-metrics">
+              <h3>Spectral modulation</h3>
+              <p>Breathing also changes the shape of the background spectrum. This separate estimate tracks the fitted exponent χ over the breathing cycle.</p>
+              <p id="fixed-chi"></p>
+              <p id="fixed-chi-input"></p>
+              <p id="fixed-chi-method"></p>
+            </section>
+          </div>
+          <div class="fx-box fx-download">
+            <h3>Save this experiment</h3>
+            <div class="fx-line">
+              <button id="fixed-json">Report · JSON</button>
+              <button id="fixed-csv">Paired samples · CSV</button>
+              <button id="fixed-raw">Full EEG · F64</button>
+              <span id="fixed-export-status" role="status"></span>
+            </div>
+            <p>The report includes settings, generator truth and checksums. CSV contains the selected lead, A, B and breathing over the shared interval. F64 contains the entire original 21-lead record in channel order, little-endian float64. Save the report with it. To check an exact replay, open the JSON using the same simulator version and browser.</p>
+          </div>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/ui/app.ts"></script>
   </body>
