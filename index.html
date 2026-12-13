@@ -11,6 +11,11 @@
       @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
       main { max-width: 1400px; margin: 0 auto; padding: var(--gap-lg) var(--gap-md); }
       canvas { width: 100%; display: block; background: var(--paper); }
+      .preview-stage { position: relative; }
+      #preview-message { position: absolute; inset: 0; display: grid; place-items: center;
+        background: var(--paper); color: var(--ink); border: 1px solid var(--paper-rule-major);
+        font-family: var(--font-mono); font-size: var(--size-sm); }
+      #preview-message[hidden] { display: none; }
       #trace { height: 620px; border: 1px solid var(--paper-rule-major); }
       #demo3 { height: 200px; border: 1px solid var(--paper-rule-major); }
       #spectrum { height: 190px; border: 1px solid var(--paper-rule-major); cursor: ew-resize; }
@@ -88,7 +93,10 @@
             <select id="linefreq" class="inline-sel" aria-label="mains frequency"></select>
             <span class="clock" id="clock"></span>
           </div>
-          <canvas id="trace" role="img" aria-describedby="trace-status"></canvas>
+          <div class="preview-stage">
+            <canvas id="trace" role="img" aria-describedby="trace-status" aria-busy="true" data-busy="true"></canvas>
+            <div id="preview-message" role="status">Preparing EEG…</div>
+          </div>
           <!-- max and value are set by app.ts from the stream (display_buffer_s). -->
           <input id="scrub" aria-label="Position in segment" type="range" min="0" step="0.1" value="0" /> <!-- @lit-ok scrub granularity (s); a UI control step, not a signal parameter -->
           <p class="note" id="trace-status"></p>

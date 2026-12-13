@@ -1,6 +1,7 @@
-# Current status - 0.18.1
+# Current status - Application 0.19.0 and generator 0.18.1
 
-Updated 13 December 2026. See the [Phase 8 findings](validation/0.18.1/README.md),
+Updated 13 December 2026. See the [Phase 9 measurements](validation/0.19.0/README.md),
+[Phase 8 findings](validation/0.18.1/README.md),
 [slow-wave comparison](validation/0.18.1/Slow-Wave-Comparison.html),
 [Phase 7 findings](validation/0.18.0/README.md),
 [Individual v8 comparison](validation/0.18.0/Individual-Comparison.html),
@@ -22,7 +23,10 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 
 | Area | Result | Scope |
 | --- | --- | --- |
-| Compatibility | 50 paired 0.18.0 cases matched | All six states, seven choices and eight N3 participant settings. |
+| Browser | Independent preview and continuous workers | Local median reference change fell from 2,044.6 to 33.6 ms on a 300 s N3 record. Initial generation still took about two seconds. |
+| Signal reuse | One continuous record and up to four preview streams | Preview cache is limited to 96 MiB of typed arrays. Paused traces repaint on edits and resize. |
+| Phase 9 compatibility | All 15 paired numerical comparisons matched | All three records of a Phase 8 batch verified and resumed without regeneration. |
+| Phase 8 compatibility | 50 paired 0.18.0 cases matched | All six states, seven choices and eight N3 participant settings. |
 | Pz spectrum | Matched filter history and fixed power scale | Segment summary can include later samples. Trace to playhead stops at the cursor. |
 | N3 events | Opt-in balanced-v1 shape | A complete event has zero signed area. In the released shape, so_rdsym controls the negative fraction. |
 | Release | Shared `physiology-v1` | Match seed, duration, state, options, version and platform for reproduction. |
@@ -35,7 +39,7 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 | Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
 | Export and batch | Schema 9 | Staged publication, SHA-256 receipts for all new exports and verified signal and physiology reads. See [batch usage](Batch-Generation.md). |
 | Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
-| Verification | 198 Node, 362 Python and 13 Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Verification | 210 Node, 362 Python and 18 Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
 | Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
 | Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
 | Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |

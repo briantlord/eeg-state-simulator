@@ -1,0 +1,206 @@
+{
+  "browser": "159.0.8154.58",
+  "node": "v25.5.0",
+  "platform": "win32",
+  "baseline": true,
+  "viewport": {
+    "width": 1280,
+    "height": 960
+  },
+  "deviceScaleFactor": 1,
+  "appVersion": "0.18.1",
+  "version": "0.18.1",
+  "paused": {
+    "draws": 120,
+    "ms": 2000.8,
+    "playheadChange": 0
+  },
+  "cutoff": "0.020 Hz",
+  "comparison": [
+    {
+      "model": "adaptive-v7",
+      "elapsed": 285,
+      "startSample": 82846,
+      "endSample": 92160,
+      "filterStart": 46080,
+      "pzSha256": "7de0c6ddfe18a2100de335bff2185d20b5c4b083a50a4d71cb7e34db1081a56d"
+    },
+    {
+      "model": "individual-v8",
+      "elapsed": 285,
+      "startSample": 82846,
+      "endSample": 92160,
+      "filterStart": 46080,
+      "pzSha256": "7de0c6ddfe18a2100de335bff2185d20b5c4b083a50a4d71cb7e34db1081a56d",
+      "synchronousMs": 1779.2,
+      "throughReadyMs": 1784.3,
+      "throughTwoMoreFramesMs": 1816.5,
+      "maxFrameGapMs": 1784.3,
+      "frames": 3
+    },
+    {
+      "model": "adaptive-v7",
+      "elapsed": 285,
+      "startSample": 82846,
+      "endSample": 92160,
+      "filterStart": 46080,
+      "pzSha256": "7de0c6ddfe18a2100de335bff2185d20b5c4b083a50a4d71cb7e34db1081a56d",
+      "synchronousMs": 8.7,
+      "throughReadyMs": 16.4,
+      "throughTwoMoreFramesMs": 49.7,
+      "maxFrameGapMs": 16.7,
+      "frames": 3
+    }
+  ],
+  "seed": 20260728,
+  "opening": {
+    "mode": "linked-mastoid",
+    "synchronousMs": 0.1,
+    "throughReadyMs": 2177.7,
+    "throughTwoMoreFramesMs": 2200.3,
+    "maxFrameGapMs": 2160.4,
+    "frames": 4,
+    "synthesisCount": null,
+    "fzTraceSha256": "d0b4460c1ed27480010e66171a0ad9edfa520186affa6fca0b5169b58ce29bab",
+    "fzSpectrumSha256": "0caffc2a1f22ba0613786e672cb3105f76a10680c09f65c8ec491bff250a551e"
+  },
+  "referenceChanges": [
+    {
+      "mode": "average",
+      "synchronousMs": 17.3,
+      "throughReadyMs": 2044.6,
+      "throughTwoMoreFramesMs": 2050.1,
+      "maxFrameGapMs": 2044.6,
+      "frames": 3,
+      "synthesisCount": null,
+      "fzTraceSha256": "4fde4ce923426506a58f23502d6aca33033bec1c4dd614c9953ec413ce16b5ef",
+      "fzSpectrumSha256": "56be509a095222ecba3e7ff42467e529ab461f55008b9d06bce34725d53194c2"
+    },
+    {
+      "mode": "laplacian",
+      "synchronousMs": 25.3,
+      "throughReadyMs": 2127.2,
+      "throughTwoMoreFramesMs": 2132.1,
+      "maxFrameGapMs": 2127.2,
+      "frames": 3,
+      "synthesisCount": null,
+      "fzTraceSha256": "c69f324cec99617c5b43af67b00719009d5f04128da2a682bdc306396b1f8fb9",
+      "fzSpectrumSha256": "c7f131fd705519ca9677efcd1d5bb42570b4e336ae33b4459f8164ea4fff251a"
+    },
+    {
+      "mode": "as-generated",
+      "synchronousMs": 10.9,
+      "throughReadyMs": 2024.1,
+      "throughTwoMoreFramesMs": 2033.5,
+      "maxFrameGapMs": 2024.1,
+      "frames": 3,
+      "synthesisCount": null,
+      "fzTraceSha256": "9b642d2e3faf3105f48a8a30155e4ef249909788921df03662412741118a9ec6",
+      "fzSpectrumSha256": "172a86f5ace5f9fa62ec4ac0f06acd96ba65361ccfa7ee29e4f7670b610bd977"
+    },
+    {
+      "mode": "contralateral",
+      "synchronousMs": 23.7,
+      "throughReadyMs": 2025.4,
+      "throughTwoMoreFramesMs": 2033.1,
+      "maxFrameGapMs": 2025.4,
+      "frames": 3,
+      "synthesisCount": null,
+      "fzTraceSha256": "d0b4460c1ed27480010e66171a0ad9edfa520186affa6fca0b5169b58ce29bab",
+      "fzSpectrumSha256": "0caffc2a1f22ba0613786e672cb3105f76a10680c09f65c8ec491bff250a551e"
+    },
+    {
+      "mode": "linked-mastoid",
+      "synchronousMs": 12.8,
+      "throughReadyMs": 2176.5,
+      "throughTwoMoreFramesMs": 2183.3,
+      "maxFrameGapMs": 2176.5,
+      "frames": 3,
+      "synthesisCount": null,
+      "fzTraceSha256": "d0b4460c1ed27480010e66171a0ad9edfa520186affa6fca0b5169b58ce29bab",
+      "fzSpectrumSha256": "0caffc2a1f22ba0613786e672cb3105f76a10680c09f65c8ec491bff250a551e"
+    }
+  ],
+  "resize": [
+    {
+      "width": 1280,
+      "synthesisCount": null,
+      "canvases": [
+        {
+          "id": "trace",
+          "css": 910,
+          "backing": 910
+        },
+        {
+          "id": "spectrum",
+          "css": 284,
+          "backing": 284
+        },
+        {
+          "id": "fullband-trace",
+          "css": 878,
+          "backing": 878
+        },
+        {
+          "id": "fullband-spectrum",
+          "css": 878,
+          "backing": 878
+        }
+      ]
+    },
+    {
+      "width": 899,
+      "synthesisCount": null,
+      "canvases": [
+        {
+          "id": "trace",
+          "css": 865,
+          "backing": 865
+        },
+        {
+          "id": "spectrum",
+          "css": 831,
+          "backing": 831
+        },
+        {
+          "id": "fullband-trace",
+          "css": 833,
+          "backing": 833
+        },
+        {
+          "id": "fullband-spectrum",
+          "css": 833,
+          "backing": 833
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "synthesisCount": null,
+      "canvases": [
+        {
+          "id": "trace",
+          "css": 910,
+          "backing": 910
+        },
+        {
+          "id": "spectrum",
+          "css": 284,
+          "backing": 284
+        },
+        {
+          "id": "fullband-trace",
+          "css": 878,
+          "backing": 878
+        },
+        {
+          "id": "fullband-spectrum",
+          "css": 878,
+          "backing": 878
+        }
+      ]
+    }
+  ],
+  "medianReferenceReadyMs": 2044.6,
+  "maxReferenceFrameGapMs": 2176.5
+}

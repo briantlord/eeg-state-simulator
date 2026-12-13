@@ -51,7 +51,7 @@ export interface StreamOptions extends ComposeOptions {
   readonly state: StateId;
 }
 
-interface FilteredSegments {
+export interface FilteredSegments {
   readonly current: Float64Array[];
   readonly previous: Float64Array[] | null;
   /** Absolute stream sample where the shared forward pass began. */
@@ -79,6 +79,11 @@ export class SignalStream {
   private cardiacState: CardiacState;
   private infraSlowState: InfraSlowControllerState | null;
   private next: ComposeResult | null = null;
+  // Zero-phase filtering already consumes "next". Precompute its successor
+  // before the visible join without moving the playhead or the filter state.
+  private afterNext: ComposeResult | null = null;
+  private generated = 0;
+  private earliestOrigin = 0;
   private history: FilterHistory | null = null;
   /**
    * The segment before `current`, kept so the display window can span a segment join.
@@ -135,9 +140,7 @@ export class SignalStream {
     );
   }
 
-  private generate(index: number): ComposeResult {
-    // Segment index enters the seed so consecutive segments are different signal rather than
-    // a visible loop, while the whole stream stays a pure function of (seed, state, index).
+  private advanceControllers() {
     const n = Math.round(this.segmentS * this.fs);
     const respiratory = synthesizeRespirationChunk(this.respirationState, n);
     this.respirationState = respiratory.state;
@@ -147,6 +150,14 @@ export class SignalStream {
       ? synthesizeInfraSlowChunk(this.infraSlowState, n)
       : null;
     if (infraSlow) this.infraSlowState = infraSlow.state;
+    return { n, respiratory, cardiac, infraSlow };
+  }
+
+  private generate(index: number): ComposeResult {
+    // Segment index enters the seed so consecutive segments are different signal rather than
+    // a visible loop, while the whole stream stays a pure function of (seed, state, index).
+    const { n, respiratory, cardiac, infraSlow } = this.advanceControllers();
+    this.generated++;
     return composeState(
       (this.opts.seed + index * 7919) >>> 0, // @lit-ok wrap only the derived segment offset in the uint32 seed space
       this.opts.state,
@@ -163,6 +174,15 @@ export class SignalStream {
 
   get channels(): readonly Float64Array[] {
     return this.current.channels;
+  }
+
+  get segment(): ComposeResult {
+    return this.current;
+  }
+
+  /** Number of actual synthesis calls, including resets and prefetch. */
+  get generations(): number {
+    return this.generated;
   }
 
   get events() {
@@ -290,6 +310,54 @@ export class SignalStream {
     this.advanceTo(source.elapsedS);
   }
 
+  /**
+   * Worker replay in bounded steps. `origin` is the segment at which the
+   * shared forward pass began. Return false to yield between syntheses.
+   * A request interrupted between steps can safely resume or change target.
+   */
+  alignStep(index: number, origin: number, spec: FilterSpec): boolean {
+    const same = this.history?.key === JSON.stringify(spec) && this.history.origin === origin;
+    if (index < this.segIndex || origin < this.earliestOrigin || (!same && this.segIndex > origin + 1)) {
+      this.reset();
+      return false;
+    }
+    if (!same) {
+      this.history = null;
+      // Before the filter origin the only cross-segment EEG dependence is
+      // the last sample of the preceding segment. Its own leading join never
+      // affects that sample. Replay just the controllers in the older gap,
+      // then synthesize one bridge to recover that exact final sample.
+      const firstUnused = this.segIndex + 1 + Number(!!this.next) + Number(!!this.afterNext);
+      if (firstUnused < origin - 1) {
+        const bridge = Math.min(origin - 1, firstUnused + 8); // @lit-ok limit controller-only work per worker turn
+        for (let i = firstUnused; i < bridge; i++) this.advanceControllers();
+        this.current = this.generate(bridge);
+        this.segIndex = bridge;
+        this.elapsed = bridge * this.segmentS;
+        this.earliestOrigin = bridge + 1;
+        this.prev = this.next = this.afterNext = null;
+        return false;
+      }
+      // Starting at origin+1 includes exactly the retained previous segment.
+      if (this.segIndex === origin + 1 || (origin === 0 && this.segIndex === 0)) {
+        this.forwardHistory(spec);
+      }
+    }
+    if (this.segIndex < index) {
+      this.advanceTo((this.segIndex + 1) * this.segmentS);
+      return false;
+    }
+    return true;
+  }
+
+  /** Only warm what the next rendered segment will actually need. */
+  warm(spec: FilterSpec): void {
+    const next = this.prefetch();
+    if (!this.afterNext && spec.type === 'zeroPhase' && chainSections(spec, this.fs).length) {
+      this.afterNext = this.joined(this.segIndex + 2, next);
+    }
+  }
+
   /** Advance the playhead by `dt` seconds, rolling to the next segment when due. */
   advance(dt: number): void {
     if (!Number.isFinite(dt) || dt < 0) throw new Error('Stream advance must be finite and non-negative');
@@ -306,7 +374,8 @@ export class SignalStream {
       this.segIndex++;
       this.prev = this.current;
       this.current = next;
-      this.next = null;
+      this.next = this.afterNext;
+      this.afterNext = null;
       const h = this.history;
       if (h) {
         h.previous = h.current;
@@ -325,21 +394,24 @@ export class SignalStream {
    * The old zero taper manufactured a hard step from the previous sample to zero.
    */
   private prefetch(): ComposeResult {
-    if (this.next) return this.next;
-    this.next = this.generate(this.segIndex + 1);
+    return this.next ??= this.joined(this.segIndex + 1, this.current);
+  }
+
+  private joined(index: number, last: ComposeResult): ComposeResult {
+    const next = this.generate(index);
     const n = Math.round(this.crossfadeS * this.fs);
     // Respiration and ECG are deliberately absent: their controllers are continuous across
     // chunks, and a taper to zero would manufacture the joins R1/R2 removed.
-    const tracks = this.next.channels;
+    const tracks = next.channels;
     for (let c = 0; c < tracks.length; c++) {
       const ch = tracks[c]!;
-      const previous = this.current.channels[c]!;
+      const previous = last.channels[c]!;
       const offset = previous[previous.length - 1]! - ch[0]!;
       for (let i = 0; i < n && i < ch.length; i++) {
         ch[i] = ch[i]! + offset * 0.5 * (1 + Math.cos((Math.PI * i) / n));
       }
     }
-    return this.next;
+    return next;
   }
 
   /** Seek within the current segment. Used when paused. */
@@ -361,8 +433,10 @@ export class SignalStream {
     this.opts = updated;
     this.history = null;
     this.segIndex = 0;
+    this.earliestOrigin = 0;
     this.elapsed = 0;
     this.next = null;
+    this.afterNext = null;
     // History goes too. Keeping it would splice signal from before the reset into the left of the
     // first window -- the old seed's trace bleeding into the new one's.
     this.prev = null;

@@ -214,7 +214,47 @@ export function hybridSpectrum(x: Float64Array, fs: number): {
   return { freqs: Float64Array.from(freqs), power: Float64Array.from(power) };
 }
 
+export interface PreparedSpectrum extends Omit<SpectrumOptions, 'raw' | 'filtered' | 'estimator'> {
+  readonly rawPsd: ReturnType<typeof welch>;
+  readonly filtPsd: ReturnType<typeof welch> | null;
+  readonly resolvedFromHz: number;
+}
+
+/** Keep only the measurements and plot parameters, without retaining signal buffers. */
+export function prepareSpectrum(o: SpectrumOptions): PreparedSpectrum {
+  // The live hybrid uses long-window averaged estimates below 1 Hz and ordinary Welch above it.
+  // Keeping the estimator explicit prevents a low-resolution curve from being stretched into
+  // frequencies it never measured and prevents raw periodogram variance from being drawn as EEG.
+  const welchNper = Math.min(1 << 10, 1 << Math.floor(Math.log2(o.raw.length)));
+  const estimate = (signal: Float64Array) => {
+    if (o.estimator === 'full-record') return fullRecordPeriodogram(signal, o.fs);
+    if (o.estimator === 'hybrid') return hybridSpectrum(signal, o.fs);
+    return welch(signal, o.fs, welchNper, welchNper / 2);
+  };
+  const rawPsd = estimate(o.raw);
+  if (o.filtered.length !== o.raw.length) throw new Error('Spectrum intervals must be aligned');
+  const filtPsd = o.showFiltered ? estimate(o.filtered) : null;
+  // ZERO PADDING CHANGES PLOTTED BIN SPACING, NOT INFORMATION. A complete-record estimate has
+  // no independent frequency information below 1/T even if its padded FFT contains bins there.
+  const resolvedFromHz = o.estimator === 'full-record'
+    ? o.fs / o.raw.length
+    : o.estimator === 'hybrid'
+      ? o.fs / hybridLowNperseg(o.raw.length)
+      : o.fs / welchNper;
+
+  const { fs, spec, fMin, fMax, showFiltered, filteredFromHz } = o;
+  return { rawPsd, filtPsd, resolvedFromHz, fs, spec, fMin, fMax, showFiltered,
+    ...(filteredFromHz !== undefined ? { filteredFromHz } : {}) };
+}
+
 export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): void {
+  if (!canvas.clientWidth || !canvas.clientHeight) return;
+  drawPreparedSpectrum(canvas, prepareSpectrum(o));
+}
+
+/** Repaints and resizes never estimate power again. */
+export function drawPreparedSpectrum(canvas: HTMLCanvasElement, o: PreparedSpectrum): void {
+  const { rawPsd, filtPsd, resolvedFromHz } = o;
   const dpr = window.devicePixelRatio || 1;
   const cssW = canvas.clientWidth;
   const cssH = canvas.clientHeight;
@@ -239,26 +279,6 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
   const { left, right, top, bottom } = spectrumLayout(canvas);
   const plotW = right - left;
   const plotH = bottom - top;
-
-  // The live hybrid uses long-window averaged estimates below 1 Hz and ordinary Welch above it.
-  // Keeping the estimator explicit prevents a low-resolution curve from being stretched into
-  // frequencies it never measured and prevents raw periodogram variance from being drawn as EEG.
-  const welchNper = Math.min(1 << 10, 1 << Math.floor(Math.log2(o.raw.length)));
-  const estimate = (signal: Float64Array) => {
-    if (o.estimator === 'full-record') return fullRecordPeriodogram(signal, o.fs);
-    if (o.estimator === 'hybrid') return hybridSpectrum(signal, o.fs);
-    return welch(signal, o.fs, welchNper, welchNper / 2);
-  };
-  const rawPsd = estimate(o.raw);
-  if (o.filtered.length !== o.raw.length) throw new Error('Spectrum intervals must be aligned');
-  const filtPsd = o.showFiltered ? estimate(o.filtered) : null;
-  // ZERO PADDING CHANGES PLOTTED BIN SPACING, NOT INFORMATION. A complete-record estimate has
-  // no independent frequency information below 1/T even if its padded FFT contains bins there.
-  const resolvedFromHz = o.estimator === 'full-record'
-    ? o.fs / o.raw.length
-    : o.estimator === 'hybrid'
-      ? o.fs / hybridLowNperseg(o.raw.length)
-      : o.fs / welchNper;
 
   // A fixed scale in µV²/Hz preserves absolute differences across models,
   // montages and windows. Never normalize each spectrum by its own peak.

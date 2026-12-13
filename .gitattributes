@@ -18,6 +18,7 @@ prep/fixtures/individual_*.json text eol=lf
 prep/fixtures/scalp_v8.json text eol=lf
 docs/validation/0.18.0/*.json text eol=lf
 docs/validation/0.18.1/*.json text eol=lf
+docs/validation/0.19.0/*.json text eol=lf
 gen/registry.json text eol=lf
 gen/registry.d.ts text eol=lf
 docs/PARAMETERS.md text eol=lf

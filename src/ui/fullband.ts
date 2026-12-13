@@ -62,14 +62,7 @@ export interface FullBandOptions {
   >;
 }
 
-export interface FullBandOverview {
-  /** Full-rate, referenced, unfiltered signal used by the spectrum. */
-  readonly raw: readonly Float64Array[];
-  /** Anti-aliased display signal retaining DC. */
-  readonly overviewRaw: readonly Float64Array[];
-  /** The same display signal with the fixed comparison high-pass. */
-  readonly overviewHighPassed: readonly Float64Array[];
-  readonly labels: readonly string[];
+interface FullBandMetadata {
   readonly fs: number;
   readonly overviewFs: number;
   readonly durationS: number;
@@ -80,13 +73,33 @@ export interface FullBandOverview {
   readonly hasNamedInfraSlowTruth: boolean;
 }
 
+/** Keep the mastoids until a montage is chosen. These buffers belong to the recording. */
+export interface PreparedFullBandRecording extends FullBandMetadata {
+  readonly rawLeads: readonly Float64Array[];
+  readonly lowLeads: readonly Float64Array[];
+  readonly highPassedLeads: readonly Float64Array[];
+  /** Retained sample buffers only. Excludes temporary filter and rendering allocations. */
+  readonly retainedBytes: number;
+}
+
+export interface FullBandOverview extends FullBandMetadata {
+  /** Full-rate, referenced, unfiltered signal used by the spectrum. */
+  readonly raw: readonly Float64Array[];
+  /** Anti-aliased display signal retaining DC. */
+  readonly overviewRaw: readonly Float64Array[];
+  /** The same display signal with the fixed comparison high-pass. */
+  readonly overviewHighPassed: readonly Float64Array[];
+  readonly labels: readonly string[];
+}
+
 function decimate(x: Float64Array, stride: number): Float64Array {
   const out = new Float64Array(Math.ceil(x.length / stride));
   for (let i = 0; i < out.length; i++) out[i] = x[i * stride]!;
   return out;
 }
 
-export function buildFullBandOverview(options: FullBandOptions): FullBandOverview {
+/** Synthesize once per recording, independent of the requested display reference. */
+export function prepareFullBandRecording(options: FullBandOptions): PreparedFullBandRecording {
   const fs = scalarValue('fs');
   const overviewFs = scalarValue('isf_overview_rate');
   const stride = fs / overviewFs;
@@ -118,21 +131,17 @@ export function buildFullBandOverview(options: FullBandOptions): FullBandOvervie
     lowpassHz: antialiasHz,
   };
 
-  const rawReference = applyReference([...generated.channels], options.reference);
-  const lowRawReference = applyReference(
-    generated.channels.map((channel) => applyFilterChain(channel, overviewRawSpec, fs)),
-    options.reference,
-  );
-  const lowHighPassedReference = applyReference(
-    generated.channels.map((channel) => applyFilterChain(channel, overviewHighPassedSpec, fs)),
-    options.reference,
-  );
-
+  // Each montage operates on leads at a single instant. After anti-aliasing, selecting
+  // the display samples first gives the same values and avoids two full-rate copies.
+  const rawLeads = generated.channels;
+  const display = (spec: FilterSpec) =>
+    rawLeads.map(channel => decimate(applyFilterChain(channel, spec, fs), stride));
+  const lowLeads = display(overviewRawSpec);
+  const highPassedLeads = display(overviewHighPassedSpec);
   return {
-    raw: rawReference.channels,
-    overviewRaw: lowRawReference.channels.map((channel) => decimate(channel, stride)),
-    overviewHighPassed: lowHighPassedReference.channels.map((channel) => decimate(channel, stride)),
-    labels: rawReference.labels,
+    rawLeads, lowLeads, highPassedLeads,
+    retainedBytes: [...rawLeads, ...lowLeads, ...highPassedLeads]
+      .reduce((bytes, channel) => bytes + channel.byteLength, 0),
     fs,
     overviewFs,
     durationS: options.durationS,
@@ -140,6 +149,30 @@ export function buildFullBandOverview(options: FullBandOptions): FullBandOvervie
     interval: filterInterval(nSamples, overviewHighPassedSpec, fs),
     hasNamedInfraSlowTruth: generated.truth.infraSlow !== undefined,
   };
+}
+
+/** All returned buffers are safe to transfer without detaching the prepared recording. */
+export function referenceFullBandRecording(
+  record: PreparedFullBandRecording, reference: ReferenceMode,
+): FullBandOverview {
+  const { rawLeads, lowLeads, highPassedLeads } = record;
+  const raw = applyReference(rawLeads, reference);
+  return {
+    raw: raw.channels,
+    overviewRaw: applyReference(lowLeads, reference).channels,
+    overviewHighPassed: applyReference(highPassedLeads, reference).channels,
+    labels: raw.labels,
+    fs: record.fs,
+    overviewFs: record.overviewFs,
+    durationS: record.durationS,
+    comparisonSpec: { ...record.comparisonSpec },
+    interval: { ...record.interval },
+    hasNamedInfraSlowTruth: record.hasNamedInfraSlowTruth,
+  };
+}
+
+export function buildFullBandOverview(options: FullBandOptions): FullBandOverview {
+  return referenceFullBandRecording(prepareFullBandRecording(options), options.reference);
 }
 
 /** Filter at full rate over the whole record. Only then crop both inputs identically. */

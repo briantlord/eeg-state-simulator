@@ -1,73 +1,36 @@
-# Putting this on your own website
+# Hosting the EEG State Simulator
 
-The whole thing is four files. There is no server, no database, and nothing to install on your
-host — it is a web page that happens to do a lot of arithmetic in the visitor's browser.
+The simulator runs in the visitor's browser. It needs static HTTP or HTTPS hosting and a browser with JavaScript modules and Web Workers.
 
-## Every time you want to publish an update
+## Build and preview
 
-```bash
+From a checkout with Node and the project dependencies installed, run
+
+```sh
 npm run build
+npx vite preview --host 127.0.0.1
 ```
 
-That writes a folder called `dist/`. **Upload the contents of `dist/` to a folder on your web
-host** — for example `yoursite.com/eeg/` — and that is the whole deployment.
+Open the local address printed by Vite. Confirm that the EEG scrolls, open the continuous view and change the reference. Opening the HTML directly from disk can block module and worker loading.
 
-```
-dist/index.html                 the page
-dist/assets/index-<hash>.css    styling
-dist/assets/index-<hash>.js     the simulator itself
-dist/assets/index-<hash>.js.map optional, see below
-```
+## Deploy
 
-Upload the folder *contents*, not the folder itself, unless you want the URL to end in `/dist/`.
+Upload the contents of `dist/` together, including the directory structure. A subdirectory such as `/eeg/` works. Keep the HTML and its assets on the same origin. A typical production build contains these files.
 
-## Things that would otherwise catch you out
+| File | Purpose |
+| --- | --- |
+| `index.html` | Application entry page |
+| `assets/index-<hash>.css` | Styling |
+| `assets/index-<hash>.js` | Controls, measurements and rendering |
+| `assets/signal-worker-<hash>.js` | One script used by two independent workers |
+| `assets/*.map` | Optional debugging information |
 
-**It works in a subfolder.** The build uses relative links, so `yoursite.com/eeg/` works exactly
-as well as `yoursite.com/`. You do not need to configure anything for this.
+Serve JavaScript with its correct MIME type. If you use a content security policy, allow same-origin workers (`worker-src 'self'`). Route requests for worker scripts to the actual assets. A fallback that returns HTML will prevent the simulator from starting.
 
-**The filenames change every build.** `index-C8ZLfQQQ.js` becomes something else next time. That is
-deliberate — it stops visitors' browsers serving a stale cached copy. Upload the new files and
-delete the old ones; `index.html` always points at the current pair.
+Upload new hashed assets before updating the HTML. Keep old assets available while existing tabs might still request them. The continuous worker starts only when its panel opens. The page and worker can request scripts from the host even after the first screen appears. A cached page alone does not guarantee offline operation.
 
-**The `.js.map` file is optional.** It is a debugging aid that makes browser dev-tools show the
-original source. Skipping it takes the upload from ~730 KB to ~210 KB and changes nothing a
-visitor sees.
+## Local computation
 
-**Nothing phones home.** The page makes no network requests once loaded. Everything — the head
-model, the parameter registry, all signal generation — is compiled into that one JavaScript file.
-It works offline and it sends nothing anywhere.
+Generation, filtering and measurement run locally. The simulator requires no account or application backend. It never uploads simulated EEG or asks for human recordings. The web host can log requests for static assets. Check the Network panel while starting, opening the continuous view and changing settings to inspect requests.
 
-**It runs entirely on the visitor's computer, and this is checkable.** Against the built bundle:
-
-| checked for | found |
-|---|---|
-| external URLs (CDNs, fonts, analytics) | none — the one `https://` string is the FreeSurfer licence *reference* in the attribution text, which nothing requests |
-| `fetch` / `XMLHttpRequest` / `WebSocket` / `EventSource` | one `fetch`, Vite's own preloader for this page's script and stylesheet, same origin |
-| `localStorage` / `sessionStorage` / `cookies` / `indexedDB` | none |
-| `navigator.sendBeacon` (silent analytics) | none |
-| external stylesheet or font links | none — the only `<link>` is the relative one to your own copy |
-
-So the only network traffic is your server sending the page, exactly as it would for a static
-HTML file. After that the browser generates every sample, runs every filter and computes every
-readout locally. It works with the network unplugged.
-
-Reproduce it yourself after any build:
-
-```bash
-grep -oaE "https?://[^\"' ]+" dist/assets/*.js dist/index.html
-grep -oaF "localStorage" dist/assets/*.js
-```
-
-One thing this does **not** cover: your web host's own logs. Any server records which files were
-requested, from which IP, like any website. That is your hosting setup rather than anything this
-page does, but it is the honest boundary of the claim.
-
-**No special server settings.** Any host that can serve static files will do: shared hosting,
-Netlify, S3, a folder on a VPS. No PHP, no Node, no build step on the server.
-
-## What GitHub is for, then
-
-The repository is where the code and its documentation live, and where the automated checks run.
-It is not where the site is served from. The two are independent: you can push to GitHub without
-republishing the site, and republish the site without pushing.
+The project repository contains code, documentation and verification workflows. Publishing the site is a separate step.

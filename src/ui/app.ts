@@ -4,13 +4,9 @@
  * "THE TIER 0 SHIPPING TEST: if everything except the scrolling trace and the filter
  * demonstration were deleted on the last day, the artifact would still make its point."
  *
- * Two loops, at different rates, on purpose:
- *
- *   The TRACE redraws every frame, because it scrolls.
- *   The OBSERVABLES recompute at `analysis_update` (1 Hz), because they cost real time — the
- *   LZ parse alone is ~29 ms, and running it per frame would drop one visibly every second.
- *   Build Plan §8: "All performance risk is in the analysis path, and one algorithm dominates
- *   it."
+ * The preview worker owns generation, filter history and replay. The UI keeps
+ * a playhead, the visible pair of segments and their referenced view. Only
+ * live playback schedules continuous frames. Paused edits paint on demand.
  */
 import '../tokens/tokens.css';
 import { ALL_CHANNELS, CHANNELS, REFERENCE_LABELS, weightsFor } from '../core/generators/projection.ts';
@@ -21,7 +17,7 @@ import {
   type FilterSpec,
   type FilterType,
 } from '../core/filters/hpf.ts';
-import { drawSpectrum, spectrumLayout, fToUnit, unitToF } from '../render/spectrum.ts';
+import { prepareSpectrum, drawPreparedSpectrum, type PreparedSpectrum, spectrumLayout, fToUnit, unitToF } from '../render/spectrum.ts';
 import { couplingReadout, respiratoryCoupling } from '../analysis/coupling.ts';
 import { broadbandExponent, narrowbandExponent } from '../analysis/psd.ts';
 import { lempelZiv } from '../analysis/lz.ts';
@@ -30,7 +26,8 @@ import { Rng } from '../core/rng/xoshiro128pp.ts';
 import { assertSeed, MAX_SEED } from '../core/validation.ts';
 import { isRegionalModel } from '../core/spectrum.ts';
 import { drawTrace } from '../render/trace.ts';
-import { SignalStream } from './stream.ts';
+import { LivePreview } from './live-preview.ts';
+import pkg from '../../package.json' with { type: 'json' };
 import { RELEASE_MECHANISMS } from '../core/profile.ts';
 import { RELEASE_PROFILE_ID, RELEASE_CALIBRATION } from '../core/release.ts';
 import { mountFullBandPanel } from './fullband-panel.ts';
@@ -132,12 +129,12 @@ function composition() {
   };
 }
 
-function newStream(): SignalStream {
-  return new SignalStream({ seed: ui.seed, state: ui.state, ...composition() });
+const stream = new LivePreview(showPending, refreshStream, showFailure);
+function requestPreview(reset = false): void {
+  $('participant-control').hidden = !usesParticipant();
+  fullbandPanel?.invalidate();
+  stream.request({seed: ui.seed, state: ui.state, compose: composition()}, currentSpec(), reset);
 }
-
-let stream = newStream();
-const alternatives = new Map<SleepModel, SignalStream>();
 
 /**
  * The processed view of the current segment: high-pass, then reference.
@@ -189,7 +186,7 @@ function ensureProcessed(): DisplayPair {
   const key = `${stream.segmentIndex}|${ui.hpEnabled}|${ui.hpHz}|${ui.lpEnabled}|${ui.lpHz}|` +
     `${ui.forder}|${ui.ftype}|${ui.reference}|${ui.showReference}`;
   if (key !== processedKey || processed === null) {
-    const filtered = stream.filtered(currentSpec());
+    const filtered = stream.frame.filtered;
     processed = {
       ...referenceSegment(filtered.current, stream.channels),
       previous: filtered.previous && stream.previous
@@ -228,18 +225,25 @@ function windowed(
   segS: number,
 ): Float64Array[] {
   const n = Math.round(ui.windowS * FS);
-  const endIdx = Math.round(tEndS * FS);
+  const end = Math.round(tEndS * FS);
+  const start = end - n;
+  if (start >= 0) return cur.map(c => c.subarray(start, end));
+  // Only a join or initial padding requires a copy. Reuse those buffers until
+  // the window fits entirely inside the current segment again.
   const segN = Math.round(segS * FS);
   return cur.map((c, ch) => {
-    const out = new Float64Array(n).fill(NaN);
-    for (let i = 0; i < n; i++) {
-      const idx = endIdx - n + i;
-      if (idx >= 0) out[i] = c[idx] ?? NaN;
-      else if (prv) out[i] = prv[ch]?.[segN + idx] ?? NaN;
+    let out = scratch.get(c);
+    if (!out || out.length !== n) {
+      out = new Float64Array(n);
+      scratch.set(c, out);
     }
+    if (prv) out.set(prv[ch]!.subarray(segN + start));
+    else out.fill(NaN, 0, -start);
+    out.set(c.subarray(0, end), -start);
     return out;
   });
 }
+const scratch = new WeakMap<Float64Array, Float64Array>();
 
 function drawFrame(): void {
   const p = ensureProcessed();
@@ -308,10 +312,12 @@ function drawFrame(): void {
  * the first window and never again, including across a segment join.
  */
 (globalThis as Record<string, unknown>)['__eegsim'] = {
-  step: (dt: number) => {
+  step: async (dt: number) => {
     stream.advance(dt);
-    updateObservables();
+    if (stream.ready) repaint();
+    else await stream.settled();
   },
+  ready: () => stream.settled(),
   position: () => stream.positionS,
   elapsed: () => stream.elapsedS,
   window: () => {
@@ -328,16 +334,43 @@ function drawFrame(): void {
   },
 };
 
-let last = performance.now();
+let last = 0;
+let lastAnalysis = 0;
+let animation: number | null = null;
+
+function stopAnimation(): void {
+  if (animation !== null) cancelAnimationFrame(animation);
+  animation = null;
+  last = 0;
+}
+
+function schedulePlayback(): void {
+  if (ui.running && stream.ready && animation === null && !document.hidden) {
+    animation = requestAnimationFrame(loop);
+  }
+}
+
 function loop(now: number): void {
-  // A queued first-frame timestamp can precede initialization's performance.now().
-  const dt = Math.max(0, Math.min(0.25, (now - last) / 1000)); // @lit-ok frame dt clamp (0.25 s) and milliseconds per second
+  animation = null;
+  if (!ui.running || !stream.ready || document.hidden) return;
+  // The worker wait and time spent paused never advance the physiological clock.
+  if (last) stream.advance(Math.max(0, Math.min(0.25, (now - last) / 1000)), true); // @lit-ok frame clamp and ms per second
+  if (!stream.ready) return;
   last = now;
-  const previousIndex = stream.segmentIndex;
-  if (ui.running) stream.advance(dt);
-  if (previousIndex !== stream.segmentIndex) refreshMeasurements();
+  if (now - lastAnalysis >= 1000 / ANALYSIS_HZ) { // @lit-ok ms per second
+    updateObservables();
+    $<HTMLInputElement>('scrub').value = String(stream.positionS);
+    lastAnalysis = now;
+  }
   drawFrame();
-  requestAnimationFrame(loop);
+  schedulePlayback();
+}
+
+/** Invalidation while paused paints synchronously, then goes idle. */
+function repaint(): void {
+  if (!stream.ready) return;
+  updateObservables();
+  drawFrame();
 }
 
 // -------------------------------------------------------------- observables
@@ -561,36 +594,34 @@ function fmtHz(f: number): string {
   return `${f < 0.1 ? f.toFixed(3) : f < 1 ? f.toFixed(2) : f.toFixed(f < 10 ? 1 : 0)} Hz`; // @lit-ok display precision thresholds
 }
 
-function refreshFilterUi(): void {
+function refreshFilterUi(request = true): void {
   $('hp-val').textContent = ui.hpEnabled ? fmtHz(ui.hpHz) : 'off';
   $('lp-val').textContent = ui.lpEnabled ? fmtHz(ui.lpHz) : 'off';
   $<HTMLInputElement>('hp-slider').disabled = !ui.hpEnabled;
   $<HTMLInputElement>('lp-slider').disabled = !ui.lpEnabled;
-  processedKey = '';
-  updateObservables();
+  if (request) requestPreview();
 }
 
 // The visible spectrum has its own invalidation key, independent of archived observables.
+let spectrumData: PreparedSpectrum | null = null;
 let measurementKey = '';
 let trailingEnd: number | null = null;
 let fullbandPanel: ReturnType<typeof mountFullBandPanel> | null = null;
 function refreshMeasurements(): void {
-  const key = JSON.stringify([ui.seed, ui.state, stream.segmentIndex, ui.reference,
-    currentSpec(), composition()]);
+  // A new worker frame invalidates the key. Selecting another name for the
+  // same fit does not change Pz or its filter history.
+  const key = ui.reference;
   const end = ui.trailingSpectrum ? Math.round(stream.positionS * FS) : null;
   if (key === measurementKey && end === trailingEnd) return;
   drawSpectrumPanel();
   trailingEnd = end;
-  if (key === measurementKey) return;
-  $('ref-note').textContent = REFERENCE_NOTE[ui.reference];
   measurementKey = key;
-  fullbandPanel?.invalidate();
 }
 
 function drawSpectrumPanel(): void {
   const p = ensureProcessed();
   const source = p.raw[p.labels.indexOf('Pz')]!;
-  const { interval, filterStart } = stream.filtered(currentSpec());
+  const { interval, filterStart } = stream.frame.filtered;
   const canvas = $<HTMLCanvasElement>('spectrum');
   // Never join independent segments in the estimator. The trailing view grows
   // from the join until there is a whole visible window in this segment.
@@ -607,6 +638,7 @@ function drawSpectrumPanel(): void {
   const status = $('filter-status');
   if (end - start < FS) {
     // Do not leave the preceding segment's data on screen during a roll.
+    spectrumData = null;
     canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height);
     delete canvas.dataset['startSample'];
     delete canvas.dataset['endSample'];
@@ -635,7 +667,7 @@ function drawSpectrumPanel(): void {
     : (start > from || end < stop)
       ? `The spectrum excludes filter edges. Its measurement interval is ${intervalLabel}.`
       : 'The clinical scroll joins display segments. Use the continuous view for slow signals.';
-  drawSpectrum(canvas, {
+  spectrumData = prepareSpectrum({
     raw: source.subarray(start, end),
     filtered: chan(p, 'Pz').subarray(start, end),
     filteredFromHz: preview ? isfLimit : 0,
@@ -646,6 +678,7 @@ function drawSpectrumPanel(): void {
     showFiltered: ui.hpEnabled || ui.lpEnabled,
     estimator: 'hybrid',
   });
+  drawPreparedSpectrum(canvas, spectrumData);
 }
 
 function mountFilterPanel(): void {
@@ -653,9 +686,18 @@ function mountFilterPanel(): void {
   scope.value = 'segment';
   scope.addEventListener('change', () => {
     ui.trailingSpectrum = scope.value === 'trailing';
-    refreshMeasurements();
+    if (stream.ready) refreshMeasurements();
   });
-  window.addEventListener('resize', drawSpectrumPanel);
+  const resize = () => {
+    if (!stream.ready) return;
+    if (spectrumData) drawPreparedSpectrum($<HTMLCanvasElement>('spectrum'), spectrumData);
+    drawFrame();
+  };
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAnimation();
+    else { resize(); schedulePlayback(); }
+  });
   const hpOn = $<HTMLInputElement>('hp-on');
   const lpOn = $<HTMLInputElement>('lp-on');
   const hpS = $<HTMLInputElement>('hp-slider');
@@ -699,7 +741,7 @@ function mountFilterPanel(): void {
     ui.showRaw = !ui.showRaw;
     rawBtn.setAttribute('aria-pressed', String(ui.showRaw));
     rawBtn.textContent = ui.showRaw ? 'hide raw overlay' : 'overlay raw on trace';
-    refreshFilterUi();
+    if (stream.ready) drawFrame();
   });
 
   // Dragging the handles ON the spectrum, which is the control the panel is really about: the
@@ -746,7 +788,7 @@ function mountFilterPanel(): void {
     canvas.releasePointerCapture(e.pointerId);
   });
 
-  refreshFilterUi();
+  refreshFilterUi(false);
 }
 
 // -------------------------------------------------------------------- mount
@@ -824,17 +866,67 @@ function modelNote(): string {
   return 'Switch models while paused to compare the same seed and time.';
 }
 
-function refreshStream(): void {
-  processedKey = '';
+function showPending(roll = false): void {
+  stopAnimation();
+  // Restoring the last frame after cancellation must restore its labels too.
   measurementKey = '';
+  $('ref-note').textContent = REFERENCE_NOTE[ui.reference];
+
+  const trace = $('trace');
+  trace.dataset['busy'] = 'true';
+  trace.setAttribute('aria-busy', 'true');
+  // Keep the complete preceding frame until an automatic roll can paint.
+  // A control edit invalidates this privilege, even if the worker is still busy.
+  if (roll) return;
+  trace.removeAttribute('aria-label');
+  trace.style.visibility = 'hidden';
+  $('spectrum').style.visibility = 'hidden';
+  $('preview-message').hidden = false;
+  $('preview-message').textContent = 'Preparing EEG…';
+  $('clock').textContent = '';
+  $('version').textContent = 'Loading simulation…';
+  $('model-status').textContent = 'Preparing ' + STATE_LABELS[ui.state] + ' with the selected settings.';
+  $('filter-status').textContent = 'Preparing the matched spectrum…';
+  $('trace-status').textContent = 'You can change settings while the signal is prepared.';
+  $('participant-gains').style.visibility = 'hidden';
+  $('regional-sigma').style.visibility = 'hidden';
+  $('participant-sigma').style.visibility = 'hidden';
   $<HTMLInputElement>('scrub').value = String(stream.positionS);
-  const active = sleepModelLabel(stream.truth.spectralModel, ui.state, ui.participantSeed);
-  $('version').textContent = `generator v${GENERATOR_VERSION} · ${RELEASE_PROFILE_ID} · ` +
+}
+
+function showFailure(error: string): void {
+  // A worker can also fail during prefetch, with an earlier frame visible.
+  showPending();
+  spectrumData = null;
+  processed = null;
+  $('trace').dataset['busy'] = 'false';
+  $('trace').setAttribute('aria-busy', 'false');
+  $('preview-message').hidden = false;
+  $('preview-message').textContent = 'Preview unavailable. Press reset to retry.';
+  $('trace-status').textContent = error;
+  $('version').textContent = 'Simulation unavailable';
+  $('model-status').textContent = '';
+  $('filter-status').textContent = '';
+}
+
+function refreshStream(changed: boolean): void {
+  if (changed) {
+    processedKey = '';
+    measurementKey = '';
+  }
+  $('trace').style.visibility = '';
+  $('spectrum').style.visibility = '';
+  $('preview-message').hidden = true;
+  $('participant-gains').style.visibility = '';
+  $('regional-sigma').style.visibility = '';
+  $('participant-sigma').style.visibility = '';
+  $<HTMLInputElement>('scrub').value = String(stream.positionS);
+  const active = sleepModelLabel(isWake() ? 'reference' : ui.sleepModel, ui.state, ui.participantSeed);
+  $('version').textContent = `app v${pkg.version} · generator v${GENERATOR_VERSION} · ${RELEASE_PROFILE_ID} · ` +
     `${RELEASE_CALIBRATION.value_db.toFixed(4)} dB · ${active} spectrum`; // @lit-ok display precision
   $('trace').setAttribute('aria-label', `${STATE_LABELS[ui.state]} EEG, ${active} spectrum, seed ${ui.seed}`);
   $('model-status').textContent = modelNote();
   $('participant-control').hidden = !usesParticipant();
-  $('participant-status').textContent = '';
   // Relative to the prototype the recipe scale cancels, leaving only participant multipliers.
   const traits = stream.truth.regionalModel?.traits;
   for (const region of ['anterior', 'central', 'posterior'] as const) {
@@ -848,33 +940,34 @@ function refreshStream(): void {
   $('regional-sigma').hidden = individual === undefined;
   $('gain-sigma-frontal').textContent = individual ? `${individual.frontalGain.toFixed(2)}x` : '';
   $('gain-sigma-posterior').textContent = individual ? `${individual.posteriorGain.toFixed(2)}x` : '';
-  updateObservables();
+  repaint();
+  const trace = $('trace');
+  const stats = stream.frame.stats;
+  trace.dataset['generations'] = String(stats.generations);
+  trace.dataset['retainedBytes'] = String(stats.retainedBytes);
+  trace.dataset['streams'] = String(stats.streams);
+  trace.dataset['busy'] = 'false';
+  trace.setAttribute('aria-busy', 'false');
+  schedulePlayback();
 }
 
 function restart(): void {
-  alternatives.clear();
-  stream = newStream();
-  refreshStream();
+  $('participant-status').textContent = '';
+  requestPreview(true);
 }
 
-/** Preserve each model's filter and controller history for matched, reversible comparisons.
- * Only the visible stream plays. Catch up through any missed segments before switching.
- */
 function changeSleepModel(model: SleepModel): void {
   if (ui.sleepModel === model) return;
-  if (!isWake()) alternatives.set(ui.sleepModel, stream);
   ui.sleepModel = model;
-  if (isWake()) return;
-  matchPlayhead(alternatives.get(model) ?? newStream());
-}
-
-function matchPlayhead(target: SignalStream): void {
-  target.matchPlayhead(stream, currentSpec());
-  stream = target;
-  refreshStream();
+  $('participant-status').textContent = '';
+  if (!isWake()) requestPreview();
 }
 
 function mount(): void {
+  const invalidateRoll = () => {
+    if (!stream.ready && $('preview-message').hidden) showPending();
+  };
+  for (const name of ['input', 'change', 'click']) document.addEventListener(name, invalidateRoll, true);
   const durations = enumValue('isf_overview_duration_options');
   select('fullband-duration', durations, durations[0]!);
   fullbandPanel = mountFullBandPanel(() => ({
@@ -923,9 +1016,7 @@ function mount(): void {
     participant.value = String(value ?? '');
     if (value === ui.participantSeed) return;
     ui.participantSeed = value;
-    // Regional models share one participant. Drop every cached stream for the previous seed.
-    for (const key of alternatives.keys()) if (isRegionalModel(key)) alternatives.delete(key);
-    if (usesParticipant()) matchPlayhead(newStream());
+    if (usesParticipant()) requestPreview();
   });
 
   for (const btn of Array.from($('resp-mode').querySelectorAll('button'))) {
@@ -986,6 +1077,7 @@ function mount(): void {
     ui.showAux = !ui.showAux;
     auxBtn.setAttribute('aria-pressed', String(ui.showAux));
     auxBtn.textContent = ui.showAux ? 'hide resp/ECG' : 'show resp/ECG';
+    if (stream.ready) drawFrame();
   });
 
   const lineBtn = $<HTMLButtonElement>('linenoise');
@@ -1011,7 +1103,7 @@ function mount(): void {
     (e) => {
       ui.windowS = Number((e.target as HTMLSelectElement).value);
       if (ui.trailingSpectrum) trailingEnd = null;
-      updateObservables();
+      repaint();
     },
   );
 
@@ -1019,6 +1111,7 @@ function mount(): void {
     'change',
     (e) => {
       ui.sensitivity = Number((e.target as HTMLSelectElement).value);
+      if (stream.ready) drawFrame();
     },
   );
 
@@ -1032,8 +1125,10 @@ function mount(): void {
   }
   refSel.addEventListener('change', (e) => {
     ui.reference = (e.target as HTMLSelectElement).value as ReferenceMode;
+    $('ref-note').textContent = REFERENCE_NOTE[ui.reference];
     processedKey = '';
-    updateObservables();
+    fullbandPanel?.invalidate();
+    repaint();
   });
 
   mountFilterPanel();
@@ -1044,8 +1139,7 @@ function mount(): void {
       for (const b of Array.from($('ftype').querySelectorAll('button'))) {
         b.setAttribute('aria-pressed', String(b === btn));
       }
-      processedKey = '';
-      updateObservables();
+      requestPreview();
     });
   }
 
@@ -1054,7 +1148,12 @@ function mount(): void {
     ui.running = !ui.running;
     play.textContent = ui.running ? 'pause' : 'play';
     play.setAttribute('aria-pressed', String(ui.running));
-    if (!ui.running && ui.trailingSpectrum) refreshMeasurements();
+    if (ui.running) schedulePlayback();
+    else {
+      stopAnimation();
+      $<HTMLInputElement>('scrub').value = String(stream.positionS);
+      if (ui.trailingSpectrum && stream.ready) refreshMeasurements();
+    }
   });
 
   const refBtn = $<HTMLButtonElement>('showref');
@@ -1062,6 +1161,7 @@ function mount(): void {
     ui.showReference = !ui.showReference;
     refBtn.setAttribute('aria-pressed', String(ui.showReference));
     refBtn.textContent = ui.showReference ? 'hide A1/A2' : 'show A1/A2';
+    if (stream.ready) drawFrame();
   });
 
   const scrub = $<HTMLInputElement>('scrub');
@@ -1071,20 +1171,13 @@ function mount(): void {
     ui.running = false;
     play.textContent = 'play';
     play.setAttribute('aria-pressed', 'false');
+    stopAnimation();
     stream.seekTo(Number(scrub.value));
-    updateObservables();
+    repaint();
   });
 
   renderInvented();
-  // NOT PRIMED. mount() advanced the playhead by one window here as well as in restart(), so
-  // removing it from restart() alone left the page still opening on a full chart. The trace now
-  // starts at t = 0 on blank paper in both paths.
-  refreshStream();
-  setInterval(() => {
-    updateObservables();
-    if (ui.running) scrub.value = String(stream.positionS);
-  }, 1000 / ANALYSIS_HZ); // @lit-ok milliseconds per second
-  requestAnimationFrame(loop);
+  restart();
 }
 
 mount();

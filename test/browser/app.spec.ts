@@ -1,5 +1,16 @@
 import { test, expect, type Page } from '@playwright/test';
 
+// The worker publishes a frame only after its trace and spectrum agree. Pixel
+// assertions must never accept a cleared canvas during the transition.
+const previewReady = (page: Page) =>
+  expect(page.locator('#trace')).toHaveAttribute('data-busy', 'false', { timeout: 15_000 });
+
+async function fullBandReady(page: Page, label: string) {
+  await previewReady(page);
+  await expect(page.locator('#fullband-status')).toContainText(label, { timeout: 15_000 });
+  await expect(page.locator('#fullband')).toHaveAttribute('data-busy', 'false', { timeout: 15_000 });
+}
+
 const spectrum = (page: Page) => page.locator('#spectrum').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
 const browserErrors = new WeakMap<Page, string[]>();
 
@@ -8,6 +19,7 @@ test.beforeEach(async ({ page }) => {
   browserErrors.set(page, errors);
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
+  await previewReady(page);
   await expect(page.locator('#version')).toContainText('physiology-v1');
   await expect.poll(() => page.evaluate(() =>
     (globalThis as unknown as { __eegsim: { elapsed(): number } }).__eegsim.elapsed())).toBeGreaterThan(0);
@@ -22,12 +34,15 @@ test('late filter edits preserve Pz samples across models and trailing scope sto
   const model = page.getByLabel('Sleep spectrum');
   await model.selectOption('adaptive-v7');
   await page.locator('#ftype button[data-v="causal"]').click();
-  await page.evaluate(() => {
-    (globalThis as unknown as { __eegsim: { step(dt: number): void } }).__eegsim.step(285);
+  await previewReady(page);
+  await page.evaluate(async () => {
+    // Make this a *late* edit, with the worker already at the requested segment.
+    await (globalThis as unknown as { __eegsim: { step(dt: number): Promise<void> } }).__eegsim.step(285);
     const slider = document.querySelector<HTMLInputElement>('#hp-slider')!;
     slider.value = '140';
     slider.dispatchEvent(new Event('input', { bubbles: true }));
   });
+  await previewReady(page);
   const plot = page.locator('#spectrum');
   const status = page.locator('#filter-status');
   const range = () => plot.evaluate(c => ({ ...(c as HTMLCanvasElement).dataset }));
@@ -39,6 +54,7 @@ test('late filter edits preserve Pz samples across models and trailing scope sto
   const view = await spectrum(page);
   for (const choice of ['individual-v8', 'adaptive-v7']) {
     await model.selectOption(choice);
+    await previewReady(page);
     expect(await range()).toEqual(expected);
     expect(await spectrum(page)).toBe(view);
   }
@@ -51,6 +67,7 @@ test('late filter edits preserve Pz samples across models and trailing scope sto
   expect(await plot.getAttribute('data-end-sample')).toBeNull();
   await page.locator('#scrub').press('End');
   await page.locator('#ftype button[data-v="zeroPhase"]').click();
+  await previewReady(page);
   await expect(status).toContainText('uses future samples');
   await expect(plot).toHaveAttribute('data-end-sample', String(360 * 256 - 1));
   await page.setViewportSize({ width: 899, height: 950 });
@@ -94,25 +111,29 @@ test('visible spectrum follows state, seed, reference, filter and segment change
   await expect(page.locator('#ref-note')).not.toBeEmpty();
   let before = await spectrum(page);
   await page.locator('#state').selectOption('n3');
+  await previewReady(page);
   await expect.poll(() => spectrum(page)).not.toBe(before);
   before = await spectrum(page);
   await page.locator('#seed').fill('20260904');
   await page.locator('#seed').blur();
+  await previewReady(page);
   await expect.poll(() => spectrum(page)).not.toBe(before);
   before = await spectrum(page);
   await page.locator('#reference').selectOption('average');
+  await previewReady(page);
   await expect.poll(() => spectrum(page)).not.toBe(before);
   before = await spectrum(page);
   await page.locator('#forder').selectOption('2');
+  await previewReady(page);
   await expect.poll(() => spectrum(page)).not.toBe(before);
   before = await spectrum(page);
   await page.locator('#ftype button[data-v="causal"]').click();
+  await previewReady(page);
   await expect.poll(() => spectrum(page)).not.toBe(before);
   before = await spectrum(page);
-  await page.evaluate(() => {
-    const api = (globalThis as unknown as { __eegsim: { step(dt: number): void } }).__eegsim;
-    api.step(95);
-  });
+  await page.evaluate(() =>
+    (globalThis as unknown as { __eegsim: { step(dt: number): Promise<void> } }).__eegsim.step(95));
+  await previewReady(page);
   await expect.poll(() => spectrum(page)).not.toBe(before);
   await page.screenshot({ path: 'prep/out/browser-stabilized.png', fullPage: true });
 });
@@ -121,21 +142,23 @@ test('continuous overview exposes duration and mechanism controls and fails clos
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.locator('#fullband summary').click();
-  await expect(page.locator('#fullband-status')).toContainText('120 s continuous record');
+  await fullBandReady(page, '120 s continuous record');
   await expect(page.locator('#fullband-status')).toContainText('excluding shaded edges');
   await expect(page.locator('#fullband-trace')).toBeVisible();
   await page.locator('#fullband-duration').selectOption('300');
-  await expect(page.locator('#fullband-status')).toContainText('300 s continuous record');
+  await fullBandReady(page, '300 s continuous record');
   await page.locator('#isf-cortical').uncheck();
+  await fullBandReady(page, '300 s continuous record');
   await expect(page.locator('#fullband')).toHaveAttribute('data-record-key', /"infraSlowCortical":false/);
   await page.locator('#state').selectOption('n2');
-  await expect(page.locator('#fullband-status')).toContainText('n2 ·');
+  await fullBandReady(page, 'n2 ·');
   await page.locator('#ftype button[data-v="causal"]').click();
+  await previewReady(page);
   await expect(page.locator('#fullband-status')).toContainText('unavailable in causal mode');
   await expect(page.locator('#fullband-trace')).toBeHidden();
   await expect(page.locator('#fullband-spectrum')).toBeHidden();
   await page.locator('#ftype button[data-v="zeroPhase"]').click();
-  await expect(page.locator('#fullband-status')).toContainText('300 s continuous record');
+  await fullBandReady(page, '300 s continuous record');
   await expect(page.locator('#fullband-trace')).toBeVisible();
   expect(errors).toEqual([]);
   await page.screenshot({ path: 'prep/out/browser-fullband.png', fullPage: true });
@@ -155,6 +178,7 @@ test('clinical preview explains missing context and invalid seeds leave the sign
   }
   expect(await spectrum(page)).toEqual(before);
   await page.locator('#hp-on').uncheck();
+  await previewReady(page);
   await expect(page.locator('#filter-status')).toContainText('Both curves use the same interval');
 });
 

@@ -1,14 +1,10 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // RELATIVE ASSET PATHS, so the built page works wherever it is served from: a GitHub Pages
-  // project site (/<repo>/), a subdirectory of a personal site, or a local file. An absolute
-  // base would 404 every asset on anything but the domain root, which is the usual way a
-  // static build "works locally and breaks on deploy".
+  // Support same-origin static hosting at the domain root or under a subdirectory.
+  // Serve over HTTP(S) so the page can load both worker scripts.
   base: './',
-  // Static artifact, no backend (Build Plan section 8). Everything the page needs is bundled:
-  // the registry and the projection are imported as JSON modules, not fetched, so the running
-  // page makes NO network requests and needs no server-side anything.
+  // The registry and projection are bundled. Generation requires no backend.
   build: { target: 'es2022', outDir: 'dist', sourcemap: true },
   // Research reports and downloaded corpora are not application entries or HMR inputs.
   optimizeDeps: { entries: ['index.html'] },
