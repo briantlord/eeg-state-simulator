@@ -1,4 +1,5 @@
 """Pairing, signal path and missing-measurement checks using controlled inputs."""
+from hashlib import sha256
 import json
 from types import SimpleNamespace
 
@@ -7,6 +8,7 @@ import pytest
 
 from . import epochio
 from .reference import n3_evaluate as ev
+from .signal_identity import signal_identity
 
 
 def test_n3_pair_grid_has_exact_arm_matches_and_disjoint_seeds():
@@ -51,13 +53,16 @@ def record():
     names = ["A1", "A2", "C3", "C4", "F4", "O2"]
     signals = np.random.default_rng(2).normal(size=(2, len(names), n))
     signals[1, 2] += 80 * np.sin(2 * np.pi * np.arange(n) / fs)
+    data = np.concatenate(signals, axis=1)
+    data.setflags(write=False)
     epochs = [epochio.Epoch(i, 30*i, 30, fs, names, "n3", {"spectralModel": "hmc-v4",
-                            "slowWaveModel": recipe}, [], x) for i, x in enumerate(signals)]
+                            "slowWaveModel": recipe}, [], x) for i, x in enumerate(np.split(data, 2, axis=1))]
     config = ev._configuration(calibration, "hmc-v4")
     run = SimpleNamespace(seed=71, n_epochs=2, generator_version=calibration["generator_version"],
                           manifest={"state": "n3", "fs": fs, "epochDuration": 30,
                                     "configuration": config, "provenance": {"fingerprint": 33}},
-                          epochs=lambda: iter(epochs))
+                          epochs=lambda: iter(epochs), concatenated=lambda: (data, names),
+                          digests=signal_identity(data, names, n))
     return run, (71, 60, "hmc-v4"), calibration, {"fingerprint": 33}, recipe
 
 
@@ -72,6 +77,8 @@ def test_continuous_four_lead_filter_and_raw_epoch_detector(monkeypatch, record)
 
     monkeypatch.setattr(ev.obs, "measure", measure)
     row, features = ev._measure(*record)
+    assert row["signal_sha256"] == sha256(b"".join(e.signal.tobytes() for e in record[0].epochs())).hexdigest()
+    assert row["signal_sha256"] != sha256(raw).hexdigest()
     assert row["proxy_pass_count"] == 1
     filtered = ev.preprocess(expected, ev.obs.FS).reshape(4, 2, -1).transpose(1, 0, 2)
     target = ev.metrics.epoch_features(filtered, ev.obs.FS)

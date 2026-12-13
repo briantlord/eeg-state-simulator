@@ -1,7 +1,6 @@
 """Independent 300 s exports and held-out 19-electrode measurements for Phase 6."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-import hashlib
 from pathlib import Path
 import tempfile
 
@@ -93,7 +92,7 @@ def generate_panel(digest,workers):
         person = None if arm=="neutral-v7" else p
         with tempfile.TemporaryDirectory(prefix="eeg-adaptive-") as tmp:
             run = generate(Path(tmp)/"run", seed=seed, state="n3", epochs=PLAN["seconds"]//30,
-                           spectral_model=actual, participant_seed=person)
+                           spectral_model=actual, participant_seed=person, materialize=True)
             data,labels = run.concatenated()
             if p is None:
                 row,power = prior._measure(run,job,PLAN["seconds"],cal,provenance,slow,regional,
@@ -117,7 +116,7 @@ def generate_panel(digest,workers):
                         events_sha256=prior._hash_object(run.events),
                         auxiliary_sha256=prior._hash_object({k:aux[k] for k in
                                                              ("respiration","cardiac","eventPhaseSummaries")}),
-                        signal_sha256=hashlib.sha256(data.tobytes()).hexdigest(),
+                        signal_sha256=run.digests["continuous"]["sha256"],
                         metrics=repeat.synthetic(data,labels))
 
     with ThreadPoolExecutor(max_workers=workers) as pool:

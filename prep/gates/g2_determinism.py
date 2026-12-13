@@ -52,8 +52,8 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[DigestMetric, bool, s
     mismatches: list[int] = []
 
     for s in used:
-        a = generate(work / f"s{s}_a", seed=s, state=STATE, epochs=EPOCHS)
-        b = generate(work / f"s{s}_b", seed=s, state=STATE, epochs=EPOCHS)
+        a = generate(work / f"s{s}_a", seed=s, state=STATE, epochs=EPOCHS, materialize=True)
+        b = generate(work / f"s{s}_b", seed=s, state=STATE, epochs=EPOCHS, materialize=True)
         da, db = a.digest(), b.digest()
         digests[s] = da
         if da != db:

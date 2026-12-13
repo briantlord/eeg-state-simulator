@@ -1,5 +1,6 @@
 """Synthetic-only regression checks for matched regional evaluation."""
 from copy import deepcopy
+from hashlib import sha256
 import json
 from types import SimpleNamespace
 
@@ -9,6 +10,7 @@ import pytest
 from . import epochio
 from .reference import regional_evaluate as ev
 from .reference import spatial_metrics as sm
+from .signal_identity import signal_identity
 
 
 def design():
@@ -99,11 +101,13 @@ def run(tmp_path):
     names = [*sm.SCALP, "A1", "A2"]
     signals = np.random.default_rng(123).normal(size=(2, len(names), ev.obs.N))
     signals[0, names.index("C3")] += 80 * np.sin(2 * np.pi * np.arange(ev.obs.N) / ev.obs.FS)
+    data = np.concatenate(signals, axis=1)
+    data.setflags(write=False)
     truth = {"spectralModel": ev.REGIONAL, "slowWaveModel": slow,
              "regionalModel": {"recipe": recipe, "participantSeed": 0, "traits": {}},
              "graphoelementGain": 1.5, "graphoelementsSuppressed": False}
     epochs = [epochio.Epoch(i, i*ev.EPOCH, ev.EPOCH, ev.obs.FS, names, "n3", deepcopy(truth), [], x)
-              for i, x in enumerate(signals)]
+              for i, x in enumerate(np.split(data, 2, axis=1))]
     config = ev.v4._configuration(calibration, ev.REGIONAL)
     config["options"]["participantSeed"] = 0
     provenance = {"implementation": "control"}
@@ -111,6 +115,7 @@ def run(tmp_path):
                 "configuration": config, "provenance": provenance}
     aux = {"cardiac": {"beats": [1]}, "respiration": {}, "eventPhaseSummaries": []}
     obj = SimpleNamespace(manifest=manifest, physiology=aux, path=tmp_path, seed=7, n_epochs=2, events={"events": []},
+                          concatenated=lambda: (data, names), digests=signal_identity(data, names, ev.obs.N),
                           epochs=lambda: iter(epochs), generator_version=calibration["generator_version"])
     return obj, (7, ev.REGIONAL, 0), 60, calibration, provenance, slow, recipe
 
@@ -128,6 +133,8 @@ def test_same_export_checked_against_three_distinct_signal_paths(run, monkeypatc
 
     monkeypatch.setattr(ev.obs, "measure", waves)
     row, features = ev._measure(*run)
+    assert row["signal_sha256"] == sha256(b"".join(e.signal.tobytes() for e in obj.epochs())).hexdigest()
+    assert row["signal_sha256"] != sha256(raw).hexdigest()
     assert row["participant_seed"] == 0
     assert row["proxy_pass_count"] == 1
     filtered = ev.preprocess(mastoids, ev.obs.FS).reshape(4, 2, -1).transpose(1, 0, 2)

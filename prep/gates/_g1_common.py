@@ -116,7 +116,7 @@ def measure(seeds: list[int], out_root: Path, state: str) -> list[dict[str, Any]
 
     rows: list[dict[str, Any]] = []
     for s in seeds:
-        run_ = generate(work / f"s{s}", seed=s, state=state, epochs=EPOCHS)
+        run_ = generate(work / f"s{s}", seed=s, state=state, epochs=EPOCHS, materialize=True)
         sig, ch = run_.concatenated()
         f, p = welch_psd(sig[ch.index(CHANNEL)], fs)
         r: dict[str, Any] = fit_both(f, p)

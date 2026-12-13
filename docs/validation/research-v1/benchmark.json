@@ -1,0 +1,53 @@
+{
+  "python": "3.11.9",
+  "numpy": "1.26.4",
+  "os": "Windows",
+  "generator": "0.18.1",
+  "recipe": {
+    "seed": 78601,
+    "participant_seed": 78501,
+    "state": "n3",
+    "spectral_model": "individual-v8",
+    "epochs": 10,
+    "csv": false
+  },
+  "workload": "Verify, join, first truth, epoch and continuous hashes, events and physiology",
+  "timing": "One counted warm-up each, then six alternating pairs. Export and comparisons excluded.",
+  "readCounts": "Verified file reads and bytes returned, including repeated reads. OS caching allowed.",
+  "epochMajor": "7a071d7dd27588e593f4d7c7f583cae09f8d602a95061ade6df8ff8b414915c6",
+  "channelMajor": "33ee18be18b3ae53807ee5d97a3733fc17f9c5d9bf998383835705cab28b063e",
+  "matchesHistoricalDigests": true,
+  "identicalResults": true,
+  "readers": {
+    "load_run": {
+      "signalReads": 31,
+      "signalBytes": 39997440,
+      "totalReads": 154,
+      "totalBytes": 44570604,
+      "seconds": [
+        0.177788,
+        0.181413,
+        0.174072,
+        0.185583,
+        0.182915,
+        0.176933
+      ],
+      "medianSeconds": 0.1796
+    },
+    "load_recording": {
+      "signalReads": 10,
+      "signalBytes": 12902400,
+      "totalReads": 24,
+      "totalBytes": 13426917,
+      "seconds": [
+        0.063131,
+        0.067945,
+        0.062914,
+        0.065455,
+        0.069076,
+        0.067842
+      ],
+      "medianSeconds": 0.066648
+    }
+  }
+}

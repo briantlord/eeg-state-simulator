@@ -86,8 +86,7 @@ def _measure(run, job, seconds, calibration, provenance, slow_recipe, recipe, *,
             or m["epochDuration"] != EPOCH or m["configuration"] != config
             or run.generator_version != calibration["generator_version"] or m["provenance"] != provenance):
         raise ValueError("Unexpected export configuration or calibration")
-    digest = hashlib.sha256()
-    chunks = []
+    checked = 0
     gain, regional = None, None
     for i, ep in enumerate(run.epochs()):
         if i == 0:
@@ -108,16 +107,14 @@ def _measure(run, job, seconds, calibration, provenance, slow_recipe, recipe, *,
                 or ep.truth.get("regionalModel") != regional or ep.truth["graphoelementGain"] != gain
                 or ep.truth["graphoelementsSuppressed"] or not gain > 0):
             raise ValueError("Inconsistent epoch timing, channels, gain or model truth")
-        digest.update(ep.signal)
-        chunks.append(ep.signal)
-    if len(chunks) != n:
+        checked += 1
+    if checked != n:
         raise ValueError("Unexpected number of epochs")
-    data = np.concatenate(chunks, axis=1)
-    if data.shape != (len(m["channels"]), n * obs.N):
+    data, labels = run.concatenated()
+    if labels != m["channels"] or data.shape != (len(labels), n * obs.N):
         raise ValueError("Unexpected signal shape")
     # Use native raw C3-A2 and independent 30 s epochs for the wave detector.
     # Apply the two spectral pipelines separately, each on the continuous signal.
-    labels = m["channels"]
     raw = np.stack([data[labels.index(a)] - data[labels.index(b)] for a, b in DERIVATIONS])
     waves = obs.measure(raw[DERIVATIONS.index(("C3", "A2"))].reshape(n, obs.N))
     passed = round(waves["proxy_pass"] * n)
@@ -131,7 +128,7 @@ def _measure(run, job, seconds, calibration, provenance, slow_recipe, recipe, *,
     physiology = run.physiology
     aux = {k: physiology[k] for k in ("respiration", "cardiac", "eventPhaseSummaries")}
     row = {"seed": seed, "arm": arm, "participant_seed": participant, "duration_s": seconds, "state": "n3",
-           "signal_sha256": digest.hexdigest(), "events_sha256": _hash_object(run.events),
+           "signal_sha256": run.digests["epoch"]["sha256"], "events_sha256": _hash_object(run.events),
            "auxiliary_sha256": _hash_object(aux), "graphoelement_gain": gain,
            "regional_model": regional, "metrics": waves, "proxy_pass_count": passed,
            "spectral": metrics.summarize([powers]),
@@ -241,7 +238,7 @@ def evaluate(model_sha256, workers):
         seed, arm, participant = job
         with tempfile.TemporaryDirectory(prefix="eegsim-regional-") as td:
             run = generate(Path(td) / "run", seed=seed, state="n3", epochs=seconds // EPOCH,
-                           spectral_model=arm, participant_seed=participant)
+                           spectral_model=arm, participant_seed=participant, materialize=True)
             result = _measure(run, job, seconds, calibration, provenance, slow_recipe, recipe)
         print(f"{arm} | seed {seed} | participant {participant}", flush=True)
         return result

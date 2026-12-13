@@ -1,7 +1,6 @@
 """Named exports for independent individual-v8 validation. No tuning here."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from hashlib import sha256
 from pathlib import Path
 import tempfile
 
@@ -86,7 +85,7 @@ def generate_panel(digest,workers):
         actual = PERSON.get(arm,arm)
         with tempfile.TemporaryDirectory(prefix="eeg-individual-") as tmp:
             run = generate(Path(tmp)/"run",seed=seed,state="n3",epochs=PLAN["seconds"]//30,
-                           spectral_model=actual,participant_seed=p)
+                           spectral_model=actual,participant_seed=p,materialize=True)
             data,labels = run.concatenated()
             truth = run.epoch(0).truth
             adaptive,individual = truth.get("adaptiveModel"),truth.get("individualModel")
@@ -109,7 +108,7 @@ def generate_panel(digest,workers):
                         graphoelement_gain=truth["graphoelementGain"],events_sha256=prior._hash_object(run.events),
                         auxiliary_sha256=prior._hash_object({k:aux[k] for k in
                                                              ("respiration","cardiac","eventPhaseSummaries")}),
-                        signal_sha256=sha256(data.tobytes()).hexdigest(),metrics=repeat.synthetic(data,labels))
+                        signal_sha256=run.digests["continuous"]["sha256"],metrics=repeat.synthetic(data,labels))
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(simulate,prototype_jobs()))

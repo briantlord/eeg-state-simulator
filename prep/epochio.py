@@ -14,18 +14,21 @@ import subprocess
 import sys
 import warnings
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import dataclass, field
 from numbers import Integral
 from os import stat_result
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterable, Iterator, cast
 
 import numpy as np
 
 if __package__:
     from . import registry as R
+    from .signal_identity import signal_identity
 else:  # python prep/epochio.py <run>
     import registry as R
+    from signal_identity import signal_identity
 
 _ROOT = Path(__file__).resolve().parent.parent
 _MONTAGE = json.loads((_ROOT / "data" / "montage_10_20.json").read_text(encoding="utf8"))
@@ -253,6 +256,20 @@ class Epoch:
             raise EpochIOError(f"no channel {label!r}; have {self.channels}") from None
 
 
+def _epoch_index(index: int, count: int) -> int:
+    if not isinstance(index, Integral) or isinstance(index, bool) or not 0 <= index < count:
+        raise EpochIOError(f"missing epoch directory: index {index!r} outside manifest bounds")
+    return int(index)
+
+
+def _epoch_digest(epochs: Iterable[Epoch]) -> str:
+    """Hash each original, contiguous epoch buffer in export order."""
+    h = hashlib.sha256()
+    for ep in epochs:
+        h.update(ep.signal)
+    return h.hexdigest()
+
+
 @dataclass(frozen=True)
 class Run:
     path: Path
@@ -298,13 +315,12 @@ class Run:
         return int(self.manifest["nEpochs"])
 
     def epoch(self, index: int) -> Epoch:
-        if not isinstance(index, Integral) or isinstance(index, bool) or not 0 <= index < self.n_epochs:
-            raise EpochIOError(f"missing epoch directory: index {index!r} outside manifest bounds")
+        index = _epoch_index(index, self.n_epochs)
         d = self.path / f"epoch_{index:05d}"
         with _reading(d):
             if self._files.sealed:
                 self._check_context()
-            return self._read_epoch(d, int(index))
+            return self._read_epoch(d, index)
 
     def _read_epoch(self, d: Path, index: int) -> Epoch:
         m = self.manifest
@@ -457,21 +473,114 @@ class Run:
 
     def digest(self) -> str:
         """SHA-256 over every epoch's raw bytes, in order. This is what G2 compares."""
-        h = hashlib.sha256()
-        for ep in self.epochs():
-            h.update(ep.signal)
-        return h.hexdigest()
+        return _epoch_digest(self.epochs())
 
 
-def _check_physiology(run: Run, truth: dict) -> None:
-    p = run.physiology
+@dataclass(frozen=True, eq=False, repr=False)
+class Recording:
+    """A verified in-memory snapshot. The source path is for provenance only.
+
+    All signal views share immutable bytes. Metadata access returns detached
+    copies, so callers can annotate a result without changing the snapshot.
+    """
+
+    path: Path
+    _manifest: dict
+    _events: dict
+    _physiology: dict
+    _state: str
+    _truth: dict
+    _epoch_events: tuple[list[dict], ...]
+    _samples: bytes
+    _digests: dict
+
+    @property
+    def manifest(self) -> dict:
+        return deepcopy(self._manifest)
+
+    @property
+    def events(self) -> dict:
+        return deepcopy(self._events)
+
+    @property
+    def physiology(self) -> dict:
+        return deepcopy(self._physiology)
+
+    @property
+    def seed(self) -> int:
+        return int(self._manifest["seed"])
+
+    @property
+    def generator_version(self) -> str:
+        return str(self._manifest["generatorVersion"])
+
+    @property
+    def registry_digest(self) -> str:
+        return str(self._manifest["registryDigest"])
+
+    @property
+    def n_epochs(self) -> int:
+        return len(self._epoch_events)
+
+    @property
+    def signal(self) -> np.ndarray:
+        """Read-only, C-contiguous channels by samples in microvolts."""
+        return np.frombuffer(self._samples, dtype="<f8").reshape(len(self._manifest["channels"]), -1)
+
+    def epoch(self, index: int) -> Epoch:
+        index = _epoch_index(index, self.n_epochs)
+        m = self._manifest
+        width = int(m["fs"] * m["epochDuration"])
+        return Epoch(
+            index=index, t_start=index * m["epochDuration"], duration=m["epochDuration"],
+            fs=m["fs"], channels=list(m["channels"]), state=self._state,
+            truth=deepcopy(self._truth), events=deepcopy(self._epoch_events[index]),
+            signal=self.signal[:, index * width:(index + 1) * width],
+        )
+
+    def epochs(self) -> Iterator[Epoch]:
+        for i in range(self.n_epochs):
+            yield self.epoch(i)
+
+    def concatenated(self) -> tuple[np.ndarray, list[str]]:
+        return self.signal, list(self._manifest["channels"])
+
+    @property
+    def digests(self) -> dict:
+        """Sample hashes and their explicit continuous and epoch layouts."""
+        return deepcopy(self._digests)
+
+    def digest(self) -> str:
+        """The same epoch-order SHA-256 used by Run.digest and G2."""
+        return self._digests["epoch"]["sha256"]
+
+
+def _materialize(run: Run, epochs: list[Epoch], physiology: dict) -> Recording:
+    # Reorder the already-verified buffers once. Joining channel rows directly
+    # avoids a writable matrix and another full-size copy to make it immutable.
+    channels = run.manifest["channels"]
+    samples = b"".join(ep.signal[ch] for ch in range(len(channels)) for ep in epochs)
+    signal = np.frombuffer(samples, dtype="<f8").reshape(len(channels), -1)
+    # For one epoch both layouts have the same digest.
+    epoch_sha256 = _epoch_digest(epochs) if len(epochs) > 1 else None
+    digests = signal_identity(signal, channels, epochs[0].signal.shape[1], epoch_sha256=epoch_sha256)
+    return Recording(
+        path=run.path, _manifest=run.manifest, _events=run.events, _physiology=physiology,
+        _state=epochs[0].state, _truth=epochs[0].truth, _epoch_events=tuple(ep.events for ep in epochs),
+        _samples=samples, _digests=digests,
+    )
+
+
+def _check_physiology(run: Run, truth: dict, p: dict) -> None:
     m = run.manifest
     duration = run.n_epochs * m["epochDuration"]
     _require(p["schemaVersion"] == m["schemaVersion"] and p["eventPhaseSummaries"] == truth["eventPhaseSummaries"],
              "inconsistent physiology.json schema or event summaries")
-    breaths = p["respiration"].pop("breaths")
-    peaks, intervals = p["cardiac"].pop("rPeaksS"), p["cardiac"].pop("rrIntervalsS")
-    _require(p["respiration"] == truth["respiration"] and p["cardiac"] == truth["cardiac"]
+    # Compare summaries without removing the auxiliary traces from the snapshot.
+    respiration, cardiac = p["respiration"].copy(), p["cardiac"].copy()
+    breaths = respiration.pop("breaths")
+    peaks, intervals = cardiac.pop("rPeaksS"), cardiac.pop("rrIntervalsS")
+    _require(respiration == truth["respiration"] and cardiac == truth["cardiac"]
              and isinstance(breaths, list) and breaths and peaks and _vector(peaks, len(peaks))
              and all(0 <= b["onsetS"] < duration and b["durationS"] > 0 for b in breaths)
              and _vector(intervals, len(peaks)) and min(intervals) > 0
@@ -522,7 +631,22 @@ def load_run(path: Path | str) -> Run:
 
     Standalone exports before 0.18.1 without checksums can establish identity
     only as of this first read. A batch always requires its completion receipt.
+    Later reads reopen pinned files and reject changes to their bytes.
     """
+    return cast(Run, _load(path, materialize=False))
+
+
+def load_recording(path: Path | str) -> Recording:
+    """Verify like load_run, retaining the validated samples for offline reuse.
+
+    The snapshot reflects the bytes read at load time. Use load_run when
+    subsequent accesses must detect a modified or missing source export.
+    """
+    return cast(Recording, _load(path, materialize=True))
+
+
+def _load(path: Path | str, *, materialize: bool,
+          dataset_pin: tuple[int, str] | None = None) -> Run | Recording:
     p = Path(path)
     with _reading(p):
         inputs = _CheckedFiles()
@@ -541,12 +665,16 @@ def load_run(path: Path | str) -> Run:
         events = inputs.json(p / "events.json")
         _check_events(m, events)
         run = Run(path=p, manifest=m, events=events, _files=inputs)
+        epochs = []
         for ep in run.epochs():
             if ep.index == 0:
                 state, truth = ep.state, ep.truth
-                _check_physiology(run, truth)
+                physiology = run.physiology
+                _check_physiology(run, truth, physiology)
             else:
                 _require((state, truth) == (ep.state, ep.truth), f"{p}: epoch state or injected truth changed")
+            if materialize:
+                epochs.append(ep)
         # Only the schema-derived paths opened above contribute to a receipt.
         # Use their original fingerprints rather than reopening them here.
         names = {f.relative_to(p).as_posix() for f in inputs.pins}
@@ -558,7 +686,12 @@ def load_run(path: Path | str) -> Run:
         if batch:
             _check_receipt(run, state, names)
         inputs.sealed = True
-        return run
+        result = _materialize(run, epochs, physiology) if materialize else run
+        if dataset_pin is not None:
+            _require(not (p.parent / ".batch.lock").exists()
+                     and inputs.pins.get(p.parent / "dataset.json") == dataset_pin,
+                     f"dataset changed while reading {p.parent}")
+        return result
 
 
 def _dataset(path: Path, inputs: _CheckedFiles) -> dict:
@@ -601,8 +734,12 @@ def _check_receipt(run: Run, state: str, names: set[str]) -> None:
     run._files.verify(p, names, receipt)
 
 
-def iter_batch(path: Path | str) -> Iterator[Run]:
-    """Reject incomplete or unexpected records up front. Verify each receipt before yielding."""
+def iter_batch(path: Path | str, *, materialize: bool = False) -> Iterator[Run | Recording]:
+    """Verify each record before yielding a pinned Run or an opt-in Recording.
+
+    Materialization is per record. Only the caller can retain prior snapshots.
+    """
+    _require(type(materialize) is bool, "materialize must be a boolean")
     p = Path(path)
     with _reading(p):
         _ordinary(p, directory=True)
@@ -626,12 +763,7 @@ def iter_batch(path: Path | str) -> Iterator[Run]:
         _require(found == count, f"incomplete dataset: found {found} of {count} records")
     for index in range(count):
         record = p / f"record_{index:010d}"
-        with _reading(record):
-            run = load_run(record)
-            _require(not (p / ".batch.lock").exists()
-                     and run._files.pins[p / "dataset.json"] == inputs.pins[p / "dataset.json"],
-                     f"dataset changed while reading {p}")
-        yield run
+        yield _load(record, materialize=materialize, dataset_pin=inputs.pins[p / "dataset.json"])
 
 
 def generate(
@@ -646,12 +778,14 @@ def generate(
     participant_seed: int | None = None,
     csv: bool = False,
     node: str = "node",
-) -> Run:
+    materialize: bool = False,
+) -> Run | Recording:
     """Invoke the headless TypeScript exporter and load what it wrote.
 
     This is the D7 boundary: the harness measures the shipped generator through the epoch
     directory, rather than reimplementing it in Python. The harness uses binary
     signals. Request `csv=True` to include human-readable copies for inspection.
+    With `materialize=True`, retain an offline snapshot of the verified export.
 
     `no_graphoelements` omits spindles, K-complexes and slow oscillations from the CHANNEL MIX
     while leaving the background bit-identical -- G3's matched null. The event list in the
@@ -670,6 +804,7 @@ def generate(
     """
     out = Path(out).absolute()
     _require(type(csv) is bool, "csv must be a boolean")
+    _require(type(materialize) is bool, "materialize must be a boolean")
     cmd = [
         node,
         "--experimental-strip-types",
@@ -718,7 +853,7 @@ def generate(
             f"  stdout: {proc.stdout.strip()}\n"
             f"  stderr: {proc.stderr.strip()}"
         )
-    return load_run(out)
+    return load_recording(out) if materialize else load_run(out)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,107 @@
+{
+  "python": "3.11.9",
+  "os": "Windows",
+  "numpy": "1.26.4",
+  "scipy": "1.15.3",
+  "yasa": "0.7.0",
+  "scope": "Eight complete archived rows and one two-arm N2 spectral pair compared with the baseline.",
+  "digest": "SHA-256 of sorted compact JSON for each row or the complete N2 pair.",
+  "reads": "Calls returning signal.f64 bytes during generation and analysis. OS caching allowed.",
+  "epochs": 77,
+  "beforeReads": 200,
+  "afterReads": 77,
+  "samples": [
+    {
+      "archive": "0.14.0/paired.json",
+      "arm": "hmc-v4",
+      "seed": 73301,
+      "participantSeed": null,
+      "epochs": 3,
+      "resultSha256": "72e540a34dc58f56bb2198899b490f69d8f923966e8dddde8e4ddfc957bdc780",
+      "beforeReads": 6,
+      "afterReads": 3
+    },
+    {
+      "archive": "0.15.0/paired.json",
+      "arm": "regional-v5",
+      "seed": 75201,
+      "participantSeed": null,
+      "epochs": 10,
+      "resultSha256": "d12e9e05f3fa259dc15daaa467f004835738f9472e44aa8c8f8f626d9600e8f7",
+      "beforeReads": 20,
+      "afterReads": 10
+    },
+    {
+      "archive": "0.16.0/paired.json",
+      "arm": "traveling-v6",
+      "seed": 76201,
+      "participantSeed": null,
+      "epochs": 10,
+      "resultSha256": "60cc41ff462d707f4ccaacbcf06fcd262b3d6f918a367af9600c033e20449932",
+      "beforeReads": 30,
+      "afterReads": 10
+    },
+    {
+      "archive": "0.16.0/repeat-synthetic.json",
+      "arm": "traveling-v6",
+      "seed": 76501,
+      "participantSeed": 76401,
+      "epochs": 10,
+      "resultSha256": "1711c67b2abc08ec6f176d9e4a8f42f74a988f2b9effaf8aabb592ec3abcfd97",
+      "beforeReads": 21,
+      "afterReads": 10
+    },
+    {
+      "archive": "0.17.0/paired.json",
+      "arm": "adaptive-v7",
+      "seed": 77201,
+      "participantSeed": null,
+      "epochs": 10,
+      "resultSha256": "03daf9a3a6353ee4d356f4c9ac77b3896be4ffaf06b31267ed8d6049e489e481",
+      "beforeReads": 30,
+      "afterReads": 10
+    },
+    {
+      "archive": "0.17.0/repeat-synthetic.json",
+      "arm": "adaptive-v7",
+      "seed": 77501,
+      "participantSeed": 77401,
+      "epochs": 10,
+      "resultSha256": "529e950804ee465162f48d64186b5ba63577206e4b74c719b3269ce7637c5f85",
+      "beforeReads": 21,
+      "afterReads": 10
+    },
+    {
+      "archive": "0.18.0/paired.json",
+      "arm": "v8-person",
+      "seed": 78301,
+      "participantSeed": 78401,
+      "epochs": 10,
+      "resultSha256": "d79f0af57c7f255d0e1af25c1819d55faddf967cb7b090cbd4fb167cc6d94cca",
+      "beforeReads": 31,
+      "afterReads": 10
+    },
+    {
+      "archive": "0.18.0/repeat-synthetic.json",
+      "arm": "individual-v8",
+      "seed": 78601,
+      "participantSeed": 78501,
+      "epochs": 10,
+      "resultSha256": "216b48875141ba19bc6d53324aac7dc5d3fcf52cd675dfc37d190dde8fb357bf",
+      "beforeReads": 21,
+      "afterReads": 10
+    },
+    {
+      "state": "n2",
+      "arms": [
+        "reference",
+        "hmc-v3"
+      ],
+      "seed": 74201,
+      "epochs": 4,
+      "resultSha256": "b5002fd239cdb53c756685f48d87b69082f14ce9fbb54cc7eaa06ce5466201cf",
+      "beforeReads": 20,
+      "afterReads": 4
+    }
+  ]
+}

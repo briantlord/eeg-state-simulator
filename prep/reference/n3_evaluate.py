@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -82,18 +81,18 @@ def _measure(run, job, calibration, provenance, recipe):
             or manifest["configuration"] != _configuration(calibration, arm)
             or manifest["provenance"] != provenance):
         raise ValueError("N3 export differs from the requested seed, duration, configuration or calibration")
-    digest = hashlib.sha256()
-    chunks = []
+    data, labels = run.concatenated()
+    checked = 0
     for i, ep in enumerate(run.epochs()):
         if (ep.index != i or ep.state != "n3" or ep.t_start != i * obs.PLAN["epoch_s"]
+                or ep.channels != labels
                 or ep.truth.get("spectralModel", "reference") != arm
                 or ep.truth.get("slowWaveModel") != (recipe if arm == "hmc-v4" else None)):
             raise ValueError("Epoch timing, model truth or fitted N3 recipe mismatch")
-        digest.update(ep.signal)
-        chunks.append(np.stack([ep.channel(a) - ep.channel(b) for a, b in DERIVATIONS]))
-    raw = np.concatenate(chunks, axis=1)
-    if raw.shape != (len(DERIVATIONS), n * obs.N):
+        checked += 1
+    if checked != n or data.shape != (len(labels), n * obs.N):
         raise ValueError("Wrong number of N3 samples")
+    raw = np.stack([data[labels.index(a)] - data[labels.index(b)] for a, b in DERIVATIONS])
 
     # The event detector sees raw 30 s epochs. Only spectral measurements see
     # the continuous v3 filter, applied once over all four derivations.
@@ -104,7 +103,7 @@ def _measure(run, job, calibration, provenance, recipe):
     filtered = preprocess(raw, obs.FS).reshape(len(DERIVATIONS), n, obs.N).transpose(1, 0, 2)
     features = metrics.epoch_features(filtered, obs.FS)
     row = {"state": "n3", "arm": arm, "seed": seed, "duration_s": duration,
-           "signal_sha256": digest.hexdigest(), "metrics": waves, "proxy_pass_count": passed,
+           "signal_sha256": run.digests["epoch"]["sha256"], "metrics": waves, "proxy_pass_count": passed,
            "spectral": metrics.summarize([features])}
     return row, features
 
@@ -150,7 +149,7 @@ def evaluate(model_sha256, workers):
         seed, duration, arm = job
         with tempfile.TemporaryDirectory(prefix="eegsim-n3-evaluate-") as td:
             run = generate(Path(td) / "run", seed=seed, state="n3",
-                           epochs=duration // obs.PLAN["epoch_s"], spectral_model=arm)
+                           epochs=duration // obs.PLAN["epoch_s"], spectral_model=arm, materialize=True)
             result = _measure(run, job, calibration, provenance, recipe)
         print(f"{duration} s | {seed} | {arm}", flush=True)
         return result

@@ -47,14 +47,14 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[DigestMetric, bool, s
     used = seeds[:MAX_SEEDS]
     digests: dict[int, str] = {}
     for s in used:
-        digests[s] = generate(work / f"s{s}", seed=s, state=STATE, epochs=1).digest()
+        digests[s] = generate(work / f"s{s}", seed=s, state=STATE, epochs=1, materialize=True).digest()
 
     distinct = len(set(digests.values()))
     seeds_differ = distinct == len(used)
 
     # One level down: distinct channels must come from distinct substreams. A seed threaded to
     # the root but not to the substreams passes the check above and fails this one.
-    run0 = generate(work / "substream_probe", seed=used[0], state=STATE, epochs=1)
+    run0 = generate(work / "substream_probe", seed=used[0], state=STATE, epochs=1, materialize=True)
     sig = run0.epoch(0).signal
     identical_pairs = [
         (i, j)

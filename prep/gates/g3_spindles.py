@@ -81,10 +81,11 @@ def injected_spindles(run_) -> list[dict]:
     if graphoelements_suppressed(run_):
         return []
     events = []
-    for event in run_.events["events"]:
+    schedule = run_.events
+    for event in schedule["events"]:
         if event["type"] not in SUBTYPES:
             continue
-        if run_.events.get("schemaVersion", 0) >= 3:
+        if schedule.get("schemaVersion", 0) >= 3:
             # Rounding a late onset to the first sample past the end can leave no signal.
             p = event["projection"]
             if p["observedEndSample"] < p["observedStartSample"]:
@@ -166,7 +167,7 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
     per_seed: dict[int, float] = {}
     curves: dict[int, list[dict]] = {}
     for s in seeds:
-        run_ = generate(work / f"s{s}", seed=s, state="n2", epochs=EPOCHS)
+        run_ = generate(work / f"s{s}", seed=s, state="n2", epochs=EPOCHS, materialize=True)
         c, _ = curve(run_, fs)
         if not c[0]["n_injected"]:
             raise ValueError(f"G3 positive fixture for seed {s} has no injected spindles")

@@ -8,6 +8,11 @@ mechanisms, referencing, and filtering affect synthetic signals.
 mechanism settings so analysis can be compared with known inputs. Those inputs describe the
 model; they do not establish that its output reproduces human physiology.
 
+**Phase 11** adds [Python measurement and replay](docs/validation/research-v1/README.md).
+Read the original EEG from a browser export or an epoch directory, reuse one
+verified array and trace the results back to the exact signal and analysis
+version. The browser and generator remain at 0.20.0 and 0.18.1 respectively.
+
 **Application 0.20.0** adds **Fixed recording** alongside **Live preview**.
 Generate one continuous recording, compare two high-pass cutoffs on exactly the
 same samples and measure the effect on breathing-related voltage. Export the
@@ -167,7 +172,22 @@ re-referencing**. Respiration/ECG waveform lanes are not exported as additional 
 their timing and mechanism truth are recorded in `physiology.json`. The Python harness reads
 the binary signal. The standalone CLI includes CSV by default. Python generation
 defaults to binary only, with `csv=True` for an additional inspection copy. The
-reader verifies the bytes it decodes and checks later reads for changes.
+default file-backed reader verifies the bytes it decodes and checks later
+reads for changes. For repeated analysis, use `prep.epochio.load_recording(path)`
+to retain an immutable snapshot. Each epoch is a view of the continuous EEG.
+
+With the Python dependencies installed, the ten-epoch example above supports
+the following checks. Choose a fresh output filename each time.
+
+```sh
+python -m prep.research measure prep/out/run_n3 --out prep/out/n3-measurement.json
+python -m prep.research verify prep/out/run_n3 prep/out/n3-measurement.json
+python -m prep.research replay
+```
+
+The first command computes eight paired-night endpoints for one 300 s run.
+Verification repeats the calculation against the export. Replay recomputes
+archived cohort summaries without a network connection or human EEG files.
 
 The exporter accepts all six state IDs above. Independent overrides include
 `--respiration-mode regular`, `--movement-artifact false`, `--amplitude-modulation false`,
@@ -217,7 +237,7 @@ See the [0.20.0 validation](docs/validation/0.20.0/README.md), the [0.19.0 valid
 | Evaluation | Result and scope |
 | --- | --- |
 | Individual v8 | Across 40 simulated pairs, frontal sigma rank stability fell from 0.802 to 0.125. On three human scalp recordings the sigma covariance distance increased 72.6% for simulated profiles. The multichannel reversal score changed in the expected direction in all ten simulations. |
-| Software verification | 0.20.0 passed 222 Node, 362 Python and 22 Chrome tests on Windows. All 94 projection entries matched. |
+| Software verification | Phase 11 passed 222 Node, 439 Python and 22 Chrome tests on Windows. All 94 projection entries matched. |
 | Traveling N3 | On six new ANPHY-Sleep nights, spatial summary error decreased by 13.2% versus v5 but sigma covariance error increased by 31.1%. In the paired-night study, neither model reproduced the stability of frontal sigma power. |
 | Regional N3 | Delta log-power correlation dropped from 0.750 in v4 to 0.651 in v5. The median for three new people was 0.488. Across ten other nights, median detected waves per minute were 3.63, compared with 3.80 for v4 and 4.40 for v5. |
 | Calibration and scoring | The saved full-precision SNR replays its fixture. TypeScript and SciPy agree on filtered samples within numerical tolerances and on occupancy for shared fixtures. This is an operational central-derivation slow-wave proxy, not expert sleep staging. |

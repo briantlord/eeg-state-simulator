@@ -135,6 +135,26 @@ for run in iter_batch(dataset):
         # Analyze epoch.signal (channels × samples) and epoch.truth here.
 ```
 
+For repeated analysis, use the in-memory option. The iterator verifies one
+record at a time and keeps the same checks on dataset identity and receipts.
+Epoch slices share the continuous, read-only EEG buffer.
+
+```python
+from prep.epochio import iter_batch
+
+for recording in iter_batch(dataset, materialize=True):
+    data, labels = recording.concatenated()
+    print(recording.seed, data.shape, recording.digests["continuous"]["sha256"])
+```
+
+A 300 s record uses about 12.3 MiB for 21 leads at 256 Hz in float64.
+Assembling a snapshot briefly needs about twice the signal size. Release
+references to past records and their views to keep memory bounded. Use the
+default reader when you want subsequent reads to detect source changes.
+For the two-epoch pilot, run `python -m prep.research inspect prep/out/datasets/pilot --batch`.
+The [measurement command](validation/research-v1/README.md) requires ten epochs
+per record. The CLI collects the small per-record results into one JSON report.
+
 For direct memory mapping of a single epoch, read its sidecar's `shape` and use
 `np.memmap(path, dtype='<f8', mode='r', shape=shape)`. This avoids loading an entire dataset.
 

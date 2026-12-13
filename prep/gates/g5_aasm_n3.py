@@ -117,7 +117,7 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
 
     per_seed: dict[int, float] = {}
     for s in held_out:
-        run_ = generate(work / f"s{s}", seed=s, state="n3", epochs=EPOCHS)
+        run_ = generate(work / f"s{s}", seed=s, state="n3", epochs=EPOCHS, materialize=True)
         sig, ch = run_.concatenated()
         n = int(fs * R.scalar_value("epoch_display"))
         fracs = [

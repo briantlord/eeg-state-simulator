@@ -24,7 +24,8 @@ def pair(job):
     schedule = None
     for arm in ["reference", "hmc-v3"]:
         with tempfile.TemporaryDirectory(prefix="spectral-pair-") as td:
-            run = generate(Path(td)/"run", state=state, epochs=duration//30, seed=seed, spectral_model=arm)
+            run = generate(Path(td)/"run", state=state, epochs=duration//30, seed=seed,
+                           spectral_model=arm, materialize=True)
             if schedule is not None and run.events != schedule:
                 raise ValueError("The paired recipe changed the scheduled events")
             schedule = run.events

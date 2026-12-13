@@ -48,9 +48,9 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
     without: list[int] = []
     injected: list[int] = []
     for s in seeds:
-        a = generate(work / f"on_{s}", seed=s, state="n2", epochs=EPOCHS)
+        a = generate(work / f"on_{s}", seed=s, state="n2", epochs=EPOCHS, materialize=True)
         b = generate(work / f"off_{s}", seed=s, state="n2", epochs=EPOCHS,
-                     no_graphoelements=True)
+                     no_graphoelements=True, materialize=True)
         if not graphoelements_suppressed(b) or a.events != b.events:
             raise ValueError(f"G3 null for seed {s} requires suppression of the same event schedule")
         n_injected = len(injected_spindles(a))

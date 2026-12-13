@@ -50,7 +50,7 @@ SPEC = GateSpec(
 )
 
 def _pass_fraction(work: Path, seed: int, state: str, snr_db: float, fs: float) -> float:
-    run_ = generate(work, seed=seed, state=state, epochs=EPOCHS, snr_db=snr_db)
+    run_ = generate(work, seed=seed, state=state, epochs=EPOCHS, snr_db=snr_db, materialize=True)
     sig, ch = run_.concatenated()
     n = int(fs * R.scalar_value("epoch_display"))
     thr = R.scalar_value("gate_aasm_n3_min_fraction")

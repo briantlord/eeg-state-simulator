@@ -1,0 +1,40 @@
+{
+  "id": "repeat-nights-v1",
+  "inputHz": 256,
+  "analysisHz": 100,
+  "epochSeconds": 30,
+  "epochs": 10,
+  "electrodes": [
+    "Fp1",
+    "Fp2",
+    "Cz",
+    "Pz",
+    "O1",
+    "O2"
+  ],
+  "bands": [
+    "delta",
+    "sigma",
+    "total"
+  ],
+  "endpoints": [
+    "frontal_delta_uv2",
+    "posterior_delta_uv2",
+    "frontal_sigma_uv2",
+    "posterior_sigma_uv2",
+    "frontal_total_uv2",
+    "posterior_total_uv2",
+    "delta_ap_db",
+    "sigma_ap_db"
+  ],
+  "bootstrap": {
+    "bootstrap_seed": 76981,
+    "draws": 4000
+  },
+  "logicSha256": {
+    "synthetic": "944e3195efc9b8e0636be705886c8ebb989f3bf2b6c9988a5819e993a4449a42",
+    "_night": "89037793ee4a7cd1033d27545c779e37309ad945664b9b280858b0cce0899043",
+    "_rho": "670bb5df83db9374903969fdfb4271ea43aeb8197163285f5ababc9b5e679690",
+    "summarize": "9547e6e963edcbec1af21e547af7e228a53a6c51306d95426b91bd056e96d602"
+  }
+}
