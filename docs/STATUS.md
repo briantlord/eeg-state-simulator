@@ -1,6 +1,8 @@
 # Current status - Application 0.20.0 and generator 0.18.1
 
-Updated 13 December 2026. See the [Phase 12 participant model](validation/pooled-v9/README.md),
+Updated 13 December 2026. See the [Phase 13 sigma analysis](validation/sigma-v1/README.md),
+[offline component comparison](validation/sigma-v1/Sigma-Comparison.html),
+[Phase 12 participant model](validation/pooled-v9/README.md),
 [offline two-night comparison](validation/pooled-v9/Pooled-Comparison.html),
 [Phase 11 Python measurements and replay](validation/research-v1/README.md),
 [Phase 10 fixed-recording experiment](validation/0.20.0/README.md),
@@ -27,6 +29,7 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 
 | Area | Result | Scope |
 | --- | --- | --- |
+| Sigma source analysis | Slow spindles drove most of the simulated night changes | With 64 fresh profiles, frontal stability rose from 0.643 to 0.973 after removing slow spindles. The generator still includes them. |
 | Pooled v9 research model | Seven of eight simulation checks passed | Frontal night stability improved from 0.090 to 0.517 and missed the 0.550 target. Regional correlation rose from 0.510 to 0.843. No new human validation. |
 | Python research workflows | One verified signal read per epoch in six sampled workflows | The same eight archived rows and N2 comparison required 77 signal reads, down from 200. |
 | Two-night replay | 400 of 400 regenerated signals and 3,200 of 3,200 endpoint values matched | All eight synthetic summaries and both human selections reproduced. Human results used saved night-level measurements. |
@@ -48,7 +51,7 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 | Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
 | Export and batch | Schema 9 | Staged publication, SHA-256 receipts for all new exports and verified signal and physiology reads. See [batch usage](Batch-Generation.md). |
 | Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
-| Verification | 224 Node, 468 Python and 23 Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Verification | 226 Node, 502 Python and 24 Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
 | Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
 | Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
 | Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |
@@ -79,10 +82,10 @@ analysis. See the [architecture review](Architecture-Review-0.18.0.md).
 
 ## Next modeling decision
 
-Keep Pooled v9 experimental and preserve the 64-profile evaluation as reported.
-On fresh development seeds, separate continuous sigma from discrete events
-and their power cross terms. Check which component explains the remaining
-night-to-night variation before changing participant gains. Obtain new
-paired recordings for confirmation. All remaining
+Keep Pooled v9 experimental and preserve its continuous gains. On new development
+seeds, test participant-level variation in slow spindle density, then amplitude
+and duration. Preserve plausible night variation and check event distributions,
+absolute power and cross-region association alongside rank stability. Obtain
+new paired recordings for confirmation. All remaining
 paired subjects in this Sleep Cassette selection have now been screened.
 N1 alpha, respiratory timing within trains and a clean Linux run remain open.
