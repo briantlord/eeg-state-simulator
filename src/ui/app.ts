@@ -86,6 +86,7 @@ const ui = {
   lpHz: uiDomain('filter_ui_range').hi,
   forder: scalarValue('filter_order'),
   ftype: 'zeroPhase' as FilterType,
+  trailingSpectrum: false,
   showRaw: false,
   windowS: 15, // @lit-ok initial display window (s); user-selectable from display_window_options
   // Opens at 15 uV/mm rather than the registry's 7. `display_sensitivity` is the value the
@@ -353,7 +354,7 @@ function updateObservables(): void {
   const tStart = Math.max(0, tEnd - ui.windowS);
   const a = Math.round(tStart * FS);
   const b = Math.round(tEnd * FS);
-  if (b - a < FS * 2) return;
+  if (b - a < scalarValue('welch_nperseg')) return;
 
   const pz = chan(p, 'Pz').subarray(a, b);
 
@@ -571,12 +572,16 @@ function refreshFilterUi(): void {
 
 // The visible spectrum has its own invalidation key, independent of archived observables.
 let measurementKey = '';
+let trailingEnd: number | null = null;
 let fullbandPanel: ReturnType<typeof mountFullBandPanel> | null = null;
 function refreshMeasurements(): void {
   const key = JSON.stringify([ui.seed, ui.state, stream.segmentIndex, ui.reference,
     currentSpec(), composition()]);
-  if (key === measurementKey) return;
+  const end = ui.trailingSpectrum ? Math.round(stream.positionS * FS) : null;
+  if (key === measurementKey && end === trailingEnd) return;
   drawSpectrumPanel();
+  trailingEnd = end;
+  if (key === measurementKey) return;
   $('ref-note').textContent = REFERENCE_NOTE[ui.reference];
   measurementKey = key;
   fullbandPanel?.invalidate();
@@ -585,25 +590,52 @@ function refreshMeasurements(): void {
 function drawSpectrumPanel(): void {
   const p = ensureProcessed();
   const source = p.raw[p.labels.indexOf('Pz')]!;
-  const { interval } = stream.filtered(currentSpec());
-  // A shorter-than-one-second interior cannot support the hybrid display.
-  const preview = interval.end - interval.start < FS;
-  const start = preview ? 0 : interval.start;
-  const end = preview ? source.length : interval.end;
-  const base = stream.segmentIndex * stream.segmentSeconds;
-  const intervalLabel = `${(base + start / FS).toFixed(1)}–${(base + end / FS).toFixed(1)} s`;
+  const { interval, filterStart } = stream.filtered(currentSpec());
+  const canvas = $<HTMLCanvasElement>('spectrum');
+  // Never join independent segments in the estimator. The trailing view grows
+  // from the join until there is a whole visible window in this segment.
+  const stop = ui.trailingSpectrum ? Math.round(stream.positionS * FS) : source.length;
+  const from = ui.trailingSpectrum ? Math.max(0, stop - Math.round(ui.windowS * FS)) : 0;
+  const supportedStart = Math.max(from, interval.start);
+  const supportedEnd = Math.min(stop, interval.end);
+  // A trailing plot must end exactly at the playhead. When the zero-phase
+  // right edge is unsupported, mark a preview instead of silently moving it.
+  const preview = supportedEnd - supportedStart < FS || (ui.trailingSpectrum && supportedEnd < stop);
+  const start = preview ? from : supportedStart;
+  const end = preview ? stop : supportedEnd;
+  const base = stream.segmentIndex * source.length;
+  const status = $('filter-status');
+  if (end - start < FS) {
+    // Do not leave the preceding segment's data on screen during a roll.
+    canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height);
+    delete canvas.dataset['startSample'];
+    delete canvas.dataset['endSample'];
+    delete canvas.dataset['filterStart'];
+    status.textContent = 'Waiting for one second of this segment before the playhead.';
+    $('trace-status').textContent = 'The spectrum starts fresh at each segment boundary.';
+    return;
+  }
+  canvas.dataset['startSample'] = String(base + start);
+  canvas.dataset['endSample'] = String(base + end);
+  canvas.dataset['filterStart'] = String(filterStart);
+  const intervalLabel = `${((base + start) / FS).toFixed(1)}-${((base + end) / FS).toFixed(1)} s`;
+  const scope = !ui.trailingSpectrum
+    ? 'Segment summary may include samples ahead of the playhead.'
+    : ui.ftype === 'zeroPhase' && (ui.hpEnabled || ui.lpEnabled)
+      ? 'Trace through the playhead. Zero-phase filtering uses future samples.'
+      : 'Trace through the playhead in this segment.';
   const isfLimit = bandEdges('isf_band').hi;
-  $('filter-status').textContent = preview
-    ? `Pz preview · ${intervalLabel}. Too little context for this cutoff. Filtered power below ${isfLimit} Hz is hidden.`
-    : `Pz spectrum · ${intervalLabel}. Both curves use the same interval.`;
+  status.textContent = preview
+    ? `Pz preview · ${intervalLabel}. ${scope} Limited filter context. Filtered power below ${isfLimit} Hz is hidden.`
+    : `Pz spectrum · ${intervalLabel}. ${scope} Both curves use the same interval.`;
   $('trace-status').textContent = preview
     ? `Filter preview only. Settling requires about ${Math.ceil(interval.margin / FS)} s ` +
       (ui.ftype === 'causal' ? 'of history.' : 'on each side.') +
       ' Use the continuous view for slow signals.'
-    : (start > 0 || end < source.length)
+    : (start > from || end < stop)
       ? `The spectrum excludes filter edges. Its measurement interval is ${intervalLabel}.`
       : 'The clinical scroll joins display segments. Use the continuous view for slow signals.';
-  drawSpectrum($<HTMLCanvasElement>('spectrum'), {
+  drawSpectrum(canvas, {
     raw: source.subarray(start, end),
     filtered: chan(p, 'Pz').subarray(start, end),
     filteredFromHz: preview ? isfLimit : 0,
@@ -617,6 +649,13 @@ function drawSpectrumPanel(): void {
 }
 
 function mountFilterPanel(): void {
+  const scope = $<HTMLSelectElement>('spectrum-scope');
+  scope.value = 'segment';
+  scope.addEventListener('change', () => {
+    ui.trailingSpectrum = scope.value === 'trailing';
+    refreshMeasurements();
+  });
+  window.addEventListener('resize', drawSpectrumPanel);
   const hpOn = $<HTMLInputElement>('hp-on');
   const lpOn = $<HTMLInputElement>('lp-on');
   const hpS = $<HTMLInputElement>('hp-slider');
@@ -830,14 +869,7 @@ function changeSleepModel(model: SleepModel): void {
 }
 
 function matchPlayhead(target: SignalStream): void {
-  const delta = stream.elapsedS - target.elapsedS;
-  if (delta > 0) {
-    if (stream.segmentIndex !== target.segmentIndex) target.filtered(currentSpec());
-    target.advance(delta);
-  } else if (delta < 0) {
-    // Scrubbing can only move backward within the current segment.
-    target.seekTo(stream.positionS);
-  }
+  target.matchPlayhead(stream, currentSpec());
   stream = target;
   refreshStream();
 }
@@ -978,6 +1010,7 @@ function mount(): void {
     'change',
     (e) => {
       ui.windowS = Number((e.target as HTMLSelectElement).value);
+      if (ui.trailingSpectrum) trailingEnd = null;
       updateObservables();
     },
   );
@@ -1021,6 +1054,7 @@ function mount(): void {
     ui.running = !ui.running;
     play.textContent = ui.running ? 'pause' : 'play';
     play.setAttribute('aria-pressed', String(ui.running));
+    if (!ui.running && ui.trailingSpectrum) refreshMeasurements();
   });
 
   const refBtn = $<HTMLButtonElement>('showref');

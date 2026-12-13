@@ -128,7 +128,7 @@ def _measure(run, job, seconds, calibration, provenance, slow_recipe, recipe, *,
     scalp = spatial.measure(data, labels, obs.FS)
     if scalp["n_epochs"] != n:
         raise ValueError("Mismatched spatial epoch count")
-    physiology = read(run.path / "physiology.json")
+    physiology = run.physiology
     aux = {k: physiology[k] for k in ("respiration", "cardiac", "eventPhaseSummaries")}
     row = {"seed": seed, "arm": arm, "participant_seed": participant, "duration_s": seconds, "state": "n3",
            "signal_sha256": digest.hexdigest(), "events_sha256": _hash_object(run.events),

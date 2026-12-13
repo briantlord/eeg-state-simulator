@@ -11,7 +11,6 @@ difference an estimator property. It declares no SPEC and is skipped by module d
 """
 from __future__ import annotations
 
-import json
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -20,7 +19,6 @@ import numpy as np
 from scipy import signal as sps
 
 from ..epochio import generate
-from ..runner import rmtree_robust
 from .. import registry as R
 
 CHANNEL = "Pz"
@@ -64,8 +62,8 @@ def fit_both(f: np.ndarray, p: np.ndarray) -> dict[str, float]:
     return out
 
 
-def truth_from_sidecar(run_dir: Path) -> dict[str, Any]:
-    t = json.loads((run_dir / "epoch_00000/sidecar.json").read_text(encoding="utf8"))["truth"]
+def component_truth(t: dict[str, Any]) -> dict[str, Any]:
+    """Use the epoch reader's verified sidecar rather than reopening its path."""
     components = []
     for component in t["aperiodicComponents"]:
         chi = float(component["chi"])
@@ -113,7 +111,7 @@ def knee_hz(knee_param: float, chi: float) -> float:
 
 def measure(seeds: list[int], out_root: Path, state: str) -> list[dict[str, Any]]:
     work = out_root / "g1" / state
-    rmtree_robust(work)
+    work.mkdir(parents=True, exist_ok=False)
     fs = R.scalar_value("fs")
 
     rows: list[dict[str, Any]] = []
@@ -122,7 +120,7 @@ def measure(seeds: list[int], out_root: Path, state: str) -> list[dict[str, Any]
         sig, ch = run_.concatenated()
         f, p = welch_psd(sig[ch.index(CHANNEL)], fs)
         r: dict[str, Any] = fit_both(f, p)
-        r.update(truth_from_sidecar(run_.path))
+        r.update(component_truth(run_.epoch(0).truth))
         if rows and rows[0]["aperiodic_components"] != r["aperiodic_components"]:
             raise ValueError("Aperiodic component truth changed between fixture seeds")
         r["seed"] = s

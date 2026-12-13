@@ -1,0 +1,151 @@
+{
+  "schema": 3,
+  "job_id": "job-b9_vr9hw",
+  "created": "2026-12-13T22:19:53+00:00",
+  "generator_version": "0.18.1",
+  "registry_digest": "0fa71e709aa995ec",
+  "toolchain_fingerprint": "mne=1.12.1;numpy=1.26.4;scipy=1.15.3;specparam=2.0.0rc7;yasa=0.7.0",
+  "runtime_tier": "all",
+  "tools": {
+    "specparam": {
+      "available": true,
+      "installed": "2.0.0rc7",
+      "pinned": "2.0.0rc7",
+      "prerelease": true,
+      "version_mismatch": false
+    },
+    "yasa": {
+      "available": true,
+      "installed": "0.7.0",
+      "pinned": "0.7.0",
+      "prerelease": false,
+      "version_mismatch": false
+    },
+    "mne": {
+      "available": true,
+      "installed": "1.12.1",
+      "pinned": "1.12.1",
+      "prerelease": false,
+      "version_mismatch": false
+    },
+    "numpy": {
+      "available": true,
+      "installed": "1.26.4",
+      "pinned": "1.26.4",
+      "prerelease": false,
+      "version_mismatch": false
+    },
+    "scipy": {
+      "available": true,
+      "installed": "1.15.3",
+      "pinned": "1.15.3",
+      "prerelease": false,
+      "version_mismatch": false
+    }
+  },
+  "gates": [
+    {
+      "id": "G2",
+      "arm": "positive",
+      "label": "G2",
+      "title": "Determinism, bit-identical within platform and version",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "bit-identical, within-platform and within-ve...",
+      "threshold_standing": "chosen",
+      "criterion_key": "gate_determinism",
+      "provenance_provisional": false,
+      "claim": "The implementation is self-consistent: one seed gives one output. Says nothing about whether that output resembles EEG.",
+      "detail": "1 seed(s) generated twice each, 2 epoch(s), state n3",
+      "duration_s": 3.147,
+      "metric": {
+        "kind": "digest",
+        "n_seeds": 1,
+        "per_seed": {
+          "1000": "46858cf1a0e99ea7baaf7e3b6b4bb1622dec2087b36092f122d5b52b1135a65b"
+        }
+      },
+      "extras": {
+        "max_seeds": 5,
+        "seeds_dropped": 0,
+        "mismatched_seeds": []
+      },
+      "expected_seed_count": 1,
+      "actual_seed_count": 1,
+      "seeds_match": true
+    },
+    {
+      "id": "G2",
+      "arm": "null",
+      "label": "G2~null",
+      "title": "Determinism null -- different seeds must differ",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "SKIPPED",
+      "is_pass": false,
+      "threshold": "bit-identical, within-platform and within-ve...",
+      "threshold_standing": "chosen",
+      "criterion_key": "gate_determinism",
+      "provenance_provisional": false,
+      "claim": "Catches a seed that is not actually threaded through, and channels that share a substream. Says nothing about the quality of the randomness.",
+      "detail": "Requires at least two distinct seeds",
+      "duration_s": 0.0,
+      "metric": null,
+      "extras": {},
+      "expected_seed_count": 1,
+      "actual_seed_count": 0,
+      "seeds_match": false
+    }
+  ],
+  "coverage": {
+    "requested_ids": [
+      "G2"
+    ],
+    "selected_ids": [
+      "G2"
+    ],
+    "executed_ids": [],
+    "expected_ids": [
+      "G2",
+      "G4",
+      "G6",
+      "G5",
+      "G1a",
+      "G1b",
+      "G3"
+    ],
+    "executed_arms": [
+      "G2"
+    ],
+    "expected_arms": [
+      "G2",
+      "G2~null",
+      "G4",
+      "G4~null",
+      "G6",
+      "G6~null",
+      "G5",
+      "G5~null",
+      "G1a",
+      "G1a~null",
+      "G1b",
+      "G1b~null",
+      "G3",
+      "G3~null"
+    ],
+    "executed_arm_count": 1,
+    "expected_arm_count": 14,
+    "requested_seed_count": 1,
+    "first_seed": 1000,
+    "minimum_release_seeds": 6,
+    "strict_ledger": true,
+    "release_eligible": false
+  },
+  "verdict": "INCOMPLETE"
+}

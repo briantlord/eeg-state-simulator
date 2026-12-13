@@ -52,7 +52,6 @@ from typing import Any
 
 import numpy as np
 
-from ..runner import rmtree_robust
 from ..spec import ScalarMetric
 from . import GATE_LEDGER
 from .. import registry as R
@@ -85,11 +84,10 @@ def depths(work: Path, seed: int, *, chi_mod: bool, movement: bool, freqs: list[
     """
     f1 = R.scalar_value("g4_f1")
     f2 = R.scalar_value("g4_f2")
-    rmtree_robust(work)
     export = [
         "node", "--experimental-strip-types", "--no-warnings",
         str(_ROOT / "bin" / "eegsim-export.mts"),
-        "--profile", "isolated",
+        "--profile", "isolated", "--csv", "false",
         "--seed", str(seed), "--state", "n3", "--epochs", str(_epochs()),
         "--out", str(work),
         # Mechanism (a) is the confound; mechanism (c)-amplitude is never enabled here.

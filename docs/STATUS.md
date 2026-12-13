@@ -1,6 +1,8 @@
-# Current status - 0.18.0
+# Current status - 0.18.1
 
-Updated 13 December 2026. See the [Phase 7 findings](validation/0.18.0/README.md),
+Updated 13 December 2026. See the [Phase 8 findings](validation/0.18.1/README.md),
+[slow-wave comparison](validation/0.18.1/Slow-Wave-Comparison.html),
+[Phase 7 findings](validation/0.18.0/README.md),
 [Individual v8 comparison](validation/0.18.0/Individual-Comparison.html),
 [Phase 6 findings](validation/0.17.0/README.md),
 [Adaptive v7 comparison](validation/0.17.0/Adaptive-Comparison.html),
@@ -20,6 +22,9 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 
 | Area | Result | Scope |
 | --- | --- | --- |
+| Compatibility | 50 paired 0.18.0 cases matched | All six states, seven choices and eight N3 participant settings. |
+| Pz spectrum | Matched filter history and fixed power scale | Segment summary can include later samples. Trace to playhead stops at the cursor. |
+| N3 events | Opt-in balanced-v1 shape | A complete event has zero signed area. In the released shape, so_rdsym controls the negative fraction. |
 | Release | Shared `physiology-v1` | Match seed, duration, state, options, version and platform for reproduction. |
 | Calibration | 3.4836158752441406 dB | The named 30 s fixture with neutral infra-slow gain reaches 20.3385% occupancy. |
 | Alpha morphology | Full-record shaping | No unprocessed suffix in 30, 90, 120, 300 or 600 s tests. |
@@ -28,9 +33,9 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 | Cardiac controller | Identical split and continuous ECG | Six states, 20 seeds each, 1,200 s per record. |
 | Infra-slow activity | Weighted power and cross terms | N3 targets delta and theta. The amplitudes remain provisional. |
 | Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
-| Export and batch | Schema 9 | Staged publication, montage identity, strict reading and receipt verification. See [batch usage](Batch-Generation.md). |
+| Export and batch | Schema 9 | Staged publication, SHA-256 receipts for all new exports and verified signal and physiology reads. See [batch usage](Batch-Generation.md). |
 | Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
-| Verification | 185 Node, 336 Python and ten Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Verification | 198 Node, 362 Python and 13 Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
 | Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
 | Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
 | Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |
@@ -50,6 +55,12 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 | Independent spatial pilot | Three ANPHY-Sleep recordings, 19 scalp electrodes | Median delta log-power correlation was 0.407 in humans and 0.692 in v4. See [the spatial results](validation/0.14.0/README.md). |
 | Slow-wave scoring | Operational C3-A2 proxy | 16 of 36 N3 epochs qualify, compared with zero in N2 and one in attenuated N3. |
 | Respiratory readout | Sensitive to several mechanisms | G4 uses enlarged modulation. At released strength, N2 median exponent coupling remains higher with the mechanism off. |
+
+## Next engineering work
+
+Separate synthesis from display, reuse a single recording for re-referencing
+and avoid drawing idle traces. Keep segmented preview distinct from fixed
+records. See the [architecture review](Architecture-Review-0.18.0.md).
 
 ## Next modeling decision
 

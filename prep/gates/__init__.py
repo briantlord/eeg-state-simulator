@@ -124,6 +124,22 @@ GATE_LEDGER: dict[str, GateSpec] = {
     ),
 }
 
+# A null always has a verdict. Pin its criterion and inputs independently from the
+# implementing module so a missing key cannot skip the registry standing check.
+NULL_CRITERIA: dict[str, tuple[str, tuple[str, ...]]] = {
+    "G1a": ("gate_g1_null_zero", ()),
+    "G1b": ("gate_g1b_null_zero", ()),
+    "G2": ("gate_determinism", ()),
+    "G3": ("gate_g3_null_fp_rate", ()),
+    "G4": ("gate_g4_seed_aggregation", ("g4_f1", "g4_f2", "chi_est_mdd_resp")),
+    "G5": ("gate_g5_null_ordering", ("snr_null_offset",)),
+    "G6": ("gate_topography", ()),
+}
+
+# Existing CI protocol. The registry default remains the larger research run.
+MIN_RELEASE_SEEDS = 6
+FIRST_SEED = 1000
+
 #: Gate ids in dependency order. G2 is the root: harness section 7's graph starts at seed/RNG,
 #: and golden baselines presuppose determinism. Harness section 9's "first actions" omits G2
 #: entirely, which is an oversight -- nothing downstream means anything without it.

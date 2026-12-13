@@ -25,6 +25,7 @@
  */
 import { applyBiquad, type Biquad } from '../dsp/biquad.ts';
 import { scalarValue, bandEdges } from '../registry.ts';
+import { assertAnalysisRate, MAX_RECORD_SAMPLES } from '../validation.ts';
 
 /**
  * One first-order pole–zero section, bilinear-transformed.
@@ -48,6 +49,8 @@ function firstOrderSection(zeroHz: number, poleHz: number, fs: number): Biquad {
  * still developing outside the range anyone measures rather than rolling off inside it.
  */
 export function designTilt(deltaChi: number, fs = scalarValue('fs')): Biquad[] {
+  assertAnalysisRate(fs);
+  if (!Number.isFinite(deltaChi)) throw new RangeError('Tilt must be finite');
   const band = bandEdges('fit_band_broad');
   const nPoles = scalarValue('tilt_n_poles');
   const pad = 1; // decades
@@ -61,6 +64,9 @@ export function designTilt(deltaChi: number, fs = scalarValue('fs')): Biquad[] {
   for (let i = 0; i < nPoles; i++) {
     const poleHz = fLo * Math.pow(d, i);
     const zeroHz = poleHz * Math.pow(d, g);
+    if (!Number.isFinite(zeroHz) || !Number.isFinite((2 * fs) / (2 * Math.PI * zeroHz))) {
+      throw new RangeError('Tilt produces unrepresentable filter coefficients');
+    }
     sections.push(firstOrderSection(zeroHz, poleHz, fs));
   }
   return sections;
@@ -92,9 +98,9 @@ export type CoefficientScheme = 'blockwise' | 'filterbank';
 export interface TiltOptions {
   /** How coefficients follow a changing Δχ. See the note on the interface below. */
   readonly scheme?: CoefficientScheme;
-  /** Block length in samples for `blockwise`. */
+  /** Integer block length of at least two samples for `blockwise`. */
   readonly blockSamples?: number;
-  /** Number of pre-designed filters for `filterbank`. */
+  /** At least two pre-designed filters, within the full-record bank allocation budget. */
   readonly levels?: number;
 }
 
@@ -136,17 +142,42 @@ export function applyTimeVaryingTilt(
   fs = scalarValue('fs'),
   opts: TiltOptions = {},
 ): Float64Array {
+  assertAnalysisRate(fs);
+  if (!x.length || x.length !== deltaChi.length) throw new RangeError('Signal and tilt must have equal nonzero lengths');
   const scheme = opts.scheme ?? 'blockwise';
-  return scheme === 'blockwise'
-    ? tiltBlockwise(x, deltaChi, fs, opts.blockSamples ?? Math.round(2 * fs))
-    : tiltFilterBank(x, deltaChi, fs, opts.levels ?? 17);
+  const block = opts.blockSamples ?? Math.round(2 * fs);
+  const defaultLevels = 17;
+  const levels = opts.levels ?? defaultLevels;
+  if (scheme === 'blockwise') {
+    // Even the shortest block overlaps by one sample. Anything shorter cannot advance.
+    if (!Number.isSafeInteger(block) || block < 2) throw new RangeError('blockSamples must be an integer of at least two');
+  } else if (scheme === 'filterbank') {
+    // This path retains one full array per level. Bound the total before allocating any of them.
+    if (!Number.isSafeInteger(levels) || levels < 2 || levels > MAX_RECORD_SAMPLES ||
+        levels * x.length > defaultLevels * MAX_RECORD_SAMPLES) {
+      throw new RangeError('Filterbank levels must be an integer of at least two within the allocation limit');
+    }
+  } else {
+    throw new RangeError('Unknown tilt coefficient scheme');
+  }
+  for (let i = 0; i < x.length; i++) {
+    if (!Number.isFinite(x[i]) || !Number.isFinite(deltaChi[i])) throw new RangeError('Signal and tilt samples must be finite');
+  }
+  const out = scheme === 'blockwise'
+    ? tiltBlockwise(x, deltaChi, fs, block)
+    : tiltFilterBank(x, deltaChi, fs, levels);
+  for (let i = 0; i < out.length; i++) {
+    if (!Number.isFinite(out[i])) throw new RangeError('Tilt filter output overflow');
+  }
+  return out;
 }
 
 function applyCascade(x: Float64Array, sections: Biquad[], centreHz: number, fs: number): Float64Array {
   const y = Float64Array.from(x);
   for (const s of sections) applyBiquad(y, s);
   const g = gainAt(sections, centreHz, fs);
-  if (g > 0) for (let i = 0; i < y.length; i++) y[i] = y[i]! / g;
+  if (!Number.isFinite(g) || g <= 0) throw new RangeError('Tilt filter normalization is unrepresentable');
+  for (let i = 0; i < y.length; i++) y[i] = y[i]! / g;
   return y;
 }
 
@@ -162,10 +193,9 @@ function tiltFilterBank(
     if (deltaChi[i]! < lo) lo = deltaChi[i]!;
     if (deltaChi[i]! > hi) hi = deltaChi[i]!;
   }
-  if (!(hi > lo)) return applyCascade(x, designTilt(lo, fs), centre(fs), fs);
-
   const band = bandEdges('fit_band_broad');
   const centreHz = Math.sqrt(band.lo * band.hi);
+  if (!(hi > lo)) return applyCascade(x, designTilt(lo, fs), centreHz, fs);
   const outs: Float64Array[] = [];
   for (let l = 0; l < levels; l++) {
     const dchi = lo + ((hi - lo) * l) / (levels - 1);
@@ -216,9 +246,4 @@ function tiltBlockwise(
   }
   for (let i = 0; i < out.length; i++) if (wsum[i]! > 0) out[i] = out[i]! / wsum[i]!;
   return out;
-}
-
-function centre(fs: number): number {
-  const band = bandEdges('fit_band_broad');
-  return Math.sqrt(band.lo * band.hi) * (fs > 0 ? 1 : 1);
 }

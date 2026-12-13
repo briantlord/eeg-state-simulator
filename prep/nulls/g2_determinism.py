@@ -19,7 +19,6 @@ from typing import Any
 import numpy as np
 
 from ..epochio import generate
-from ..runner import rmtree_robust
 from ..spec import DigestMetric, GateSpec
 
 SPEC = GateSpec(
@@ -40,8 +39,10 @@ STATE = "n3"
 
 
 def run(seeds: list[int], params: dict[str, Any]) -> tuple[DigestMetric, bool, str, dict]:
+    if len(set(seeds[:MAX_SEEDS])) < 2:
+        raise ValueError("G2 null requires at least two distinct seeds within its cap")
     work = Path(params["out_root"]) / "g2_null"
-    rmtree_robust(work)
+    work.mkdir(parents=True, exist_ok=False)
 
     used = seeds[:MAX_SEEDS]
     digests: dict[int, str] = {}

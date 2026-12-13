@@ -1,7 +1,7 @@
 """Read seam-9 epoch directories — the harness's only input (DECISIONS D7).
 
-The harness reads `signal.f64`, never `signal.csv`. G2's bit-identity check run through a
-lossy serializer would test the serializer rather than the generator.
+The harness decodes `signal.f64`. Optional CSV bytes are checked for integrity only.
+G2's bit-identity check run through a lossy serializer would test the serializer.
 """
 from __future__ import annotations
 
@@ -14,8 +14,9 @@ import subprocess
 import sys
 import warnings
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from numbers import Integral
+from os import stat_result
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -55,11 +56,12 @@ def _reading(path: Path):
         raise EpochIOError(f"invalid export at {path}: {exc}") from exc
 
 
-def _ordinary(path: Path, *, directory: bool = False) -> None:
+def _ordinary(path: Path, *, directory: bool = False) -> stat_result:
     info = path.lstat()
     valid = stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode)
     junction = getattr(info, "st_reparse_tag", None) == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", -1)
     _require(valid and not junction, f"expected regular {'directory' if directory else 'file'}: {path}")
+    return info
 
 
 def _unique_object(pairs):
@@ -74,12 +76,50 @@ def _finite(value: str) -> float:
     return n
 
 
-def _json(path: Path) -> dict:
-    _ordinary(path)
-    value = json.loads(path.read_text(encoding="utf8"), parse_float=_finite, parse_constant=_finite,
-                       object_pairs_hook=_unique_object)
-    _require(isinstance(value, dict), f"expected JSON object: {path}")
-    return value
+class _CheckedFiles:
+    """Bind parsing, both receipts and all subsequent reads to the same bytes.
+
+    Retain only lengths and digests. An iterator over many records must not
+    keep their full signals resident. No filename comes from a receipt.
+    """
+
+    def __init__(self) -> None:
+        self.pins: dict[Path, tuple[int, str]] = {}
+        self.sealed = False
+
+    def read(self, path: Path, *, size: int | None = None) -> bytes:
+        before = _ordinary(path)
+        if size is not None:
+            _require(before.st_size == size, f"{path}: unexpected byte length")
+        if self.sealed:
+            _require(path in self.pins and before.st_size == self.pins[path][0],
+                     f"{path}: checksum or byte length changed")
+        raw = path.read_bytes()
+        after = _ordinary(path)
+        _require(len(raw) == before.st_size == after.st_size
+                 and (before.st_dev, before.st_ino, before.st_mtime_ns)
+                 == (after.st_dev, after.st_ino, after.st_mtime_ns),
+                 f"{path}: file changed during read")
+        pin = (len(raw), hashlib.sha256(raw).hexdigest())
+        _require(self.pins.setdefault(path, pin) == pin, f"{path}: checksum changed")
+        return raw
+
+    def json(self, path: Path) -> dict:
+        value = json.loads(self.read(path).decode("utf8"), parse_float=_finite, parse_constant=_finite,
+                           object_pairs_hook=_unique_object)
+        _require(isinstance(value, dict), f"expected JSON object: {path}")
+        return value
+
+    def verify(self, root: Path, names: set[str], receipt: dict) -> None:
+        files = []
+        for name in sorted(names):
+            size, digest = self.pins[root / name]
+            files.append({"path": name, "bytes": size, "sha256": digest})
+        _require(type(receipt["schemaVersion"]) is int and receipt["schemaVersion"] == 1
+                 and receipt["files"] == files and type(receipt["bytes"]) is int
+                 and all(type(f["bytes"]) is int for f in receipt["files"])
+                 and receipt["bytes"] == sum(f["bytes"] for f in files),
+                 f"record checksum or inventory mismatch for {root}")
 
 
 def _number(value) -> bool:
@@ -113,7 +153,7 @@ def _inventory(path: Path, expected: set[str]) -> None:
     _require(actual == expected, f"missing or extra entries in {path}: {sorted(actual ^ expected)}")
 
 
-def _check_manifest(m: dict) -> None:
+def _check_manifest(m: dict) -> tuple[int, ...]:
     schema = m["schemaVersion"]
     _require(type(schema) is int and schema in (7, 8, 9), f"unsupported manifest schema {schema}")
     _require(type(m["nEpochs"]) is int and m["nEpochs"] > 0, "invalid epoch count")
@@ -129,12 +169,13 @@ def _check_manifest(m: dict) -> None:
     options = m["configuration"]["options"]
     _require("spectralModel" not in options or (schema == 9 and options["spectralModel"] in _SPECTRAL_MODELS),
              "invalid spectral model")
+    _require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", m["generatorVersion"]) is not None,
+             "invalid generator version")
+    version = tuple(map(int, m["generatorVersion"].split(".")))
     model = options.get("spectralModel")
     if model in _MIN_GENERATOR:
         minimum = _MIN_GENERATOR[model]
-        version = m["generatorVersion"]
-        _require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
-                 and tuple(map(int, version.split("."))) >= minimum,
+        _require(version >= minimum,
                  f"{model} requires generator version {'.'.join(map(str, minimum))} or later")
     _check_participant_option(options)
     keys = ["registrySha256", "projectionSha256", "implementationSha256", "calibrationSha256"]
@@ -143,6 +184,7 @@ def _check_manifest(m: dict) -> None:
         _require(type(m["csv"]) is bool and m["state"] in R.STATES, "invalid CSV flag or state")
     _require(all(re.fullmatch("[0-9a-f]{64}", m["provenance"][key]) for key in keys)
              and m["registryDigest"] == m["provenance"]["registrySha256"][:16], "invalid provenance")
+    return version
 
 
 def _check_events(m: dict, events: dict) -> None:
@@ -216,6 +258,28 @@ class Run:
     path: Path
     manifest: dict[str, Any]
     events: dict[str, Any]
+    _files: _CheckedFiles = field(repr=False, compare=False)
+
+    @property
+    def physiology(self) -> dict[str, Any]:
+        """Read auxiliary traces from the exact export verified by load_run."""
+        with _reading(self.path):
+            if self._files.sealed:
+                self._check_context(skip_physiology=True)
+            return self._files.json(self.path / "physiology.json")
+
+    def _check_context(self, *, skip_physiology: bool = False) -> None:
+        """An epoch must still belong to the verified record and batch."""
+        _ordinary(self.path, directory=True)
+        for name in _RUN_FILES | {"checksums.json", "complete.json"}:
+            if skip_physiology and name == "physiology.json":
+                continue
+            path = self.path / name
+            if path in self._files.pins:
+                self._files.read(path)
+        if self.path / "complete.json" in self._files.pins:
+            _require(not (self.path.parent / ".batch.lock").exists(), f"batch is locked: {self.path.parent}")
+            self._files.read(self.path.parent / "dataset.json")
 
     @property
     def seed(self) -> int:
@@ -238,16 +302,20 @@ class Run:
             raise EpochIOError(f"missing epoch directory: index {index!r} outside manifest bounds")
         d = self.path / f"epoch_{index:05d}"
         with _reading(d):
+            if self._files.sealed:
+                self._check_context()
             return self._read_epoch(d, int(index))
 
     def _read_epoch(self, d: Path, index: int) -> Epoch:
         m = self.manifest
-        csv = m["csv"] if "csv" in m else (self.path / "epoch_00000" / "signal.csv").exists()
+        first_csv = self.path / "epoch_00000" / "signal.csv"
+        csv = m.get("csv")
+        if csv is None:
+            csv = first_csv in self._files.pins if self._files.sealed else first_csv.exists()
         _inventory(d, _EPOCH_FILES | ({"signal.csv"} if csv else set()))
         if csv:
-            _ordinary(d / "signal.csv")
-            _require((d / "signal.csv").stat().st_size > 0, f"{d.name}: empty signal.csv")
-        side = _json(d / "sidecar.json")
+            _require(bool(self._files.read(d / "signal.csv")), f"{d.name}: empty signal.csv")
+        side = self._files.json(d / "sidecar.json")
         n_ch, n_samp = len(m["channels"]), int(m["fs"] * m["epochDuration"])
         expected = {
             "schemaVersion": m["schemaVersion"], "epochIndex": index,
@@ -341,10 +409,9 @@ class Run:
                  f"{d.name}: event list disagrees with events.json")
 
         path = d / "signal.f64"
-        _ordinary(path)
         size = n_ch * n_samp
-        _require(path.stat().st_size == size * 8, f"{path}: unexpected byte length")
-        raw = np.fromfile(path, dtype="<f8")
+        # Immutable bytes back the read-only array. Never reopen after hashing.
+        raw = np.frombuffer(self._files.read(path, size=size * 8), dtype="<f8")
         _require(raw.size == size and np.isfinite(raw).all(), f"{path}: truncated or non-finite signal")
         return Epoch(
             index=side["epochIndex"],
@@ -397,7 +464,7 @@ class Run:
 
 
 def _check_physiology(run: Run, truth: dict) -> None:
-    p = _json(run.path / "physiology.json")
+    p = run.physiology
     m = run.manifest
     duration = run.n_epochs * m["epochDuration"]
     _require(p["schemaVersion"] == m["schemaVersion"] and p["eventPhaseSummaries"] == truth["eventPhaseSummaries"],
@@ -410,6 +477,19 @@ def _check_physiology(run: Run, truth: dict) -> None:
              and _vector(intervals, len(peaks)) and min(intervals) > 0
              and 0 <= peaks[0] <= peaks[-1] < duration
              and all(a < b for a, b in zip(peaks, peaks[1:])), "invalid physiology summaries or intervals")
+    # Each interval is scheduled FROM the corresponding sub-sample R peak.
+    # The next beat after the last peak must lie outside this half-open record.
+    # The achieved rate includes that last interval, even though there is no
+    # observed next peak against which to difference it.
+    tolerance = 16 * sys.float_info.epsilon * max(duration, 1)
+    _require(all(math.isclose(b - a, rr, rel_tol=0, abs_tol=tolerance)
+                 for a, b, rr in zip(peaks, peaks[1:], intervals)),
+             "RR interval disagrees with consecutive R peaks")
+    _require(peaks[-1] + intervals[-1] >= duration - tolerance, "final RR interval schedules an unreported R peak")
+    rate = p["cardiac"]["meanHrBpm"]
+    _require(_number(rate) and rate > 0
+             and math.isclose(rate, 60 / (math.fsum(intervals) / len(intervals)), rel_tol=1e-12),
+             "mean heart rate disagrees with scheduled RR intervals")
     isf = p["infraSlow"]
     if isf is None:
         _require(truth["infraSlow"] is None, "missing infra-slow truth")
@@ -438,35 +518,51 @@ def _check_physiology(run: Run, truth: dict) -> None:
 
 
 def load_run(path: Path | str) -> Run:
-    """Validate every epoch before returning. Only one signal block is scanned at a time."""
+    """Validate every epoch, pin its bytes and verify available producer receipts.
+
+    Standalone exports before 0.18.1 without checksums can establish identity
+    only as of this first read. A batch always requires its completion receipt.
+    """
     p = Path(path)
     with _reading(p):
+        inputs = _CheckedFiles()
         _ordinary(p, directory=True)
         _require((p / "manifest.json").is_file(), f"no manifest.json in {p}")
-        m = _json(p / "manifest.json")
-        _check_manifest(m)
+        m = inputs.json(p / "manifest.json")
+        version = _check_manifest(m)
+        checksums = (p / "checksums.json").exists()
+        _require(checksums or version < (0, 18, 1), f"missing checksums.json in {p}")
         batch = (p / "complete.json").exists() or (
             p.name.startswith("record_") and (p.parent / "dataset.json").is_file())
-        files = _RUN_FILES | ({"complete.json"} if batch else set())
+        files = _RUN_FILES | ({"complete.json"} if batch else set()) | ({"checksums.json"} if checksums else set())
         _require(sum(1 for _ in p.iterdir()) == m["nEpochs"] + len(files),
                  f"missing or extra entries in {p}, expected events.json and physiology.json")
         _inventory(p, files | {f"epoch_{i:05d}" for i in range(m["nEpochs"])})
-        events = _json(p / "events.json")
+        events = inputs.json(p / "events.json")
         _check_events(m, events)
-        run = Run(path=p, manifest=m, events=events)
+        run = Run(path=p, manifest=m, events=events, _files=inputs)
         for ep in run.epochs():
             if ep.index == 0:
                 state, truth = ep.state, ep.truth
                 _check_physiology(run, truth)
             else:
                 _require((state, truth) == (ep.state, ep.truth), f"{p}: epoch state or injected truth changed")
+        # Only the schema-derived paths opened above contribute to a receipt.
+        # Use their original fingerprints rather than reopening them here.
+        names = {f.relative_to(p).as_posix() for f in inputs.pins}
+        if checksums:
+            receipt = inputs.json(p / "checksums.json")
+            _require(set(receipt) == {"schemaVersion", "files", "bytes"}, f"invalid checksums.json in {p}")
+            inputs.verify(p, names, receipt)
+            names.add("checksums.json")
         if batch:
-            _check_receipt(run, state)
+            _check_receipt(run, state, names)
+        inputs.sealed = True
         return run
 
 
-def _dataset(path: Path) -> dict:
-    data = _json(path / "dataset.json")
+def _dataset(path: Path, inputs: _CheckedFiles) -> dict:
+    data = inputs.json(path / "dataset.json")
     c = data["config"]
     # The recipe contains only integers, booleans and strings. Match the exporter's
     # compact UTF-8 JSON representation and preserve the recorded key order.
@@ -485,11 +581,12 @@ def _dataset(path: Path) -> dict:
     return data
 
 
-def _check_receipt(run: Run, state: str) -> None:
+def _check_receipt(run: Run, state: str, names: set[str]) -> None:
     p = run.path
-    dataset = _dataset(p.parent)
+    _require(not (p.parent / ".batch.lock").exists(), f"batch is locked: {p.parent}")
+    dataset = _dataset(p.parent, run._files)
     c, identity = dataset["config"], dataset["identity"]
-    receipt = _json(p / "complete.json")
+    receipt = run._files.json(p / "complete.json")
     index = run.seed - c["seed"]
     job = {"id": f"record_{index:010d}", "index": index, "seed": run.seed, "state": state}
     _require(receipt["schemaVersion"] == 1 and receipt["recipeId"] == dataset["recipeId"]
@@ -500,15 +597,8 @@ def _check_receipt(run: Run, state: str) -> None:
              and run.manifest["configuration"]["options"].get("spectralModel") == c.get("spectralModel")
              and run.manifest["configuration"]["options"].get("participantSeed") == c.get("participantSeed"),
              f"completion receipt or recipe mismatch for {p}")
-    # Hash only paths derived from the validated schema. Never follow paths from a receipt.
-    names = _RUN_FILES | {f"epoch_{i:05d}/{name}" for i in range(run.n_epochs) for name in _EPOCH_FILES}
-    files = []
-    for name in sorted(names):
-        raw = (p / name).read_bytes()
-        files.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
-    _require(not (p / "epoch_00000" / "signal.csv").exists()
-             and receipt["files"] == files and receipt["bytes"] == sum(f["bytes"] for f in files),
-             f"record checksum or inventory mismatch for {p}")
+    _require("epoch_00000/signal.csv" not in names, f"unexpected CSV in batch record {p}")
+    run._files.verify(p, names, receipt)
 
 
 def iter_batch(path: Path | str) -> Iterator[Run]:
@@ -516,7 +606,8 @@ def iter_batch(path: Path | str) -> Iterator[Run]:
     p = Path(path)
     with _reading(p):
         _ordinary(p, directory=True)
-        data = _dataset(p)
+        inputs = _CheckedFiles()
+        data = _dataset(p, inputs)
         count = data["config"]["records"]
         found = 0
         for item in p.iterdir():
@@ -536,9 +627,10 @@ def iter_batch(path: Path | str) -> Iterator[Run]:
     for index in range(count):
         record = p / f"record_{index:010d}"
         with _reading(record):
-            _require(not (p / ".batch.lock").exists() and _dataset(p) == data,
-                     f"dataset changed while reading {p}")
             run = load_run(record)
+            _require(not (p / ".batch.lock").exists()
+                     and run._files.pins[p / "dataset.json"] == inputs.pins[p / "dataset.json"],
+                     f"dataset changed while reading {p}")
         yield run
 
 
@@ -552,12 +644,14 @@ def generate(
     no_graphoelements: bool = False,
     spectral_model: str = "reference",
     participant_seed: int | None = None,
+    csv: bool = False,
     node: str = "node",
 ) -> Run:
     """Invoke the headless TypeScript exporter and load what it wrote.
 
     This is the D7 boundary: the harness measures the shipped generator through the epoch
-    directory, rather than reimplementing it in Python.
+    directory, rather than reimplementing it in Python. The harness uses binary
+    signals. Request `csv=True` to include human-readable copies for inspection.
 
     `no_graphoelements` omits spindles, K-complexes and slow oscillations from the CHANNEL MIX
     while leaving the background bit-identical -- G3's matched null. The event list in the
@@ -575,6 +669,7 @@ def generate(
     spectra for wake. Static projectionWeights are templates before regional transforms.
     """
     out = Path(out).absolute()
+    _require(type(csv) is bool, "csv must be a boolean")
     cmd = [
         node,
         "--experimental-strip-types",
@@ -583,6 +678,7 @@ def generate(
         "--seed", str(seed),
         "--state", state,
         "--epochs", str(epochs),
+        "--csv", str(csv).lower(),
         "--out", str(out),
     ]
     if snr_db is not None:

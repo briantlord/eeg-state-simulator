@@ -40,7 +40,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from ..runner import rmtree_robust
 from ..spec import GateSpec, ScalarMetric
 from ..gates.g6_topography import EXPECTATIONS, collect, evaluate
 
@@ -75,7 +74,7 @@ def transpose(weights: dict[str, list[float]]) -> dict[str, list[float]]:
 
 def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, str, dict]:
     work = Path(params["out_root"]) / "g6_null"
-    rmtree_robust(work)
+    work.mkdir(parents=True, exist_ok=False)
     seed = seeds[0]
     weights, channels = collect(work, seed)
 

@@ -229,7 +229,15 @@
 
           <div class="panel">
             <h2>Filter panel</h2>
-            <canvas id="spectrum"></canvas>
+            <div class="control filt-row">
+              <label for="spectrum-scope">Pz spectrum</label>
+              <select id="spectrum-scope">
+                <option value="segment">Segment summary</option>
+                <option value="trailing">Trace to playhead</option>
+              </select>
+            </div>
+            <canvas id="spectrum" aria-label="Pz power density in microvolts squared per hertz"
+                    aria-describedby="filter-status"></canvas>
             <p class="note" id="filter-status"></p>
             <p class="note">
               Drag the <strong>HP</strong> and <strong>LP</strong> handles on the spectrum. The

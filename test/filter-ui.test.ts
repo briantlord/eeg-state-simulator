@@ -140,3 +140,39 @@ test('the lowest selectable high-pass remains numerically stable on a live buffe
   }, fs);
   assert.ok(y.every(Number.isFinite));
 });
+
+test('comparison replays one causal history after a late cutoff edit and a cached cutoff reversal', () => {
+  // These two N2 options have identical waveforms. Every observed sample must
+  // therefore agree, even when one model skipped earlier filter changes.
+  const common = { seed: 20260728, state: 'n2' } as const;
+  const a = new SignalStream({ ...common, spectralModel: 'adaptive-v7' });
+  const b = new SignalStream({ ...common, spectralModel: 'individual-v8' });
+  const spec = { ...opening, highpassHz: 0.02, type: 'causal' } as const;
+  const n = a.channels[0]!.length;
+  const compare = (expectedOrigin: number) => {
+    const first = a.filtered(spec);
+    assert.equal(first.filterStart, expectedOrigin * n);
+    b.matchPlayhead(a, spec);
+    assert.equal(b.elapsedS, a.elapsedS);
+    const other = b.filtered(spec);
+    assert.equal(other.filterStart, first.filterStart);
+    assert.deepEqual(other.interval, first.interval);
+    assert.deepEqual(other.current, first.current);
+    assert.deepEqual(other.previous, first.previous);
+    a.matchPlayhead(b, spec);
+    assert.equal(a.filtered(spec), first, 'return to the cached original view');
+  };
+  a.filtered(opening);
+  a.advance(285);
+  compare(2);
+  a.advance(a.segmentSeconds + 0.123);
+  compare(2);
+  a.filtered(opening);
+  // B retained the same numerical cutoff, but from an earlier origin.
+  compare(3);
+  a.seekTo(0);
+  compare(3);
+  const reverse = a.filtered({ ...spec, type: 'zeroPhase' });
+  b.matchPlayhead(a, { ...spec, type: 'zeroPhase' });
+  assert.deepEqual(b.filtered({ ...spec, type: 'zeroPhase' }), reverse);
+});

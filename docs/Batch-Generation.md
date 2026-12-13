@@ -40,6 +40,15 @@ directory with a non-overlapping seed range rather than changing its record coun
 Use `--verify` in place of `--resume` to verify that every expected record is complete and its
 file hashes and export metadata agree. This verifies integrity, not physiological realism.
 
+### Reading older datasets
+
+Starting with 0.18.1, each record has a `checksums.json` inventory that is also
+covered by the batch receipt. Use the original version, platform, Node runtime
+and recipe for batch verification and resume. A new version needs a new
+output directory. Python still reads older supported batches after verifying
+the original batch receipts. For old standalone exports that lack an inventory,
+the reader can detect changes only after its first validated read.
+
 ## Controls and reproducibility
 
 | Option | Meaning |

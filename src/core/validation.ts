@@ -10,6 +10,13 @@ export function assertSeed(seed: number): void {
   }
 }
 
+/** Shared by synthesis and the tilt filter designed for the same broadband analysis. */
+export function assertAnalysisRate(fs: number): void {
+  if (!Number.isFinite(fs) || fs <= 2 * bandEdges('fit_band_broad').hi || fs > MAX_RECORD_SAMPLES) {
+    throw new RangeError('Sampling rate must support the analysis band and fit the allocation limit');
+  }
+}
+
 /** Check before allocating any component or converting the requested gain into a voltage. */
 export function assertSignalDimensions(
   nSamples: number, fs: number, snrDb: number, options: { allowMutedSources?: boolean } = {},
@@ -17,9 +24,7 @@ export function assertSignalDimensions(
   if (!Number.isSafeInteger(nSamples) || nSamples < 1 || nSamples > MAX_RECORD_SAMPLES) {
     throw new RangeError(`Sample count must be a positive integer at most ${MAX_RECORD_SAMPLES}`);
   }
-  if (!Number.isFinite(fs) || fs <= 2 * bandEdges('fit_band_broad').hi || fs > MAX_RECORD_SAMPLES) {
-    throw new RangeError('Sampling rate must support the analysis band and fit the allocation limit');
-  }
+  assertAnalysisRate(fs);
   // Research ablations can request exact zero source gain. JSON exporters require finite SNR.
   if (options.allowMutedSources && snrDb === -Infinity) return;
   const gain = 10 ** (snrDb / 20); // @lit-ok dB to voltage ratio

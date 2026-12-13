@@ -110,8 +110,7 @@ def run(tmp_path):
     manifest = {"state": "n3", "fs": ev.obs.FS, "epochDuration": ev.EPOCH, "channels": names,
                 "configuration": config, "provenance": provenance}
     aux = {"cardiac": {"beats": [1]}, "respiration": {}, "eventPhaseSummaries": []}
-    (tmp_path / "physiology.json").write_text(json.dumps(aux), encoding="utf8")
-    obj = SimpleNamespace(manifest=manifest, path=tmp_path, seed=7, n_epochs=2, events={"events": []},
+    obj = SimpleNamespace(manifest=manifest, physiology=aux, path=tmp_path, seed=7, n_epochs=2, events={"events": []},
                           epochs=lambda: iter(epochs), generator_version=calibration["generator_version"])
     return obj, (7, ev.REGIONAL, 0), 60, calibration, provenance, slow, recipe
 

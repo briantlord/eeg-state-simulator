@@ -65,7 +65,8 @@ schema_version: 1
 # This changes scores and exported truth without changing the simulated voltages.
 # 0.12.0 applies alpha morphology for entire records, fixes cardiac chunk boundaries,
 # and modulates both N3 carriers. Schema 9 records the applied ISF component powers.
-generator_version: "0.18.0"
+# 0.18.1 preserves released waveforms. The balanced shape is an opt-in experiment.
+generator_version: "0.18.1"
 
 # Seam 2. The canonical state set, enumerated once. Exported as StateId.
 # chi_n1 was missing from the source markdown although chi_direction and knee_present both
@@ -1379,17 +1380,38 @@ params:
     value: {kind: scalar, v: 0.40}
     units: null
     standing: invented
-    source: {kind: none, rationale: "rise-decay symmetry of the slow oscillation, bycycle convention"}
+    source: {kind: none, rationale: "legacy negative-lobe duration fraction, retained for exact replay"}
     states: [n3]
     section: "6. Graphoelements"
     milestone: T1-M2
     note: >-
-      Build Plan 4.1 states the slow oscillation "is emphatically non-sinusoidal", and PAC
-      estimation has hard requirements around exactly that -- phase filters must be moderately
-      narrow-band ESPECIALLY for non-sinusoidal rhythms. A symmetric SO would understate the
-      confound the SO-spindle coupling demonstration exists to expose, in the same way a
-      symmetric alpha did. Same convention as alpha_shape_rdsym: 0.5 symmetric, below 0.5 a
-      steeper rise. Magnitude and direction both unfitted.
+      The released waveform spends this fraction of the cycle below zero. Its trough
+      to peak spans half a cycle at any setting. The historical parameter name is
+      retained for reproducibility. The unequal lobe widths produce nonzero signed area.
+
+  so_balanced_rise_fraction:
+    value: {kind: scalar, v: 0.40}
+    units: null
+    standing: invented
+    source: {kind: none, rationale: "trial of the originally intended trough-to-peak duration"}
+    states: [n3]
+    section: "6. Graphoelements"
+    milestone: T1-M2
+    note: >-
+      Experimental balanced-v1 shape only. Fraction of the cycle from the sampled
+      trough to the following peak. This hypothesis has no fit to human data.
+
+  so_balanced_negative_fraction:
+    value: {kind: scalar, v: 0.40}
+    units: null
+    standing: invented
+    source: {kind: none, rationale: "retain legacy negative duration independently of the rise target"}
+    states: [n3]
+    section: "6. Graphoelements"
+    milestone: T1-M2
+    note: >-
+      Experimental balanced-v1 shape only. The two lobes have equal and opposite
+      signed areas over a complete isolated event before any record-edge clipping.
 
   so_travel_v_used:
     value: {kind: scalar, v: 3.0}

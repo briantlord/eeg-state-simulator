@@ -18,6 +18,7 @@ import { INDIVIDUAL_MODEL, individualTruth, sigmaGains, type IndividualRecipe, t
 import { ADAPTIVE_MODEL, adaptiveTruth, adaptContinuous, type AdaptiveCandidate, type AdaptiveTruth } from './adaptiveModel.ts';
 import { travelingDrives, TRAVELING_MODEL, type TravelingRecipe } from './travelingModel.ts';
 import { N3_MODEL, slowEnvelope, type SlowWaveModel } from './slowWaveModel.ts';
+import { validateSlowWaveShape, type BalancedSlowWaveShape } from './slowWaveShape.ts';
 import {
   REGIONAL_MODEL, backgroundRegions, localRegions, deltaModes, regionalDrives, regionalTruth,
   type RegionalRecipe, type RegionalTruth, type Region,
@@ -207,6 +208,8 @@ export interface ComposeOptions {
   readonly regionalOverride?: RegionalRecipe;
   /** Research candidates only. Cannot be combined with a named recipe. */
   readonly slowWaveOverride?: SlowWaveModel;
+  /** Research-only N3 shape intervention. Omit to preserve the released waveform. */
+  readonly slowWaveShape?: BalancedSlowWaveShape;
   /** Unpublished candidates used only by the paired fitting driver. */
   readonly spectralOverride?: SpectralRecipe;
   /** Released provisional cortical ISF and excitability coupling. On unless explicitly disabled. */
@@ -379,6 +382,7 @@ export interface ComposeResult {
     /** Aperiodic components actually synthesized; rmsFraction values sum to one. */
     spectralModel?: SleepModel;
     slowWaveModel?: SlowWaveModel;
+    slowWaveShape?: BalancedSlowWaveShape;
     regionalModel?: RegionalTruth;
     travelingModel?: TravelingRecipe;
     adaptiveModel?: AdaptiveTruth;
@@ -621,6 +625,10 @@ export function composeState(
 ): ComposeResult {
   assertSeed(seed);
   assertSignalDimensions(nSamples, fs, opts.snrDb ?? 0, { allowMutedSources: true });
+  if (opts.slowWaveShape !== undefined) {
+    if (state !== 'n3') throw new RangeError('Slow-wave shape requires N3');
+    validateSlowWaveShape(opts.slowWaveShape);
+  }
   const nCh = ALL_CHANNELS.length;
   const out: Float64Array[] = Array.from({ length: nCh }, () => new Float64Array(nSamples));
 
@@ -1298,6 +1306,7 @@ export function composeState(
   // suppression free: the cost is one wasted synthesis on a path only a gate takes.
   const grapho = synthesizeGraphoelements(seed, state, nSamples, fs, {
     ...(slowModel ? { slowModel } : {}),
+    ...(opts.slowWaveShape ? { slowWaveShape: opts.slowWaveShape } : {}),
     ...(opts.slowOscRatePerMin !== undefined
       ? { slowOscRatePerMin: opts.slowOscRatePerMin }
       : {}),
@@ -1415,6 +1424,7 @@ export function composeState(
       knee,
       ...(spectrum && opts.spectralModel ? { spectralModel: opts.spectralModel } : {}),
       ...(slowModel ? { slowWaveModel: slowModel } : {}),
+      ...(opts.slowWaveShape ? { slowWaveShape: { ...opts.slowWaveShape } } : {}),
       ...(regionalModel ? { regionalModel } : {}),
       ...(travelingModel ? { travelingModel } : {}),
       ...(adaptiveModel ? { adaptiveModel } : {}),

@@ -4,7 +4,7 @@
 > Regenerate with `npm run registry:emit`; `npm run registry:check` fails the build if
 > this file and the registry have drifted apart. See `tools/registry/GRAMMAR.md`.
 
-Generator version `0.18.0` · schema `1`
+Generator version `0.18.1` · schema `1`
 
 **Code reads the registry. No scientific constant may appear in source or UI copy that
 is absent from it** — a Tier 0 acceptance check, **enforced by `tools/lint/literals.mjs`**
@@ -291,7 +291,9 @@ requires an inline `@lit-ok <reason>` (or whole-file `@lit-ok-file`) waiver for 
 | `kc_sharp_width` | 0.09 | s | `invented` | Gaussian width of the K-complex's sharp negative component | n2 |
 | `kc_slow_width` | 0.2 | s | `invented` | Gaussian width of the K-complex's slower positive component | n2 |
 | `kc_slow_ratio` | 0.55 | — | `invented` | amplitude of the positive component relative to the negative one | n2 |
-| `so_rdsym` | 0.4 | — | `invented` | rise-decay symmetry of the slow oscillation, bycycle convention | n3 |
+| `so_rdsym` | 0.4 | — | `invented` | legacy negative-lobe duration fraction, retained for exact replay | n3 |
+| `so_balanced_rise_fraction` | 0.4 | — | `invented` | trial of the originally intended trough-to-peak duration | n3 |
+| `so_balanced_negative_fraction` | 0.4 | — | `invented` | retain legacy negative duration independently of the rise target | n3 |
 | `so_spindle_pref_phase` | — *(pending T1-M1; runs on 0)* | rad | `invented` |  | n3 |
 | `so_spindle_strength` | — *(pending T1-M1; runs on 0.6)* | — | `invented` |  | n3 |
 
@@ -299,7 +301,11 @@ requires an inline `@lit-ok <reason>` (or whole-file `@lit-ok-file`) waiver for 
 
 **`kc_sharp_width`.** The K-complex is modelled as a difference of Gaussians: an earlier, larger, narrower NEGATIVE component followed by a later, smaller, broader positive one. Written in standard polarity, so the sharp component is negative here and renders upward under the negative-up display convention. Applying the convention in the generator as well would invert twice and silently restore the wrong sign.
 
-**`so_rdsym`.** Build Plan 4.1 states the slow oscillation "is emphatically non-sinusoidal", and PAC estimation has hard requirements around exactly that -- phase filters must be moderately narrow-band ESPECIALLY for non-sinusoidal rhythms. A symmetric SO would understate the confound the SO-spindle coupling demonstration exists to expose, in the same way a symmetric alpha did. Same convention as alpha_shape_rdsym: 0.5 symmetric, below 0.5 a steeper rise. Magnitude and direction both unfitted.
+**`so_rdsym`.** The released waveform spends this fraction of the cycle below zero. Its trough to peak spans half a cycle at any setting. The historical parameter name is retained for reproducibility. The unequal lobe widths produce nonzero signed area.
+
+**`so_balanced_rise_fraction`.** Experimental balanced-v1 shape only. Fraction of the cycle from the sampled trough to the following peak. This hypothesis has no fit to human data.
+
+**`so_balanced_negative_fraction`.** Experimental balanced-v1 shape only. The two lobes have equal and opposite signed areas over a complete isolated event before any record-edge clipping.
 
 ## 7. Respiration and coupling
 
@@ -737,6 +743,6 @@ requires an inline `@lit-ok <reason>` (or whole-file `@lit-ok-file`) waiver for 
 | `literature` | 34 |
 | `derived` | 27 |
 | `fitted` | 11 |
-| `invented` | 116 |
+| `invented` | 118 |
 | `absent` | 19 |
-| **total** | **297** |
+| **total** | **299** |

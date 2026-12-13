@@ -75,6 +75,12 @@ const STEPS = [
     skipIf: () => (PY ? null : 'no Python found — run: python -m venv .venv'),
   },
   {
+    name: 'calibration replay',
+    why: 'check the exact model fingerprint and its saved occupancy before building',
+    cmd: process.execPath,
+    args: ['--experimental-strip-types', '--no-warnings', 'bin/eegsim-calibrate.mts', '--check'],
+  },
+  {
     name: 'literal acceptance check',
     why: 'the register\'s top-rated risk: no signal constant may ship outside the registry',
     cmd: process.execPath,
@@ -154,7 +160,7 @@ for (const step of STEPS) {
       _MNE_FAKE_HOME_DIR: ROOT,
       // The repository keeps a local link to the already fetched fsaverage data. Supplying it
       // explicitly prevents a fixed-point check from attempting a network download.
-      SUBJECTS_DIR: join(ROOT, 'mne_data', 'MNE-fsaverage-data'),
+      SUBJECTS_DIR: process.env.SUBJECTS_DIR || join(ROOT, 'mne_data', 'MNE-fsaverage-data'),
     },
   });
   if (r.status !== 0) {

@@ -23,6 +23,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { EVENT_SCHEMA_VERSION, eventsInWindow, type EventList, type GeneratedEvent } from '../core/types/event.ts';
 import type { StateId } from '../core/types/state.ts';
@@ -33,7 +34,7 @@ import { TRAVELING_MODEL, type TravelingRecipe } from '../core/generators/travel
 import { validateIndividualTruth, type IndividualTruth } from '../core/generators/individualModel.ts';
 import { validateAdaptiveTruth, type AdaptiveTruth } from '../core/generators/adaptiveModel.ts';
 import { isRegionalModel, type SleepModel } from '../core/spectrum.ts';
-import { MAX_SEED } from '../core/validation.ts';
+import { MAX_SEED, assertSignalDimensions } from '../core/validation.ts';
 import { GENERATOR_VERSION, electrodeSet, scalarValue } from '../core/registry.ts';
 import { ALL_CHANNELS } from '../core/generators/projection.ts';
 import { RNG_IDENTITY } from '../core/rng/xoshiro128pp.ts';
@@ -369,8 +370,10 @@ function assertContents(dir: string, files: string[], directories: string[] = []
   }
 }
 
-function readJson<T>(dir: string, name: string): T {
-  return JSON.parse(readFileSync(join(dir, name), 'utf8'), finite) as T;
+interface CheckedFile { path: string; bytes: number; sha256: string }
+
+function describe(path: string, bytes: Buffer): CheckedFile {
+  return { path, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
 }
 
 function validSlowWaveModel(model: SlowWaveModel | undefined, fs: number): boolean {
@@ -381,14 +384,56 @@ function validSlowWaveModel(model: SlowWaveModel | undefined, fs: number): boole
   return interval >= 1 && Number.isFinite(interval) && model.ratePerMin <= fs * 60;
 }
 
-/** Inspect the staged files before publication and recheck completed records on resume. */
-export function validateEpochDirectory(dir: string, expected: RunManifest, completed = false): void {
+/** Only publication may mint a receipt. All other readers require the original. */
+export function validateEpochDirectory(dir: string, expected: RunManifest, completed = false): CheckedFile[] {
+  return inspectRecord(dir, expected, completed, false);
+}
+
+/** Analysis consumes only the byte buffers that passed verification. */
+export function readVerifiedSignals(dir: string, manifest: RunManifest): Float64Array[] {
+  const samples = epochSamples();
+  const total = manifest.nEpochs * samples;
+  if (!Number.isSafeInteger(manifest.nEpochs) || manifest.nEpochs < 1 ||
+      manifest.fs !== scalarValue('fs') || !isDeepStrictEqual(manifest.channels, ALL_CHANNELS) ||
+      manifest.epochDuration !== scalarValue('epoch_display') || manifest.schemaVersion !== EPOCH_SCHEMA_VERSION) {
+    throw new Error('Invalid or unsupported record manifest');
+  }
+  assertSignalDimensions(total, manifest.fs, 0);
+  const channels = ALL_CHANNELS.map(() => new Float64Array(total));
+  const completion = join(dir, 'complete.json');
+  const completed = !!lstatSync(completion, { throwIfNoEntry: false });
+  const files = inspectRecord(dir, manifest, completed, false, channels);
+  if (completed) {
+    const receipt = JSON.parse(readFileSync(completion, 'utf8'), finite);
+    if (receipt.schemaVersion !== 1 || !isDeepStrictEqual(files, receipt.files) ||
+        receipt.bytes !== files.reduce((sum, f) => sum + f.bytes, 0)) {
+      throw new Error('Batch receipt checksum mismatch');
+    }
+  }
+  return channels;
+}
+
+function inspectRecord(
+  dir: string, expected: RunManifest, completed: boolean, publishing: boolean,
+  destination?: Float64Array[],
+): CheckedFile[] {
+  // Hash the buffers used for validation, avoiding a second pass over every signal.
+  const files: CheckedFile[] = [];
+  function read(name: string): Buffer {
+    const bytes = readFileSync(join(dir, name));
+    files.push(describe(name, bytes));
+    return bytes;
+  }
+  function readJson<T>(name: string): T {
+    return JSON.parse(read(name).toString('utf8'), finite) as T;
+  }
   if (!lstatSync(dir).isDirectory()) throw new Error('Expected an ordinary record directory');
   const { channels, nEpochs, fs, epochDuration, state, csv, schemaVersion } = expected;
   const names = ['manifest.json', 'events.json', 'physiology.json'];
+  if (!publishing) names.push('checksums.json');
   if (completed) names.push('complete.json');
   assertContents(dir, names, Array.from({ length: nEpochs }, (_, i) => epochName(i)));
-  const manifest = readJson<RunManifest>(dir, 'manifest.json');
+  const manifest = readJson<RunManifest>('manifest.json');
   // Serializing also normalizes JSON's representation of negative zero.
   if (!isDeepStrictEqual(manifest, JSON.parse(JSON.stringify(expected, finite)))) {
     throw new Error('Record manifest does not match its recipe');
@@ -408,20 +453,39 @@ export function validateEpochDirectory(dir: string, expected: RunManifest, compl
   const usesSlowWaveModel = regional || (state === 'n3' && appliedModel === 'hmc-v4');
   let firstSlowWaveModel: InjectedTruth['slowWaveModel'];
   let firstRegionalModel: InjectedTruth['regionalModel'];
-  const events = readJson<EventList>(dir, 'events.json');
-  const physiology = readJson<RunPhysiologyTruth>(dir, 'physiology.json');
+  const events = readJson<EventList>('events.json');
+  const physiology = readJson<RunPhysiologyTruth>('physiology.json');
   if (events.schemaVersion !== EVENT_SCHEMA_VERSION || !Array.isArray(events.events) ||
       physiology.schemaVersion !== schemaVersion || !Array.isArray(physiology.respiration?.breaths) ||
-      !Array.isArray(physiology.cardiac?.rPeaksS) ||
+      !Array.isArray(physiology.cardiac?.rPeaksS) || !physiology.cardiac.rPeaksS.length ||
+      !Array.isArray(physiology.cardiac.rrIntervalsS) ||
       physiology.cardiac.rPeaksS.length !== physiology.cardiac.rrIntervalsS?.length) {
     throw new Error('Invalid event or physiology truth');
+  }
+  const { rPeaksS: peaks, rrIntervalsS: intervals } = physiology.cardiac;
+  const duration = nEpochs * epochDuration;
+  for (const [k, peak] of peaks.entries()) {
+    const rr = intervals[k]!;
+    // RR is the interval *following* this peak. The last beat schedules a
+    // successor outside the record. Allow only roundoff in sample-to-second conversion.
+    const tolerance = 16 * Number.EPSILON * Math.max(duration, 1);
+    if (!Number.isFinite(peak) || peak < 0 || peak >= duration || !Number.isFinite(rr) || rr <= 0 ||
+        (k + 1 < peaks.length ? peaks[k + 1]! <= peak || Math.abs(peaks[k + 1]! - peak - rr) > tolerance
+                              : peak + rr < duration - tolerance)) {
+      throw new Error('Inconsistent R peaks and RR intervals');
+    }
+  }
+  const meanHr = 60 / (intervals.reduce((sum, rr) => sum + rr, 0) / intervals.length);
+  if (!Number.isFinite(meanHr) || !Number.isFinite(physiology.cardiac.meanHrBpm) ||
+      Math.abs(meanHr - physiology.cardiac.meanHrBpm) > 1e-12 * meanHr) {
+    throw new Error('Cardiac mean rate differs from the RR schedule');
   }
   const n = epochSamples();
   const epochFiles = csv ? ['signal.f64', 'sidecar.json', 'signal.csv'] : ['signal.f64', 'sidecar.json'];
   for (let i = 0; i < nEpochs; i++) {
     const epoch = join(dir, epochName(i));
     assertContents(epoch, epochFiles);
-    const meta = readJson<EpochSidecar>(epoch, 'sidecar.json');
+    const meta = readJson<EpochSidecar>(epochName(i) + '/sidecar.json');
     const slowWaveModel = meta.truth?.slowWaveModel;
     if (i === 0) firstSlowWaveModel = slowWaveModel;
     if ((usesSlowWaveModel ? !validSlowWaveModel(slowWaveModel, fs) : slowWaveModel !== undefined) ||
@@ -460,14 +524,28 @@ export function validateEpochDirectory(dir: string, expected: RunManifest, compl
         !isDeepStrictEqual(meta.events, eventsInWindow(events, i * epochDuration, (i + 1) * epochDuration))) {
       throw new Error(`Invalid metadata in ${epochName(i)}`);
     }
-    const path = join(epoch, 'signal.f64');
-    if (lstatSync(path).size !== channels.length * n * 8) throw new Error(`Invalid signal size in ${epochName(i)}`);
-    const data = readFileSync(path);
-    if (!new Float64Array(data.buffer, data.byteOffset, channels.length * n).every(Number.isFinite)) {
+    const data = read(epochName(i) + '/signal.f64');
+    if (data.length !== channels.length * n * 8) throw new Error(`Invalid signal size in ${epochName(i)}`);
+    const samples = new Float64Array(data.buffer, data.byteOffset, channels.length * n);
+    if (!samples.every(Number.isFinite)) {
       throw new Error(`Non-finite signal in ${epochName(i)}`);
     }
-    if (csv && lstatSync(join(epoch, 'signal.csv')).size === 0) throw new Error(`Empty CSV in ${epochName(i)}`);
+    destination?.forEach((channel, c) => channel.set(samples.subarray(c*n, (c+1)*n), i*n));
+    if (csv && !read(epochName(i) + '/signal.csv').length) throw new Error(`Empty CSV in ${epochName(i)}`);
   }
+  files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  const receipt = { schemaVersion: 1, files, bytes: files.reduce((sum, f) => sum + f.bytes, 0) };
+  const receiptPath = join(dir, 'checksums.json');
+  if (publishing) {
+    writeJson(receiptPath, receipt);
+    return files;
+  }
+  const raw = readFileSync(receiptPath);
+  if (!isDeepStrictEqual(JSON.parse(raw.toString('utf8'), finite), receipt)) {
+    throw new Error('Checksum mismatch in record. Preserve the original for inspection.');
+  }
+  // Include this receipt itself when binding the record to a batch job.
+  return [describe('checksums.json', raw), ...files];
 }
 
 /** Return true only for an existing, ordinary, empty directory. Never adopt old output. */
@@ -511,7 +589,7 @@ export function publishEpochDirectory(destination: string, manifest: RunManifest
   try {
     writeManifest(stage, manifest);
     write(stage);
-    validateEpochDirectory(stage, manifest);
+    inspectRecord(stage, manifest, false, true);
     if (checkExportDestination(out)) {
       if (!hadEmptyDirectory) throw new Error('Export destination appeared while writing');
       // Windows cannot rename over an existing directory. rmdir refuses nonempty directories.

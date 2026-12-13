@@ -19,7 +19,6 @@ from pathlib import Path
 from typing import Any
 
 from ..epochio import generate
-from ..runner import rmtree_robust
 from ..spec import DigestMetric, GateSpec
 
 SPEC = GateSpec(
@@ -44,7 +43,7 @@ EPOCHS = 2
 
 def run(seeds: list[int], params: dict[str, Any]) -> tuple[DigestMetric, bool, str, dict]:
     work = Path(params["out_root"]) / "g2"
-    rmtree_robust(work)
+    work.mkdir(parents=True, exist_ok=False)
 
     used = seeds[:MAX_SEEDS]
     dropped = len(seeds) - len(used)

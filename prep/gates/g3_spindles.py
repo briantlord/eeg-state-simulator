@@ -12,7 +12,6 @@ from typing import Any
 import numpy as np
 
 from ..epochio import generate
-from ..runner import rmtree_robust
 from ..spec import ScalarMetric
 from .. import registry as R
 from . import GATE_LEDGER
@@ -161,7 +160,7 @@ def curve(run_, fs: float) -> tuple[list[dict], int]:
 
 def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, str, dict]:
     work = Path(params["out_root"]) / "g3"
-    rmtree_robust(work)
+    work.mkdir(parents=True, exist_ok=False)
     fs = R.scalar_value("fs")
 
     per_seed: dict[int, float] = {}

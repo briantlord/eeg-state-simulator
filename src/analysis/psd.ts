@@ -14,7 +14,7 @@
  * The two are DIFFERENT QUANTITIES, not two estimates of one quantity." Seam 7's exponent
  * type enforces that; this module returns those types rather than bare numbers.
  */
-import { fft } from '../core/dsp/fft.ts';
+import { fft, isPowerOfTwo } from '../core/dsp/fft.ts';
 import { scalarValue, bandEdges, enumValue } from '../core/registry.ts';
 import {
   broadKnee,
@@ -35,12 +35,31 @@ export function welch(
   nperseg = scalarValue('welch_nperseg'),
   noverlap = scalarValue('welch_noverlap'),
 ): Psd {
-  const win = enumValue('welch_window')[0] === 'hann' ? hann(nperseg) : hann(nperseg);
+  // The symmetric Hann is undefined for one sample and identically zero for two.
+  // The FFT doubles a signed 32-bit stage length, which must stay positive after the last stage.
+  const fftLimit = 2 ** 30; // @lit-ok signed stage-size overflow boundary
+  if (!Number.isFinite(fs) || fs <= 0) throw new RangeError('Welch sampling rate must be finite and positive');
+  if (!Number.isSafeInteger(nperseg) || nperseg <= 2 || nperseg >= fftLimit || !isPowerOfTwo(nperseg)) {
+    throw new RangeError('Welch nperseg must be a supported power of two of at least four samples');
+  }
+  if (x.length < nperseg) throw new RangeError('Welch requires at least one complete segment');
+  if (!Number.isSafeInteger(noverlap) || noverlap < 0 || noverlap >= nperseg) {
+    throw new RangeError('Welch noverlap must be an integer in [0, nperseg)');
+  }
+  for (let i = 0; i < x.length; i++) {
+    if (!Number.isFinite(x[i])) throw new RangeError('Welch input must contain only finite samples');
+  }
+  if (enumValue('welch_window')[0] !== 'hann') throw new Error('Unsupported Welch window');
+  const win = hann(nperseg);
   let winPower = 0;
   for (let i = 0; i < nperseg; i++) winPower += win[i]! * win[i]!;
 
   const step = nperseg - noverlap;
-  const nSeg = Math.max(1, Math.floor((x.length - noverlap) / step));
+  const nSeg = Math.floor((x.length - noverlap) / step);
+  const norm = nSeg * fs * winPower;
+  if (!Number.isFinite(norm) || norm <= 0 || fs / nperseg === 0) {
+    throw new RangeError('Welch sampling rate gives an unrepresentable normalization or bin width');
+  }
   const nBins = nperseg / 2 + 1;
   const acc = new Float64Array(nBins);
 
@@ -65,10 +84,10 @@ export function welch(
 
   const freqs = new Float64Array(nBins);
   const power = new Float64Array(nBins);
-  const norm = nSeg * fs * winPower;
   for (let i = 0; i < nBins; i++) {
     freqs[i] = (i * fs) / nperseg;
     power[i] = acc[i]! / norm;
+    if (!Number.isFinite(power[i]) || !Number.isFinite(freqs[i])) throw new RangeError('Welch spectrum overflow');
   }
   return { freqs, power };
 }
@@ -79,6 +98,21 @@ function hann(n: number): Float64Array {
   return w;
 }
 
+function assertFitInputs(psd: Psd, lo: number, hi: number): void {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo < 0 || hi <= lo) {
+    throw new RangeError('Spectrum fit requires finite increasing band edges');
+  }
+  if (psd.freqs.length !== psd.power.length) throw new RangeError('Frequency and power lengths differ');
+  for (let i = 0; i < psd.freqs.length; i++) {
+    const f = psd.freqs[i]!;
+    const p = psd.power[i]!;
+    if (!Number.isFinite(f) || f < 0 || (i > 0 && f <= psd.freqs[i - 1]!)) {
+      throw new RangeError('Expected finite, increasing, nonnegative frequencies');
+    }
+    if (!Number.isFinite(p) || p < 0) throw new RangeError('Expected finite nonnegative spectral power');
+  }
+}
+
 /**
  * Fixed-mode fit: a straight line in log-log over [lo, hi].
  *
@@ -86,6 +120,7 @@ function hann(n: number): Float64Array {
  * seam 7's type system will refuse to compare them.
  */
 export function fitFixed(psd: Psd, lo: number, hi: number): { exponent: number; offset: number; rSquared: number } {
+  assertFitInputs(psd, lo, hi);
   let sx = 0, sy = 0, sxx = 0, sxy = 0, n = 0;
   const xs: number[] = [];
   const ys: number[] = [];
@@ -97,7 +132,9 @@ export function fitFixed(psd: Psd, lo: number, hi: number): { exponent: number; 
     xs.push(lx); ys.push(ly);
     sx += lx; sy += ly; sxx += lx * lx; sxy += lx * ly; n++;
   }
-  const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+  const denominator = n * sxx - sx * sx;
+  if (n < 2 || denominator <= 0) throw new RangeError('Fixed fit needs two distinct positive-power bins');
+  const slope = (n * sxy - sx * sy) / denominator;
   const offset = (sy - slope * sx) / n;
 
   let ssRes = 0, ssTot = 0;
@@ -123,6 +160,7 @@ export function fitKnee(
   lo: number,
   hi: number,
 ): { exponent: number; knee: number; offset: number; rSquared: number } {
+  assertFitInputs(psd, lo, hi);
   const fs: number[] = [];
   const ls: number[] = [];
   for (let i = 1; i < psd.freqs.length; i++) {
@@ -132,6 +170,7 @@ export function fitKnee(
     ls.push(Math.log10(psd.power[i]!));
   }
 
+  if (fs.length < 3) throw new RangeError('Knee fit needs three positive-power bins'); // @lit-ok three free parameters
   let best = { exponent: 1, knee: 0, offset: 0, rSquared: -Infinity };
   for (let chi = 0.1; chi <= 4.0; chi += 0.05) { // @lit-ok chi-knee bias lookup-table: chi sweep bounds and step; estimator-internal
     // Knee frequencies from below the band to above it, log-spaced.
@@ -157,6 +196,7 @@ export function fitKnee(
       if (r2 > best.rSquared) best = { exponent: chi, knee: k, offset: b, rSquared: r2 };
     }
   }
+  if (!Number.isFinite(best.rSquared)) throw new RangeError('Knee fit has no finite solution');
   return best;
 }
 

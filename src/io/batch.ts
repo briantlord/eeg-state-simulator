@@ -116,9 +116,9 @@ function inventory(dir: string, prefix = '', skipReceipt = true): FileEntry[] {
   }
   return entries;
 }
-function validateRecord(dir: string, data: Dataset, job: BatchJob, completed = false): void {
+function validateRecord(dir: string, data: Dataset, job: BatchJob, completed = false): FileEntry[] {
   const isolated = data.config.profile === 'isolated';
-  validateEpochDirectory(dir, makeRunManifest({
+  return validateEpochDirectory(dir, makeRunManifest({
     seed: job.seed, state: job.state, csv: false, nEpochs: data.config.epochs,
     configuration: {
       profile: isolated ? 'isolated-fixture' : RELEASE_PROFILE_ID,
@@ -135,9 +135,8 @@ function verifyRecord(dir: string, data: Dataset, job: BatchJob): Receipt {
   if (!lstatSync(join(dir, 'complete.json')).isFile() || lstatSync(join(dir, 'complete.json')).isSymbolicLink()) throw new Error('Completion receipt must be an ordinary file');
   const receipt: Receipt = JSON.parse(readFileSync(join(dir, 'complete.json'), 'utf8'));
   if (receipt.schemaVersion !== 1 || receipt.recipeId !== data.recipeId || JSON.stringify(receipt.job) !== JSON.stringify(job)) throw new Error(`Completion receipt mismatch: ${job.id}`);
-  const files = inventory(dir);
+  const files = validateRecord(dir, data, job, true);
   if (JSON.stringify(files) !== JSON.stringify(receipt.files) || files.reduce((sum, f) => sum + f.bytes, 0) !== receipt.bytes) throw new Error(`Checksum mismatch: ${job.id}; retain this record for inspection and use a new output directory`);
-  validateRecord(dir, data, job, true);
   return receipt;
 }
 function writeExclusive(path: string, value: unknown): void { writeFileSync(path, json(value), { flag: 'wx' }); }
@@ -246,8 +245,7 @@ export async function runBatch(outArg: string, c: BatchConfig, limits: BatchLimi
         if (interrupted) throw new Error('Batch interrupted; partial output retained');
         // A long run must not silently mix revisions if code changes while it is working.
         if (JSON.stringify(identity()) !== JSON.stringify(data.identity)) throw new Error('Source or runtime changed during generation; partial output retained');
-        validateRecord(stage, data, job);
-        const files = inventory(stage), recordBytes = files.reduce((sum, file) => sum + file.bytes, 0);
+        const files = validateRecord(stage, data, job), recordBytes = files.reduce((sum, file) => sum + file.bytes, 0);
         const receipt: Receipt = { schemaVersion: 1, recipeId: data.recipeId, job, bytes: recordBytes, files };
         writeExclusive(join(stage, 'complete.json'), receipt);
         const actualBytes = recordBytes + lstatSync(join(stage, 'complete.json')).size;

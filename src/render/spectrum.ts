@@ -83,7 +83,7 @@ export function fullRecordPeriodogram(x: Float64Array, fs: number): {
   readonly freqs: Float64Array;
   readonly power: Float64Array;
 } {
-  if (x.length < 2) return { freqs: new Float64Array(), power: new Float64Array() };
+  if (x.length < 3) return { freqs: new Float64Array(), power: new Float64Array() };
   const nfft = 2 ** Math.ceil(Math.log2(x.length));
   const re = new Float64Array(nfft);
   const im = new Float64Array(nfft);
@@ -176,7 +176,7 @@ export function hybridSpectrum(x: Float64Array, fs: number): {
   readonly freqs: Float64Array;
   readonly power: Float64Array;
 } {
-  if (x.length < 2) return { freqs: new Float64Array(), power: new Float64Array() };
+  if (x.length < 4) return { freqs: new Float64Array(), power: new Float64Array() };
   const available = 2 ** Math.floor(Math.log2(x.length));
   const highNper = Math.min(1 << 10, available);
   const lowNper = hybridLowNperseg(x.length);
@@ -260,18 +260,10 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
       ? o.fs / hybridLowNperseg(o.raw.length)
       : o.fs / welchNper;
 
-  // Power axis from the RAW spectrum alone, so the axis does not jump as the filter is dragged.
-  // A filtered curve that leaves the bottom of the plot is information, not a scaling problem.
-  let pMax = -Infinity;
-  for (let i = 0; i < rawPsd.freqs.length; i++) {
-    const f = rawPsd.freqs[i]!;
-    if (f < Math.max(o.fMin, resolvedFromHz) || f > o.fMax) continue;
-    const p = rawPsd.power[i]!;
-    if (p > 0) pMax = Math.max(pMax, Math.log10(p));
-  }
-  if (!Number.isFinite(pMax)) return;
-  const decades = 7; // @lit-ok vertical span of the power axis, in decades
-  const pMin = pMax - decades;
+  // A fixed scale in µV²/Hz preserves absolute differences across models,
+  // montages and windows. Never normalize each spectrum by its own peak.
+  const pMin = -4, pMax = 5;
+  const decades = pMax - pMin;
   const yOf = (p: number) =>
     bottom - ((Math.log10(Math.max(p, 1e-30)) - pMin) / decades) * plotH;
   const xOf = (f: number) => left + fToUnit(f, o.fMin, o.fMax) * plotW;
@@ -297,15 +289,27 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
   }
   ctx.strokeStyle = ruleMajor;
   ctx.strokeRect(left + 0.5, top + 0.5, plotW, plotH);
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let d = pMin; d <= pMax; d++) {
+    const y = Math.round(yOf(10 ** d)) + 0.5;
+    ctx.strokeStyle = d === 0 ? ruleMajor : rule;
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    ctx.fillText(d === 0 ? '1' : `1e${d}`, left - 4, y);
+  }
 
   ctx.save();
   ctx.translate(12, (top + bottom) / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('log power', 0, 0);
+  ctx.fillText('µV²/Hz', 0, 0);
   ctx.restore();
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
   ctx.fillText('Hz', (left + right) / 2, bottom + 14);
 
   // --- unresolved region --------------------------------------------------
@@ -331,6 +335,7 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
     ctx.fillText(`1/T ${resolvedFromHz.toFixed(3)} Hz`, xResolved + 3, bottom - 3);
   }
 
+  let clippedAbove = false;
   const curve = (psd: { freqs: Float64Array; power: Float64Array }, colour: string, w: number, from = 0) => {
     ctx.strokeStyle = colour;
     ctx.lineWidth = w;
@@ -340,6 +345,7 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
       const f = psd.freqs[i]!;
       if (f < Math.max(o.fMin, resolvedFromHz, from) || f > o.fMax) continue;
       const x = xOf(f);
+      if (psd.power[i]! > 10 ** pMax) clippedAbove = true;
       const y = Math.max(top, Math.min(bottom, yOf(psd.power[i]!)));
       if (!started) {
         ctx.moveTo(x, y);
@@ -365,6 +371,12 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
 
   curve(rawPsd, faint, 1);
   if (filtPsd) curve(filtPsd, ink, 1.4, o.filteredFromHz);
+  if (clippedAbove) {
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = accent;
+    ctx.fillText('Peak above scale', right - 4, bottom - 3);
+  }
 
   // --- the filter's analytic response, on its own scale --------------------
   if (o.showFiltered) {

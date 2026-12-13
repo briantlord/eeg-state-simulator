@@ -6,15 +6,18 @@ discipline the harness applies to gates, applied to the harness.
 """
 from __future__ import annotations
 
-import shutil
+import json
 import sys
 import textwrap
-from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from threading import Barrier
+from types import SimpleNamespace
 
 import pytest
 
-from . import registry as R
-from .gates import GATE_LEDGER, LEDGER_ORDER
+from . import registry as R, report, runner
+from .gates import GATE_LEDGER, LEDGER_ORDER, NULL_CRITERIA
 from .runner import PreflightError, _topological, preflight
 from .spec import (
     CategoricalMetric,
@@ -24,8 +27,6 @@ from .spec import (
     ScalarMetric,
     Status,
 )
-
-_PREP = Path(__file__).resolve().parent
 
 
 # ------------------------------------------------------------ status discipline
@@ -114,60 +115,53 @@ def test_preflight_passes_on_the_real_tree():
     assert "G2" in gates and "G2" in nulls
 
 
-def _plant(tmp_path: Path, subdir: str, name: str, body: str) -> Path:
-    """Write a module into the live package, for the caller to remove afterwards."""
-    p = _PREP / subdir / name
-    p.write_text(textwrap.dedent(body), encoding="utf8")
-    return p
-
-
-def _purge_import_cache() -> None:
-    for mod in [m for m in sys.modules if m.startswith("prep.gates") or m.startswith("prep.nulls")]:
-        del sys.modules[mod]
-
-
 @pytest.fixture
-def planted():
-    created: list[Path] = []
-    yield created
-    for p in created:
-        p.unlink(missing_ok=True)
-    for d in (_PREP / "gates" / "__pycache__", _PREP / "nulls" / "__pycache__"):
-        shutil.rmtree(d, ignore_errors=True)
-    _purge_import_cache()
+def plant(tmp_path, monkeypatch):
+    """Discover planted modules in a temporary package alongside real ledger entries."""
+    from . import gates
+
+    monkeypatch.setattr(gates, "__path__", [str(tmp_path), *gates.__path__])
+    planted = []
+
+    def write(name, body):
+        assert not hasattr(gates, name)
+        (tmp_path / (name + ".py")).write_text(textwrap.dedent(body), encoding="utf8")
+        planted.append(name)
+
+    yield write
+    for name in planted:
+        sys.modules.pop("prep.gates." + name, None)
+        vars(gates).pop(name, None)
 
 
-def test_preflight_refuses_a_gate_with_no_null(planted):
+def test_preflight_refuses_a_gate_with_no_null(plant):
     """"Never merge a gate without its null" -- enforced, not remembered."""
-    planted.append(_plant(_PREP, "gates", "zz_orphan.py", '''
+    plant("zz_orphan", '''
         from ..spec import GateSpec
         SPEC = GateSpec(id="G9", title="orphan", gate_class="C",
                         runtime_tier="fast", failable=True)
         def run(seeds, params): ...
-    '''))
-    _purge_import_cache()
+    ''')
     with pytest.raises(PreflightError, match="has no matched null"):
         preflight(strict_ledger=False)
 
 
-def test_preflight_refuses_a_module_without_a_spec(planted):
-    planted.append(_plant(_PREP, "gates", "zz_nospec.py", '''
+def test_preflight_refuses_a_module_without_a_spec(plant):
+    plant("zz_nospec", '''
         def run(seeds, params): ...
-    '''))
-    _purge_import_cache()
+    ''')
     with pytest.raises(PreflightError, match="declares no module-level SPEC"):
         preflight(strict_ledger=False)
 
 
-def test_preflight_refuses_a_gate_disagreeing_with_the_frozen_ledger(planted):
+def test_preflight_refuses_a_gate_disagreeing_with_the_frozen_ledger(plant):
     """The ledger is frozen because the source documents disagree three ways on the gate set."""
-    planted.append(_plant(_PREP, "gates", "zz_g2_dup.py", '''
+    plant("zz_g2_dup", '''
         from ..spec import GateSpec
         SPEC = GateSpec(id="G2", title="determinism, but record-only", gate_class="C",
                         runtime_tier="fast", failable=False)
         def run(seeds, params): ...
-    '''))
-    _purge_import_cache()
+    ''')
     # Two modules claiming G2 is caught first, which is itself the right refusal.
     with pytest.raises(PreflightError, match="claim gate G2"):
         preflight(strict_ledger=False)
@@ -226,3 +220,154 @@ def test_categorical_metric_match_fraction():
 def test_gate_result_defaults_to_positive_arm():
     r = GateResult(spec=GATE_LEDGER["G2"], status=Status.PASS)
     assert r.arm == "positive"
+
+
+# -------------------------------------------------------- coverage and safety
+
+
+@pytest.mark.parametrize("changes", [
+    {"failable": False}, {"criterion_key": None}, {"criterion_key": "gate_determinism"},
+    {"criterion_inputs": ()}, {"criterion_inputs": ("missing_fixture",)},
+])
+def test_nulls_cannot_silently_lose_their_verdict_or_criterion(monkeypatch, changes):
+    from .nulls import g5_aasm_n3 as null
+    assert set(NULL_CRITERIA) == set(GATE_LEDGER)
+    monkeypatch.setattr(null, "SPEC", replace(null.SPEC, **changes))
+    with pytest.raises(PreflightError, match="null G5 disagrees"):
+        preflight()
+
+
+def test_positive_criterion_must_match_ledger(monkeypatch):
+    from .gates import g2_determinism as gate
+    monkeypatch.setattr(gate, "SPEC", replace(gate.SPEC, criterion_key=None))
+    with pytest.raises(PreflightError, match="gate G2 disagrees"):
+        preflight()
+
+
+def test_g2_null_requires_two_distinct_seeds_before_touching_disk(tmp_path):
+    from .nulls import g2_determinism as null
+    for seeds in ([], [1], [1, 1], [1] * 5 + [2]):
+        with pytest.raises(ValueError, match="two distinct seeds"):
+            null.run(seeds, {"out_root": tmp_path})
+    assert not list(tmp_path.iterdir())
+
+
+def test_direct_gate_call_refuses_preexisting_directory(tmp_path):
+    from .gates import g2_determinism as gate
+    marker = tmp_path / "g2" / "unrelated"
+    marker.parent.mkdir()
+    marker.write_text("untouched")
+    with pytest.raises(FileExistsError):
+        gate.run([1000, 1001], {"out_root": tmp_path})
+    assert marker.read_text() == "untouched"
+
+
+def _coverage_fixture(n):
+    """Seed counts from the six-seed CI protocol, independently of the report logic."""
+    positives, nulls = preflight()
+    rows = []
+    for key in LEDGER_ORDER:
+        for arm, table in (("positive", positives), ("null", nulls)):
+            spec = table[key].SPEC
+            count = {"G2": min(n, 5), "G4": 12, "G6": 1}.get(key, n)
+            if arm == "null" and key in ("G1a", "G1b"):
+                count = 12
+            rows.append(GateResult(
+                spec=spec, arm=arm, status=Status.PASS if spec.failable else Status.RECORD,
+                metric=ScalarMetric({1000 + i: float(i) for i in range(count)}),
+            ))
+    return rows
+
+
+def _report(rows, n=6, strict=True):
+    return report.build_report(
+        rows, generator_version="fixture", registry_digest="fixture",
+        toolchain_fingerprint="", tools={}, runtime_tier="all",
+        requested_ids=LEDGER_ORDER, requested_seed_count=n, strict_ledger=strict,
+    )
+
+
+def test_release_requires_exact_arms_and_actual_seed_ids():
+    rows = _coverage_fixture(6)
+    full = _report(rows)
+    assert full["verdict"] == "PASS"
+    assert full["coverage"]["release_eligible"] is True
+    assert full["coverage"]["executed_arm_count"] == full["coverage"]["expected_arm_count"] == 14
+    assert {g["actual_seed_count"] for g in full["gates"]} == {1, 5, 6, 12}
+    assert _report(_coverage_fixture(20), 20)["verdict"] == "PASS"
+    assert _report(_coverage_fixture(5), 5)["verdict"] == "PARTIAL"
+    assert _report(rows, strict=False)["verdict"] == "PARTIAL"
+    for incomplete in (rows[:2], rows[:-1], [*rows[:-1], rows[0]]):
+        assert _report(incomplete)["verdict"] == "PARTIAL"
+    rows[0].metric.per_seed[999] = rows[0].metric.per_seed.pop(1001)
+    report_bad_seed = _report(rows)
+    assert report_bad_seed["verdict"] == "PARTIAL"
+    assert not report_bad_seed["gates"][0]["seeds_match"]
+
+
+@pytest.fixture
+def diagnostic(monkeypatch):
+    """Exercise real runner orchestration with lightweight gate bodies."""
+    def run(seeds, params):
+        return DigestMetric({s: str(s) for s in seeds}), True, "", {}
+
+    positive = SimpleNamespace(SPEC=GATE_LEDGER["G2"], run=run)
+    negative = SimpleNamespace(SPEC=GATE_LEDGER["G2"], run=run)
+    monkeypatch.setattr(runner, "preflight", lambda **kw: ({"G2": positive}, {"G2": negative}))
+    monkeypatch.setattr(runner.toolprobe, "probe_all", lambda: {})
+    monkeypatch.setattr(runner.toolprobe, "fingerprint", lambda: "test")
+    return positive
+
+
+def test_single_seed_g2_never_claims_a_passing_null_or_release(diagnostic, tmp_path, monkeypatch):
+    scratch = tmp_path / "scratch"
+    monkeypatch.setenv("EEGSIM_WORK_ROOT", str(scratch))
+    assert runner.main(["--only", "G2", "--seeds", "1", "--out", str(tmp_path)]) == 1
+    obj = json.loads((tmp_path / "report.json").read_text(encoding="utf8"))
+    assert obj["verdict"] == "INCOMPLETE"
+    assert obj["gates"][1]["status"] == "SKIPPED"
+    assert obj["coverage"]["executed_arms"] == ["G2"]
+    assert obj["coverage"]["requested_ids"] == ["G2"]
+    assert not obj["coverage"]["release_eligible"]
+    assert "Release eligible NO" in (tmp_path / "report.txt").read_text(encoding="utf8")
+    assert not list(scratch.iterdir())
+
+
+def test_overlapping_runs_keep_both_reports_and_unrelated_files(diagnostic, tmp_path):
+    work, out = tmp_path / "work", tmp_path / "out"
+    marker = work / "g2" / "precious"
+    marker.parent.mkdir(parents=True)
+    marker.write_text("untouched")
+    original, barrier = diagnostic.run, Barrier(2, timeout=10)
+
+    def synchronized(seeds, params):
+        path = params["out_root"] / "g2"
+        path.mkdir()
+        (path / "n").write_text(str(len(seeds)))
+        barrier.wait()
+        return original(seeds, params)
+
+    diagnostic.run = synchronized
+    argv = ["--work", str(work), "--out", str(out), "--only", "G2", "--seeds"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert list(pool.map(lambda n: runner.main(argv + [n]), ["2", "3"])) == [0, 0]
+    assert marker.read_text() == "untouched"
+    reports = list((out / "runs").glob("*/report.json"))
+    assert len(reports) == 2
+    for path in reports:
+        data = json.loads(path.read_text(encoding="utf8"))
+        job = data["job_id"]
+        assert job == path.parent.name
+        assert job in path.with_suffix(".txt").read_text(encoding="utf8")
+        assert data["verdict"] == "PARTIAL" and data["coverage"]["executed_arm_count"] == 2
+        assert (work / job / "g2" / "n").read_text() == str(data["coverage"]["requested_seed_count"])
+    latest = json.loads((out / "report.json").read_text(encoding="utf8"))
+    assert latest["job_id"] in (out / "report.txt").read_text(encoding="utf8")
+
+
+def test_reports_preserve_unrelated_output_names(tmp_path):
+    original = tmp_path / "report.json"
+    original.write_text("not owned by the runner")
+    archive, _ = report.write_report(tmp_path, _report(_coverage_fixture(6)))
+    assert original.read_text() == "not owned by the runner"
+    assert json.loads(archive.read_text(encoding="utf8"))["verdict"] == "PASS"

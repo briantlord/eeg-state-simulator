@@ -22,7 +22,7 @@ SEED = 4242
 
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
-    return generate(tmp_path_factory.mktemp("run_a"), seed=SEED, state="n2", epochs=3)
+    return generate(tmp_path_factory.mktemp("run_a"), seed=SEED, state="n2", epochs=3, csv=True)
 
 
 def test_manifest_round_trips(run):
@@ -66,6 +66,18 @@ def test_signal_is_lossless_float64(run, tmp_path):
     ep = run.epoch(0)
     raw = np.fromfile(run.path / "epoch_00000" / "signal.f64", dtype="<f8")
     assert np.array_equal(raw.reshape(ep.signal.shape), ep.signal)
+    assert not ep.signal.flags.writeable
+    with pytest.raises(ValueError):
+        ep.channel("Fz").setflags(write=True)
+
+
+def test_python_defaults_to_binary_only_without_changing_voltage(run, tmp_path):
+    binary = generate(tmp_path / "binary", seed=SEED, state="n2", epochs=run.n_epochs)
+    assert binary.manifest["csv"] is False and not list(binary.path.glob("epoch_*/signal.csv"))
+    assert run.manifest["csv"] is True and (run.path / "epoch_00000/signal.csv").is_file()
+    assert run.digest() == binary.digest()
+    with pytest.raises(EpochIOError, match="csv"):
+        generate(tmp_path / "bad", seed=SEED, state="n2", csv="false")
 
 
 def test_epochs_are_contiguous(run):
@@ -133,7 +145,7 @@ def test_sidecar_carries_injected_ground_truth(run):
         assert field in truth, f"sidecar is missing ground-truth field {field!r}"
     # G4 needs chi modulation decoupled from respiration; the field must exist even when unused.
     assert truth["independentChiModFreq"] is None
-    physiology = json.loads((run.path / truth["physiologyFile"]).read_text(encoding="utf8"))
+    physiology = run.physiology
     assert physiology["schemaVersion"] == run.manifest["schemaVersion"]
     assert physiology["respiration"]["breaths"]
     assert physiology["cardiac"]["rPeaksS"]
@@ -279,6 +291,113 @@ def test_inconsistent_infra_slow_powers_fail_at_load(mutable_run):
         load_run(mutable_run)
 
 
+@pytest.mark.parametrize("index, seconds, message", [
+    (0, 300, "consecutive R peaks"),
+    (-1, 300, "mean heart rate"),
+    (-1, 1e-9, "unreported R peak"),
+])
+def test_rr_intervals_are_forward_schedules_including_last_beat(mutable_run, index, seconds, message):
+    path = mutable_run / "physiology.json"
+    data = json.loads(path.read_bytes())
+    data["cardiac"]["rrIntervalsS"][index] = seconds
+    path.write_text(json.dumps(data), encoding="utf8")
+    with pytest.raises(EpochIOError, match=message):
+        load_run(mutable_run)
+
+
+def test_lazy_reads_and_new_loads_reject_changed_finite_signal(mutable_run):
+    run = load_run(mutable_run)
+    path = mutable_run / "epoch_00001/signal.f64"
+    with path.open("r+b") as f:
+        f.write(np.array([42.], dtype="<f8").tobytes())
+    for read in (lambda: run.epoch(1), run.concatenated, run.digest, lambda: load_run(mutable_run)):
+        with pytest.raises(EpochIOError, match="checksum"):
+            read()
+
+
+@pytest.mark.parametrize("name", [
+    "physiology.json", "events.json", "manifest.json",
+    "epoch_00000/sidecar.json", "epoch_00000/signal.csv",
+])
+def test_checksums_cover_auxiliary_files_even_for_valid_data(mutable_run, name):
+    run = load_run(mutable_run)
+    path = mutable_run / name
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(EpochIOError, match="checksum"):
+        run.epoch(0)
+    if name == "physiology.json":
+        with pytest.raises(EpochIOError, match="checksum"):
+            _ = run.physiology
+    with pytest.raises(EpochIOError, match="checksum"):
+        load_run(mutable_run)
+
+
+def test_current_exports_require_their_full_original_inventory(mutable_run):
+    receipt = mutable_run / "checksums.json"
+    run = load_run(mutable_run)
+    _edit(receipt, lambda data: data["files"][0].update(path="../outside"))
+    with pytest.raises(EpochIOError, match="checksum"):
+        load_run(mutable_run)
+    with pytest.raises(EpochIOError, match="checksum"):
+        run.epoch(0)
+    receipt.unlink()
+    with pytest.raises(EpochIOError, match="missing checksums"):
+        load_run(mutable_run)
+
+
+def test_historical_export_checks_receipt_if_present_and_pins_even_without_it(mutable_run, run):
+    _edit(mutable_run / "manifest.json", lambda m: m.update(generatorVersion="0.18.0"))
+    with pytest.raises(EpochIOError, match="checksum"):
+        load_run(mutable_run)
+    (mutable_run / "checksums.json").unlink()
+    old = load_run(mutable_run)
+    first = old.epoch(0)
+    assert np.array_equal(first.signal, run.epoch(0).signal)
+    path = mutable_run / "epoch_00000/signal.f64"
+    path.write_bytes(bytes(path.stat().st_size))
+    with pytest.raises(EpochIOError, match="checksum"):
+        old.epoch(0)
+
+
+def test_receipt_verifies_the_decoded_buffer_even_if_file_is_restored(mutable_run, monkeypatch):
+    path = mutable_run / "epoch_00000/signal.f64"
+    original = Path.read_bytes
+    calls = []
+
+    def swap_during_load(p):
+        raw = original(p)
+        if p == path:
+            calls.append(p)
+            # A second read for validation would see the original bytes and
+            # wrongly certify the changed sample decoded on the first read.
+            if len(calls) == 1:
+                return bytes([raw[0] ^ 1]) + raw[1:]
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", swap_during_load)
+    with pytest.raises(EpochIOError, match="checksum"):
+        load_run(mutable_run)
+    assert calls == [path]
+
+
+def test_replacement_while_reading_is_detected(mutable_run, monkeypatch):
+    run = load_run(mutable_run)
+    target = mutable_run / "epoch_00000/signal.f64"
+    replacement = mutable_run.parent / "replacement"
+    replacement.write_bytes(bytes(target.stat().st_size))
+    original = Path.read_bytes
+
+    def replace_after_read(path):
+        raw = original(path)
+        if path == target:
+            replacement.replace(target)
+        return raw
+
+    monkeypatch.setattr(Path, "read_bytes", replace_after_read)
+    with pytest.raises(EpochIOError, match="changed during read"):
+        run.epoch(0)
+
+
 def test_signal_checks_exact_byte_count_and_finite_samples(mutable_run):
     path = mutable_run / "epoch_00002/signal.f64"
     data = path.read_bytes()
@@ -317,11 +436,28 @@ def test_batch_verifies_recipe_inventory_and_receipts(tmp_path):
     with pytest.warns(UserWarning, match="partial"):
         assert len(list(iter_batch(dataset))) == 2
     (dataset / ".partial-record_0000000000-test").rmdir()
+    first = runs[0]
+    for name in ("physiology.json", "complete.json", "checksums.json"):
+        target = first.path / name
+        original = target.read_bytes()
+        target.write_bytes(original + b" ")
+        with pytest.raises(EpochIOError, match="checksum"):
+            first.epoch(0)
+        with pytest.raises(EpochIOError, match="checksum"):
+            _ = first.physiology
+        if name != "complete.json":
+            with pytest.raises(EpochIOError, match="checksum"):
+                next(iter_batch(dataset))
+        target.write_bytes(original)
     path = runs[1].path / "epoch_00000/signal.f64"
     data = path.read_bytes()
     path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
     with pytest.raises(EpochIOError, match="checksum"):
+        runs[1].epoch(0)
+    with pytest.raises(EpochIOError, match="checksum"):
         list(iter_batch(dataset))
     _edit(dataset / "dataset.json", lambda d: d["config"].update(seed=1))
+    with pytest.raises(EpochIOError, match="checksum"):
+        first.epoch(0)
     with pytest.raises(EpochIOError, match="recipe"):
         next(iter_batch(dataset))

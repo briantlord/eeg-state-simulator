@@ -17,7 +17,6 @@ from typing import Any
 import numpy as np
 
 from ..epochio import generate
-from ..runner import rmtree_robust
 from ..spec import GateSpec, ScalarMetric
 from .. import registry as R
 from ..gates.g3_spindles import CHANNEL, EPOCHS, detect, graphoelements_suppressed, injected_spindles
@@ -42,7 +41,7 @@ MAX_FP_FRACTION = 0.2
 
 def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, str, dict]:
     work = Path(params["out_root"]) / "g3_null"
-    rmtree_robust(work)
+    work.mkdir(parents=True, exist_ok=False)
     fs = R.scalar_value("fs")
 
     with_ev: list[int] = []

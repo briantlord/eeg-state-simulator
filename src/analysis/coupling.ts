@@ -54,6 +54,10 @@ export function chiOverTime(
 ): { chi: Float64Array; fsEst: number } {
   const win = Math.round(windowS * fs);
   const hop = Math.round(hopS * fs);
+  if (!Number.isFinite(fs) || fs <= 0 || !Number.isSafeInteger(win) || win <= 2 ||
+      !Number.isSafeInteger(hop) || hop <= 0) {
+    throw new RangeError('Exponent estimation needs a valid sampling rate, a supported window and a positive sample hop');
+  }
   const nEst = Math.max(0, Math.floor((x.length - win) / hop));
   const out = new Float64Array(nEst);
 

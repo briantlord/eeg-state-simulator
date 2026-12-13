@@ -8,7 +8,14 @@ mechanisms, referencing, and filtering affect synthetic signals.
 mechanism settings so analysis can be compared with known inputs. Those inputs describe the
 model; they do not establish that its output reproduces human physiology.
 
-Version **0.18.0** adds **Individual v8**, an experimental N3 model. A participant
+Version **0.18.1** keeps the same released signals and matches the Pz analysis
+interval across model switches. New exports include file checksums. An
+[offline experiment](docs/validation/0.18.1/Slow-Wave-Comparison.html) shows
+how N3 waveform shape can change infra-slow power. See the
+[Phase 8 results](docs/validation/0.18.1/README.md) for the controlled comparison,
+experimental generator option and compatibility tests.
+
+Version **0.18.0** introduced **Individual v8**, an experimental N3 model. A participant
 can have different frontal and posterior sigma gains that persist across
 recordings. Open the [interactive comparison](docs/validation/0.18.0/Individual-Comparison.html)
 to see which differences persist across nights and what happens when the simulated
@@ -72,7 +79,7 @@ provides development assets and live reload.
 | Events | Spindles, K-complexes, and slow oscillations are marked at their injected times. These markers are generator truth, not detector output. |
 | Respiration and ECG | Separate auxiliary lanes show breathing and cardiac activity. Natural/regular breathing and movement-artifact controls expose different mechanisms. Respiratory phase also drives cardiac timing and configured EEG modulation. |
 | References | As generated, linked mastoid, contralateral mastoid, average, and a nearest-neighbor Laplacian. The selected reference affects the EEG trace and spectrum. |
-| Filters | Adjustable high-pass/low-pass cutoffs and order, zero-phase or causal filtering, a raw overlay, and a Pz spectrum with the filter response. |
+| Filters | Adjustable high-pass/low-pass cutoffs and order, zero-phase or causal filtering, a raw overlay, and a Pz spectrum with the filter response. Choose Segment summary for retrospective analysis or Trace to playhead to stop the displayed interval at the cursor. |
 | Transport and display | Pause, reset, scrub within the current segment, change the visible window and voltage scale, show mastoids/auxiliaries, and enable 50/60 Hz mains interference. EEG uses negative-up polarity. |
 | Continuous full-band view | A separately generated 120, 300, or 600-second record: Fz voltage, a fixed 0.1 Hz high-pass comparison, and a spectrum. Cortical infra-slow voltage and source gain have separate switches. The comparison is available in zero-phase mode. |
 
@@ -122,12 +129,13 @@ integers. Standalone records are limited to 1,048,576 samples per channel.
 
 ```text
 prep/out/run_n3/
+  checksums.json         SHA-256 and byte length of each exported file
   manifest.json          version, seed, channels, resolved options, and input fingerprints
   events.json            complete event list with run-relative times
   physiology.json        detailed respiratory, cardiac, and infra-slow generator truth
   epoch_00000/
     signal.f64           channel-major float64, little-endian, microvolts
-    signal.csv           human-readable signal copy
+    signal.csv           optional human-readable copy
     sidecar.json         shape, timing, state, injected truth, and overlapping events
   epoch_00001/ ...
 ```
@@ -135,7 +143,9 @@ prep/out/run_n3/
 Signal files contain the 19 scalp channels and two mastoids **before display filtering and
 re-referencing**. Respiration/ECG waveform lanes are not exported as additional signal columns;
 their timing and mechanism truth are recorded in `physiology.json`. The Python harness reads
-the binary signal rather than the rounded CSV copy.
+the binary signal. The standalone CLI includes CSV by default. Python generation
+defaults to binary only, with `csv=True` for an additional inspection copy. The
+reader verifies the bytes it decodes and checks later reads for changes.
 
 The exporter accepts all six state IDs above. Independent overrides include
 `--respiration-mode regular`, `--movement-artifact false`, `--amplitude-modulation false`,
@@ -174,7 +184,7 @@ Respiratory electrode-motion artifact has a separate electrode-space topography.
 projection does not establish the correctness of source amplitudes, timing, or state differences;
 many settings remain provisional in the [parameter ledger](docs/PARAMETERS.md).
 
-See the [0.18.0 validation](docs/validation/0.18.0/README.md), the [0.17.0 validation](docs/validation/0.17.0/README.md), the [0.16.0 validation](docs/validation/0.16.0/README.md), the
+See the [0.18.1 validation](docs/validation/0.18.1/README.md), the [0.18.0 validation](docs/validation/0.18.0/README.md), the [0.17.0 validation](docs/validation/0.17.0/README.md), the [0.16.0 validation](docs/validation/0.16.0/README.md), the
 [0.15.0 validation](docs/validation/0.15.0/README.md), the
 [0.14.0 validation](docs/validation/0.14.0/README.md), the
 [0.13.0 validation](docs/validation/0.13.0/README.md), the
@@ -185,7 +195,7 @@ See the [0.18.0 validation](docs/validation/0.18.0/README.md), the [0.17.0 valid
 | Evaluation | Result and scope |
 | --- | --- |
 | Individual v8 | Across 40 simulated pairs, frontal sigma rank stability fell from 0.802 to 0.125. On three human scalp recordings the sigma covariance distance increased 72.6% for simulated profiles. The multichannel reversal score changed in the expected direction in all ten simulations. |
-| Software verification | 0.18.0 passed 185 Node, 336 Python and ten Chrome tests on Windows. All 94 projection entries matched. |
+| Software verification | 0.18.1 passed 198 Node, 362 Python and 13 Chrome tests on Windows. All 94 projection entries matched. |
 | Traveling N3 | On six new ANPHY-Sleep nights, spatial summary error decreased by 13.2% versus v5 but sigma covariance error increased by 31.1%. In the paired-night study, neither model reproduced the stability of frontal sigma power. |
 | Regional N3 | Delta log-power correlation dropped from 0.750 in v4 to 0.651 in v5. The median for three new people was 0.488. Across ten other nights, median detected waves per minute were 3.63, compared with 3.80 for v4 and 4.40 for v5. |
 | Calibration and scoring | The saved full-precision SNR replays its fixture. TypeScript and SciPy agree on filtered samples within numerical tolerances and on occupancy for shared fixtures. This is an operational central-derivation slow-wave proxy, not expert sleep staging. |
@@ -252,13 +262,14 @@ derivation code and cached array digest before reuse. Neither the anatomy nor `p
 committed. A cached projection check is not a cold reproduction of the head model. Real EEG
 recordings are not required by `npm run verify`.
 
-Verification runs these nine checks in order and stops on a failed command. A missing
+Verification runs these ten checks in order and stops on a failed command. A missing
 dependency is not counted as a pass.
 
 | Check | Purpose |
 | --- | --- |
 | Registry fixed point | Confirm generated machine values and parameter documentation match the source registry. |
 | Projection fixed point | Re-derive and compare projection weights using the available lead field. |
+| Calibration replay | Verify the current model fingerprint, gain and fixture occupancy. |
 | Literal acceptance | Flag unregistered numerical literals in audited signal code. |
 | Typecheck | Check application, exporter, tests, and maintained TypeScript research probes. |
 | Production build | Compile the static browser app. |
@@ -267,7 +278,14 @@ dependency is not counted as a pass.
 | Browser integration | Exercise page controls, spectrum refresh, continuous overview, and voltage polarity. |
 | Gate ledger | Run seven positive arms and seven matched nulls; a missing arm prevents evaluation. |
 
-Useful commands after setup:
+Each validation invocation writes a separate report under `prep/out/report/runs/`.
+Use the printed per-job path. Full release eligibility requires all scheduled arms and
+at least six requested seeds. A successful subset reports PARTIAL. A one-seed
+determinism test cannot check distinctness and returns INCOMPLETE. An explicit
+`--work` retains a new subdirectory for that run. On Windows you can select
+installed Chrome with `$env:EEGSIM_BROWSER_CHANNEL = "chrome"`.
+
+### Useful commands after setup
 
 ```sh
 npm run registry:emit      # after editing registry/parameters.yaml
@@ -333,6 +351,7 @@ record-only, without a general physiological-realism acceptance threshold.
 | `docs/validation/0.11.1/` | Corrected G3 results, respiratory controls and waveform checks. |
 | `docs/validation/0.12.0/` | Phase 1 signal probes, gate results, synthetic replay and limitations. |
 | `docs/validation/0.13.0/` | Phase 2 spectral calibration, paired validation, interactive comparison and event checks. |
+| `docs/validation/0.18.1/` | Phase 8 slow-wave experiment, compatibility, integrity and full validation coverage. |
 | `docs/validation/0.18.0/` | Phase 7 participant gains, independent paired nights and slow-wave direction experiments. |
 | `docs/validation/0.17.0/` | Phase 6 N3 covariance fitting, directional controls and participant sigma stability. |
 | `docs/validation/0.16.0/` | Phase 5 N3 covariance, sigma modulation, source delays and repeatability on paired nights. |

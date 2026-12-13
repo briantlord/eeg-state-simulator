@@ -1,0 +1,61 @@
+{
+  "browser": "159.0.8154.58",
+  "version": "generator v0.18.1 · physiology-v1 · 3.4836 dB · Adaptive v7 (experimental) spectrum",
+  "paused": {
+    "draws": 120,
+    "ms": 2000.9000000059605,
+    "playheadChange": 0
+  },
+  "cutoff": "0.020 Hz",
+  "comparison": [
+    {
+      "elapsed": 285,
+      "status": "Pz spectrum · 323.6-360.0 s. Segment summary may include samples ahead of the playhead. Both curves use the same interval.",
+      "model": "adaptive-v7"
+    },
+    {
+      "elapsed": 285,
+      "status": "Pz spectrum · 323.6-360.0 s. Segment summary may include samples ahead of the playhead. Both curves use the same interval.",
+      "model": "individual-v8",
+      "synchronousMs": 1326.800000011921
+    },
+    {
+      "elapsed": 285,
+      "status": "Pz spectrum · 323.6-360.0 s. Segment summary may include samples ahead of the playhead. Both curves use the same interval.",
+      "model": "adaptive-v7",
+      "synchronousMs": 9.099999994039536
+    }
+  ],
+  "resize": [
+    {
+      "width": 1280,
+      "css": 284,
+      "backing": 284,
+      "dpr": 1
+    },
+    {
+      "width": 899,
+      "css": 831,
+      "backing": 831,
+      "dpr": 1
+    }
+  ],
+  "referenceChanges": [
+    {
+      "mode": "average",
+      "synchronousMs": 15.599999994039536,
+      "throughTwoFramesMs": 2210.2999999821186
+    },
+    {
+      "mode": "linked-mastoid",
+      "synchronousMs": 10.099999994039536,
+      "throughTwoFramesMs": 1852.2000000178814
+    },
+    {
+      "mode": "average",
+      "synchronousMs": 9.399999976158142,
+      "throughTwoFramesMs": 2086.199999988079
+    }
+  ],
+  "matchedIntervals": true
+}

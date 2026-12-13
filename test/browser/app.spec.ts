@@ -17,6 +17,78 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(async ({ page }) => { expect(browserErrors.get(page)).toEqual([]); });
 
+test('late filter edits preserve Pz samples across models and trailing scope stops at the playhead', async ({ page }) => {
+  await page.locator('#state').selectOption('n2');
+  const model = page.getByLabel('Sleep spectrum');
+  await model.selectOption('adaptive-v7');
+  await page.locator('#ftype button[data-v="causal"]').click();
+  await page.evaluate(() => {
+    (globalThis as unknown as { __eegsim: { step(dt: number): void } }).__eegsim.step(285);
+    const slider = document.querySelector<HTMLInputElement>('#hp-slider')!;
+    slider.value = '140';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const plot = page.locator('#spectrum');
+  const status = page.locator('#filter-status');
+  const range = () => plot.evaluate(c => ({ ...(c as HTMLCanvasElement).dataset }));
+  const expected = await range();
+  expect(expected.filterStart).toBe(String(180 * 256));
+  expect(Number(expected.startSample)).toBeGreaterThan(285 * 256);
+  expect(expected.endSample).toBe(String(360 * 256));
+  await expect(status).toContainText('ahead of the playhead');
+  const view = await spectrum(page);
+  for (const choice of ['individual-v8', 'adaptive-v7']) {
+    await model.selectOption(choice);
+    expect(await range()).toEqual(expected);
+    expect(await spectrum(page)).toBe(view);
+  }
+  await page.locator('#spectrum-scope').selectOption('trailing');
+  await expect(status).toContainText('270.0-285.0 s');
+  await expect(status).toContainText('preview');
+  await expect(plot).toHaveAttribute('data-end-sample', String(285 * 256));
+  await page.locator('#scrub').press('Home');
+  await expect(status).toContainText('Waiting for one second');
+  expect(await plot.getAttribute('data-end-sample')).toBeNull();
+  await page.locator('#scrub').press('End');
+  await page.locator('#ftype button[data-v="zeroPhase"]').click();
+  await expect(status).toContainText('uses future samples');
+  await expect(plot).toHaveAttribute('data-end-sample', String(360 * 256 - 1));
+  await page.setViewportSize({ width: 899, height: 950 });
+  await expect.poll(() => plot.evaluate(c =>
+    (c as HTMLCanvasElement).width === Math.floor(c.clientWidth * devicePixelRatio))).toBe(true);
+});
+
+test('Pz power axis retains a hundredfold power change between recordings', async ({ page }) => {
+  const { peak, louder, height } = await page.evaluate(async () => {
+    const rendererUrl = '/src/render/spectrum.ts';
+    const { drawSpectrum, spectrumLayout } = await import(rendererUrl);
+    const canvas = document.createElement('canvas');
+    canvas.style.width = '400px';
+    canvas.style.height = '220px';
+    document.body.append(canvas);
+    const ctx = canvas.getContext('2d')!;
+    // The last stroked path with both filters off is the raw PSD.
+    const peakY = (amplitude: number) => {
+      let yMin = Infinity;
+      ctx.beginPath = () => { yMin = Infinity; };
+      ctx.moveTo = ctx.lineTo = (_x, y) => { yMin = Math.min(yMin, y); };
+      const raw = Float64Array.from({ length: 1024 },
+        (_, i) => amplitude * Math.sin(2 * Math.PI * 10 * i / 256));
+      drawSpectrum(canvas, {
+        raw, filtered: raw, fs: 256, fMin: 0.005, fMax: 35, showFiltered: false,
+        spec: { highpassHz: null, lowpassHz: null, type: 'causal', order: 2 },
+      });
+      return yMin;
+    };
+    const { top, bottom } = spectrumLayout(canvas);
+    const result = { peak: peakY(1), louder: peakY(10), height: bottom - top };
+    canvas.remove();
+    return result;
+  });
+  // Two decades on a fixed nine-decade axis, independent of panel size.
+  expect((peak - louder) / height).toBeCloseTo(2 / 9, 6);
+});
+
 test('visible spectrum follows state, seed, reference, filter and segment changes with archived panels absent', async ({ page }) => {
   await expect(page.locator('#c-chi')).toHaveCount(0);
   await expect(page.locator('#ref-note')).not.toBeEmpty();

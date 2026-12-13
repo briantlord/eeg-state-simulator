@@ -20,6 +20,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import mkdtemp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
@@ -27,10 +28,11 @@ import numpy as np
 from prep import registry as R
 from prep.gates.g4_offfreq import depths, paired_sign_test
 from prep.nulls.g4_offfreq import paired_effect
-from prep.runner import rmtree_robust
 
 ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / 'prep' / 'out' / 'g4_falsify'
+PARENT = ROOT / 'prep' / 'out' / 'g4_falsify'
+PARENT.mkdir(parents=True, exist_ok=True)
+WORK = Path(mkdtemp(prefix='job-', dir=PARENT))
 
 F1 = R.scalar_value('g4_f1')
 F2 = R.scalar_value('g4_f2')
@@ -67,7 +69,6 @@ shipped = R.provisional_value('chi_mod_depth')
 def at_depth(seed: int, tag: str, depth: float) -> dict:
     """Same export as the gate, at an overridden modulation depth."""
     out = WORK / f'{tag}{seed}'
-    rmtree_robust(out)
     n_epochs = int(round(R.scalar_value('g4_record_length') / R.scalar_value('epoch_display')))
     subprocess.run([
         'node', '--experimental-strip-types', '--no-warnings',
@@ -101,7 +102,6 @@ N_EPOCHS = int(round(R.scalar_value('g4_record_length') / R.scalar_value('epoch_
 def _leak_run(seed: int, tag: str, amp_depth: float | None) -> dict:
     """One export/estimate pair. `amp_depth` None disables mechanism (c)-amplitude entirely."""
     out = WORK / f'{tag}{seed}'
-    rmtree_robust(out)
     cmd = [
         'node', '--experimental-strip-types', '--no-warnings',
         str(ROOT / 'bin' / 'eegsim-export.mts'), '--profile', 'isolated',

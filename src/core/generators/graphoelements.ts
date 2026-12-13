@@ -15,6 +15,9 @@
  */
 import { Rng } from '../rng/xoshiro128pp.ts';
 import { validateSlowModel, type SlowWaveModel } from './slowWaveModel.ts';
+import {
+  balancedSlowWave, slowWaveLandmarks, validateSlowWaveShape, type BalancedSlowWaveShape,
+} from './slowWaveShape.ts';
 import type { StateId } from '../types/state.ts';
 import type { EventProjection, GeneratedEvent, EventType } from '../types/event.ts';
 import { scalarValue, uncertainty, provisionalValue, bandEdges, boundValue } from '../registry.ts';
@@ -222,20 +225,16 @@ function kComplexWaveform(
 // ------------------------------------------------------------- slow oscillation
 
 /**
- * A slow oscillation: one cycle below 1 Hz, large amplitude.
- *
- * Non-sinusoidal by construction — real slow oscillations have a sharper down-state than
- * up-state, and PAC estimation is emphatically sensitive to that (Build Plan §4.1 notes the
- * slow oscillation "is emphatically non-sinusoidal"). The same rise-decay warp used for alpha
- * is applied here.
+ * Legacy negative-first cycle. The registry key so_rdsym sets negative duration.
+ * Its trough is at r/2 and peak at (1+r)/2, always half a period apart.
  */
 function slowOscWaveform(
   n: number,
   amplitudePp: number,
-  riseDecaySymmetry: number,
+  negativeFraction: number,
 ): Float64Array {
   const out = new Float64Array(n);
-  const r = Math.max(0.05, Math.min(0.95, riseDecaySymmetry)); // @lit-ok clamp keeping the rise-decay symmetry off its degenerate endpoints
+  const r = Math.max(0.05, Math.min(0.95, negativeFraction)); // @lit-ok historical waveform clamp, excludes degenerate endpoints
   for (let i = 0; i < n; i++) {
     const u = (i + 0.5) / n;
     const w = u <= r ? u / (2 * r) : 0.5 + (u - r) / (2 * (1 - r));
@@ -246,7 +245,7 @@ function slowOscWaveform(
     // all 19 traces at once, which is what it looked like.
     //
     // -sin keeps standard polarity (the down-state comes first, negative) and keeps the
-    // rise-decay warp, which acts through `w`. The endpoints now have a slope discontinuity
+    // lobe-duration warp, which acts through `w`. The endpoints now have a slope discontinuity
     // rather than a step -- a kink of order amplitude*2*PI/duration, ~2.5 uV per sample for a
     // 100 uV cycle over 1 s, which sits under the background's own sample-to-sample variation.
     out[i] = -amplitudePp * Math.sin(2 * Math.PI * w);
@@ -275,6 +274,8 @@ export interface GraphoelementResult {
 
 export interface GraphoelementOptions {
   readonly slowModel?: SlowWaveModel;
+  /** Explicitly opt in to an independently timed and balanced N3 source shape. */
+  readonly slowWaveShape?: BalancedSlowWaveShape;
   /** Characterization override for the N3 slow-oscillation scheduler. */
   readonly slowOscRatePerMin?: number;
   /** Characterization override for slow-oscillation peak-to-peak amplitude. */
@@ -302,6 +303,11 @@ export function synthesizeGraphoelements(
   fs: number,
   opts: GraphoelementOptions = {},
 ): GraphoelementResult {
+  const shape = opts.slowWaveShape;
+  if (shape !== undefined) {
+    if (state !== 'n3') throw new RangeError('Slow-wave shape requires N3');
+    validateSlowWaveShape(shape);
+  }
   const durationS = nSamples / fs;
   const nCh = ALL_CHANNELS.length;
   const channels: Float64Array[] = Array.from({ length: nCh }, () => new Float64Array(nSamples));
@@ -313,6 +319,14 @@ export function synthesizeGraphoelements(
   }
   const respiratoryEventCoupling = opts.respiratoryEventCoupling === true && respiratoryPhase !== undefined;
   const respiratoryPhaseIndex = respiratoryPhase ? indexRespiratoryPhase(respiratoryPhase) : null;
+
+  // New candidate events report an observed phase only when the actual marker
+  // sample is present. Legacy records keep their original endpoint convention.
+  function respiratoryMarker(time: number, sample: number): Record<string, number> {
+    if (!shape) return { respPhase: respiratoryPhase ? phaseAt(respiratoryPhase, time, fs) : 0 };
+    const observed = respiratoryPhase?.[sample];
+    return observed === undefined ? {} : { respPhase: observed };
+  }
 
   /**
    * A per-event topography, drawn from its patch's spatial distribution.
@@ -423,7 +437,7 @@ export function synthesizeGraphoelements(
   interface SlowOscillationAnchor {
     onset: number;
     period: number;
-    downstate: number;
+    upstate: number;
   }
   const soAnchors: SlowOscillationAnchor[] = [];
   if (state === 'n3') {
@@ -443,9 +457,13 @@ export function synthesizeGraphoelements(
     }
     for (const [ordinal, baseOnset] of scheduleOnsets(rng, durationS, ratePerMin).entries()) {
       const period = (model?.periodScale ?? 1) / rng.uniform(soFreq * 0.6, soFreq); // @lit-ok retained lower frequency multiplier
-      // The source study phases the DOWNSTATE, not the beginning of the waveform. For the
-      // registered rise-decay warp the negative trough occurs at u = r/2 of the event.
-      const markerOffset = period * scalarValue('so_rdsym') / 2;
+      // The respiratory marker is the negative trough. Keep historical continuous
+      // timing for legacy events and use the sampled trough for balanced-v1.
+      const nEv = Math.round(period * fs);
+      const landmarks = shape ? slowWaveLandmarks(nEv, shape) : undefined;
+      const markerOffset = landmarks
+        ? landmarks.troughSample / fs
+        : period * scalarValue('so_rdsym') / 2;
       const coupledDownstate = respiratoryEventCoupling
         ? drawRespiratoryMarkerTime(
             couplingRng,
@@ -464,18 +482,29 @@ export function synthesizeGraphoelements(
       const downstate = follows ? last!.onset + last!.period + markerOffset :
         coupledDownstate ?? baseOnset + markerOffset;
       const onset = downstate - markerOffset;
-      const nEv = Math.round(period * fs);
       const amp = (opts.slowOscAmplitudePpUv ?? draw(rng, 'so_amp')) * (model?.amplitudeScale ?? 1) / 2;
-      const wave = slowOscWaveform(nEv, amp, scalarValue('so_rdsym'));
+      const wave = shape
+        ? balancedSlowWave(nEv, 2 * amp, shape)
+        : slowOscWaveform(nEv, amp, scalarValue('so_rdsym'));
       const start = Math.round(onset * fs);
       const projection = project(wave, start, 'delta', rng, travel);
-      soAnchors.push({ onset, period, downstate });
+      const upstate = landmarks
+        ? (start + landmarks.peakSample) / fs
+        : onset + period * (1 + scalarValue('so_rdsym')) / 2;
+      soAnchors.push({ onset, period, upstate });
       events.push(
         makeEvent('slow_oscillation', ordinal, onset, period, amp, rng, state, seed, {
           periodS: period,
+          ...(shape && landmarks ? {
+            soShapeVersion: 1,
+            riseFraction: shape.riseFraction,
+            negativeFraction: shape.negativeFraction,
+            signedAreaUvS: shape.signedAreaUvS,
+            peakOffsetS: landmarks.peakSample / fs,
+          } : {}),
           travelVelocityMps: scalarValue('so_travel_v_used'),
           respMarkerOffsetS: markerOffset,
-          respPhase: respiratoryPhase ? phaseAt(respiratoryPhase, downstate, fs) : 0,
+          ...respiratoryMarker(downstate, start + (landmarks?.troughSample ?? 0)),
           ...(model ? { trainFollower: follows ? 1 : 0 } : {}),
           respCoupled: !follows && coupledDownstate !== null ? 1 : 0,
           respPreferredPhase: preferredPhase,
@@ -522,6 +551,10 @@ export function synthesizeGraphoelements(
       const freq = Math.max(bandLo, Math.min(bandHi, draw(rng, fRange)));
       const dur = Math.max(scalarValue('spindle_dur_min'), rng.uniform(0.5, 1.5)); // @lit-ok invented spindle duration draw upper bound (s); spindle_dur_min sets the floor; TODO(T1)
       let onset = baseOnset;
+      const nEv = Math.round(dur * fs);
+      const envelopeCentre = shape ? (nEv - 1) / (2 * fs) : dur / 2;
+      let spindleAnchor: { soAnchorOrdinal: number; soEnvelopePhaseRad: number } | undefined;
+      let respCoupled = fast && respiratoryEventCoupling;
 
       if (fast && state === 'n3' && soAnchors.length > 0) {
         // Draw the respiratory marginal first, then choose the closest event from the existing
@@ -541,20 +574,21 @@ export function synthesizeGraphoelements(
           // first SO in the record and manufacture a strong phase concentration of its own.
           const firstAnchor = Math.floor(couplingRng.nextFloat() * soAnchors.length);
           for (let anchorOffset = 0; anchorOffset < soAnchors.length; anchorOffset++) {
-            const so = soAnchors[(firstAnchor + anchorOffset) % soAnchors.length]!;
+            const soAnchorOrdinal = (firstAnchor + anchorOffset) % soAnchors.length;
+            const so = soAnchors[soAnchorOrdinal]!;
             const jitter = (1 - soStrength) * couplingRng.uniform(-Math.PI, Math.PI);
-            // `so_spindle_pref_phase = 0` means the SPINDLE ENVELOPE PEAK sits at the SO up-state.
-            // The former code added that phase to the event-array boundary, silently treating the
-            // start of a negative-first waveform as its up-state. For the rise-decay warp, the
-            // positive maximum is at u = (1 + r)/2. Subtract half the spindle duration because
-            // this event field records onset while the physiological coupling refers to its peak.
-            const upstateOffset = so.period * (1 + scalarValue('so_rdsym')) / 2;
-            const candidate = so.onset + upstateOffset - dur / 2
-              + (so.period * (soPrefPhase + jitter)) / (2 * Math.PI);
+            // Centre the envelope on the positive peak with the requested phase offset.
+            // The respiratory marker for a fast spindle remains its onset.
+            const soEnvelopePhaseRad = soPrefPhase + jitter;
+            const candidate = so.upstate - envelopeCentre
+              + (so.period * soEnvelopePhaseRad) / (2 * Math.PI);
             if (candidate < 0 || candidate >= durationS) continue;
+            if (shape && (so.upstate >= durationS ||
+                Math.round(candidate * fs) + (nEv - 1) / 2 >= nSamples)) continue;
             if (targetRespiratoryPhase === null) {
               // One candidate is enough when the respiratory mechanism is off.
               bestCandidate = candidate;
+              if (shape) spindleAnchor = { soAnchorOrdinal, soEnvelopePhaseRad };
               break;
             }
             const candidatePhase = phaseAt(respiratoryPhase!, candidate, fs);
@@ -565,11 +599,13 @@ export function synthesizeGraphoelements(
             if (distance < bestDistance) {
               bestDistance = distance;
               bestCandidate = candidate;
+              if (shape) spindleAnchor = { soAnchorOrdinal, soEnvelopePhaseRad };
             }
           }
           if (targetRespiratoryPhase === null && Number.isFinite(bestCandidate)) break;
         }
         onset = Number.isFinite(bestCandidate) ? bestCandidate : baseOnset;
+        if (shape && !spindleAnchor) respCoupled = false;
       } else if (fast && respiratoryEventCoupling) {
         onset = drawRespiratoryMarkerTime(
           couplingRng,
@@ -581,7 +617,6 @@ export function synthesizeGraphoelements(
         ) ?? baseOnset;
       }
 
-      const nEv = Math.round(dur * fs);
       const amp = draw(rng, 'spindle_amp') / 2;
       const waveformRng = rng.saveState();
       const wave = spindleWaveform(rng, nEv, fs, freq, amp);
@@ -593,13 +628,14 @@ export function synthesizeGraphoelements(
           onset, dur, amp, rng, state, seed,
           {
             centreFreqHz: freq,
+            ...spindleAnchor,
             respMarkerOffsetS: 0,
-            respPhase: respiratoryPhase ? phaseAt(respiratoryPhase, onset, fs) : 0,
-            respCoupled: fast && respiratoryEventCoupling ? 1 : 0,
+            ...respiratoryMarker(onset, projection.startSample),
+            respCoupled: respCoupled ? 1 : 0,
             ...(fast
               ? {
                   respPreferredPhase: respiratoryPreferredPhase,
-                  respHazardKappa: respiratoryEventCoupling ? respiratoryKappa : 0,
+                  respHazardKappa: respCoupled ? respiratoryKappa : 0,
                 }
               : {}),
           },
@@ -656,8 +692,20 @@ export function replayEventWaveform(event: GeneratedEvent): Float64Array {
   const { sampleCount: n, sampleRateHz: fs, waveformRng } = event.projection;
   const { amplitude, provenance } = event;
   switch (event.type) {
-    case 'slow_oscillation':
-      return slowOscWaveform(n, amplitude, scalarValue('so_rdsym'));
+    case 'slow_oscillation': {
+      const { soShapeVersion, riseFraction, negativeFraction, signedAreaUvS } = event.params;
+      if (soShapeVersion === undefined && riseFraction === undefined &&
+          negativeFraction === undefined && signedAreaUvS === undefined) {
+        return slowOscWaveform(n, amplitude, scalarValue('so_rdsym'));
+      }
+      if (soShapeVersion !== 1 || signedAreaUvS !== 0 ||
+          riseFraction === undefined || negativeFraction === undefined) {
+        throw new Error(`Invalid slow-wave shape metadata for ${event.id}`);
+      }
+      return balancedSlowWave(n, 2 * amplitude, {
+        version: 'balanced-v1', riseFraction, negativeFraction, signedAreaUvS,
+      });
+    }
     case 'kcomplex':
       return kComplexWaveform(n, fs, amplitude, scalarValue('kc_sharp_width'),
         scalarValue('kc_slow_width'), scalarValue('kc_slow_ratio'));

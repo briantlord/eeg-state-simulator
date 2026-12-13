@@ -11,7 +11,7 @@ import { ADAPTIVE_MODEL } from '../src/core/generators/adaptiveModel.ts';
 import { Rng } from '../src/core/rng/xoshiro128pp.ts';
 import { weightsFor } from '../src/core/generators/projection.ts';
 import {
-  encodeSignal, publishEpochDirectory, publishStagedDirectory, validateEpochDirectory, writeManifest, type RunManifest,
+  encodeSignal, publishEpochDirectory, publishStagedDirectory, validateEpochDirectory, readVerifiedSignals, writeManifest, type RunManifest,
 } from '../src/io/epoch_dir.ts';
 
 function inTempDir(run: (root: string) => void): void {
@@ -87,6 +87,29 @@ test('standalone staging rejects stale output, failed writes and malformed epoch
 
     const path = join(out, 'epoch_00001', 'signal.f64');
     const raw = readFileSync(path);
+    const original = Buffer.from(raw);
+    const loaded = readVerifiedSignals(out, manifest);
+    const n = manifest.epochDuration * manifest.fs;
+    assert.deepEqual(encodeSignal(loaded.map(x => x.subarray(n))), original);
+    raw.writeDoubleLE(raw.readDoubleLE(8) + 1, 8);
+    writeFileSync(path, raw);
+    assert.throws(() => validateEpochDirectory(out, manifest), /Checksum mismatch/);
+    assert.throws(() => readVerifiedSignals(out, manifest), /Checksum mismatch/);
+    writeFileSync(path, original);
+    assert.deepEqual(encodeSignal(loaded.map(x => x.subarray(n))), original);
+    for (const name of ['epoch_00000/signal.csv', 'epoch_00001/sidecar.json', 'events.json', 'physiology.json']) {
+      const f = join(out, name), bytes = readFileSync(f);
+      writeFileSync(f, Buffer.concat([bytes, Buffer.from(' ')]));
+      assert.throws(() => validateEpochDirectory(out, manifest), /Checksum mismatch/);
+      writeFileSync(f, bytes);
+    }
+    const f = join(out, 'physiology.json'), bytes = readFileSync(f);
+    const physiology = JSON.parse(bytes.toString('utf8'));
+    physiology.cardiac.rrIntervalsS[0] += 0.1;
+    writeFileSync(f, JSON.stringify(physiology));
+    assert.throws(() => validateEpochDirectory(out, manifest), /Inconsistent R peaks/);
+    writeFileSync(f, bytes);
+    validateEpochDirectory(out, manifest);
     raw.writeDoubleLE(NaN, 8);
     writeFileSync(path, raw);
     assert.throws(() => validateEpochDirectory(out, manifest), /Non-finite signal/);

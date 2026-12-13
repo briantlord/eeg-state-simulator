@@ -21,14 +21,12 @@ leading-mode ratio and the independent-mode model power ratio are descriptive on
 """
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from ..epochio import generate
-from ..runner import rmtree_robust
 from ..spec import GateSpec, ScalarMetric
 from .. import registry as R
 
@@ -55,16 +53,6 @@ EXPECTATIONS = {
     "kc": ("topo_expect_kc", "n2"),
     "alpha": ("topo_expect_alpha", "wake_ec"),
 }
-
-
-def weights_from_sidecar(run_dir: Path) -> tuple[dict[str, list[float]], list[str]]:
-    """Read static spatial templates from the epoch sidecar.
-
-    G6 checks the mode templates. Realized event fields are in each event's projection.
-    """
-    epochs = sorted(p for p in run_dir.iterdir() if p.name.startswith("epoch_"))
-    side = json.loads((epochs[0] / "sidecar.json").read_text(encoding="utf8"))
-    return side["truth"]["projectionWeights"], side["channels"]
 
 
 def argmax_channel(weights: list[float], channels: list[str]) -> str:
@@ -108,7 +96,8 @@ def collect(work: Path, seed: int) -> tuple[dict[str, list[float]], list[str]]:
         # spindle_fast projection. Use ten minutes so this structural topography fixture exercises
         # both stochastic spindle systems; the weights themselves remain identical across events.
         run_ = generate(work / f"{state}_s{seed}", seed=seed, state=state, epochs=20)
-        w, ch = weights_from_sidecar(run_.path)
+        epoch = run_.epoch(0)
+        w, ch = epoch.truth["projectionWeights"], epoch.channels
         if channels and channels != ch:
             raise ValueError("Inconsistent channel order across G6 exports")
         channels = ch
@@ -142,7 +131,7 @@ def evaluate(
 
 def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, str, dict]:
     work = Path(params["out_root"]) / "g6"
-    rmtree_robust(work)
+    work.mkdir(parents=True, exist_ok=False)
 
     # ONE SEED IS ENOUGH, and saying why matters more than the saving. The projection weights
     # are read from a data file and are IDENTICAL across seeds by construction -- seam 3 exists

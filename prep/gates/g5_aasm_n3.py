@@ -26,7 +26,6 @@ import numpy as np
 from scipy import signal as sps
 
 from ..epochio import generate
-from ..runner import rmtree_robust
 from ..spec import GateSpec, ScalarMetric
 from .. import registry as R
 
@@ -113,7 +112,7 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
         raise ValueError("every seed is the calibration seed; G5 must run on held-out seeds")
 
     work = Path(params["out_root"]) / "g5"
-    rmtree_robust(work)
+    work.mkdir(parents=True, exist_ok=False)
     fs = R.scalar_value("fs")
 
     per_seed: dict[int, float] = {}

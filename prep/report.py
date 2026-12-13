@@ -16,11 +16,18 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import re
+import sys
+import tempfile
 from dataclasses import asdict, is_dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
+from uuid import uuid4
 
+from . import registry as R
+from .gates import FIRST_SEED, GATE_LEDGER, LEDGER_ORDER, MIN_RELEASE_SEEDS
 from .spec import (
     CategoricalMetric,
     CurveMetric,
@@ -64,7 +71,7 @@ def _metric_json(m: Any) -> dict[str, Any] | None:
         return {"kind": "digest", "n_seeds": len(m.per_seed), "per_seed": m.per_seed}
     if isinstance(m, CurveMetric):
         return {
-            "kind": "curve",
+            "kind": "curve", "n_seeds": len(m.y_per_seed),
             "x_label": m.x_label,
             "y_label": m.y_label,
             "x": list(m.x),
@@ -72,7 +79,7 @@ def _metric_json(m: Any) -> dict[str, Any] | None:
         }
     if isinstance(m, CategoricalMetric):
         return {
-            "kind": "categorical",
+            "kind": "categorical", "n_seeds": len(m.per_seed),
             "expected": list(m.expected),
             "match_fraction": m.match_fraction,
             "per_seed": m.per_seed,
@@ -94,6 +101,60 @@ def _finite_values(value: Any, path: str, reasons: dict[str, str]) -> Any:
     return value
 
 
+def _expected_seeds(gid: str, arm: str, requested: int) -> range:
+    """Independent accounting for intentional seed caps and fixed-size controls."""
+    n = requested
+    if gid == "G2":
+        n = min(requested, 5)
+    elif gid == "G4":
+        n = int(R.scalar_value("g4_n_seeds"))
+    elif gid == "G6":
+        n = 1
+    elif gid in ("G1a", "G1b") and arm == "null":
+        n = 12
+    return range(FIRST_SEED, FIRST_SEED + n)
+
+
+def _coverage(rows: list[dict], requested_ids: Sequence[str], requested_seed_count: int,
+              strict_ledger: bool) -> dict[str, Any]:
+    expected = [label for gid in LEDGER_ORDER for label in (gid, gid + "~null")]
+    executed, complete = [], []
+    for row in rows:
+        label, gid = row["label"], row["id"]
+        if row["status"] not in ("SKIPPED", "UNAVAILABLE"):
+            executed.append(label)
+        keys = set(_expected_seeds(gid, row["arm"], requested_seed_count))
+        if gid == "G5" and row["status"] in ("PASS", "RECORD"):
+            from .gates.g5_aasm_n3 import calibration
+            keys.discard(calibration()["fixture"]["seed"])
+        metric = row["metric"] or {}
+        actual = set(metric.get("per_seed", metric.get("y_per_seed", {})))
+        row["expected_seed_count"] = len(keys)
+        row["actual_seed_count"] = len(actual)
+        row["seeds_match"] = bool(keys) and actual == keys
+        failable = row["arm"] == "null" or GATE_LEDGER[gid].failable
+        if (row["status"] == ("PASS" if failable else "RECORD") and
+                row["failable"] == failable and row["seeds_match"]):
+            complete.append(label)
+    eligible = (strict_ledger and requested_seed_count >= MIN_RELEASE_SEEDS
+                and complete == expected and len(rows) == len(expected))
+    return {
+        "requested_ids": list(requested_ids),
+        "selected_ids": list(dict.fromkeys(row["id"] for row in rows)),
+        "executed_ids": [gid for gid in LEDGER_ORDER if gid in executed and gid + "~null" in executed],
+        "expected_ids": list(LEDGER_ORDER),
+        "executed_arms": executed,
+        "expected_arms": expected,
+        "executed_arm_count": len(executed),
+        "expected_arm_count": len(expected),
+        "requested_seed_count": requested_seed_count,
+        "first_seed": FIRST_SEED,
+        "minimum_release_seeds": MIN_RELEASE_SEEDS,
+        "strict_ledger": strict_ledger,
+        "release_eligible": eligible,
+    }
+
+
 def build_report(
     results: Sequence[GateResult],
     *,
@@ -102,9 +163,14 @@ def build_report(
     toolchain_fingerprint: str,
     tools: dict[str, Any],
     runtime_tier: str,
+    requested_ids: Sequence[str] = (),
+    requested_seed_count: int = 0,
+    strict_ledger: bool = False,
+    job_id: str | None = None,
 ) -> dict[str, Any]:
     report = {
-        "schema": 2,
+        "schema": 3,
+        "job_id": job_id or "job-" + uuid4().hex,
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "generator_version": generator_version,
         "registry_digest": registry_digest,
@@ -144,8 +210,10 @@ def build_report(
             }
             for r in results
         ],
-        "verdict": overall_verdict(results),
     }
+    coverage = _coverage(report["gates"], requested_ids, requested_seed_count, strict_ledger)
+    report["coverage"] = coverage
+    report["verdict"] = overall_verdict(results, release_eligible=coverage["release_eligible"])
     for gate in report["gates"]:
         reasons: dict[str, str] = {}
         for key in ("metric", "extras"):
@@ -155,7 +223,7 @@ def build_report(
     return report
 
 
-def overall_verdict(results: Sequence[GateResult]) -> str:
+def overall_verdict(results: Sequence[GateResult], *, release_eligible: bool = False) -> str:
     if not results:
         return "INCOMPLETE"
     if any(r.status is Status.ERROR for r in results):
@@ -164,7 +232,7 @@ def overall_verdict(results: Sequence[GateResult]) -> str:
         return "FAIL"
     if any(r.status in (Status.SKIPPED, Status.UNAVAILABLE) for r in results):
         return "INCOMPLETE"
-    return "PASS"
+    return "PASS" if release_eligible else "PARTIAL"
 
 
 def human_summary(report: dict[str, Any]) -> str:
@@ -172,7 +240,14 @@ def human_summary(report: dict[str, Any]) -> str:
     w = out.append
 
     w("=" * 78)
-    w(f"  VALIDATION HARNESS  --  {report['runtime_tier']} tier")
+    c = report["coverage"]
+    w(f"  VALIDATION HARNESS  --  {report['job_id']}")
+    w(f"  Tier filter {report['runtime_tier']}   Requested {', '.join(c['requested_ids']) or '-'}")
+    w(f"  Executed {c['executed_arm_count']}/{c['expected_arm_count']} arms   "
+      f"{', '.join(c['executed_arms']) or '-'}")
+    w(f"  Requested {c['requested_seed_count']} seeds   "
+      f"Minimum for release {c['minimum_release_seeds']}   "
+      f"Release eligible {'yes' if c['release_eligible'] else 'NO'}")
     w(f"  generator {report['generator_version']}   registry {report['registry_digest']}")
     w(f"  {report['created']}")
     w("=" * 78)
@@ -213,6 +288,9 @@ def human_summary(report: dict[str, Any]) -> str:
         std = g["threshold_standing"] or "--"
         w(f"  {g['label']:9} {g['class']:4} {_STATUS_GLYPH[Status(g['status'])]} {n:>3}  "
           f"{metric_s:34} {std}")
+        if not g["seeds_match"]:
+            w(f"        Seed coverage mismatch. Expected {g['expected_seed_count']} "
+              f"scheduled seeds, got {g['actual_seed_count']}.")
         if g["threshold"]:
             w(f"        threshold: {g['threshold']}")
         if g["detail"]:
@@ -242,6 +320,8 @@ def human_summary(report: dict[str, Any]) -> str:
     v = report["verdict"]
     w("=" * 78)
     w(f"  VERDICT: {v}")
+    if v == "PARTIAL":
+        w("  Diagnostic only. Full release requirements were not met.")
     if v == "INCOMPLETE":
         w("  A skipped or unavailable gate is NOT a passing gate.")
     w("=" * 78)
@@ -264,9 +344,51 @@ def _wrap(text: str, width: int) -> list[str]:
 
 
 def write_report(out_dir: Path, report: dict[str, Any]) -> tuple[Path, Path]:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    j = out_dir / "report.json"
-    t = out_dir / "report.txt"
+    """Archive both artifacts first. A concurrent writer can only skip the latest copies."""
+    job = report["job_id"]
+    if not re.fullmatch(r"job-[a-z0-9_]+", job):
+        raise ValueError("Invalid report job ID")
+    runs = out_dir / "runs"
+    runs.mkdir(parents=True, exist_ok=True)
+    if runs.resolve().parent != out_dir.resolve() or runs.is_symlink():
+        raise ValueError("Report archive directory must be a real child of the output root")
+    archive = runs / job
+    archive.mkdir(exist_ok=False)
+    j, t = archive / "report.json", archive / "report.txt"
     j.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf8")
     t.write_text(human_summary(report) + "\n", encoding="utf8")
+
+    if not _publish_latest(out_dir, j, t):
+        print("  Use the per-job reports. The output root contains other evidence.", file=sys.stderr)
     return j, t
+
+
+def _publish_latest(out_dir: Path, j: Path, t: Path) -> bool:
+    """Update convenience copies only if empty or backed by a prior archive."""
+    lock = out_dir / ".publishing"
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        return False
+    try:
+        latest = (out_dir / j.name, out_dir / t.name)
+        if any(path.is_symlink() for path in latest):
+            return False
+        if any(path.exists() for path in latest):
+            try:
+                previous = json.loads(latest[0].read_bytes())["job_id"]
+                if not re.fullmatch(r"job-[a-z0-9_]+", previous):
+                    return False
+                archive = j.parent.parent / previous
+                if any(path.read_bytes() != (archive / path.name).read_bytes() for path in latest):
+                    return False
+            except (OSError, KeyError, TypeError, ValueError):
+                return False
+        with tempfile.TemporaryDirectory(dir=out_dir) as stage:
+            for artifact in (t, j):
+                tmp = Path(stage) / artifact.name
+                tmp.write_bytes(artifact.read_bytes())
+                os.replace(tmp, out_dir / artifact.name)
+        return True
+    finally:
+        lock.rmdir()

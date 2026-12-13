@@ -262,6 +262,8 @@ export type ParamKey =
   | 'snr_null_offset'
   | 'snr_range_ui'
   | 'so_amp'
+  | 'so_balanced_negative_fraction'
+  | 'so_balanced_rise_fraction'
   | 'so_freq'
   | 'so_rate'
   | 'so_rdsym'
@@ -563,6 +565,8 @@ export interface ParamKindMap {
   'snr_null_offset': 'scalar';
   'snr_range_ui': 'interval';
   'so_amp': 'interval';
+  'so_balanced_negative_fraction': 'scalar';
+  'so_balanced_rise_fraction': 'scalar';
   'so_freq': 'bound';
   'so_rate': 'pending';
   'so_rdsym': 'scalar';

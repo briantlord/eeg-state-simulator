@@ -103,7 +103,7 @@ def generate_panel(digest,workers):
             if (run.seed!=seed or run.manifest["configuration"]!=config or run.manifest["state"]!="n3"
                     or run.manifest["provenance"]!=provenance or run.generator_version!=cal["generator_version"]):
                 raise ValueError("Unexpected paired-night export")
-            aux = read(run.path/"physiology.json")
+            aux = run.physiology
             return dict(seed=seed,arm=arm,participant_seed=p,regional_model=truth["regionalModel"],
                         adaptive_model=adaptive,individual_model=individual,
                         graphoelement_gain=truth["graphoelementGain"],events_sha256=prior._hash_object(run.events),

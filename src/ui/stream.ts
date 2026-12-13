@@ -1,10 +1,7 @@
 /**
  * The live streaming buffer.
  *
- * "Real-time generation is not in question. Do not architect around synthesis cost; THE
- * STREAMING BUFFER EXISTS FOR CONTINUITY, not throughput." Synthesis runs ~7,000x real time,
- * so the buffer is here so the display has scroll-back and a stable window to analyse — not
- * because generating is slow.
+ * The buffer provides scroll-back and a stable interval for comparing analyses.
  *
  * Segments are generated ahead of the playhead and consumed in order. Each segment is one
  * `composeState` call, so within a segment the signal is exactly what the exporter would
@@ -57,13 +54,15 @@ export interface StreamOptions extends ComposeOptions {
 interface FilteredSegments {
   readonly current: Float64Array[];
   readonly previous: Float64Array[] | null;
+  /** Absolute stream sample where the shared forward pass began. */
+  readonly filterStart: number;
   readonly interval: ReturnType<typeof filterInterval>;
 }
 
 interface FilterHistory {
   readonly key: string;
   readonly passes: FilterPass[];
-  before: number;
+  readonly origin: number;
   previous: Float64Array[] | null;
   current: Float64Array[];
   view: FilteredSegments | null;
@@ -222,27 +221,31 @@ export class SignalStream {
     return this.prev;
   }
 
-  /**
-   * Both sides of the visible join share one forward pass. The zero-phase preview
-   * additionally reverses through one real future segment before the current and
-   * previous ones. Very slow filters can still lack context, reported in interval.
-   * Changing cutoffs restarts from the earliest retained raw segment.
-   */
-  filtered(spec: FilterSpec): FilteredSegments {
+  /** Changing cutoffs restarts the forward pass at the earliest retained raw segment. */
+  private forwardHistory(spec: FilterSpec): FilterHistory {
     const key = JSON.stringify(spec);
-    const n = this.current.channels[0]!.length;
     if (this.history?.key !== key) {
       const sections = chainSections(spec, this.fs);
       const passes = this.current.channels.map(() => new FilterPass(sections));
       const forward = (seg: ComposeResult) => seg.channels.map((ch, i) => passes[i]!.push(ch));
       const previous = this.prev ? forward(this.prev) : null;
       this.history = {
-        key, passes, before: previous ? n : 0, previous,
+        key, passes, origin: this.segIndex - (previous ? 1 : 0), previous,
         current: forward(this.current), view: null,
       };
     }
-    const h = this.history;
+    return this.history;
+  }
+
+  /**
+   * Both sides of the visible join share one forward pass. The zero-phase preview
+   * additionally reverses through one real future segment before the current and
+   * previous ones. Very slow filters can still lack context, reported in interval.
+   */
+  filtered(spec: FilterSpec): FilteredSegments {
+    const h = this.forwardHistory(spec);
     if (h.view) return h.view;
+    const n = this.current.channels[0]!.length;
     let { current, previous } = h;
     const sections = chainSections(spec, this.fs);
     const lookAhead = spec.type === 'zeroPhase' && sections.length > 0;
@@ -259,14 +262,42 @@ export class SignalStream {
       current = current.map(reverse);
       previous = previous?.map(reverse) ?? null;
     }
-    h.view = { current, previous, interval: filterInterval(n, spec, this.fs, h.before, lookAhead ? n : 0) };
+    const before = (this.segIndex - h.origin) * n;
+    h.view = { current, previous, filterStart: h.origin * n,
+      interval: filterInterval(n, spec, this.fs, before, lookAhead ? n : 0) };
     return h.view;
+  }
+
+  /**
+   * Match a different model to the visible stream, including the sample where
+   * the filter last started. A user can change a cutoff and then change it back,
+   * so an identical filter specification alone does not prove equal history.
+   */
+  matchPlayhead(source: SignalStream, spec: FilterSpec): void {
+    const { key, origin } = source.forwardHistory(spec);
+    if (this.segIndex > source.segIndex) this.reset();
+    if (this.history?.key !== key || this.history.origin !== origin) {
+      // Start while the original first input is still available as the previous
+      // segment. Regenerate if the target has already discarded that segment.
+      this.history = null;
+      const join = Math.min(origin + 1, source.segIndex);
+      if (this.segIndex > join) this.reset();
+      if (this.segIndex < join) this.advanceTo(join * this.segmentS);
+      this.forwardHistory(spec);
+    }
+    // Copy the absolute time to avoid accumulating floating point differences
+    // at sample boundaries. Backward scrubs stay inside the current segment.
+    this.advanceTo(source.elapsedS);
   }
 
   /** Advance the playhead by `dt` seconds, rolling to the next segment when due. */
   advance(dt: number): void {
     if (!Number.isFinite(dt) || dt < 0) throw new Error('Stream advance must be finite and non-negative');
-    this.elapsed += dt;
+    this.advanceTo(this.elapsed + dt);
+  }
+
+  private advanceTo(elapsed: number): void {
+    this.elapsed = elapsed;
     const after = Math.floor(this.elapsed / this.segmentS);
     // Consume every segment in order, including after a long suspended frame. Stateful
     // physiology must advance through skipped records; a prefetched segment belongs to index+1.
@@ -278,7 +309,6 @@ export class SignalStream {
       this.next = null;
       const h = this.history;
       if (h) {
-        h.before += h.current[0]!.length;
         h.previous = h.current;
         h.current = next.channels.map((ch, i) => h.passes[i]!.push(ch));
         h.view = null;

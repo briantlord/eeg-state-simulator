@@ -20,13 +20,11 @@
  * So the boundary stays where D7 put it — the harness reads an exported epoch directory — and
  * the estimator on the far side of it is the shipped one. `/prep` does statistics only.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chiOverTime, modulationLine } from '../src/analysis/coupling.ts';
-import { validateEpochDirectory, EPOCH_SCHEMA_VERSION, type RunManifest } from '../src/io/epoch_dir.ts';
-import { assertSignalDimensions } from '../src/core/validation.ts';
-import { scalarValue } from '../src/core/registry.ts';
-import { applyReference, type ReferenceMode } from '../src/analysis/referencing.ts';
+import { readVerifiedSignals, type RunManifest } from '../src/io/epoch_dir.ts';
+import { applyReference, REFERENCE_LABEL, type ReferenceMode } from '../src/analysis/referencing.ts';
 
 function parseArgs(argv: string[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -42,38 +40,12 @@ function parseArgs(argv: string[]): Record<string, string> {
 const args = parseArgs(process.argv.slice(2));
 const runDir = resolve(args['run'] ?? '');
 const manifest = JSON.parse(readFileSync(join(runDir, 'manifest.json'), 'utf8')) as RunManifest;
-if (manifest.schemaVersion !== EPOCH_SCHEMA_VERSION || !Number.isSafeInteger(manifest.nEpochs) ||
-    manifest.fs !== scalarValue('fs') || manifest.epochDuration !== scalarValue('epoch_display')) {
-  throw new Error('Invalid or unsupported record manifest');
-}
-assertSignalDimensions(manifest.nEpochs * manifest.epochDuration * manifest.fs, manifest.fs, 0);
-validateEpochDirectory(runDir, manifest, existsSync(join(runDir, 'complete.json')));
-
-const epochs = readdirSync(runDir).filter((d) => d.startsWith('epoch_')).sort();
-if (epochs.length === 0) throw new Error(`no epochs in ${runDir}`);
-
-// ONE CONTINUOUS RECORD, reassembled in epoch order. The exporter writes a single continuous
-// run sliced into epochs precisely so this concatenation has no seam: a per-epoch stream
-// deposits a comb at k/30 Hz, and g4_f1 = 0.10 Hz is harmonic k = 3 exactly.
-const nCh = manifest.channels.length;
-const perEpoch: Float64Array[][] = epochs.map((e) => {
-  const buf = readFileSync(join(runDir, e, 'signal.f64'));
-  const all = new Float64Array(buf.buffer, buf.byteOffset, buf.byteLength / 8); // @lit-ok 8 bytes per float64 (binary format)
-  const n = all.length / nCh;
-  return Array.from({ length: nCh }, (_, c) => all.subarray(c * n, (c + 1) * n));
-});
-const total = perEpoch.reduce((s, p) => s + p[0]!.length, 0);
-const channels = Array.from({ length: nCh }, (_, c) => {
-  const out = new Float64Array(total);
-  let at = 0;
-  for (const ep of perEpoch) {
-    out.set(ep[c]!, at);
-    at += ep[c]!.length;
-  }
-  return out;
-});
-
+// The exporter slices one continuous synthesis. Read each verified buffer directly
+// into its position, preserving cross-epoch continuity without reopening files.
+const channels = readVerifiedSignals(runDir, manifest);
+const total = channels[0]!.length;
 const mode = (args['reference'] ?? 'linked-mastoid') as ReferenceMode;
+if (!Object.hasOwn(REFERENCE_LABEL, mode)) throw new Error('Unknown reference mode');
 const ref = applyReference(channels, mode);
 const label = args['channel'] ?? 'Fz';
 const idx = ref.labels.indexOf(label);

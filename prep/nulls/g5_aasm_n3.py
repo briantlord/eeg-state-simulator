@@ -31,7 +31,6 @@ from typing import Any
 import numpy as np
 
 from ..epochio import generate
-from ..runner import rmtree_robust
 from ..spec import GateSpec, ScalarMetric
 from .. import registry as R
 from ..gates.g5_aasm_n3 import aasm_fraction, calibration, EPOCHS
@@ -67,7 +66,7 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
     fs = R.scalar_value("fs")
 
     work = Path(params["out_root"]) / "g5_null"
-    rmtree_robust(work)
+    work.mkdir(parents=True, exist_ok=False)
 
     # Use every held-out seed the runner supplies. The former cap at three was a runtime
     # shortcut that became statistically brittle once N3 was fitted to the real HMC pass-fraction

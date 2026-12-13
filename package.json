@@ -1,6 +1,6 @@
 {
   "name": "eeg-state-simulator",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "private": true,
   "description": "Generator of realistic multichannel EEG for arousal states. A model, not a measurement.",
   "license": "BSD-3-Clause",

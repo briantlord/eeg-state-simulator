@@ -3,6 +3,11 @@
     python -m prep.runner --tier fast
     python -m prep.runner --tier all --seeds 20 --out prep/out/report
 
+Use the per-job report paths printed by the command to identify its results.
+Only full-ledger runs with at least six seeds and all scheduled measurements
+can pass the release check. A successful selection or tier can exit zero as
+PARTIAL. An unevaluated arm is INCOMPLETE and the command exits nonzero.
+
 Responsibilities, from harness sections 1, 7 and 8:
 
   * the dependency graph, with dependents of a failure refused rather than evaluated
@@ -33,18 +38,17 @@ import importlib
 import os
 import pkgutil
 import re
-import stat
 import sys
-import shutil
 import tempfile
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any, Iterable
 
 from . import registry as R
 from . import report as report_mod
 from . import toolprobe
-from .gates import GATE_LEDGER, LEDGER_ORDER
+from .gates import FIRST_SEED, GATE_LEDGER, LEDGER_ORDER, NULL_CRITERIA
 from .spec import GateResult, GateSpec, Status
 
 _ROOT = Path(__file__).resolve().parent.parent
@@ -80,19 +84,6 @@ def default_work_root() -> Path:
     if env:
         return Path(env)
     return Path(tempfile.gettempdir()) / "eegsim-harness"
-
-
-def rmtree_robust(path: Path) -> None:
-    """`shutil.rmtree` that survives read-only files on Windows."""
-    def on_error(func, p, _exc):
-        try:
-            os.chmod(p, stat.S_IWRITE)
-            func(p)
-        except OSError:
-            pass
-
-    if path.exists():
-        shutil.rmtree(path, onerror=on_error)
 
 
 # ------------------------------------------------------------------- preflight
@@ -139,16 +130,19 @@ def preflight(strict_ledger: bool = True) -> tuple[dict[str, Any], dict[str, Any
             problems.append(f"gate {gid} is not in the frozen ledger")
             continue
         ledger = GATE_LEDGER[gid]
-        if (spec.gate_class, spec.failable, spec.runtime_tier) != (
-            ledger.gate_class,
-            ledger.failable,
-            ledger.runtime_tier,
-        ):
-            problems.append(
-                f"gate {gid} module disagrees with the frozen ledger "
-                f"(module: class={spec.gate_class} failable={spec.failable} tier={spec.runtime_tier}; "
-                f"ledger: class={ledger.gate_class} failable={ledger.failable} tier={ledger.runtime_tier})"
-            )
+        fields = ("id", "gate_class", "failable", "runtime_tier", "requires_tools",
+                  "criterion_key", "criterion_inputs", "depends_on")
+        mismatched = [f for f in fields if getattr(spec, f) != getattr(ledger, f)]
+        if mismatched:
+            problems.append(f"gate {gid} disagrees with the frozen ledger on {mismatched}")
+        if gid in nulls:
+            null = nulls[gid].SPEC
+            if (not null.failable or null.id != gid or not null.criterion_key or
+                    (null.criterion_key, null.criterion_inputs) != NULL_CRITERIA.get(gid) or
+                    null.gate_class != ledger.gate_class or null.runtime_tier != ledger.runtime_tier or
+                    null.requires_tools != ledger.requires_tools):
+                problems.append(f"null {gid} disagrees with the frozen ledger on its role, "
+                                "criterion, inputs, class, tier or tools")
 
     # The circularity rule, mechanically -- over BOTH arms.
     #
@@ -159,9 +153,18 @@ def preflight(strict_ledger: bool = True) -> tuple[dict[str, Any], dict[str, Any
     for kind, table in (("gate", gates), ("null", nulls)):
         for gid, mod in table.items():
             sp: GateSpec = mod.SPEC
-            if not sp.failable or not sp.criterion_key:
+            if not sp.failable:
                 continue
             key = sp.criterion_key
+            if not key:
+                problems.append(f"{kind} {gid} is failable but has no criterion key")
+                continue
+            try:
+                for row in (key, *sp.criterion_inputs):
+                    R.record(row)
+            except R.RegistryError as exc:
+                problems.append(f"{kind} {gid} refers to an unknown criterion row ({exc})")
+                continue
             if R.is_absent(key):
                 problems.append(
                     f"{kind} {gid} is failable but its criterion {key!r} has no value at all "
@@ -169,14 +172,14 @@ def preflight(strict_ledger: bool = True) -> tuple[dict[str, Any], dict[str, Any
                     f"criterion cannot fail for a stated reason"
                 )
                 continue
-            if R.standing(key) == "invented":
+            if R.standing(key) == "invented" or R.record(key)["value"]["kind"] == "pending":
                 problems.append(
                     f"{kind} {gid} is failable but its criterion {key!r} has standing "
-                    f"'invented' -- harness section 1 prohibits a pass criterion that is not "
+                    f"{R.standing(key)!r} or a pending value -- harness section 1 prohibits a pass criterion that is not "
                     f"derived, definitional, or from published inter-rater ranges"
                 )
             for dep in sp.criterion_inputs:
-                if R.standing(dep) == "invented" or R.record(dep)["value"]["kind"] == "pending":
+                if R.standing(dep) == "invented" or R.record(dep)["value"]["kind"] in ("pending", "absent"):
                     problems.append(
                         f"{kind} {gid}'s criterion {key!r} consumes {dep!r}, standing "
                         f"'{R.standing(dep)}' -- the criterion's own standing does not "
@@ -330,6 +333,9 @@ def run_gate(
 
     out: list[GateResult] = []
     for mod, sp, arm in ((gate_mod, spec, "positive"), (null_mod, null_spec, "null")):
+        if gid == "G2" and arm == "null" and len(set(seeds)) < 2:
+            out.append(shell(sp, arm, Status.SKIPPED, "Requires at least two distinct seeds"))
+            continue
         t0 = time.perf_counter()
         try:
             verdict = mod.run(seeds, params)
@@ -381,7 +387,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--work",
         default=None,
-        help="scratch root for generated epoch directories "
+        help="retain generated epochs in a new per-job directory under this scratch root "
         f"(default: {default_work_root()}, deliberately outside the project tree)",
     )
     ap.add_argument("--only", nargs="+", help="run these gate IDs and their prerequisites")
@@ -401,24 +407,26 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     n_seeds = args.seeds if args.seeds is not None else int(R.scalar_value("n_seeds"))
-    if n_seeds < 1 or n_seeds + 999 > 0xffffffff:
+    if n_seeds < 1 or n_seeds + FIRST_SEED - 1 > 0xffffffff:
         ap.error("--seeds must select a nonempty range of unsigned 32-bit seeds starting at 1000")
-    seeds = [1000 + i for i in range(n_seeds)]
+    seeds = list(range(FIRST_SEED, FIRST_SEED + n_seeds))
 
     work_root = Path(args.work) if args.work else default_work_root()
     work_root.mkdir(parents=True, exist_ok=True)
-    params: dict[str, Any] = {"out_root": work_root}
-
+    # Only our freshly allocated child can be removed. Explicit --work retains
+    # its unique child for inspection. Neither mode clears a caller's directory.
+    scratch = (nullcontext(tempfile.mkdtemp(prefix="job-", dir=work_root)) if args.work
+               else tempfile.TemporaryDirectory(prefix="job-", dir=work_root))
     results: dict[str, GateResult] = {}
     ordered_results: list[GateResult] = []
-    for gid in order:
-        gate_r, null_r = run_gate(gid, gates[gid], nulls[gid], seeds, params, results)
-        # The paired null is part of the prerequisite, including for determinism.
-        results[gid] = gate_r if gate_r.status.blocks_dependents else (
-            null_r if null_r.status.blocks_dependents else gate_r
-        )
-        ordered_results.append(gate_r)
-        ordered_results.append(null_r)
+    with scratch as scratch_path:
+        job = Path(scratch_path)
+        params: dict[str, Any] = {"out_root": job}
+        for gid in order:
+            gate_r, null_r = run_gate(gid, gates[gid], nulls[gid], seeds, params, results)
+            # The paired null is part of the prerequisite, including for determinism.
+            results[gid] = null_r if not gate_r.status.blocks_dependents else gate_r
+            ordered_results.extend((gate_r, null_r))
 
     rep = report_mod.build_report(
         ordered_results,
@@ -427,6 +435,12 @@ def main(argv: list[str] | None = None) -> int:
         toolchain_fingerprint=toolprobe.fingerprint(),
         tools=toolprobe.probe_all(),
         runtime_tier=tier,
+        requested_ids=args.only if args.only else [
+            gid for gid in LEDGER_ORDER if tier == "all" or GATE_LEDGER[gid].runtime_tier == tier
+        ],
+        requested_seed_count=n_seeds,
+        strict_ledger=not args.allow_partial,
+        job_id=job.name,
     )
     out_dir = Path(args.out)
     if not out_dir.is_absolute():
@@ -436,7 +450,11 @@ def main(argv: list[str] | None = None) -> int:
     print(report_mod.human_summary(rep))
     print(f"\n  wrote {j} and {t}\n")
 
-    return 0 if rep["verdict"] == "PASS" else 1
+    if args.work:
+        print(f"  retained epochs in {job}")
+    # An explicitly scoped diagnostic can succeed without qualifying a release.
+    diagnostic = args.only or tier != "all" or args.allow_partial
+    return 0 if rep["verdict"] == "PASS" or (diagnostic and rep["verdict"] == "PARTIAL") else 1
 
 
 if __name__ == "__main__":

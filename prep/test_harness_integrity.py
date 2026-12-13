@@ -81,15 +81,10 @@ def test_report_keeps_missing_values_and_specific_reasons_in_strict_json(tmp_pat
     assert "IQR unavailable" in summary.read_text()
 
 
-def test_g1_full_mixture_reads_every_component_and_has_no_single_reference(monkeypatch, tmp_path):
-    folder = tmp_path / "epoch_00000"
-    folder.mkdir()
+def test_g1_full_mixture_reads_every_component_and_has_no_single_reference(monkeypatch):
     components = [{"chi": 3.4, "knee": f**3.4, "rmsFraction": share}
                   for f, share in [(1, 0.8), (8, 0.2)]]
-    (folder / "sidecar.json").write_text(json.dumps({
-        "truth": {"knee": 999, "aperiodicComponents": components}
-    }))
-    truth = g1.truth_from_sidecar(tmp_path)
+    truth = g1.component_truth({"knee": 999, "aperiodicComponents": components})
     assert [r["knee_hz"] for r in truth["aperiodic_components"]] == pytest.approx([1, 8])
     assert [r["variance_share"] for r in truth["aperiodic_components"]] == [0.8, 0.2]
     rows = [{**truth, "seed": 7, "g1a_knee": 4**3.4, "g1a_chi": 3.4}]
