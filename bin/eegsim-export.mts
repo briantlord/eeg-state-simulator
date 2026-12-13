@@ -11,24 +11,34 @@
  *
  * Defaults to the same named calibrated configuration as the browser. Isolated validation
  * arms must use --profile isolated or override individual mechanisms explicitly.
+ * --spectral-model hmc-v3 selects fitted sleep spectra. Experimental hmc-v4 also changes N3
+ * slow waves. Regional-v5 adds regional N3 activity. Traveling-v6 adds propagation in N3.
+ * Adaptive-v7 changes ongoing N3 activity and adds a participant-specific sigma gain.
+ * Individual-v8 replaces that multiplier with frontal and posterior participant gains.
+ * All four regional models support --participant-seed uint32. Omit it for the prototype.
+ * Wake always uses reference spectra.
  */
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FixedState, STATE_IDS, isStateId } from '../src/core/types/state.ts';
-import type { StateId } from '../src/core/types/state.ts';
-import { makeEventList } from '../src/core/types/event.ts';
+import { STATE_IDS, isStateId } from '../src/core/types/state.ts';
+import { assertSeed, assertSignalDimensions } from '../src/core/validation.ts';
+import { eventsInWindow, makeEventList } from '../src/core/types/event.ts';
 import {
   writeEpoch,
-  writeManifest,
+  makeRunManifest,
+  spectralNotice,
+  spectralOption,
+  checkExportDestination,
+  publishEpochDirectory,
   writeEventList,
   writePhysiologyTruth,
-  defaultManifestFields,
   epochSamples,
   type EpochSidecar,
   type InjectedTruth,
 } from '../src/io/epoch_dir.ts';
-import { scalarValue, electrodeSet, enumValue, STATES } from '../src/core/registry.ts';
+import { scalarValue, enumValue, STATES } from '../src/core/registry.ts';
 import { composeState, type ComposeOptions } from '../src/core/generators/compose.ts';
+import { deltaModes } from '../src/core/generators/regionalModel.ts';
 import { ALL_CHANNELS, weightsFor, modesOf, type PatchId } from '../src/core/generators/projection.ts';
 import { releasedOptions, RELEASE_PROFILE_ID, RELEASE_CALIBRATION } from '../src/core/release.ts';
 import { ISOLATED_MECHANISMS } from '../src/core/profile.ts';
@@ -39,18 +49,22 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MONTAGE = ALL_CHANNELS;
 
 function parseArgs(argv: string[]): Record<string, string> {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
+  const flags = new Set(['movement-artifact', 'amplitude-modulation', 'chi-modulation', 'no-resp-event-coupling',
+    'no-graphoelements', 'no-infraslow-cortical', 'no-infraslow-modulation', 'line-noise', 'csv']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
-    if (a.startsWith('--')) {
-      const key = a.slice(2);
-      const next = argv[i + 1];
-      if (next !== undefined && !next.startsWith('--')) {
-        out[key] = next;
-        i++;
-      } else {
-        out[key] = 'true';
-      }
+    if (!a.startsWith('--')) throw new Error(`Unexpected argument: ${a}`);
+    const key = a.slice(2);
+    if (out[key] !== undefined) throw new Error(`Duplicate option ${a}`);
+    const next = argv[i + 1];
+    if (next !== undefined && !next.startsWith('--')) {
+      if (!next.trim()) throw new Error(`Empty value for ${a}`);
+      out[key] = next;
+      i++;
+    } else {
+      if (!flags.has(key)) throw new Error(`Missing value for ${a}`);
+      out[key] = 'true';
     }
   }
   return out;
@@ -59,7 +73,7 @@ function parseArgs(argv: string[]): Record<string, string> {
 
 function main(): void {
   const args = parseArgs(process.argv.slice(2));
-  const known = new Set(['profile', 'seed', 'state', 'epochs', 'out', 'snr-db', 'movement-artifact',
+  const known = new Set(['profile', 'spectral-model', 'participant-seed', 'seed', 'state', 'epochs', 'out', 'snr-db', 'movement-artifact',
     'amplitude-modulation', 'chi-modulation', 'no-resp-event-coupling', 'chi-mod-depth',
     'resp-amp-mod-depth', 'resp-rate', 'independent-chi-mod-freq', 'no-graphoelements',
     'no-infraslow-cortical', 'no-infraslow-modulation', 'line-noise', 'line-freq', 'respiration-mode', 'csv']);
@@ -67,6 +81,7 @@ function main(): void {
   const profile = args['profile'] ?? 'released';
   if (profile !== 'released' && profile !== 'isolated') throw new Error('Expected --profile released or isolated');
   const defaults = releasedOptions(profile === 'isolated' ? ISOLATED_MECHANISMS : {});
+  const model = spectralOption(args['spectral-model'], args['participant-seed']);
   const flag = (name: string, fallback: boolean): boolean => {
     if (args[name] === undefined) return fallback;
     if (args[name] !== 'true' && args[name] !== 'false') throw new Error(`--${name} must be true or false`);
@@ -74,9 +89,14 @@ function main(): void {
   };
   for (const name of ['snr-db', 'epochs', 'seed', 'chi-mod-depth', 'resp-amp-mod-depth',
     'resp-rate', 'independent-chi-mod-freq', 'line-freq']) {
-    if (args[name] !== undefined && !Number.isFinite(Number(args[name]))) {
-      throw new Error(`--${name} must be finite`);
+    const value = args[name];
+    if (value !== undefined && (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) ||
+        !Number.isFinite(Number(value)))) {
+      throw new Error(`--${name} must be a finite decimal number`);
     }
+  }
+  for (const name of ['seed', 'epochs']) {
+    if (args[name] !== undefined && !/^\d+$/.test(args[name])) throw new Error(`--${name} must be an unsigned integer`);
   }
   for (const name of ['resp-rate', 'independent-chi-mod-freq']) {
     if (args[name] !== undefined && Number(args[name]) <= 0) throw new Error(`--${name} must be positive`);
@@ -106,18 +126,21 @@ function main(): void {
   // it onto ROOT and produce a nonsense path.
   const outDir = resolve(ROOT, args['out'] ?? `prep/out/run_${stateArg}_${seed}`);
 
-  if (!Number.isFinite(seed) || !Number.isInteger(seed)) {
-    console.error(`--seed must be an integer, got ${args['seed']}`);
-    process.exit(2);
-  }
-
   const fs = scalarValue('fs');
   const epochDur = scalarValue('epoch_display');
   const nSamp = epochSamples();
-  const state = new FixedState(stateArg);
+  assertSeed(seed);
+  assertSignalDimensions(nSamp * nEpochs, fs, snrDb);
+  const rate = Number(args['resp-rate']);
+  if (args['resp-rate'] !== undefined && (rate / 60 >= fs / 2 || !Number.isSafeInteger(Math.round(fs * 60 / rate)))) { // @lit-ok breaths per minute to samples per breath
+    throw new Error('--resp-rate must define a representable period below Nyquist');
+  }
+  if (Number(args['independent-chi-mod-freq']) >= fs / 2) {
+    throw new Error('--independent-chi-mod-freq must be below Nyquist');
+  }
+  checkExportDestination(outDir);
 
   const fingerprint = modelFingerprint();
-  const registryDigest = fingerprint.registrySha256.slice(0, 16); // @lit-ok legacy 16-hex registry identifier
   if (JSON.stringify(fingerprint) !== JSON.stringify(RELEASE_CALIBRATION.fingerprint)) {
     throw new Error('Calibration inputs changed; run npm run calibrate before exporting');
   }
@@ -155,6 +178,7 @@ function main(): void {
 
   const resolvedOptions = {
     ...defaults,
+    ...model,
     respirationMode,
     snrDb,
     suppressGraphoelements,
@@ -164,15 +188,12 @@ function main(): void {
     lineNoise: flag('line-noise', defaults.lineNoise!),
     ...(args['line-freq'] !== undefined ? { lineFreqHz: Number(args['line-freq']) } : {}),
   } satisfies ComposeOptions;
-  const composed = composeState(seed, stateArg, totalSamples, fs, resolvedOptions);
-  // Validate and compose before creating any output files.
-  writeManifest(outDir, {
-    ...defaultManifestFields(), seed, fs, channels: MONTAGE,
-    referenceChannels: electrodeSet('reference_channels'), nEpochs, epochDuration: epochDur,
-    registryDigest, stateSourceKind: state.kind,
+  const manifest = makeRunManifest({
+    seed, state: stateArg, csv, nEpochs,
     configuration: { profile: profile === 'released' ? RELEASE_PROFILE_ID : 'isolated-fixture', options: resolvedOptions },
     provenance: { ...fingerprint, calibrationSha256: fileDigest('prep/fixtures/snr_calibration.json') },
   });
+  const composed = composeState(seed, stateArg, totalSamples, fs, resolvedOptions);
 
   const { breaths: _breaths, ...respirationSummary } = composed.truth.respiration;
   const {
@@ -182,6 +203,15 @@ function main(): void {
   } = composed.truth.cardiac;
 
   const truth: InjectedTruth = {
+    ...(composed.truth.spectralModel ? {
+      spectralModel: composed.truth.spectralModel,
+      backgroundRmsUv: composed.truth.backgroundRmsUv,
+    } : {}),
+    ...(composed.truth.slowWaveModel ? { slowWaveModel: composed.truth.slowWaveModel } : {}),
+    ...(composed.truth.regionalModel ? { regionalModel: composed.truth.regionalModel } : {}),
+    ...(composed.truth.travelingModel ? { travelingModel: composed.truth.travelingModel } : {}),
+    ...(composed.truth.adaptiveModel ? { adaptiveModel: composed.truth.adaptiveModel } : {}),
+    ...(composed.truth.individualModel ? { individualModel: composed.truth.individualModel } : {}),
     chi: composed.truth.chi,
     knee: composed.truth.knee,
     aperiodicComponents: composed.truth.aperiodicComponents,
@@ -196,6 +226,7 @@ function main(): void {
     periodicModulations: composed.truth.oscillations.map((osc) => ({
       generator: osc.generator,
       band: osc.band,
+      ...(composed.truth.spectralModel ? { rmsUv: osc.rmsUv } : {}),
       depth: osc.respModDepth,
       phi0: osc.respModPhi0,
     })),
@@ -216,6 +247,7 @@ function main(): void {
       : null,
     physiologyFile: 'physiology.json',
     independentChiModFreq: respOpts.independentChiModFreq ?? null,
+    // Fixed projection templates. The N3 transforms are recorded separately.
     projectionWeights: Object.fromEntries(
       [
         // One entry per background MODE. The count comes from the projection file rather than a
@@ -230,16 +262,10 @@ function main(): void {
         ...(composed.truth.infraSlow?.sourceModes.map((mode) => mode.sourceId) ?? []),
         // ...and every mode of each oscillation the state ran.
         ...composed.truth.oscillations.flatMap((o) => modesOf(o.generator as PatchId)),
-        // Graphoelement generators, DERIVED FROM THE EVENT LIST rather than listed for every
-        // state. G6 needs these weights, and the temptation was to add spindle/kc
-        // unconditionally so the gate always finds them — but this field means "weights
-        // ACTUALLY APPLIED", and a wake record does not apply a spindle topography. Writing
-        // one there would make the sidecar agree with a question nobody asked of that record.
-        // G6 instead reads each generator from the state that generates it.
-        //
-        // Under --no-graphoelements the events still exist and the weights are still listed:
-        // they describe the topography those events would have had, and
-        // `graphoelementsSuppressed` in this same block says they did not reach the signal.
+        // Regional delta carriers can use these templates even with cortical ISF disabled.
+        ...(composed.truth.regionalModel ? deltaModes(composed.truth.regionalModel.recipe).map(m => m.gen) : []),
+        // G6 tests the leading spatial template for each scheduled event family.
+        // event.projection.weights holds the realized signed draw for each event.
         ...composed.truth.graphoelementGenerators,
       ].map((g) => [g, [...weightsFor(g as Parameters<typeof weightsFor>[0])]]),
     ),
@@ -253,46 +279,49 @@ function main(): void {
       eventTiming: respOpts.eventRespirationCoupling,
     },
     graphoelementsSuppressed: suppressGraphoelements,
+    graphoelementGain: composed.truth.graphoelementGain,
   };
 
-  writePhysiologyTruth(outDir, {
-    schemaVersion: defaultManifestFields().schemaVersion,
-    respiration: composed.truth.respiration,
-    cardiac: composed.truth.cardiac,
-    eventPhaseSummaries: composed.truth.eventPhaseSummaries,
-    infraSlow: composed.truth.infraSlow ?? null,
+  publishEpochDirectory(outDir, manifest, (stage) => {
+    writePhysiologyTruth(stage, {
+      schemaVersion: manifest.schemaVersion,
+      respiration: composed.truth.respiration,
+      cardiac: composed.truth.cardiac,
+      eventPhaseSummaries: composed.truth.eventPhaseSummaries,
+      infraSlow: composed.truth.infraSlow ?? null,
+    });
+    const eventList = makeEventList(composed.events);
+    writeEventList(stage, eventList);
+    for (let e = 0; e < nEpochs; e++) {
+      const signal = composed.channels.map((full) => full.subarray(e * nSamp, (e + 1) * nSamp));
+      const sidecar: EpochSidecar = {
+        schemaVersion: manifest.schemaVersion,
+        epochIndex: e,
+        tStart: e * epochDur,
+        duration: epochDur,
+        fs,
+        channels: MONTAGE,
+        state: stateArg,
+        truth,
+        events: eventsInWindow(eventList, e * epochDur, (e + 1) * epochDur),
+        shape: [MONTAGE.length, nSamp],
+        dtype: 'float64',
+        byteOrder: 'little',
+        units: 'uV',
+      };
+      writeEpoch(stage, { signal, sidecar }, { csv });
+    }
   });
 
-  for (let e = 0; e < nEpochs; e++) {
-    const signal = composed.channels.map((full) => full.subarray(e * nSamp, (e + 1) * nSamp));
-
-    const sidecar: EpochSidecar = {
-      schemaVersion: defaultManifestFields().schemaVersion,
-      epochIndex: e,
-      tStart: e * epochDur,
-      duration: epochDur,
-      fs,
-      channels: MONTAGE,
-      state: state.at(e * epochDur),
-      truth,
-      events: composed.events.filter(
-        (ev) => ev.onset < (e + 1) * epochDur && ev.onset + ev.duration > e * epochDur,
-      ),
-      shape: [MONTAGE.length, nSamp],
-      dtype: 'float64',
-      byteOrder: 'little',
-      units: 'uV',
-    };
-    writeEpoch(outDir, { signal, sidecar }, { csv });
-  }
-
-  writeEventList(outDir, makeEventList(composed.events));
-
+  const notice = spectralNotice(composed.truth.spectralModel, [stateArg]);
+  if (notice) console.warn(notice);
   console.log(
     `wrote ${nEpochs} epoch(s) to ${outDir}\n` +
       `  state=${stateArg} seed=${seed} fs=${fs} channels=${MONTAGE.length} ` +
       `samples/epoch=${nSamp}\n` +
-      `  registry=${registryDigest} states-known=${STATES.length}\n` +
+      `  spectral model=${composed.truth.spectralModel ?? 'reference'}\n` +
+      (composed.truth.regionalModel ? `  participant seed=${model.participantSeed ?? 'prototype'}\n` : '') +
+      `  registry=${manifest.registryDigest} states-known=${STATES.length}\n` +
       `  chi=${composed.truth.chi} knee=${composed.truth.knee.toFixed(3)} ` + // @lit-ok display precision (3 decimals)
       `(${Math.pow(composed.truth.knee, 1 / composed.truth.chi).toFixed(1)} Hz)\n` +
       `  sources: background@${composed.truth.backgroundRmsUv}uV` +

@@ -10,7 +10,7 @@
  * move the tell from the carrier to the envelope.
  */
 import { bandpassSections, filtfilt, lowpass } from '../dsp/biquad.ts';
-import { envelopeAndPhase, floorPow2 } from '../dsp/fft.ts';
+import { analyticSignal } from '../dsp/fft.ts';
 import type { Rng } from '../rng/xoshiro128pp.ts';
 import { scalarValue } from '../registry.ts';
 import { normalizeRms } from './aperiodic.ts';
@@ -92,9 +92,8 @@ export interface DampedOscillatorParams {
  * cascade, an imposed burst envelope and a carrier-flattening step, and the burst structure
  * now EMERGES from the damping rather than being multiplied on afterwards.
  *
- * KNOWN GAP: AR(2) is linear, so its output is symmetric. Real alpha is non-sinusoidal, with
- * peak/trough asymmetry that manufactures spurious phase-amplitude coupling (Cole & Voytek,
- * TiCS 2017). This project measures PAC, so that omission is load-bearing.
+ * AR(2) alone is linear and symmetric. The optional phase warp below introduces asymmetric
+ * cycles and associated harmonic structure (Cole & Voytek, TiCS 2017).
  * TODO(T1-M2): characterize how much spurious PAC a symmetric alpha suppresses relative to a
  * realistic one, before any PAC recovery gate is trusted.
  */
@@ -163,22 +162,34 @@ export interface WaveformShape {
  * measures PAC — SO-spindle at Tier 0, respiration-chi throughout — so a symmetric alpha
  * would understate a confound the artifact exists partly to demonstrate.
  *
- * Shaping is applied to the PHASE, not to the amplitude: the envelope (and therefore the
- * bistable burst structure from the damping) is preserved exactly, and only the shape within
- * each cycle changes.
+ * The phase warp keeps the input envelope as its multiplier. The caller normalizes the
+ * shaped oscillator to the requested RMS.
  */
 export function applyWaveformShape(x: Float64Array, s: WaveformShape): void {
-  // The analytic signal needs a power-of-two length; shape the largest such prefix and leave
-  // the remainder, rather than zero-padding (which would ring at the join).
-  const n = floorPow2(x.length);
-  const { envelope, phase } = envelopeAndPhase(x.subarray(0, n));
+  const n = x.length;
+  if (n < 2 || (s.triangularity === 0 && s.riseDecaySymmetry === 0.5)) return;
+
+  // Reflect both ends without repeating the endpoints. A half-cosine takes each reflected
+  // guard smoothly to zero before the FFT wraps. Only the guards and padding are discarded.
+  // This keeps the radix-2 requirement independent of where waveform shaping ends.
+  const guard = Math.ceil(n / 8); // @lit-ok numerical padding, extra quarter-record split between both ends
+  const padded = new Float64Array(2 ** Math.ceil(Math.log2(n + 2 * guard)));
+  padded.set(x, guard);
+  for (let i = 1; i <= guard; i++) {
+    const taper = 0.5 * (1 + Math.cos(Math.PI * i / guard));
+    padded[guard - i] = x[i]! * taper;
+    padded[guard + n - 1 + i] = x[n - 1 - i]! * taper;
+  }
+  const { im } = analyticSignal(padded);
 
   // Clamp away from the degenerate ends, where the warp would divide by zero.
   const r = Math.max(0.05, Math.min(0.95, s.riseDecaySymmetry)); // @lit-ok clamp keeping the rise-decay symmetry off its degenerate endpoints
 
   for (let i = 0; i < n; i++) {
+    const phase = Math.atan2(im[guard + i]!, x[i]!);
+    const envelope = Math.hypot(x[i]!, im[guard + i]!);
     // Cycle position, 0 at the trough, rising through the peak, back to 1 at the next trough.
-    const u = (phase[i]! + Math.PI) / (2 * Math.PI);
+    const u = (phase + Math.PI) / (2 * Math.PI);
 
     // Piecewise-linear time warp placing the PEAK at u = r instead of u = 0.5. This is what
     // makes the rise and decay take different fractions of the cycle.
@@ -191,7 +202,7 @@ export function applyWaveformShape(x: Float64Array, s: WaveformShape): void {
     const c = Math.cos(2 * Math.PI * (w - 0.5));
     // Triangle wave via arcsine: sharper extrema than a cosine at the same amplitude.
     const tri = (2 / Math.PI) * Math.asin(Math.max(-1, Math.min(1, c)));
-    x[i] = envelope[i]! * ((1 - s.triangularity) * c + s.triangularity * tri);
+    x[i] = envelope * ((1 - s.triangularity) * c + s.triangularity * tri);
   }
 }
 

@@ -63,6 +63,8 @@ export interface TraceOptions {
    * which is the entire problem with filtering.
    */
   readonly raw?: readonly Float64Array[];
+  /** Guard bands in seconds relative to the displayed window, excluded from its spectrum. */
+  readonly measurement?: { startS: number; endS: number };
   /** Seconds from the start of the buffer to display. */
   readonly windowS: number;
   readonly tOffsetS: number;
@@ -121,6 +123,16 @@ export function drawTrace(canvas: HTMLCanvasElement, o: TraceOptions): void {
     ctx.moveTo(Math.round(x) + 0.5, 0);
     ctx.lineTo(Math.round(x) + 0.5, plotH);
     ctx.stroke();
+  }
+
+  if (o.measurement) {
+    const leftWidth = plotW * (o.measurement.startS / o.windowS);
+    const rightWidth = plotW * (1 - o.measurement.endS / o.windowS);
+    ctx.fillStyle = inkFaint;
+    ctx.globalAlpha = 0.16;
+    ctx.fillRect(left, 0, leftWidth, plotH);
+    ctx.fillRect(right - rightWidth, 0, rightWidth, plotH);
+    ctx.globalAlpha = 1;
   }
 
   // --- event bands, drawn under the traces ----------------------------------

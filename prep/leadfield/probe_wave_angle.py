@@ -36,7 +36,6 @@ from prep import registry as R
 from prep.reference.t2m1_connectivity_probe import EPOCH_S, FS, band_mean, connectivity, epoch_spectra
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = ROOT / 'prep' / 'leadfield' / 'cache'
 
 #: Finding 26, EEGMAT, average reference, same estimator.
 REAL = {'dwpli': 0.0678, 'ratio': 0.0294 / 0.0694, 'ap': 0.131, 'lr': -0.190, 'dist': -0.104}
@@ -62,10 +61,8 @@ def point(key):
 
 
 def main() -> int:
-    d = np.load(CACHE / 'fsaverage_leadfield.npz', allow_pickle=True)
-    lab = np.load(CACHE / 'fsaverage_labels.npz', allow_pickle=True)
-    L, names, pos = d['L'], [str(s) for s in d['names']], d['pos']
-    from prep.leadfield.make_projection import PATCHES, SCALP as SC_, REFS
+    from prep.leadfield.make_projection import PATCHES, SCALP as SC_, REFS, default_leadfield
+    L, names, pos, lab = default_leadfield()
     chan = SC_ + REFS
     L = L[[names.index(c) for c in chan]]
     src = np.unique(np.concatenate([lab[r] for r in PATCHES['alpha']]))

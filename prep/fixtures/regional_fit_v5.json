@@ -1,0 +1,86 @@
+{
+  "id": "regional-n3-v5",
+  "date": "2026-12-13",
+  "base": "hmc-v4",
+  "trainSeconds": 300,
+  "trainSeeds": [
+    75101,
+    75102,
+    75103,
+    75104
+  ],
+  "evalSeconds": 300,
+  "evalSeeds": [
+    75201,
+    75202,
+    75203,
+    75204,
+    75205,
+    75206,
+    75207,
+    75208
+  ],
+  "participantSeeds": [
+    75401,
+    75402,
+    75403,
+    75404,
+    75405,
+    75406,
+    75407,
+    75408
+  ],
+  "repeatSeeds": [
+    75501,
+    75502,
+    75503
+  ],
+  "regionalShare": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "centralShare": [
+    0,
+    0.15,
+    0.3
+  ],
+  "posteriorShare": [
+    0,
+    0.2,
+    0.4
+  ],
+  "broadbandShare": [
+    0,
+    0.75
+  ],
+  "slowScale": [
+    0.8,
+    0.9,
+    1
+  ],
+  "scales": {
+    "effective_rank": 3,
+    "eig_share_01": 0.5,
+    "abs_corr_near": 0.6,
+    "abs_corr_mid": 0.4,
+    "abs_corr_far": 0.5,
+    "delta_log_power_corr": 0.4,
+    "sigma_log_power_corr": 0.5,
+    "high_log_power_corr": 0.3,
+    "delta_imag_coherency": 0.1,
+    "sigma_imag_coherency": 0.07
+  },
+  "weights": {
+    "delta_log_power_corr": 3,
+    "effective_rank": 2
+  },
+  "mapScale": 0.05,
+  "objectives": "Stage 1 fixes v4 projections and event trains. Rank by spatial error after analytically matching 0.5–45 Hz whole-record CAR mean square with all injected events fixed. Stage 2 freezes that temporal choice and redistributes continuous delta variance over three template patches. Same power control. Stage 3 retains the selected redistribution, then compares broadband envelope regionalization and slow source amplitude using unadjusted simulations. Controls including v4 and isolated changes stay in the results. No acceptance threshold or automatic default change.",
+  "spatial": "Weighted mean absolute discrepancy divided by fixed scales. Delta log power correlation weight 3, effective rank 2, other scalar metrics 1 each. Delta and sigma share map mean absolute discrepancies divided by 0.05, weights 3 and 1 respectively. Equal participants and seeds. Ties use protocol order.",
+  "joint": "Final error = 0.55 spatial + 0.45 Phase 3 combined spectral, proxy and detector error against the original HMC development set. The two datasets and criteria have distinct acquisition and referencing.",
+  "traits": "Optional participant seed. Freeze log-amplitude spread from 18 development C3-M2 median proxy RMS values. Subtract prototype seed log variance in quadrature, clamp to [0.08,0.35]. Regional log contrasts from RMS between-person SD of log amplitudes inferred from regional CAR delta power shares on new development nights, shrink toward 0.15 by two pseudo-observations, clamp to [0.06,0.25]. Tanh-normal draws bound traits. These are modeling choices and single-night signals confound people and sessions.",
+  "source": "Exclude previous ANPHY pilot, old HMC reserves and new confirmation sets from all parameter choices. Keep the first three newly eligible ANPHY recordings for development, next three for confirmation. Evaluate SN036–045 only after freeze. No replacement."
+}

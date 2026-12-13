@@ -56,7 +56,6 @@ from prep.reference.t2m1_connectivity_probe import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = ROOT / 'prep' / 'leadfield' / 'cache'
 
 #: Finding 26, EEGMAT, average reference, same estimator.
 REAL_ALPHA_DWPLI = 0.0678
@@ -88,14 +87,8 @@ def point(key):
 
 
 def main() -> int:
-    if not (CACHE / 'fsaverage_leadfield.npz').exists():
-        print('lead field cache absent; run: python -m prep.leadfield.make_projection')
-        return 1
-    d = np.load(CACHE / 'fsaverage_leadfield.npz', allow_pickle=True)
-    lab = np.load(CACHE / 'fsaverage_labels.npz', allow_pickle=True)
-    L, names, pos = d['L'], [str(s) for s in d['names']], d['pos']
-
-    from prep.leadfield.make_projection import PATCHES, SCALP as PROD_SCALP, REFS
+    from prep.leadfield.make_projection import PATCHES, SCALP as PROD_SCALP, REFS, default_leadfield
+    L, names, pos, lab = default_leadfield()
     order = [names.index(c) for c in PROD_SCALP + REFS]
     L = L[order]
     chan = PROD_SCALP + REFS

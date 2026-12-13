@@ -53,10 +53,87 @@ export interface InfraSlowControllerState {
 }
 
 export interface InfraSlowDriverChunk {
+  /** Individual controller outputs before variance allocation. */
   readonly isf1: Float64Array;
   readonly isf2: Float64Array;
-  /** Unit-variance mixture using the caller-supplied ISF1 variance fraction. */
+  /** Mixture with unit expected variance. Its finite-record mean square may differ. */
   readonly combined: Float64Array;
+}
+
+export interface InfraSlowSourcePower {
+  /** Weighted mean squares of the two additive components before projection. */
+  readonly realizedBandPowerUv2: readonly [number, number];
+  /** Twice the mean product of the weighted components, including its sign. */
+  readonly realizedBandCrossTermUv2: number;
+  /** Mean square of the actual mixed source, including the cross term. */
+  readonly realizedAdditiveMeanSquareUv2: number;
+  readonly realizedAdditiveRmsUv: number;
+}
+
+function bandWeights(fraction: number): readonly [number, number] {
+  if (!Number.isFinite(fraction) || fraction < 0 || fraction > 1) {
+    throw new Error('infra-slow ISF1 variance fraction must be between zero and one');
+  }
+  return [Math.sqrt(fraction), Math.sqrt(1 - fraction)];
+}
+
+/** Reject a streaming override whose components disagree with the configured mix. */
+export function assertInfraSlowMixture(
+  driver: InfraSlowDriverChunk,
+  isf1VarianceFraction: number,
+): void {
+  const [w1, w2] = bandWeights(isf1VarianceFraction);
+  for (let i = 0; i < driver.combined.length; i++) {
+    const low = w1 * driver.isf1[i]!;
+    const high = w2 * driver.isf2[i]!;
+    const mixed = driver.combined[i]!;
+    const difference = Math.abs(mixed - (low + high));
+    const tolerance = 4 * Number.EPSILON * Math.max(1, Math.abs(low), Math.abs(high)); // @lit-ok rounding error in two products and a sum
+    if (!Number.isFinite(difference) || difference > tolerance) {
+      throw new Error('infra-slow driver does not match configured band mixture');
+    }
+  }
+}
+
+/**
+ * Scale the source and measure the same samples delivered to the projection. Even
+ * independently drawn bands can have a large signed cross term on a short record.
+ */
+export function scaleInfraSlowSource(
+  driver: InfraSlowDriverChunk,
+  amplitudeUv: number,
+  isf1VarianceFraction: number,
+): { signal: Float64Array; power: InfraSlowSourcePower } {
+  const [w1, w2] = bandWeights(isf1VarianceFraction);
+  const n = driver.combined.length;
+  if (!n || driver.isf1.length !== n || driver.isf2.length !== n ||
+      !Number.isFinite(amplitudeUv) || amplitudeUv < 0) {
+    throw new Error('infra-slow source requires aligned samples and finite non-negative amplitude');
+  }
+  const signal = new Float64Array(n);
+  let lowPower = 0, highPower = 0, cross = 0, total = 0;
+  for (let i = 0; i < n; i++) {
+    const low = w1 * driver.isf1[i]! * amplitudeUv;
+    const high = w2 * driver.isf2[i]! * amplitudeUv;
+    const combined = driver.combined[i]! * amplitudeUv;
+    signal[i] = combined;
+    lowPower += low * low;
+    highPower += high * high;
+    cross += 2 * low * high;
+    total += combined * combined;
+  }
+  if (![lowPower, highPower, cross, total].every(Number.isFinite)) {
+    throw new Error('infra-slow source power is not finite');
+  }
+  return {
+    signal,
+    power: {
+      realizedBandPowerUv2: [lowPower / n, highPower / n],
+      realizedBandCrossTermUv2: cross / n,
+      realizedAdditiveMeanSquareUv2: total / n,
+      realizedAdditiveRmsUv: Math.sqrt(total / n),
+    },
+  };
 }
 
 interface Coefficients {
@@ -240,9 +317,7 @@ function validate(config: InfraSlowTemporalConfig, fs: number, controllerRate: n
   if (!Number.isInteger(config.poleCount) || config.poleCount < 2) {
     throw new Error('infra-slow poleCount must be an integer of at least two');
   }
-  if (config.isf1VarianceFraction < 0 || config.isf1VarianceFraction > 1) {
-    throw new Error('infra-slow ISF1 variance fraction must be between zero and one');
-  }
+  bandWeights(config.isf1VarianceFraction);
   const samplesPerTick = fs / controllerRate;
   if (!Number.isInteger(samplesPerTick)) {
     throw new Error('infra-slow controller rate must divide the EEG sample rate exactly');
@@ -314,8 +389,7 @@ export function synthesizeInfraSlowChunk(
   const highCoeff = coefficients('isf2', work.config, work.controllerRate);
   const lowScale = interpolationScale(lowCoeff.lagOneCorrelation, work.samplesPerTick);
   const highScale = interpolationScale(highCoeff.lagOneCorrelation, work.samplesPerTick);
-  const lowMix = Math.sqrt(work.config.isf1VarianceFraction);
-  const highMix = Math.sqrt(1 - work.config.isf1VarianceFraction);
+  const [lowMix, highMix] = bandWeights(work.config.isf1VarianceFraction);
 
   for (let sample = 0; sample < nSamples; sample++) {
     const u = work.sampleInTick / work.samplesPerTick;
@@ -376,6 +450,9 @@ export function powerPreservingInfraSlowGain(
   const normalization = logAmplitudeDepth * logAmplitudeDepth;
   for (let i = 0; i < driver.length; i++) {
     out[i] = Math.exp(logAmplitudeDepth * driver[i]! - normalization);
+    if (!(out[i]! > 0) || !Number.isFinite(out[i]! * out[i]!)) {
+      throw new Error('infra-slow modulation must produce a positive gain with finite power');
+    }
   }
   return out;
 }

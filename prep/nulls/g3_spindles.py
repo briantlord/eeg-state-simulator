@@ -1,37 +1,13 @@
-"""G3's matched null -- and it carries the whole verdict, because the gate is record-only.
+"""G3 compares YASA detections on paired N2 recordings with and without graphoelements.
 
-"Detector on pure aperiodic background at matched chi; false-positive rate near zero."
+Both arms synthesize the same events and consume the same random draws. Suppression
+omits spindles, K-complexes and slow oscillations from the mix, so this contrast
+cannot isolate the effect of spindles alone. The suppressed schedule is counterfactual.
 
-"NEAR ZERO" IS NOT DIRECTLY TESTABLE AS WRITTEN, and pretending otherwise would put an invented
-number in the one place this project spends most of its effort keeping them out. Any value
-chosen for "near" would be exactly that. What IS testable without inventing anything is the
-PAIRED contrast: the same background, the same seed, the same everything, with and without the
-graphoelements in the mix. Under the null that YASA is responding to the events rather than to
-the record, removing the events must remove most of the detections.
-
-That is also the stronger claim. A low absolute false-positive count is consistent with a
-detector that fires on the background at a rate that happens to be low; the paired contrast
-attributes the detections to the events.
-
-MATCHED MEANS BIT-IDENTICAL BACKGROUND, which needed a generator change to be true. Graphoelement
-synthesis still runs under `--no-graphoelements`; only the summation into the channel mix is
-skipped (see `suppressGraphoelements` in compose.ts). Skipping the synthesis would also skip
-every RNG draw it makes, so the aperiodic background downstream would differ from the gate's by
-more than the absence of spindles -- and a null that differs from its gate by an unintended
-second thing is not matched.
-
-TWO CLAUSES, because either alone is weak:
-
-  PAIRED     detections(suppressed) < detections(present), per seed, exact sign test against
-             p = 0.5. The 0.5 comes from the pairing, as in G4 (D14).
-  ABSOLUTE   the suppressed count must be a small fraction of the injected count. Without this,
-             a detector firing 90 times on background and 100 times with events would pass the
-             paired clause while being useless.
-
-The absolute clause's fraction is a bookkeeping bound of the same kind as the gate's overlap
-convention: it separates "a few" from "as many as were injected", and any value across a wide
-range gives the same verdict. It is stated in `gate_g3_null_fp_rate` and reported with the raw
-counts beside it so a reader can apply their own.
+The paired sign test checks whether detections fall with suppression. An additional
+bookkeeping bound limits median residual detections as a fraction of the median number
+of fast and slow spindles actually injected in the positive arm. We report raw counts
+because this ratio has no established physiological cutoff.
 """
 from __future__ import annotations
 
@@ -44,21 +20,20 @@ from ..epochio import generate
 from ..runner import rmtree_robust
 from ..spec import GateSpec, ScalarMetric
 from .. import registry as R
-from ..gates.g3_spindles import CHANNEL, EPOCHS, detect, injected_spindles
+from ..gates.g3_spindles import CHANNEL, EPOCHS, detect, graphoelements_suppressed, injected_spindles
 from ..gates.g4_offfreq import paired_sign_test
 
 SPEC = GateSpec(
     id="G3",
-    title="Spindle null — the same background without spindles must not be detected as spindles",
+    title="Spindle null, YASA detections at Cz with all graphoelements suppressed",
     gate_class="V",
     runtime_tier="slow",
     failable=True,
     depends_on=("G2",),
     criterion_key="gate_g3_null_fp_rate",
     requires_tools=("yasa",),
-    claim="Attributes YASA's detections to the injected events rather than to the background, "
-    "by a paired contrast on a bit-identical background. Says nothing about whether the "
-    "spindles look right — only that the detector is not firing on the noise.",
+    claim="Tests whether YASA detections decrease when all graphoelements are removed "
+    "from the same background. This contrast does not isolate spindle morphology.",
 )
 
 #: "A small fraction of the injected count". A bookkeeping bound; see the module docstring.
@@ -77,39 +52,43 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
         a = generate(work / f"on_{s}", seed=s, state="n2", epochs=EPOCHS)
         b = generate(work / f"off_{s}", seed=s, state="n2", epochs=EPOCHS,
                      no_graphoelements=True)
+        if not graphoelements_suppressed(b) or a.events != b.events:
+            raise ValueError(f"G3 null for seed {s} requires suppression of the same event schedule")
+        n_injected = len(injected_spindles(a))
+        if not n_injected:
+            raise ValueError(f"G3 positive fixture for seed {s} has no injected spindles")
         sig_a, ch_a = a.concatenated()
         sig_b, ch_b = b.concatenated()
+        if ch_a != ch_b or sig_a.shape != sig_b.shape:
+            raise ValueError(f"G3 paired recordings for seed {s} differ in channels or length")
         with_ev.append(len(detect(sig_a[ch_a.index(CHANNEL)], fs)))
         without.append(len(detect(sig_b[ch_b.index(CHANNEL)], fs)))
-        injected.append(len(injected_spindles(a)))
+        injected.append(n_injected)
 
     # Ties discarded, and here that matters more than anywhere: these are INTEGER detection
     # counts, so two seeds landing on the same count is common rather than a measure-zero
     # coincidence. Counting a tie as a failure would make this arm harder to pass for a reason
     # that has nothing to do with the detector.
-    k, n, p = paired_sign_test(np.asarray(with_ev) , np.asarray(without))
+    k, n, p = paired_sign_test(np.asarray(with_ev), np.asarray(without))
     paired_ok = p < 0.05
 
-    frac = float(np.median(without)) / max(float(np.median(injected)), 1e-9)
+    frac = float(np.median(without)) / float(np.median(injected))
     absolute_ok = frac < MAX_FP_FRACTION
     passed = paired_ok and absolute_ok
 
     detail = (
-        f"n2 @ {CHANNEL}, {EPOCHS} epochs x {n} seeds, bit-identical background. "
-        f"median detections {int(np.median(with_ev))} with events vs "
-        f"{int(np.median(without))} with them suppressed, against "
-        f"{int(np.median(injected))} injected. "
-        f"paired {k}/{n} (p={p:.2g}, {'ok' if paired_ok else 'FAIL'}); "
-        f"false positives {frac:.3f} of injected (< {MAX_FP_FRACTION} "
-        f"{'ok' if absolute_ok else 'FAIL'}). "
-        f"'False-positive rate near zero' is not testable as written — no value of 'near' "
-        f"exists that would not be invented — so the paired contrast carries the claim and the "
-        f"raw counts are printed for a reader who wants to apply their own bound."
+        f"n2 @ {CHANNEL}, {EPOCHS} epochs x {len(seeds)} seeds. "
+        f"Median detections {np.median(with_ev):g} with events vs "
+        f"{np.median(without):g} with all graphoelements suppressed, against "
+        f"{np.median(injected):g} injected spindles across both subtypes. "
+        f"Paired {k}/{n} non-tied seeds (p={p:.2g}, {'ok' if paired_ok else 'FAIL'}). "
+        f"Residual fraction {frac:.3f} of injected (< {MAX_FP_FRACTION} "
+        f"{'ok' if absolute_ok else 'FAIL'})."
     )
 
     return (
         ScalarMetric(per_seed={s: float(v) for s, v in zip(seeds, without)},
-                     unit="YASA detections on background with spindles suppressed"),
+                     unit="YASA detections with all graphoelements suppressed"),
         passed,
         detail,
         {"with_events": with_ev, "suppressed": without, "injected": injected,

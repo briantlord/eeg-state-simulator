@@ -20,10 +20,9 @@ TWO-SIDED, DELIBERATELY. A one-sided test would treat "the artifact SUPPRESSES t
 a pass, and a suppression that large would be just as much evidence that the artifact is
 reaching the estimator.
 
-AND IT IS ABSENCE OF EVIDENCE, which the detail line states rather than implies. A sign test on
-n paired seeds resolves a shift only when it flips most pairs. Measured, mechanism (a) moves the
-f2 line by 0.2% of the null median -- so this arm establishes that leakage is not GROSS, not
-that it is zero. The honest complement is the effect ratio, reported alongside the p-value.
+The registered rule compares the median absolute paired difference in depth
+with the fixed detection floor. We also report the complex coefficient change,
+which can reveal phase changes even when the two magnitudes are equal.
 """
 from __future__ import annotations
 
@@ -44,89 +43,84 @@ SPEC = GateSpec(
     failable=True,
     depends_on=("G2",),
     criterion_key="gate_g4_seed_aggregation",
-    # `resp_artifact_amp` is NOT listed, though it is quoted in the detail line. The preflight
-    # rejected it when it was, and correctly: criterion_inputs declares what the CRITERION
-    # consumes, and a sign test against p = 0.5 consumes nothing but the pairing. The artifact
-    # amplitude sets how big the confound is, not where the pass boundary sits — listing it
-    # would have made an invented row look load-bearing in a verdict it cannot move.
-    criterion_inputs=("g4_f1", "g4_f2"),
+    criterion_inputs=("g4_f1", "g4_f2", "chi_est_mdd_resp"),
     requires_tools=(),
-    claim="Establishes that respiratory leakage into χ̂ is not gross. ABSENCE OF EVIDENCE: a "
-    "paired sign test at this n cannot resolve a small leak, and the measured effect is 0.2% "
-    "of the null median. Says nothing about the estimator's behaviour at other frequencies.",
+    claim="Tests increases and decreases in line depth against a fixed practical floor. "
+    "The sign test can miss inconsistent effects and pure phase changes. "
+    "A pass does not establish equivalence.",
 )
 
 
+def paired_effect(o: np.ndarray, u: np.ndarray) -> float:
+    """Use the preregistered median absolute difference for either direction."""
+    return float(np.median(np.abs(o - u)))
+
+
+def _median_interval(values: np.ndarray) -> dict[str, Any] | None:
+    """Distribution-free central interval with at least 95% coverage for the median."""
+    from math import comb
+    n = len(values)
+    ordered = np.sort(values)
+    tail = 0.0
+    interval = None
+    for k in range(n // 2):
+        tail += comb(n, k) / 2**n
+        if 2 * tail > 0.05:
+            break
+        interval = {"low": float(ordered[k]), "high": float(ordered[-k-1]),
+                    "coverage": 1 - 2 * tail}
+    return interval
+
+
 def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, str, dict]:
-    m = measure(seeds, Path(params["out_root"]))
+    cached = params.get("_g4_pair")
+    m = cached[1] if cached and cached[0] == tuple(seeds) else measure(seeds, Path(params["out_root"]))
     used, f1, f2 = m["seeds"], m["f1"], m["f2"]
     n = len(used)
     obs = m["rows"]["observed"]
     nol = m["rows"]["null_leak"]
-
-    # THE EFFECT-SIZE FLOOR, without which this arm tests resolution rather than consequence.
-    # A paired sign test detects DIRECTION, not magnitude: pairing removes the variance, so with
-    # a precise enough estimator any systematic difference -- however tiny -- clears p < 0.05.
-    # That is not hypothetical. When Finding 16's estimator lowered the variance, the f2+f1
-    # sideband went to 1/12 seeds (p = 0.0063) at an effect ratio of 0.999, and the gate reported
-    # LEAKAGE and "none of it reaches chi-hat" in the same sentence.
-    #
-    # `chi_est_mdd_resp` is the smallest modulation depth this estimator can see at all, so a
-    # difference below it cannot support or refute any claim about coupling. Leakage must be BOTH
-    # statistically consistent AND at least that large.
+    if not n or len(obs) != n or len(nol) != n:
+        raise ValueError("G4 requires a pair of traces for every seed")
     floor = R.scalar_value("chi_est_mdd_resp")
-
     checks: dict[str, dict] = {}
-    passed = True
     for name, f in (("f2", f2), ("f2-f1", f2 - f1), ("f2+f1", f2 + f1)):
         o = np.array([r[str(f)] for r in obs])
         u = np.array([r[str(f)] for r in nol])
-        # Ties discarded -- see `paired_sign_test`. A tied pair is no evidence in either
-        # direction, and counting it as one made two identical records look significant.
         k, n_eff, p = paired_sign_test(o, u, two_sided=True)
-        ratio = float(np.median(o) / max(np.median(u), 1e-12))
-        # THE LEAKAGE AMPLITUDE, EXTRACTED INCOHERENTLY. `o` and `u` are magnitudes of a line at
-        # the same frequency, and an added component of unknown relative phase combines in
-        # QUADRATURE: |o|^2 ~ |u|^2 + |leak|^2. A linear `o - u` therefore understates it badly --
-        # measured on a real leakage source, 0.017 by subtraction against 0.046 in quadrature,
-        # which is the difference between "well below the floor" and "at it".
-        leak = np.sqrt(np.maximum(o**2 - u**2, 0.0))
-        effect = float(np.median(leak))
-        material = effect > floor
-        checks[name] = {"freq": f, "k": k, "n": n_eff, "p": p, "ratio": ratio,
-                        "effect": effect, "material": material,
-                        "median_obs": float(np.median(o)), "median_null": float(np.median(u))}
-        if p < 0.05 and material:
-            passed = False
+        effect = paired_effect(o, u)
+        checks[name] = {
+            "freq": f, "k": k, "n": n_eff, "p": p, "effect": effect,
+            "material": effect > floor, "median_signed_change": float(np.median(o - u)),
+            "effect_interval": _median_interval(np.abs(o - u)),
+            "median_obs": float(np.median(o)), "median_null": float(np.median(u)),
+        }
+        if all("lines" in row for row in obs + nol):
+            def coefficients(rows):
+                return np.array([[r["lines"][str(f)][axis] for axis in ("cos", "sin")] for r in rows])
+            delta = coefficients(obs) - coefficients(nol)
+            if not np.isfinite(delta).all():
+                raise ValueError("G4 requires finite paired line coefficients")
+            distances = np.linalg.norm(delta, axis=1)
+            checks[name]["complex_change"] = {
+                "median_magnitude": float(np.median(distances)),
+                "magnitude_interval": _median_interval(distances),
+                "cos_sin_per_seed": dict(zip(used, delta.tolist())),
+            }
 
-    biggest = max(checks.values(), key=lambda c: c["effect"])
-    lo_uv, hi_uv = R.uncertainty("resp_artifact_amp")
-    detail = (
-        "; ".join(
-            f"{name} {c['k']}/{c['n']} (p={c['p']:.2g}, {c['ratio']:.3f}x, "
-            f"effect {c['effect']:.4f}{'' if c['material'] else ' < floor'})"
-            for name, c in checks.items()
-        )
-        + f". Mechanism (a) injects resp_artifact_amp ~{lo_uv:.0f}-{hi_uv:.0f} uV at f2. "
-        f"Largest paired effect {biggest['effect']:.4f} against the estimator's detection floor "
-        f"chi_est_mdd_resp = {floor:.3f}: leakage must be BOTH consistent (p < 0.05) and at least "
-        f"that large, because a paired sign test detects direction rather than magnitude. "
-        f"ABSENCE OF EVIDENCE either way -- this bounds leakage below the floor, it does not "
-        f"show it is zero."
+    failed = [name for name, c in checks.items() if c["p"] < 0.05 and c["material"]]
+    passed = not failed
+    detail = " | ".join(
+        f"{name} {c['k']}/{c['n']} (two-sided p={c['p']:.3g}, median absolute depth "
+        f"change {c['effect']:.5g})" for name, c in checks.items()
     )
-    if not passed:
-        offenders = ", ".join(
-            f"{k} ({c['effect']:.4f} at p={c['p']:.2g})"
-            for k, c in checks.items() if c["p"] < 0.05 and c["material"]
-        )
-        detail = f"MATERIAL LEAKAGE — {offenders}. " + detail
-
+    detail += f". Fails when p < 0.05 and change > {floor:.3f}. "
+    detail += "No material directional difference detected." if passed else "Failed at " + ", ".join(failed)
     return (
-        ScalarMetric(
-            per_seed={s: float(r[str(f2)]) for s, r in zip(used, obs)},
-            unit="chi modulation depth at f2",
-        ),
+        ScalarMetric(per_seed={s: float(r[str(f2)]) for s, r in zip(used, obs)},
+                     unit="chi modulation depth at f2"),
         passed,
         detail,
-        {"n_seeds": n, "checks": checks},
+        {"n_seeds": n, "checks": checks, "effect_floor": floor,
+         "effect_definition": "median absolute paired difference in line depth",
+         "complex_change_role": "descriptive only"},
     )

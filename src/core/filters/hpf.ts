@@ -17,7 +17,7 @@
  * The honest lesson this is built to carry: high-pass filtering trades a KNOWN ARTIFACT for a
  * KNOWN DISTORTION. Not that filtering is a mistake.
  */
-import { applyBiquad, butterworthQs, highpass, lowpass, type Biquad } from '../dsp/biquad.ts';
+import { applyBiquad, butterworthQs, highpass, lowpass, type Biquad, type BiquadState } from '../dsp/biquad.ts';
 import { scalarValue } from '../registry.ts';
 
 export type FilterType = 'zeroPhase' | 'causal';
@@ -102,37 +102,92 @@ export function chainSections(spec: FilterSpec, fs: number): Biquad[] {
   return out;
 }
 
+/** Time for the slowest Butterworth pole to decay by 60 dB in amplitude.
+ * This is a numerical edge guard. It cannot bound the effect of an arbitrary unknown signal
+ * outside the recording. Step and phase-swept tone tests check the guarded interior.
+ */
+export function filterSettlingSamples(spec: FilterSpec, fs = scalarValue('fs')): number {
+  let radius = 0;
+  for (const s of chainSections(spec, fs)) {
+    // Butterworth pole pairs are complex conjugates, with product a2.
+    radius = Math.max(radius, Math.sqrt(s.a2));
+  }
+  if (radius === 0) return 0;
+  if (!(radius < 1)) throw new RangeError('Filter has no finite settling interval');
+  return Math.ceil(Math.log(1e-3) / Math.log(radius)); // @lit-ok numerical transient guard of -60 dB
+}
+
+/** Supported half-open interval [start, end), accounting only for actual recorded context. */
+export function filterInterval(
+  n: number,
+  spec: FilterSpec,
+  fs = scalarValue('fs'),
+  before = 0,
+  after = 0,
+) {
+  const margin = filterSettlingSamples(spec, fs);
+  const start = Math.min(n, Math.max(0, margin - before));
+  const right = spec.type === 'zeroPhase' ? Math.max(0, margin - after) : 0;
+  return { start, end: Math.max(start, n - right), margin };
+}
+
+/** One channel, one direction. Initialize once at the observed endpoint's DC equilibrium.
+ * Calling push repeatedly is equivalent to filtering the concatenated inputs in one pass.
+ */
+export class FilterPass {
+  private readonly sections: readonly Biquad[];
+  private readonly states: BiquadState[] = [];
+
+  constructor(sections: readonly Biquad[]) {
+    this.sections = sections;
+  }
+
+  /** Fork the causal state for look-ahead without consuming the same samples twice. */
+  fork(): FilterPass {
+    const copy = new FilterPass(this.sections);
+    for (const state of this.states) copy.states.push({ ...state });
+    return copy;
+  }
+
+  push(x: Float64Array): Float64Array {
+    const y = Float64Array.from(x);
+    if (!y.length) return y;
+    for (const [i, s] of this.sections.entries()) {
+      if (!this.states[i]) {
+        const input = y[0]!;
+        const output = input * (s.b0 + s.b1 + s.b2) / (1 + s.a1 + s.a2);
+        this.states[i] = { z1: output - s.b0 * input, z2: s.b2 * input - s.a2 * output };
+      }
+      applyBiquad(y, s, this.states[i]);
+    }
+    return y;
+  }
+}
+
 /**
  * Apply a filter chain, returning a new array. A spec with both ends off returns a copy.
  *
  * Zero-phase runs the cascade forwards then backwards, which SQUARES the magnitude response —
  * so a zero-phase filter of order N has the stopband of order 2N while having no phase
  * distortion at all. That is the trade the panel exists to show, and it is why the two modes
- * cannot be compared by cutoff alone.
+ * cannot be compared by cutoff alone. Filter the entire continuous record, then restrict
+ * comparisons to filterInterval(). Excising a short window first discards real context.
  */
 export function applyFilterChain(
   x: Float64Array,
   spec: FilterSpec,
   fs = scalarValue('fs'),
 ): Float64Array {
-  const y = Float64Array.from(x);
   const sections = chainSections(spec, fs);
-  if (sections.length === 0) return y;
-  for (const s of sections) applyBiquad(y, s);
-  if (spec.type === 'zeroPhase') {
-    y.reverse();
-    for (const s of sections) applyBiquad(y, s);
-    y.reverse();
-  }
-  return y;
+  if (!sections.length) return x.slice();
+  const y = new FilterPass(sections).push(x);
+  return spec.type === 'causal' ? y : new FilterPass(sections).push(y.reverse()).reverse();
 }
 
 /**
  * Magnitude response of a spec at one frequency, as a linear gain.
  *
- * Computed from the biquad coefficients rather than measured from data, so the curve drawn over
- * the spectrum is the filter's actual response and not an estimate that could disagree with the
- * signal it is drawn on.
+ * This is a steady-state coefficient response. Finite records can differ near their edges.
  */
 export function chainMagnitude(spec: FilterSpec, freqHz: number, fs: number): number {
   const sections = chainSections(spec, fs);

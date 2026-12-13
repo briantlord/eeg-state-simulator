@@ -8,7 +8,24 @@ mechanisms, referencing, and filtering affect synthetic signals.
 mechanism settings so analysis can be compared with known inputs. Those inputs describe the
 model; they do not establish that its output reproduces human physiology.
 
-Current version: **0.11.0**, using the shared **`physiology-v1`** configuration.
+Version **0.18.0** adds **Individual v8**, an experimental N3 model. A participant
+can have different frontal and posterior sigma gains that persist across
+recordings. Open the [interactive comparison](docs/validation/0.18.0/Individual-Comparison.html)
+to see which differences persist across nights and what happens when the simulated
+slow wave reverses. **Reference remains the default.** V8 brought posterior
+variability closer to six new human pairs but lost much of v7's frontal rank
+stability. See the [Phase 7 measurements and limitations](docs/validation/0.18.0/README.md).
+
+Use Reference to reproduce the original scoring exercise. For experimental spectral
+comparisons, [HMC v3](docs/validation/0.13.0/README.md) matches power better in the
+Phase 3 N3 comparison but produces too few large slow waves. [HMC v4](docs/validation/0.14.0/README.md)
+changes the slow-wave schedule. [Regional v5](docs/validation/0.15.0/README.md),
+[Traveling v6](docs/validation/0.16.0/README.md), [Adaptive v7](docs/validation/0.17.0/README.md) and Individual v8
+support a separate participant seed. All six experimental choices share
+the same N1, N2 and REM model. All seven choices use Reference during wake.
+
+The [Phase 1 results](docs/validation/0.12.0/README.md) cover alpha morphology, filter
+boundaries, cardiac timing, infra-slow modulation, export integrity and scientific checks.
 See [publication privacy](docs/PRIVACY.md) for data boundaries and safeguards.
 See the [current status](docs/STATUS.md) and [stabilization report](docs/Stabilization-0.11.0.md)
 for measured results and remaining limitations.
@@ -49,6 +66,8 @@ provides development assets and live reload.
 | Area | Current behavior |
 | --- | --- |
 | States | Wake with eyes open (`wake_eo`), wake with eyes closed (`wake_ec`), N1 (`n1`), N2 (`n2`), N3 (`n3`), and REM (`rem`). Select one state at a time; changing state restarts the signal. |
+| Sleep spectrum | Pause and switch between Reference, HMC v3, HMC v4, Regional v5, Traveling v6, Adaptive v7 and Individual v8 at a matched seed and playhead. After a long run, the first switch replays earlier segments to restore controller history. |
+| Participant | In N3 with Regional v5, Traveling v6, Adaptive v7 or Individual v8, enter an integer from 0 to 4294967295 or leave it blank for the prototype. The v8 prototype keeps its calibrated offsets. Hold that number fixed and change the recording seed for another realization. |
 | EEG | 19 scalp channels plus generated A1/A2 mastoids, sampled at 256 Hz. The mixture includes aperiodic activity, state-dependent rhythms, graphoelements, and provisional cortical infra-slow activity. |
 | Events | Spindles, K-complexes, and slow oscillations are marked at their injected times. These markers are generator truth, not detector output. |
 | Respiration and ECG | Separate auxiliary lanes show breathing and cardiac activity. Natural/regular breathing and movement-artifact controls expose different mechanisms. Respiratory phase also drives cardiac timing and configured EEG modulation. |
@@ -65,6 +84,10 @@ The scrolling display uses 90-second segments and a presentation-only correction
 boundaries. Use a continuous export or the continuous full-band view for analysis across long
 durations. The full-band record is generated separately; it is not a recording of the scroll.
 Its infra-slow switches also update the scrolling signal, while its high-pass comparison stays fixed.
+The display carries filter state across segments and uses look-ahead in zero-phase mode.
+The default 0.005 Hz high-pass needs about 575 seconds of actual context on each side.
+The scroll labels the unsettled result as a preview and hides unsupported filtered power
+below 0.1 Hz. The fixed 0.1 Hz full-band comparison excludes 28.73 seconds at each end.
 
 Reproduction requires the same seed, state, duration, options, generator version, and platform.
 A seed changes the random realization, not the template head anatomy. Historical complexity,
@@ -79,8 +102,23 @@ From the repository root:
 npm run export -- --seed 20260728 --state n3 --epochs 10 --out prep/out/run_n3
 ```
 
+For a simulated participant, use the following export or add the same model and
+participant options to a batch command.
+
+```bash
+npm run export -- --seed 78601 --state n3 --epochs 10 --spectral-model individual-v8 --participant-seed 78501 --out prep/out/individual_78501
+npm run export -- --seed 77501 --state n3 --epochs 10 --spectral-model adaptive-v7 --participant-seed 77401 --out prep/out/adaptive_77401
+npm run export -- --seed 76501 --state n3 --epochs 10 --spectral-model traveling-v6 --participant-seed 76401 --out prep/out/traveling_76401
+```
+
+Python callers can use `prep.epochio.generate(..., spectral_model="individual-v8", participant_seed=78501)`.
+Omit the participant option for the prototype and when using `hmc-v4` or `hmc-v3`.
+Keep recipes in separate destinations. Both settings are part of the batch identity.
+
 This generates **one continuous 300-second record**, then slices it into ten 30-second epochs.
-Choose a new output directory for each run.
+Use a new or empty output directory. The exporter validates the staged record before
+publishing it and refuses to mix it with existing files. Seeds must be unsigned 32-bit
+integers. Standalone records are limited to 1,048,576 samples per channel.
 
 ```text
 prep/out/run_n3/
@@ -106,8 +144,11 @@ The exporter accepts all six state IDs above. Independent overrides include
 `--profile isolated` disables respiratory movement, amplitude modulation, and exponent
 modulation; its other released mechanisms remain enabled.
 
-Epoch/physiology schema is **7** and event-list schema is **2**. The former event field
-`prominence` is now `inclusionTag`: it is a random inclusion tag with no event-quality meaning.
+Epoch/physiology schema **9** embeds event-list schema **3**. It records the montage hash,
+weighted infra-slow band powers, the cross term and the target modes. Each scheduled event has an ID,
+signed per-channel weights, delays, peak-to-peak voltages and clipped sample bounds. The epoch
+records the applied gain, which is zero when events are suppressed. The random `inclusionTag`
+has no event-quality meaning. Regenerate older records to obtain realized event projections.
 See the [scoring, configuration, and migration contract](docs/Scoring-Contract.md) for details.
 
 ## Generate large local datasets
@@ -133,15 +174,27 @@ Respiratory electrode-motion artifact has a separate electrode-space topography.
 projection does not establish the correctness of source amplitudes, timing, or state differences;
 many settings remain provisional in the [parameter ledger](docs/PARAMETERS.md).
 
-The [0.11.0 evidence archive](docs/validation/0.11.0/README.md) records:
+See the [0.18.0 validation](docs/validation/0.18.0/README.md), the [0.17.0 validation](docs/validation/0.17.0/README.md), the [0.16.0 validation](docs/validation/0.16.0/README.md), the
+[0.15.0 validation](docs/validation/0.15.0/README.md), the
+[0.14.0 validation](docs/validation/0.14.0/README.md), the
+[0.13.0 validation](docs/validation/0.13.0/README.md), the
+[0.12.0 validation](docs/validation/0.12.0/README.md), the
+[0.11.1 corrections](docs/validation/0.11.1/README.md) and the
+[original cohort analysis](docs/validation/0.11.0/README.md).
 
 | Evaluation | Result and scope |
 | --- | --- |
-| Software verification | Nine checks passed locally, with 104 TypeScript, 50 Python, and three browser tests. This snapshot used Windows, Node 25.5, Python 3.11, and an existing lead-field cache. |
+| Individual v8 | Across 40 simulated pairs, frontal sigma rank stability fell from 0.802 to 0.125. On three human scalp recordings the sigma covariance distance increased 72.6% for simulated profiles. The multichannel reversal score changed in the expected direction in all ten simulations. |
+| Software verification | 0.18.0 passed 185 Node, 336 Python and ten Chrome tests on Windows. All 94 projection entries matched. |
+| Traveling N3 | On six new ANPHY-Sleep nights, spatial summary error decreased by 13.2% versus v5 but sigma covariance error increased by 31.1%. In the paired-night study, neither model reproduced the stability of frontal sigma power. |
+| Regional N3 | Delta log-power correlation dropped from 0.750 in v4 to 0.651 in v5. The median for three new people was 0.488. Across ten other nights, median detected waves per minute were 3.63, compared with 3.80 for v4 and 4.40 for v5. |
 | Calibration and scoring | The saved full-precision SNR replays its fixture. TypeScript and SciPy agree on filtered samples within numerical tolerances and on occupancy for shared fixtures. This is an operational central-derivation slow-wave proxy, not expert sleep staging. |
-| Event recovery | G3 records all-event spindle F1 of 0.569 (median). G5 records 44% of evaluated N3 epochs meeting the proxy criterion, versus 0% for N2 and 3% for attenuated N3. Positive G3/G5 arms have no acceptance threshold. |
-| State comparison | Corrected analysis of 19 development HMC nights and five newly reserved nights, compared with six generated seeds. N1/REM spectral allocation remains substantially different; N3 delta allocation is close in this comparison but amplitude is higher. |
-| Respiratory coupling | The released-strength on/off probe shows that a coupling-amplitude readout in N2 is not specific to exponent modulation. G4's passing fixture uses enlarged modulation and does not establish recovery at the released strength. |
+| Event recovery | Corrected G3 median F1 is 0.549 at Cz. The earlier 0.569 excluded every fast spindle. G5 records 44% of evaluated N3 epochs meeting the proxy criterion, versus 0% for N2 and 3% for attenuated N3. Positive G3/G5 arms have no acceptance threshold. |
+| State comparison | The Phase 2 HMC v3 fit lowered typical power error by 53-88% across stages on five previously reserved nights. The N3 uncertainty interval included zero. |
+| Adaptive N3 | On four independent scalp recordings, v7 reduced full, delta and sigma covariance error by 35%, 36% and 73% versus v6. Simulated participants varied too much in sigma power, and the delay result depended on electrode choice. |
+| N3 comparison | In the Phase 3 ten-minute simulations, the proxy qualified 62/160 Reference epochs, 0/160 HMC v3 and 28/160 HMC v4. Individual seed medians and pooled proportions are reported separately. |
+| Spatial pilot | On the shared 19-electrode montage, median delta log-power correlation was 0.407 in three ANPHY-Sleep recordings and 0.692 in six v4 simulations. The model overstates how uniformly delta power changes across the scalp. |
+| Respiratory coupling | The corrected fit reports less than 0.05% depth on a steady 10 Hz carrier in three natural-breathing controls. The released-strength exponent probe remains sensitive to other mechanisms in N2. G4 uses enlarged modulation. |
 
 All gate arms with a pass/fail criterion passed in that snapshot. Positive G1a/G1b/G3/G5 arms
 remain **record-only**: their measurements are retained without declaring a pass. Class **V**
@@ -152,11 +205,11 @@ general EEG realism. Current CI results are available in [GitHub Actions](https:
 HMC is a clinical referral cohort with four EEG derivations and recording artifacts. Scored wake
 does not identify eye closure. The reserved comparison does not validate healthy full-montage
 sleep covariance. Earlier EEGMAT wake measurements and historical rank results belong to the
-[measurement history](docs/Tier0-Estimator-Probe.md), not a new 0.11.0 validation claim.
+[measurement history](docs/Tier0-Estimator-Probe.md).
 
-Remaining work includes state spectral allocation, full-montage sleep covariance, event-quality
-labels, interpretation of mixed-mechanism coupling, and content-aware invalidation of the BEM
-cache. Automated hypnograms/state transitions and a validated directed-connectivity measure are
+Remaining work includes jointly fitting slow-wave timing, amplitude and spectral allocation, full-montage sleep covariance, event-quality
+labels and interpretation of mixed-mechanism coupling. Automated hypnograms, state transitions
+and a validated directed-connectivity measure are
 not delivered. The [current status](docs/STATUS.md) separates these from implemented features.
 
 ## Development and verification
@@ -194,7 +247,8 @@ npm run verify
 ```
 
 The first setup downloads approximately 1 GB of anatomy; the first verification derives the
-lead field. Later runs reuse the caches. Neither the anatomy nor `prep/leadfield/cache/` is
+lead field. Later runs verify the anatomy, sensor geometry, solver, package versions,
+derivation code and cached array digest before reuse. Neither the anatomy nor `prep/leadfield/cache/` is
 committed. A cached projection check is not a cold reproduction of the head model. Real EEG
 recordings are not required by `npm run verify`.
 
@@ -228,6 +282,17 @@ Regenerate affected inputs before recalibrating. The exporter rejects stale cali
 not generated `gen/` files or `docs/PARAMETERS.md`.
 
 ## Reproduce the empirical comparisons
+
+For the sleep spectra, follow the [Phase 2 protocol and commands](docs/validation/0.13.0/README.md).
+The [Phase 3 procedure](docs/validation/0.14.0/README.md) covers N3 fitting, evaluation
+and the independent 19-electrode spatial pilot. [Phase 4](docs/validation/0.15.0/README.md)
+covers regional fitting and participant variation. [Phase 5](docs/validation/0.16.0/README.md)
+adds covariance matrices, a slow-wave timing check and paired human nights.
+[Phase 6](docs/validation/0.17.0/README.md) fits frequency-specific covariance and
+sigma traits, then tests the direction of a delayed field under matched conditions.
+[Phase 7](docs/validation/0.18.0/README.md) tests regional participant traits and
+two multichannel measures of slow-wave direction. The archived results work offline.
+The commands below retain the earlier v2 analysis for comparison.
 
 These are optional research runs, separate from CI verification. With the Python environment
 active, download the protocol's five reserved HMC nights and evaluate them:
@@ -265,6 +330,14 @@ record-only, without a general physiological-realism acceptance threshold.
 | `test/`, `prep/test_*.py`, `prep/gates/`, `prep/nulls/` | Software tests and paired validation arms. |
 | `prep/reference/` | Research probes; older exploratory scripts may require local corpora or prior outputs. |
 | `docs/validation/0.11.0/` | Retained numerical evidence, tool versions, and provenance. |
+| `docs/validation/0.11.1/` | Corrected G3 results, respiratory controls and waveform checks. |
+| `docs/validation/0.12.0/` | Phase 1 signal probes, gate results, synthetic replay and limitations. |
+| `docs/validation/0.13.0/` | Phase 2 spectral calibration, paired validation, interactive comparison and event checks. |
+| `docs/validation/0.18.0/` | Phase 7 participant gains, independent paired nights and slow-wave direction experiments. |
+| `docs/validation/0.17.0/` | Phase 6 N3 covariance fitting, directional controls and participant sigma stability. |
+| `docs/validation/0.16.0/` | Phase 5 N3 covariance, sigma modulation, source delays and repeatability on paired nights. |
+| `docs/validation/0.15.0/` | Phase 4 regional N3, independent scalp maps, slow-wave checks and repeat recordings. |
+| `docs/validation/0.14.0/` | Phase 3 N3 slow waves, reserved nights, matched runs and full-montage spatial pilot. |
 
 Start with the [current status](docs/STATUS.md), [stabilization report](docs/Stabilization-0.11.0.md),
 [scoring contract](docs/Scoring-Contract.md), and [parameter ledger](docs/PARAMETERS.md).

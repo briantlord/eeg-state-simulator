@@ -14,60 +14,35 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
-import yasa
 
 from prep.epochio import generate
 from prep import registry as R
+from prep.gates.g3_spindles import (
+    CHANNEL, EPOCHS, detect, injected_spindles, match_pairs, observed_interval,
+)
 
 FS = int(R.scalar_value('fs'))
-CHANNEL = 'Cz'
 
+with tempfile.TemporaryDirectory() as directory:
+    run = generate(directory, seed=20260728, state='n2', epochs=EPOCHS)
+    sig, ch = run.concatenated()
+    injected_all = injected_spindles(run)
+print(f"Scoring all {len(injected_all)} injected spindles")
 
-def match(injected, detected, min_overlap=0.2):
-    """Greedy overlap matching. Returns (tp, fp, fn, matched pairs)."""
-    used = set()
-    pairs = []
-    for i, inj in enumerate(injected):
-        best, best_ov = None, 0.0
-        for j, det in enumerate(detected):
-            if j in used:
-                continue
-            ov = min(inj[1], det[1]) - max(inj[0], det[0])
-            if ov > best_ov:
-                best, best_ov = j, ov
-        if best is not None and best_ov > min_overlap * (injected[i][1] - injected[i][0]):
-            used.add(best)
-            pairs.append((i, best))
-    tp = len(pairs)
-    return tp, len(detected) - tp, len(injected) - tp, pairs
-
-
-run = generate(tempfile.mkdtemp(), seed=20260728, state='n2', epochs=20)
-sig, ch = run.concatenated()
-x = sig[ch.index(CHANNEL)]
-
-injected_all = [
-    e for e in run.events['events']
-    if e['type'].startswith('spindle') and CHANNEL in e['channels']
-]
-print(f"injected spindles projecting to {CHANNEL}: {len(injected_all)}")
-
-sp = yasa.spindles_detect(x, FS)
-if sp is None:
+detected = detect(sig[ch.index(CHANNEL)], FS)
+if not detected:
     print("\nYASA detected NOTHING. Either the spindles are too weak, or the amplitude scale "
           "is wrong -- and harness section 7 says to fix the amplitude before touching "
           "morphology.")
     raise SystemExit(0)
 
-det = sp.summary()
-detected = list(zip(det['Start'], det['End']))
-print(f"YASA detections: {len(detected)}")
+print(f"YASA detected {len(detected)} spindles at {CHANNEL}")
 
 print("All-event recovery; arbitrary event tags are not quality scores.")
 
 # --- the duration check, which is why this runs now ------------------------------
-inj_all = [(e['onset'], e['onset'] + e['duration']) for e in injected_all]
-tp, fp, fn, pairs = match(inj_all, detected)
+inj_all = [observed_interval(e, FS, sig.shape[1]) for e in injected_all]
+pairs = match_pairs(inj_all, detected).items()
 if pairs:
     inj_d = np.array([inj_all[i][1] - inj_all[i][0] for i, _ in pairs])
     det_d = np.array([detected[j][1] - detected[j][0] for _, j in pairs])

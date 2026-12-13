@@ -32,12 +32,12 @@ import hashlib
 import importlib
 import os
 import pkgutil
+import re
 import stat
 import sys
 import shutil
 import tempfile
 import time
-import traceback
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -52,6 +52,18 @@ _ROOT = Path(__file__).resolve().parent.parent
 
 class PreflightError(RuntimeError):
     """The runner refuses to start. Never downgraded to a warning."""
+
+
+def _exception_detail(exc: Exception) -> str:
+    """Keep the exception and filesystem error, not a subprocess banner or its local paths."""
+    lines = str(exc).strip().splitlines()
+    detail = type(exc).__name__
+    if lines:
+        detail += ": " + lines[0][:300]
+    cause = re.search(r"(?m)^Error: (E[A-Z0-9]+): [^,\n]+, ([a-z]+)\b", str(exc))
+    if cause:
+        detail += f" ({cause[1]} during {cause[2]})"
+    return detail
 
 
 def default_work_root() -> Path:
@@ -190,11 +202,37 @@ def preflight(strict_ledger: bool = True) -> tuple[dict[str, Any], dict[str, Any
 
 
 def _topological(ids: Iterable[str]) -> list[str]:
-    """Ledger order, filtered. LEDGER_ORDER is already a valid topological order."""
+    """Close the request over its prerequisites in ledger order."""
     want = set(ids)
-    ordered = [g for g in LEDGER_ORDER if g in want]
-    leftover = sorted(want - set(ordered))
-    return ordered + leftover
+    if not want:
+        raise PreflightError("No gates selected")
+    unknown = want.difference(GATE_LEDGER)
+    if unknown:
+        raise PreflightError(f"Unknown gate IDs: {sorted(unknown)}")
+    for gid in reversed(LEDGER_ORDER):
+        if gid in want:
+            want.update(GATE_LEDGER[gid].depends_on)
+    missing = want.difference(LEDGER_ORDER)
+    if missing:
+        raise PreflightError(f"Missing ledger order for {sorted(missing)}")
+    return [gid for gid in LEDGER_ORDER if gid in want]
+
+
+def _select(gates: dict[str, Any], tier: str, only: list[str] | None) -> list[str]:
+    available = {g for g in gates if tier == "all" or GATE_LEDGER[g].runtime_tier == tier}
+    if only is not None:
+        order = _topological(only)
+        # Explicit prerequisites from other tiers are fine when actually needed.
+        selected = available.intersection(only)
+        excluded = set(only).difference(_topological(selected) if selected else ())
+        if excluded:
+            raise PreflightError(f"Gate IDs outside the selected tier ({tier}): {sorted(excluded)}")
+    else:
+        order = _topological(available)
+    missing = set(order).difference(gates)
+    if missing:
+        raise PreflightError(f"Missing required gate modules: {sorted(missing)}")
+    return order
 
 
 def _criterion_inputs(sp: GateSpec) -> tuple[str, ...]:
@@ -295,11 +333,8 @@ def run_gate(
         t0 = time.perf_counter()
         try:
             verdict = mod.run(seeds, params)
-        except Exception:
-            r = shell(
-                sp, arm, Status.ERROR,
-                traceback.format_exc(limit=3).strip().splitlines()[-1],
-            )
+        except Exception as exc:
+            r = shell(sp, arm, Status.ERROR, _exception_detail(exc))
             r.duration_s = time.perf_counter() - t0
             out.append(r)
             continue
@@ -339,7 +374,8 @@ def registry_digest() -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="prep.runner", description=__doc__)
-    ap.add_argument("--tier", choices=["fast", "slow", "all"], default="fast")
+    ap.add_argument("--tier", choices=["fast", "slow", "all"],
+                    help="default fast, or all tiers with --only")
     ap.add_argument("--seeds", type=int, default=None, help="defaults to registry n_seeds")
     ap.add_argument("--out", default="prep/out/report")
     ap.add_argument(
@@ -348,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
         help="scratch root for generated epoch directories "
         f"(default: {default_work_root()}, deliberately outside the project tree)",
     )
-    ap.add_argument("--only", nargs="*", help="restrict to these gate ids")
+    ap.add_argument("--only", nargs="+", help="run these gate IDs and their prerequisites")
     ap.add_argument(
         "--allow-partial",
         action="store_true",
@@ -356,21 +392,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = ap.parse_args(argv)
 
+    tier = args.tier or ("all" if args.only else "fast")
     try:
         gates, nulls = preflight(strict_ledger=not args.allow_partial)
+        order = _select(gates, tier, args.only)
     except PreflightError as e:
         print(f"\n{e}\n", file=sys.stderr)
         return 2
 
     n_seeds = args.seeds if args.seeds is not None else int(R.scalar_value("n_seeds"))
+    if n_seeds < 1 or n_seeds + 999 > 0xffffffff:
+        ap.error("--seeds must select a nonempty range of unsigned 32-bit seeds starting at 1000")
     seeds = [1000 + i for i in range(n_seeds)]
-
-    selected = [
-        g for g in gates
-        if (args.tier == "all" or GATE_LEDGER[g].runtime_tier == args.tier)
-        and (not args.only or g in args.only)
-    ]
-    order = _topological(selected)
 
     work_root = Path(args.work) if args.work else default_work_root()
     work_root.mkdir(parents=True, exist_ok=True)
@@ -380,7 +413,10 @@ def main(argv: list[str] | None = None) -> int:
     ordered_results: list[GateResult] = []
     for gid in order:
         gate_r, null_r = run_gate(gid, gates[gid], nulls[gid], seeds, params, results)
-        results[gid] = gate_r
+        # The paired null is part of the prerequisite, including for determinism.
+        results[gid] = gate_r if gate_r.status.blocks_dependents else (
+            null_r if null_r.status.blocks_dependents else gate_r
+        )
         ordered_results.append(gate_r)
         ordered_results.append(null_r)
 
@@ -390,7 +426,7 @@ def main(argv: list[str] | None = None) -> int:
         registry_digest=registry_digest(),
         toolchain_fingerprint=toolprobe.fingerprint(),
         tools=toolprobe.probe_all(),
-        runtime_tier=args.tier,
+        runtime_tier=tier,
     )
     out_dir = Path(args.out)
     if not out_dir.is_absolute():
@@ -398,7 +434,7 @@ def main(argv: list[str] | None = None) -> int:
     j, t = report_mod.write_report(out_dir, rep)
 
     print(report_mod.human_summary(rep))
-    print(f"\n  wrote {j.relative_to(_ROOT)} and {t.relative_to(_ROOT)}\n")
+    print(f"\n  wrote {j} and {t}\n")
 
     return 0 if rep["verdict"] == "PASS" else 1
 

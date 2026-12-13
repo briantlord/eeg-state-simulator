@@ -1,0 +1,635 @@
+{
+  "generator_version": "0.14.0",
+  "protocol_sha256": "6a21535dc7cc770efaefc09c099e36c78282ffb70f4a7fa2df944c25195163e0",
+  "frozen_model_sha256": "99e1ec590e0741cd021bbfdd64d68c38a310c9f9efc6ec21ab33e10a97f90c9c",
+  "paired_sha256": "13e11d17cfa03a03b19287262336fcb04899135f423136690bc5b544dfb42f6f",
+  "verified_signal_hashes": 18,
+  "provenance": {
+    "registrySha256": "44cffb9c2b7f97baf710f87b1b31dead86728a32342b69c4aa49719438105624",
+    "projectionSha256": "0454a32c37f49967036111aaea4650092356796473043736a292f0587f5e3167",
+    "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+    "implementationSha256": "15f666b51c2d9027d538530dee4f459d751450c242c11da08b1642c691f123ed",
+    "calibrationSha256": "f437f1bf8c7e7e1a0a4574f2d058f00e2600ccca14605b3d705a3315eaecefcc"
+  },
+  "state": "n3",
+  "model": "hmc-v4",
+  "fs": 256,
+  "recipe": {
+    "ratePerMin": 6,
+    "amplitudeScale": 1.25,
+    "periodScale": 0.9,
+    "trainProbability": 0.45,
+    "envelopeDepth": 1,
+    "envelopeKnotS": 24,
+    "deltaScale": 1
+  },
+  "definitions": {
+    "phase": "Injected downstate respiratory phase in radians. Pooling weights each scheduled slow wave equally.",
+    "train": "A follower uses the preceding draw in its substream. Intervening onsets count other slow waves between their onsets.",
+    "rounding": "Follower start sample minus parent start sample and parent sample count, before projection delays and clipping.",
+    "amplitude": "Twice the nominal source amplitude, before SNR, spatial projection and truncation.",
+    "envelope": "Dimensionless RMS of shared slow background and continuous delta multiplier. Excludes discrete events."
+  },
+  "source_bounds": {
+    "reference_upper_frequency_hz_exclusive": 1,
+    "reference_pp_uv": [
+      100,
+      200
+    ],
+    "transformed_frequency_hz": [
+      0.6666666666666666,
+      1.1111111111111112
+    ],
+    "transformed_pp_uv": [
+      125,
+      250
+    ]
+  },
+  "aggregate": {
+    "all": {
+      "n": 680,
+      "directly_coupled": 391,
+      "mean_phase_rad": 0.47551930801667536,
+      "resultant_length": 0.2856207679919102
+    },
+    "leaders_including_singletons": {
+      "n": 391,
+      "directly_coupled": 391,
+      "mean_phase_rad": -0.1112973658525481,
+      "resultant_length": 0.47619501708293027
+    },
+    "followers": {
+      "n": 289,
+      "directly_coupled": 0,
+      "mean_phase_rad": 1.683155580228934,
+      "resultant_length": 0.38162744553912237
+    },
+    "frequency_at_or_above_reference_limit": 174,
+    "nominal_pp_above_reference_limit": 249,
+    "contiguous_samples": 217,
+    "one_sample_gap": 41,
+    "one_sample_overlap": 31,
+    "followers_with_intervening_onsets": 21,
+    "intervening_onsets_summed_per_pair": 22
+  },
+  "records": [
+    {
+      "seed": 73201,
+      "duration_s": 600,
+      "signal_sha256": "bd03ce44a98e120626773225d4075d8f437942acb6fbd18d7e1038540bd5857e",
+      "slow_envelope_rms": 1.3251110745126002,
+      "all": {
+        "n": 54,
+        "directly_coupled": 30,
+        "mean_phase_rad": 0.835898129269497,
+        "resultant_length": 0.33871262669493374
+      },
+      "leaders_including_singletons": {
+        "n": 30,
+        "directly_coupled": 30,
+        "mean_phase_rad": 0.2648266263043186,
+        "resultant_length": 0.45982733231992595
+      },
+      "followers": {
+        "n": 24,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.675832765694947,
+        "resultant_length": 0.4172582642833205
+      },
+      "frequency_at_or_above_reference_limit": 13,
+      "nominal_pp_above_reference_limit": 18,
+      "contiguous_samples": 18,
+      "one_sample_gap": 4,
+      "one_sample_overlap": 2,
+      "followers_with_intervening_onsets": 5,
+      "intervening_onsets_summed_per_pair": 5
+    },
+    {
+      "seed": 73202,
+      "duration_s": 600,
+      "signal_sha256": "d08a80e029328772b2a7b04d99fda42acd269bec071044c24a9e67e22f7a87cb",
+      "slow_envelope_rms": 1.3651924533660766,
+      "all": {
+        "n": 52,
+        "directly_coupled": 28,
+        "mean_phase_rad": -0.00747942502873118,
+        "resultant_length": 0.15163156352232432
+      },
+      "leaders_including_singletons": {
+        "n": 28,
+        "directly_coupled": 28,
+        "mean_phase_rad": -0.839711629080453,
+        "resultant_length": 0.4200612118469003
+      },
+      "followers": {
+        "n": 24,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.5671642302283728,
+        "resultant_length": 0.36237912388856813
+      },
+      "frequency_at_or_above_reference_limit": 12,
+      "nominal_pp_above_reference_limit": 20,
+      "contiguous_samples": 17,
+      "one_sample_gap": 3,
+      "one_sample_overlap": 4,
+      "followers_with_intervening_onsets": 0,
+      "intervening_onsets_summed_per_pair": 0
+    },
+    {
+      "seed": 73203,
+      "duration_s": 600,
+      "signal_sha256": "70c32ce7f736c9807305f03285497aaa7491db972608a85865370e20c4ccb865",
+      "slow_envelope_rms": 1.264888414846585,
+      "all": {
+        "n": 54,
+        "directly_coupled": 31,
+        "mean_phase_rad": 0.38801038924714176,
+        "resultant_length": 0.3517201807545906
+      },
+      "leaders_including_singletons": {
+        "n": 31,
+        "directly_coupled": 31,
+        "mean_phase_rad": -0.2505506723178525,
+        "resultant_length": 0.6491675278090295
+      },
+      "followers": {
+        "n": 23,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.7267865999616845,
+        "resultant_length": 0.535874022357995
+      },
+      "frequency_at_or_above_reference_limit": 10,
+      "nominal_pp_above_reference_limit": 20,
+      "contiguous_samples": 18,
+      "one_sample_gap": 3,
+      "one_sample_overlap": 2,
+      "followers_with_intervening_onsets": 2,
+      "intervening_onsets_summed_per_pair": 2
+    },
+    {
+      "seed": 73204,
+      "duration_s": 600,
+      "signal_sha256": "9dc476b299f806301be0d8334e88f423d3c3b0b353e0f5b567ee4405dfc9c2c4",
+      "slow_envelope_rms": 1.27576742486347,
+      "all": {
+        "n": 70,
+        "directly_coupled": 37,
+        "mean_phase_rad": 0.8258991968238065,
+        "resultant_length": 0.309631801343635
+      },
+      "leaders_including_singletons": {
+        "n": 37,
+        "directly_coupled": 37,
+        "mean_phase_rad": 0.3753866344803199,
+        "resultant_length": 0.5657920086974388
+      },
+      "followers": {
+        "n": 33,
+        "directly_coupled": 0,
+        "mean_phase_rad": 2.0957996233626375,
+        "resultant_length": 0.28921721769963143
+      },
+      "frequency_at_or_above_reference_limit": 18,
+      "nominal_pp_above_reference_limit": 24,
+      "contiguous_samples": 28,
+      "one_sample_gap": 3,
+      "one_sample_overlap": 2,
+      "followers_with_intervening_onsets": 1,
+      "intervening_onsets_summed_per_pair": 1
+    },
+    {
+      "seed": 73205,
+      "duration_s": 600,
+      "signal_sha256": "38b1030ed3dcb2a3f6063e17cd8b6527dc50b4281d61b34132b9ef39ecfc08f4",
+      "slow_envelope_rms": 1.3066289552299677,
+      "all": {
+        "n": 57,
+        "directly_coupled": 38,
+        "mean_phase_rad": 0.5117043478671811,
+        "resultant_length": 0.37220395854566385
+      },
+      "leaders_including_singletons": {
+        "n": 38,
+        "directly_coupled": 38,
+        "mean_phase_rad": -0.0034451379772566766,
+        "resultant_length": 0.5614786454159261
+      },
+      "followers": {
+        "n": 19,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.8356811603455128,
+        "resultant_length": 0.5705320099331784
+      },
+      "frequency_at_or_above_reference_limit": 8,
+      "nominal_pp_above_reference_limit": 29,
+      "contiguous_samples": 14,
+      "one_sample_gap": 2,
+      "one_sample_overlap": 3,
+      "followers_with_intervening_onsets": 1,
+      "intervening_onsets_summed_per_pair": 1
+    },
+    {
+      "seed": 73206,
+      "duration_s": 600,
+      "signal_sha256": "75410b7cca7149ca7ce143adfe918c1dc66c68c89616ae9ee05c772839b88b14",
+      "slow_envelope_rms": 1.3345166044898307,
+      "all": {
+        "n": 58,
+        "directly_coupled": 32,
+        "mean_phase_rad": 0.2599843074090642,
+        "resultant_length": 0.1881298164621747
+      },
+      "leaders_including_singletons": {
+        "n": 32,
+        "directly_coupled": 32,
+        "mean_phase_rad": -0.29553205626584333,
+        "resultant_length": 0.46628248277594203
+      },
+      "followers": {
+        "n": 26,
+        "directly_coupled": 0,
+        "mean_phase_rad": 2.0515219139092062,
+        "resultant_length": 0.3101837475374016
+      },
+      "frequency_at_or_above_reference_limit": 21,
+      "nominal_pp_above_reference_limit": 23,
+      "contiguous_samples": 19,
+      "one_sample_gap": 5,
+      "one_sample_overlap": 2,
+      "followers_with_intervening_onsets": 1,
+      "intervening_onsets_summed_per_pair": 1
+    },
+    {
+      "seed": 73207,
+      "duration_s": 600,
+      "signal_sha256": "7debed5bd40e7413dcd3f6e94e2208ee5239c25134c9c6eb3820e85c5e419328",
+      "slow_envelope_rms": 1.36151077705394,
+      "all": {
+        "n": 52,
+        "directly_coupled": 33,
+        "mean_phase_rad": 0.4446913678871835,
+        "resultant_length": 0.42599656426726973
+      },
+      "leaders_including_singletons": {
+        "n": 33,
+        "directly_coupled": 33,
+        "mean_phase_rad": 0.03205135637070965,
+        "resultant_length": 0.6179269202552914
+      },
+      "followers": {
+        "n": 19,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.6139997316997763,
+        "resultant_length": 0.4675830752277708
+      },
+      "frequency_at_or_above_reference_limit": 16,
+      "nominal_pp_above_reference_limit": 14,
+      "contiguous_samples": 15,
+      "one_sample_gap": 2,
+      "one_sample_overlap": 2,
+      "followers_with_intervening_onsets": 0,
+      "intervening_onsets_summed_per_pair": 0
+    },
+    {
+      "seed": 73208,
+      "duration_s": 600,
+      "signal_sha256": "9fb5e28236709f9f2df4e3246f3407edb5b9892f44670ca9d34eeab023c25112",
+      "slow_envelope_rms": 1.3812589361855798,
+      "all": {
+        "n": 56,
+        "directly_coupled": 36,
+        "mean_phase_rad": 0.27865873241682787,
+        "resultant_length": 0.4625060542065285
+      },
+      "leaders_including_singletons": {
+        "n": 36,
+        "directly_coupled": 36,
+        "mean_phase_rad": -0.21519492843927,
+        "resultant_length": 0.6575751266251704
+      },
+      "followers": {
+        "n": 20,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.4261125744709464,
+        "resultant_length": 0.6153964867616848
+      },
+      "frequency_at_or_above_reference_limit": 14,
+      "nominal_pp_above_reference_limit": 23,
+      "contiguous_samples": 13,
+      "one_sample_gap": 4,
+      "one_sample_overlap": 3,
+      "followers_with_intervening_onsets": 1,
+      "intervening_onsets_summed_per_pair": 1
+    },
+    {
+      "seed": 80001,
+      "duration_s": 300,
+      "signal_sha256": "b33367607a2d8a019b8b8e21d3c8af85ed149ffc1b2d0fe4be1e98869ab9f80d",
+      "slow_envelope_rms": 1.3242212336280108,
+      "all": {
+        "n": 30,
+        "directly_coupled": 13,
+        "mean_phase_rad": 0.9463728014763341,
+        "resultant_length": 0.10054583361700402
+      },
+      "leaders_including_singletons": {
+        "n": 13,
+        "directly_coupled": 13,
+        "mean_phase_rad": -1.3621656640094648,
+        "resultant_length": 0.42326048460427607
+      },
+      "followers": {
+        "n": 17,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.4912981641850669,
+        "resultant_length": 0.4620625987361248
+      },
+      "frequency_at_or_above_reference_limit": 9,
+      "nominal_pp_above_reference_limit": 11,
+      "contiguous_samples": 12,
+      "one_sample_gap": 3,
+      "one_sample_overlap": 2,
+      "followers_with_intervening_onsets": 0,
+      "intervening_onsets_summed_per_pair": 0
+    },
+    {
+      "seed": 80002,
+      "duration_s": 300,
+      "signal_sha256": "d95f829eda6a31b1b57a5d95f1123bebd389df8fbea26138b930a4bb2dffa315",
+      "slow_envelope_rms": 1.273258216943233,
+      "all": {
+        "n": 24,
+        "directly_coupled": 13,
+        "mean_phase_rad": 0.19605232667624464,
+        "resultant_length": 0.11318452247320383
+      },
+      "leaders_including_singletons": {
+        "n": 13,
+        "directly_coupled": 13,
+        "mean_phase_rad": 0.18715912826055303,
+        "resultant_length": 0.36881701486587787
+      },
+      "followers": {
+        "n": 11,
+        "directly_coupled": 0,
+        "mean_phase_rad": -2.9660566455844357,
+        "resultant_length": 0.18894913334972047
+      },
+      "frequency_at_or_above_reference_limit": 5,
+      "nominal_pp_above_reference_limit": 6,
+      "contiguous_samples": 8,
+      "one_sample_gap": 2,
+      "one_sample_overlap": 1,
+      "followers_with_intervening_onsets": 0,
+      "intervening_onsets_summed_per_pair": 0
+    },
+    {
+      "seed": 80003,
+      "duration_s": 300,
+      "signal_sha256": "956f541e5492de5d197c2bc799c9debd4d1480d5fa715f30052c2e66c0949955",
+      "slow_envelope_rms": 1.4374934280828144,
+      "all": {
+        "n": 31,
+        "directly_coupled": 21,
+        "mean_phase_rad": 0.5338045504273816,
+        "resultant_length": 0.4457021262523833
+      },
+      "leaders_including_singletons": {
+        "n": 21,
+        "directly_coupled": 21,
+        "mean_phase_rad": 0.056428757740361574,
+        "resultant_length": 0.5500790539725061
+      },
+      "followers": {
+        "n": 10,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.5142194063186183,
+        "resultant_length": 0.6388862525287673
+      },
+      "frequency_at_or_above_reference_limit": 10,
+      "nominal_pp_above_reference_limit": 13,
+      "contiguous_samples": 9,
+      "one_sample_gap": 0,
+      "one_sample_overlap": 1,
+      "followers_with_intervening_onsets": 4,
+      "intervening_onsets_summed_per_pair": 4
+    },
+    {
+      "seed": 80004,
+      "duration_s": 300,
+      "signal_sha256": "8dc5de9f2a98896fbe23b489c5ba927a6887156bceb52924f700904a9d40bf67",
+      "slow_envelope_rms": 1.6630426603177746,
+      "all": {
+        "n": 27,
+        "directly_coupled": 11,
+        "mean_phase_rad": -0.11642289637220042,
+        "resultant_length": 0.10171961154579263
+      },
+      "leaders_including_singletons": {
+        "n": 11,
+        "directly_coupled": 11,
+        "mean_phase_rad": -0.6302635591006711,
+        "resultant_length": 0.46256235587832734
+      },
+      "followers": {
+        "n": 16,
+        "directly_coupled": 0,
+        "mean_phase_rad": 2.047168503411415,
+        "resultant_length": 0.1884665559358525
+      },
+      "frequency_at_or_above_reference_limit": 2,
+      "nominal_pp_above_reference_limit": 9,
+      "contiguous_samples": 12,
+      "one_sample_gap": 3,
+      "one_sample_overlap": 1,
+      "followers_with_intervening_onsets": 3,
+      "intervening_onsets_summed_per_pair": 4
+    },
+    {
+      "seed": 80005,
+      "duration_s": 300,
+      "signal_sha256": "6e09e7c59178e8bfd22e71e624cdcc7b36197b5d367faa7dfb56b9a46962c94d",
+      "slow_envelope_rms": 1.462066608565162,
+      "all": {
+        "n": 34,
+        "directly_coupled": 21,
+        "mean_phase_rad": 0.7115458490022265,
+        "resultant_length": 0.40114407762411686
+      },
+      "leaders_including_singletons": {
+        "n": 21,
+        "directly_coupled": 21,
+        "mean_phase_rad": 0.26386565256228567,
+        "resultant_length": 0.5534549669682294
+      },
+      "followers": {
+        "n": 13,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.7212804659499894,
+        "resultant_length": 0.4570844744741168
+      },
+      "frequency_at_or_above_reference_limit": 10,
+      "nominal_pp_above_reference_limit": 9,
+      "contiguous_samples": 11,
+      "one_sample_gap": 1,
+      "one_sample_overlap": 1,
+      "followers_with_intervening_onsets": 1,
+      "intervening_onsets_summed_per_pair": 1
+    },
+    {
+      "seed": 80006,
+      "duration_s": 300,
+      "signal_sha256": "c3094b9f53871957775103125a8c754a579864e065f77cfa979d7cc4e3824d10",
+      "slow_envelope_rms": 1.3078094646803795,
+      "all": {
+        "n": 38,
+        "directly_coupled": 20,
+        "mean_phase_rad": 0.09626087265387677,
+        "resultant_length": 0.22223781101746926
+      },
+      "leaders_including_singletons": {
+        "n": 20,
+        "directly_coupled": 20,
+        "mean_phase_rad": -0.593482740994521,
+        "resultant_length": 0.38286176058118676
+      },
+      "followers": {
+        "n": 18,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.1868236707502118,
+        "resultant_length": 0.3052249245313122
+      },
+      "frequency_at_or_above_reference_limit": 12,
+      "nominal_pp_above_reference_limit": 10,
+      "contiguous_samples": 10,
+      "one_sample_gap": 5,
+      "one_sample_overlap": 3,
+      "followers_with_intervening_onsets": 2,
+      "intervening_onsets_summed_per_pair": 2
+    },
+    {
+      "seed": 73301,
+      "duration_s": 90,
+      "signal_sha256": "d8d6b832416f047a8f5a335c8327920812c1f71c11a70fd0723c2b56dbc17e80",
+      "slow_envelope_rms": 1.6714492134611878,
+      "all": {
+        "n": 12,
+        "directly_coupled": 10,
+        "mean_phase_rad": 0.3729845080165052,
+        "resultant_length": 0.18783591017464393
+      },
+      "leaders_including_singletons": {
+        "n": 10,
+        "directly_coupled": 10,
+        "mean_phase_rad": -0.5123635940280468,
+        "resultant_length": 0.15183673396126934
+      },
+      "followers": {
+        "n": 2,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.110834272003206,
+        "resultant_length": 0.8736617818314032
+      },
+      "frequency_at_or_above_reference_limit": 3,
+      "nominal_pp_above_reference_limit": 7,
+      "contiguous_samples": 2,
+      "one_sample_gap": 0,
+      "one_sample_overlap": 0,
+      "followers_with_intervening_onsets": 0,
+      "intervening_onsets_summed_per_pair": 0
+    },
+    {
+      "seed": 73302,
+      "duration_s": 90,
+      "signal_sha256": "d8eaccc32046231dd6cffd7af22d7b9e34ac08bb6a1270535e3ab6e83d2e6f6e",
+      "slow_envelope_rms": 1.3927190734805819,
+      "all": {
+        "n": 10,
+        "directly_coupled": 7,
+        "mean_phase_rad": -0.7567716414068927,
+        "resultant_length": 0.21057813553131227
+      },
+      "leaders_including_singletons": {
+        "n": 7,
+        "directly_coupled": 7,
+        "mean_phase_rad": -0.7457473594895738,
+        "resultant_length": 0.460292954603633
+      },
+      "followers": {
+        "n": 3,
+        "directly_coupled": 0,
+        "mean_phase_rad": 2.41663620102171,
+        "resultant_length": 0.3722128732960143
+      },
+      "frequency_at_or_above_reference_limit": 5,
+      "nominal_pp_above_reference_limit": 4,
+      "contiguous_samples": 3,
+      "one_sample_gap": 0,
+      "one_sample_overlap": 0,
+      "followers_with_intervening_onsets": 0,
+      "intervening_onsets_summed_per_pair": 0
+    },
+    {
+      "seed": 73303,
+      "duration_s": 90,
+      "signal_sha256": "acbfd6abf40e4e6017b115f4d291c2264d0010bff0e3fa52df4603853f8860bd",
+      "slow_envelope_rms": 1.431749788827814,
+      "all": {
+        "n": 14,
+        "directly_coupled": 8,
+        "mean_phase_rad": 0.5160974130247138,
+        "resultant_length": 0.3386265082703397
+      },
+      "leaders_including_singletons": {
+        "n": 8,
+        "directly_coupled": 8,
+        "mean_phase_rad": 0.1950500608265345,
+        "resultant_length": 0.2995688461476375
+      },
+      "followers": {
+        "n": 6,
+        "directly_coupled": 0,
+        "mean_phase_rad": 0.8135891522356482,
+        "resultant_length": 0.42999969913679553
+      },
+      "frequency_at_or_above_reference_limit": 4,
+      "nominal_pp_above_reference_limit": 3,
+      "contiguous_samples": 5,
+      "one_sample_gap": 0,
+      "one_sample_overlap": 1,
+      "followers_with_intervening_onsets": 0,
+      "intervening_onsets_summed_per_pair": 0
+    },
+    {
+      "seed": 73304,
+      "duration_s": 90,
+      "signal_sha256": "f8ae52cb35e0f85c4ea828731f1c493a500a95295a1c1552eea8b23064234fda",
+      "slow_envelope_rms": 0.9336343331870364,
+      "all": {
+        "n": 7,
+        "directly_coupled": 2,
+        "mean_phase_rad": 1.0410684173377707,
+        "resultant_length": 0.21798327638256434
+      },
+      "leaders_including_singletons": {
+        "n": 2,
+        "directly_coupled": 2,
+        "mean_phase_rad": 1.039663755864248,
+        "resultant_length": 0.6702495865675308
+      },
+      "followers": {
+        "n": 5,
+        "directly_coupled": 0,
+        "mean_phase_rad": 1.051225017520952,
+        "resultant_length": 0.03707892924926949
+      },
+      "frequency_at_or_above_reference_limit": 2,
+      "nominal_pp_above_reference_limit": 6,
+      "contiguous_samples": 3,
+      "one_sample_gap": 1,
+      "one_sample_overlap": 1,
+      "followers_with_intervening_onsets": 0,
+      "intervening_onsets_summed_per_pair": 0
+    }
+  ]
+}

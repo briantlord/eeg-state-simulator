@@ -1,0 +1,55 @@
+{
+  "python": "3.11.9",
+  "trials": [
+    {
+      "csv": true,
+      "seconds": 2.7661,
+      "bytes": 32055811,
+      "epochMajor": "7a071d7dd27588e593f4d7c7f583cae09f8d602a95061ade6df8ff8b414915c6",
+      "channelMajor": "33ee18be18b3ae53807ee5d97a3733fc17f9c5d9bf998383835705cab28b063e"
+    },
+    {
+      "csv": false,
+      "seconds": 2.5618,
+      "bytes": 13423208,
+      "epochMajor": "7a071d7dd27588e593f4d7c7f583cae09f8d602a95061ade6df8ff8b414915c6",
+      "channelMajor": "33ee18be18b3ae53807ee5d97a3733fc17f9c5d9bf998383835705cab28b063e"
+    },
+    {
+      "csv": false,
+      "seconds": 2.5473,
+      "bytes": 13423208,
+      "epochMajor": "7a071d7dd27588e593f4d7c7f583cae09f8d602a95061ade6df8ff8b414915c6",
+      "channelMajor": "33ee18be18b3ae53807ee5d97a3733fc17f9c5d9bf998383835705cab28b063e"
+    },
+    {
+      "csv": true,
+      "seconds": 2.7571,
+      "bytes": 32055811,
+      "epochMajor": "7a071d7dd27588e593f4d7c7f583cae09f8d602a95061ade6df8ff8b414915c6",
+      "channelMajor": "33ee18be18b3ae53807ee5d97a3733fc17f9c5d9bf998383835705cab28b063e"
+    },
+    {
+      "csv": true,
+      "seconds": 2.6039,
+      "bytes": 32055811,
+      "epochMajor": "7a071d7dd27588e593f4d7c7f583cae09f8d602a95061ade6df8ff8b414915c6",
+      "channelMajor": "33ee18be18b3ae53807ee5d97a3733fc17f9c5d9bf998383835705cab28b063e"
+    },
+    {
+      "csv": false,
+      "seconds": 2.4148,
+      "bytes": 13423208,
+      "epochMajor": "7a071d7dd27588e593f4d7c7f583cae09f8d602a95061ade6df8ff8b414915c6",
+      "channelMajor": "33ee18be18b3ae53807ee5d97a3733fc17f9c5d9bf998383835705cab28b063e"
+    }
+  ],
+  "version": "0.18.0",
+  "loadJoinFirstReads": 21,
+  "plusEpochDigestReads": 31,
+  "matchesArchivedTrial": true,
+  "inconsistentRRaccepted": true,
+  "initial": -5.053306200016354,
+  "reopenedSample": 42.0,
+  "freshRead": "rejected"
+}

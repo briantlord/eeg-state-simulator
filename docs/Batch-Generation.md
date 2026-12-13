@@ -49,12 +49,15 @@ file hashes and export metadata agree. This verifies integrity, not physiologica
 | `--seed` | Initial unsigned 32-bit seed; default 20260728. Record `i` uses `seed + i`; wraparound is rejected. |
 | `--states` | Comma-separated state IDs, default all six. Assignment cycles through this list. |
 | `--profile` | `released` (default) or `isolated`, using the existing exporter's profile definitions. |
+| `--spectral-model` | `reference` (default), `hmc-v3`, `hmc-v4`, `regional-v5`, `traveling-v6`, `adaptive-v7` or `individual-v8`. All experimental models share the N1, N2 and REM fit. Wake stays on Reference. |
+| `--participant-seed` | Optional integer from 0 to 4294967295 with `regional-v5`, `traveling-v6`, `adaptive-v7` or `individual-v8`. Applies one participant to the batch. Omit for the prototype. Individual v8 keeps its fixed regional offsets. It affects the signal only in N3. |
 | `--workers` | Concurrent exporter processes, 1–32; default 1. Each exits after one record, releasing its memory. |
 | `--max-gib` | Conservative dataset admission budget; default 10 GiB. An over-budget plan is refused. |
 | `--min-free-gib` | Disk space to leave available; default 2 GiB. Checked before launching each record. |
 | `--dry-run`, `--resume`, `--verify` | Mutually exclusive operating modes. With none, create and generate a new dataset. |
 
-Completed records are independent of worker scheduling. Recipe identity includes model,
+Completed records are independent of worker scheduling. Recipe identity includes the model
+(registry, projection, electrode montage and implementation),
 calibration and exporter source hashes, Node version, operating system, architecture, and all
 generation arguments. Resume fails if those change. Keep the original checkout/runtime to
 resume an older run. Source identity is checked again before publishing each generated record.
@@ -82,21 +85,42 @@ record_0000000001/ ...
 ```
 
 Signals remain channel-major little-endian float64 in microvolts, 21 channels at 256 Hz.
-The existing event, epoch and physiology schemas are unchanged. EEG is exported before display
+Version 0.18.0 retains event schema 3 and epoch/physiology schema 9. EEG is exported before display
 filtering/referencing; auxiliary respiration/ECG waveforms are still represented by their truth
 metadata rather than additional signal channels. Bulk runs omit CSV. The standalone exporter
 still writes CSV by default; add `--csv false` to omit it there too.
 
-The existing Python reader works on each record directory:
+The chosen spectral model participates in the batch recipe. Supply the same option to
+`--verify` and `--resume`, including any participant seed. The manifest records the request.
+Only the affected sleep records carry `truth.spectralModel` in their epoch sidecars.
+In N3, HMC v4, Regional v5, Traveling v6, Adaptive v7 and Individual v8 also carry `truth.slowWaveModel`. Their event schedule differs from v3.
+All four regional variants include `truth.regionalModel` in N3. Traveling v6 adds
+`truth.travelingModel` for its continuous sources. Adaptive v7 carries that base
+recipe plus `truth.adaptiveModel` with the effective overrides and realized sigma gain.
+Individual v8 inherits these settings with the v7 sigma gain held at one.
+Its `truth.individualModel` includes the frozen recipe and realized `frontalGain`
+and `posteriorGain`. Use `--spectral-model individual-v8 --participant-seed 78501`
+for a repeatable profile. Seed zero is a valid profile and differs from omission.
+To simulate multiple people, use separate
+batch directories and hold each participant seed fixed as the recording seed changes.
+Use separate output directories and matched seeds, states, durations and profiles to compare
+models. Assign all versions of each seed to the same train or test split.
+For participant generalization, also keep each participant in one partition. Use disjoint
+recording seeds across partitions to avoid reusing the same random realization.
+Use unique recording seeds for every participant and night when estimating repeatability.
+See [the paired-night comparison](validation/0.18.0/README.md) for an example.
+
+Use the dataset reader to enforce the recipe, expected record inventory and SHA-256 receipts.
+It checks each record before yielding it. Iterate through the entire dataset to verify every
+receipt, or run the batch CLI with `--verify` before starting an analysis.
 
 ```python
 from pathlib import Path
 import numpy as np
-from prep.epochio import load_run
+from prep.epochio import iter_batch
 
 dataset = Path('prep/out/datasets/pilot')
-for record in sorted(dataset.glob('record_*')):
-    run = load_run(record)
+for run in iter_batch(dataset):
     for epoch in run.epochs():
         assert np.isfinite(epoch.signal).all()
         # Analyze epoch.signal (channels × samples) and epoch.truth here.

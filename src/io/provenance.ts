@@ -13,7 +13,10 @@ export function fileDigest(path: string): string {
 export function modelFingerprint() {
   const textDigest = (path: string): string => createHash('sha256')
     .update(readFileSync(join(ROOT, path), 'utf8').replaceAll('\r\n', '\n')).digest('hex');
-  const files: string[] = ['src/analysis/aasm.ts'];
+  const files: string[] = ['src/analysis/aasm.ts', 'prep/fixtures/spectral_model_v3.json',
+    'prep/fixtures/n3_model_v4.json', 'prep/fixtures/regional_model_v5.json',
+    'prep/fixtures/traveling_model_v6.json', 'prep/fixtures/adaptive_model_v7.json',
+    'prep/fixtures/individual_model_v8.json'];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
       const path = join(dir, entry.name);
@@ -30,6 +33,8 @@ export function modelFingerprint() {
   return {
     registrySha256: textDigest('gen/registry.json'),
     projectionSha256: textDigest('data/projection_10_20.json'),
+    // The lead field does not encode the AP coordinates used for slow-wave travel delays.
+    montageSha256: textDigest('data/montage_10_20.json'),
     implementationSha256: implementation.digest('hex'),
   };
 }

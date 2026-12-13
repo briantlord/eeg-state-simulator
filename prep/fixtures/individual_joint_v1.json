@@ -1,0 +1,43 @@
+{
+  "id": "individual-joint-v1",
+  "date": "2026-12-13",
+  "base": "individual_fit_v8.json",
+  "rationale": "The first development optimum reversed the observed relation between two-night frontal and posterior levels. Add between-person log-power correlation and retain the first grid result. Expand the search beyond the initial offset and regional spread boundaries before measuring any confirmation records.",
+  "correlation": "Pearson across people on the two-night means of log frontal and log posterior sigma power. Both are in natural log units. Add 0.20 times absolute error to the original objective.",
+  "correlationWeight": 0.2,
+  "offset": [
+    -0.8,
+    -0.7,
+    -0.6,
+    -0.5,
+    -0.4,
+    -0.3,
+    -0.2,
+    -0.1,
+    0,
+    0.1,
+    0.2
+  ],
+  "contrast": [
+    0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4
+  ],
+  "shared": [
+    0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4
+  ]
+}

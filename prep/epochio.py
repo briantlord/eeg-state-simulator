@@ -7,19 +7,188 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import re
+import stat
 import subprocess
 import sys
+import warnings
+from contextlib import contextmanager
 from dataclasses import dataclass
+from numbers import Integral
 from pathlib import Path
 from typing import Any, Iterator
 
 import numpy as np
 
+if __package__:
+    from . import registry as R
+else:  # python prep/epochio.py <run>
+    import registry as R
+
 _ROOT = Path(__file__).resolve().parent.parent
+_MONTAGE = json.loads((_ROOT / "data" / "montage_10_20.json").read_text(encoding="utf8"))
+_CHANNELS = [e["label"] for e in _MONTAGE["channels"] + _MONTAGE["reference"]]
+_EPOCH_FILES = {"signal.f64", "sidecar.json"}
+_RUN_FILES = {"manifest.json", "events.json", "physiology.json"}
+_PROFILES = {"released": "physiology-v1", "isolated": "isolated-fixture"}
+_REGIONAL_MODELS = ("regional-v5", "traveling-v6", "adaptive-v7", "individual-v8")
+_SPECTRAL_MODELS = ("hmc-v3", "hmc-v4", *_REGIONAL_MODELS)
+_MIN_GENERATOR = {"traveling-v6": (0, 16, 0), "adaptive-v7": (0, 17, 0), "individual-v8": (0, 18, 0)}
 
 
 class EpochIOError(RuntimeError):
     pass
+
+
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise EpochIOError(message)
+
+
+@contextmanager
+def _reading(path: Path):
+    """Normalize malformed JSON structures, missing keys and I/O failures at the boundary."""
+    try:
+        yield
+    except (KeyError, AttributeError, IndexError, OSError, TypeError, ValueError, OverflowError) as exc:
+        raise EpochIOError(f"invalid export at {path}: {exc}") from exc
+
+
+def _ordinary(path: Path, *, directory: bool = False) -> None:
+    info = path.lstat()
+    valid = stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode)
+    junction = getattr(info, "st_reparse_tag", None) == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", -1)
+    _require(valid and not junction, f"expected regular {'directory' if directory else 'file'}: {path}")
+
+
+def _unique_object(pairs):
+    result = dict(pairs)
+    _require(len(result) == len(pairs), "duplicate key in export JSON")
+    return result
+
+
+def _finite(value: str) -> float:
+    n = float(value)
+    _require(math.isfinite(n), f"non-finite JSON value {value}")
+    return n
+
+
+def _json(path: Path) -> dict:
+    _ordinary(path)
+    value = json.loads(path.read_text(encoding="utf8"), parse_float=_finite, parse_constant=_finite,
+                       object_pairs_hook=_unique_object)
+    _require(isinstance(value, dict), f"expected JSON object: {path}")
+    return value
+
+
+def _number(value) -> bool:
+    return type(value) in (float, int) and math.isfinite(value)
+
+
+def _vector(values, n: int) -> bool:
+    return isinstance(values, list) and len(values) == n and all(_number(x) for x in values)
+
+
+def _valid_slow_wave_model(model, fs: float) -> bool:
+    positive = {"ratePerMin", "amplitudeScale", "periodScale", "envelopeKnotS", "deltaScale"}
+    return (isinstance(model, dict) and set(model) == positive | {"trainProbability", "envelopeDepth"}
+            and all(_number(model[key]) and model[key] > 0 for key in positive)
+            and model["ratePerMin"] <= fs * 60
+            and _number(model["trainProbability"]) and 0 <= model["trainProbability"] < 1
+            and _number(model["envelopeDepth"]) and 0 <= model["envelopeDepth"] <= math.log(sys.float_info.max)
+            and 1 <= model["envelopeKnotS"] * fs <= sys.float_info.max)
+
+
+def _check_participant_option(options: dict) -> None:
+    if "participantSeed" in options:
+        seed = options["participantSeed"]
+        _require(options.get("spectralModel") in _REGIONAL_MODELS and type(seed) is int and 0 <= seed < 2**32,
+                 "participantSeed requires regional-v5, traveling-v6, adaptive-v7 or individual-v8 and an unsigned 32-bit integer")
+
+
+def _inventory(path: Path, expected: set[str]) -> None:
+    _ordinary(path, directory=True)
+    actual = {p.name for p in path.iterdir()}
+    _require(actual == expected, f"missing or extra entries in {path}: {sorted(actual ^ expected)}")
+
+
+def _check_manifest(m: dict) -> None:
+    schema = m["schemaVersion"]
+    _require(type(schema) is int and schema in (7, 8, 9), f"unsupported manifest schema {schema}")
+    _require(type(m["nEpochs"]) is int and m["nEpochs"] > 0, "invalid epoch count")
+    _require(type(m["seed"]) is int and 0 <= m["seed"] < 2**32, "invalid seed")
+    _require(m["channels"] == _CHANNELS and m["referenceChannels"] == R.electrode_set("reference_channels"),
+             "manifest channel order differs from the montage")
+    _require(m["fs"] == R.scalar_value("fs") and m["epochDuration"] == R.scalar_value("epoch_display"),
+             "manifest sampling or epoch duration differs from registry")
+    _require(m["stateSourceKind"] == "fixed" and m["configuration"]["profile"] in _PROFILES.values()
+             and isinstance(m["generatorVersion"], str) and m["generatorVersion"]
+             and m["rng"] == {"algorithm": "xoshiro128++", "version": 1}
+             and m["createdBy"] == "eegsim-export", "invalid generator profile")
+    options = m["configuration"]["options"]
+    _require("spectralModel" not in options or (schema == 9 and options["spectralModel"] in _SPECTRAL_MODELS),
+             "invalid spectral model")
+    model = options.get("spectralModel")
+    if model in _MIN_GENERATOR:
+        minimum = _MIN_GENERATOR[model]
+        version = m["generatorVersion"]
+        _require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+                 and tuple(map(int, version.split("."))) >= minimum,
+                 f"{model} requires generator version {'.'.join(map(str, minimum))} or later")
+    _check_participant_option(options)
+    keys = ["registrySha256", "projectionSha256", "implementationSha256", "calibrationSha256"]
+    if schema >= 9:
+        keys.append("montageSha256")
+        _require(type(m["csv"]) is bool and m["state"] in R.STATES, "invalid CSV flag or state")
+    _require(all(re.fullmatch("[0-9a-f]{64}", m["provenance"][key]) for key in keys)
+             and m["registryDigest"] == m["provenance"]["registrySha256"][:16], "invalid provenance")
+
+
+def _check_events(m: dict, events: dict) -> None:
+    schema = 2 if m["schemaVersion"] == 7 else 3
+    _require(events["schemaVersion"] == schema and isinstance(events["events"], list),
+             "invalid events.json schema")
+    duration = m["nEpochs"] * m["epochDuration"]
+    count = duration * m["fs"]
+    ids = set()
+    previous = 0
+    for event in events["events"]:
+        onset = event["onset"]
+        _require(_number(onset) and previous <= onset < duration
+                 and _number(event["duration"]) and event["duration"] > 0
+                 and event["type"] in ("spindle_fast", "spindle_slow", "kcomplex", "slow_oscillation")
+                 and _number(event["inclusionTag"]) and 0 <= event["inclusionTag"] <= 1
+                 and _number(event["amplitude"]) and event["provenance"]["seed"] == m["seed"]
+                 and event["state"] in R.STATES and event["state"] == m.get("state", event["state"])
+                 and isinstance(event["channels"], list) and set(event["channels"]) <= set(m["channels"]),
+                 "invalid scheduled event")
+        previous = onset
+        if schema == 2:
+            continue
+        eid, p = event["id"], event["projection"]
+        _require(isinstance(eid, str) and eid and eid not in ids, "missing or duplicate event id")
+        ids.add(eid)
+        nch = len(m["channels"])
+        _require(p["sampleRateHz"] == m["fs"] and _vector(p["weights"], nch)
+                 and _vector(p["peakToPeakUv"], nch) and min(p["peakToPeakUv"]) >= 0
+                 and len(p["delaySamples"]) == nch and all(type(d) is int for d in p["delaySamples"]),
+                 f"invalid channel projection for {eid}")
+        first, end = p["observedStartSample"], p["observedEndSample"]
+        delays = [d for d, w in zip(p["delaySamples"], p["weights"]) if w]
+        start, length = p["startSample"], p["sampleCount"]
+        _require(all(type(x) is int for x in (start, length, first, end)) and length > 0 and delays
+                 and start == math.floor(onset * m["fs"] + 0.5)
+                 and length == math.floor(event["duration"] * m["fs"] + 0.5)
+                 and 0 <= first <= end <= count
+                 and first == max(0, min(count, start + min(delays)))
+                 and end == max(0, min(count, start + max(delays) + length))
+                 and p["truncated"] is (start + min(delays) < 0 or start + max(delays) + length > count),
+                 f"invalid sample bounds for {eid}")
+        if event["type"].startswith("spindle_"):
+            rng = p["waveformRng"]
+            _require(len(rng) == 5 and _vector(rng[:4], 4) and (rng[4] is None or _number(rng[4]))
+                     and _number(event["params"]["centreFreqHz"]), f"missing spindle replay data for {eid}")
 
 
 @dataclass(frozen=True)
@@ -65,23 +234,118 @@ class Run:
         return int(self.manifest["nEpochs"])
 
     def epoch(self, index: int) -> Epoch:
+        if not isinstance(index, Integral) or isinstance(index, bool) or not 0 <= index < self.n_epochs:
+            raise EpochIOError(f"missing epoch directory: index {index!r} outside manifest bounds")
         d = self.path / f"epoch_{index:05d}"
-        if not d.is_dir():
-            raise EpochIOError(f"missing epoch directory {d}")
-        side = json.loads((d / "sidecar.json").read_text(encoding="utf8"))
+        with _reading(d):
+            return self._read_epoch(d, int(index))
 
-        if side["dtype"] != "float64":
-            raise EpochIOError(f"unexpected dtype {side['dtype']!r}")
-        if side["byteOrder"] != "little":
-            raise EpochIOError(f"unexpected byte order {side['byteOrder']!r}")
+    def _read_epoch(self, d: Path, index: int) -> Epoch:
+        m = self.manifest
+        csv = m["csv"] if "csv" in m else (self.path / "epoch_00000" / "signal.csv").exists()
+        _inventory(d, _EPOCH_FILES | ({"signal.csv"} if csv else set()))
+        if csv:
+            _ordinary(d / "signal.csv")
+            _require((d / "signal.csv").stat().st_size > 0, f"{d.name}: empty signal.csv")
+        side = _json(d / "sidecar.json")
+        n_ch, n_samp = len(m["channels"]), int(m["fs"] * m["epochDuration"])
+        expected = {
+            "schemaVersion": m["schemaVersion"], "epochIndex": index,
+            "tStart": index * m["epochDuration"], "duration": m["epochDuration"],
+            "fs": m["fs"], "channels": m["channels"], "shape": [n_ch, n_samp],
+            "dtype": "float64", "byteOrder": "little", "units": "uV",
+        }
+        for key, value in expected.items():
+            _require(side[key] == value and type(side[key]) is type(value),
+                     f"{d.name}: unexpected {key}, expected {value!r}")
+        _require(side["state"] in R.STATES and side["state"] == m.get("state", side["state"]),
+                 f"{d.name}: invalid state")
+        truth, options = side["truth"], m["configuration"]["options"]
+        fitted = options.get("spectralModel") if side["state"] not in ("wake_ec", "wake_eo") else None
+        if fitted:
+            _require(truth.get("spectralModel") == fitted and _number(truth.get("backgroundRmsUv"))
+                     and truth["backgroundRmsUv"] > 0 and isinstance(truth.get("periodicModulations"), list)
+                     and truth["periodicModulations"]
+                     and all(_number(o.get("rmsUv")) and o["rmsUv"] >= 0 for o in truth["periodicModulations"]),
+                     f"{d.name}: missing or inconsistent spectral model truth")
+        else:
+            _require("spectralModel" not in truth, f"{d.name}: unexpected spectral model truth")
+        if side["state"] == "n3" and fitted in ("hmc-v4", *_REGIONAL_MODELS):
+            _require(_valid_slow_wave_model(truth.get("slowWaveModel"), m["fs"]), f"{d.name}: invalid slow-wave model")
+        else:
+            _require("slowWaveModel" not in truth, f"{d.name}: unexpected slow-wave model")
+        if side["state"] == "n3" and fitted in _REGIONAL_MODELS:
+            if __package__:
+                from .regional_truth import validate_regional_truth
+            else:  # python prep/epochio.py <run>
+                from regional_truth import validate_regional_truth
+            _require(validate_regional_truth(truth.get("regionalModel"), options.get("participantSeed")),
+                     f"{d.name}: invalid regional model")
+        else:
+            _require("regionalModel" not in truth, f"{d.name}: unexpected regional model")
+        if side["state"] == "n3" and fitted in ("traveling-v6", "adaptive-v7", "individual-v8"):
+            if __package__:
+                from .regional_truth import validate_traveling_truth
+            else:
+                from regional_truth import validate_traveling_truth
+            _require(validate_traveling_truth(truth.get("travelingModel"), truth["slowWaveModel"]),
+                     f"{d.name}: invalid traveling model")
+        else:
+            _require("travelingModel" not in truth, f"{d.name}: unexpected traveling model")
+        individual = side["state"] == "n3" and fitted == "individual-v8"
+        if individual or (side["state"] == "n3" and fitted == "adaptive-v7"):
+            if __package__:
+                from .regional_truth import validate_adaptive_truth
+            else:
+                from regional_truth import validate_adaptive_truth
+            # V8 replaces the v7 multiplier, keeping the v7 maps at unity gain.
+            participant = None if individual else options.get("participantSeed")
+            _require(validate_adaptive_truth(truth.get("adaptiveModel"), participant),
+                     f"{d.name}: invalid adaptive model")
+        else:
+            _require("adaptiveModel" not in truth, f"{d.name}: unexpected adaptive model")
+        if individual:
+            if __package__:
+                from .regional_truth import validate_individual_truth
+            else:
+                from regional_truth import validate_individual_truth
+            _require(validate_individual_truth(truth.get("individualModel"), options.get("participantSeed")),
+                     f"{d.name}: invalid individual model")
+        else:
+            _require("individualModel" not in truth, f"{d.name}: unexpected individual model")
+        _require(truth["physiologyFile"] == "physiology.json" and _number(truth["snrDb"])
+                 and truth["snrDb"] == options["snrDb"]
+                 and type(truth["graphoelementsSuppressed"]) is bool
+                 and truth["graphoelementsSuppressed"] is options["suppressGraphoelements"]
+                 and _number(truth["chi"]) and _number(truth["knee"])
+                 and isinstance(truth["aperiodicComponents"], list) and truth["aperiodicComponents"]
+                 and all(_number(c[k]) for c in truth["aperiodicComponents"]
+                         for k in ("chi", "knee", "rmsFraction"))
+                 and _vector(truth["chiSpatialLoading"], n_ch) and truth["projectionWeights"]
+                 and all(_vector(w, n_ch) for w in truth["projectionWeights"].values()),
+                 f"{d.name}: missing or inconsistent injection truth")
+        if m["schemaVersion"] >= 8:
+            gain = 0 if truth["graphoelementsSuppressed"] else 10 ** (truth["snrDb"] / 20)
+            _require(_number(truth["graphoelementGain"]) and math.isclose(truth["graphoelementGain"], gain),
+                     f"{d.name}: invalid applied event gain")
+            lo, hi = index * n_samp, (index + 1) * n_samp
+            selected = [e for e in self.events["events"]
+                        if max(lo, e["projection"]["observedStartSample"])
+                        < min(hi, e["projection"]["observedEndSample"])]
+        else:
+            # Schema 7 sidecars used scheduled times and kept synthesis order.
+            lo, hi = side["tStart"], side["tStart"] + side["duration"]
+            selected = [e for e in self.events["events"] if e["onset"] < hi and e["onset"] + e["duration"] > lo]
+        _require(isinstance(side["events"], list)
+                 and sorted(side["events"], key=lambda e: e["onset"]) == selected,
+                 f"{d.name}: event list disagrees with events.json")
 
-        n_ch, n_samp = side["shape"]
-        raw = np.fromfile(d / "signal.f64", dtype="<f8")
-        if raw.size != n_ch * n_samp:
-            raise EpochIOError(
-                f"{d.name}: signal.f64 has {raw.size} values, sidecar declares "
-                f"{n_ch}x{n_samp}={n_ch * n_samp}"
-            )
+        path = d / "signal.f64"
+        _ordinary(path)
+        size = n_ch * n_samp
+        _require(path.stat().st_size == size * 8, f"{path}: unexpected byte length")
+        raw = np.fromfile(path, dtype="<f8")
+        _require(raw.size == size and np.isfinite(raw).all(), f"{path}: truncated or non-finite signal")
         return Epoch(
             index=side["epochIndex"],
             t_start=side["tStart"],
@@ -127,24 +391,155 @@ class Run:
     def digest(self) -> str:
         """SHA-256 over every epoch's raw bytes, in order. This is what G2 compares."""
         h = hashlib.sha256()
-        for i in range(self.n_epochs):
-            h.update((self.path / f"epoch_{i:05d}" / "signal.f64").read_bytes())
+        for ep in self.epochs():
+            h.update(ep.signal)
         return h.hexdigest()
 
 
+def _check_physiology(run: Run, truth: dict) -> None:
+    p = _json(run.path / "physiology.json")
+    m = run.manifest
+    duration = run.n_epochs * m["epochDuration"]
+    _require(p["schemaVersion"] == m["schemaVersion"] and p["eventPhaseSummaries"] == truth["eventPhaseSummaries"],
+             "inconsistent physiology.json schema or event summaries")
+    breaths = p["respiration"].pop("breaths")
+    peaks, intervals = p["cardiac"].pop("rPeaksS"), p["cardiac"].pop("rrIntervalsS")
+    _require(p["respiration"] == truth["respiration"] and p["cardiac"] == truth["cardiac"]
+             and isinstance(breaths, list) and breaths and peaks and _vector(peaks, len(peaks))
+             and all(0 <= b["onsetS"] < duration and b["durationS"] > 0 for b in breaths)
+             and _vector(intervals, len(peaks)) and min(intervals) > 0
+             and 0 <= peaks[0] <= peaks[-1] < duration
+             and all(a < b for a, b in zip(peaks, peaks[1:])), "invalid physiology summaries or intervals")
+    isf = p["infraSlow"]
+    if isf is None:
+        _require(truth["infraSlow"] is None, "missing infra-slow truth")
+        return
+    _require([s["sourceId"] for s in isf["sourceModes"]] == truth["infraSlow"]["sourceModeIds"]
+             and [t["targetSource"] for t in isf["modulation"]] == truth["infraSlow"]["modulationTargets"],
+             "inconsistent infra-slow source or target inventory")
+    if m["schemaVersion"] >= 9:
+        fraction = isf["isf1VarianceFraction"]
+        _require((_number(fraction) and 0 <= fraction <= 1)
+                 or (fraction is None and not isf["sourceModes"] and not isf["modulation"]),
+                 "invalid infra-slow mixture")
+        for item in isf["modulation"]:
+            targets, drivers = item["targetModeIds"], item["driverModeIds"]
+            _require(isinstance(targets, list) and isinstance(drivers, list) and targets
+                     and len(set(targets)) == len(targets) == len(drivers)
+                     and set(targets) <= set(truth["projectionWeights"])
+                     and all(isinstance(d, str) and d for d in drivers), "invalid infra-slow assignment")
+        for s in isf["sourceModes"]:
+            total = s["realizedAdditiveMeanSquareUv2"]
+            _require(_vector(s["realizedBandPowerUv2"], 2) and min(s["realizedBandPowerUv2"]) >= 0
+                     and math.isclose(sum(s["realizedBandPowerUv2"]) + s["realizedBandCrossTermUv2"],
+                                      total, abs_tol=1e-12)
+                     and math.isclose(total, s["realizedAdditiveRmsUv"] ** 2, abs_tol=1e-12),
+                     "inconsistent infra-slow mean square")
+
+
 def load_run(path: Path | str) -> Run:
+    """Validate every epoch before returning. Only one signal block is scanned at a time."""
     p = Path(path)
-    manifest_path = p / "manifest.json"
-    if not manifest_path.is_file():
-        raise EpochIOError(f"no manifest.json in {p}")
-    manifest = json.loads(manifest_path.read_text(encoding="utf8"))
-    events_path = p / "events.json"
-    events = (
-        json.loads(events_path.read_text(encoding="utf8"))
-        if events_path.is_file()
-        else {"events": [], "schemaVersion": 0}
-    )
-    return Run(path=p, manifest=manifest, events=events)
+    with _reading(p):
+        _ordinary(p, directory=True)
+        _require((p / "manifest.json").is_file(), f"no manifest.json in {p}")
+        m = _json(p / "manifest.json")
+        _check_manifest(m)
+        batch = (p / "complete.json").exists() or (
+            p.name.startswith("record_") and (p.parent / "dataset.json").is_file())
+        files = _RUN_FILES | ({"complete.json"} if batch else set())
+        _require(sum(1 for _ in p.iterdir()) == m["nEpochs"] + len(files),
+                 f"missing or extra entries in {p}, expected events.json and physiology.json")
+        _inventory(p, files | {f"epoch_{i:05d}" for i in range(m["nEpochs"])})
+        events = _json(p / "events.json")
+        _check_events(m, events)
+        run = Run(path=p, manifest=m, events=events)
+        for ep in run.epochs():
+            if ep.index == 0:
+                state, truth = ep.state, ep.truth
+                _check_physiology(run, truth)
+            else:
+                _require((state, truth) == (ep.state, ep.truth), f"{p}: epoch state or injected truth changed")
+        if batch:
+            _check_receipt(run, state)
+        return run
+
+
+def _dataset(path: Path) -> dict:
+    data = _json(path / "dataset.json")
+    c = data["config"]
+    # The recipe contains only integers, booleans and strings. Match the exporter's
+    # compact UTF-8 JSON representation and preserve the recorded key order.
+    recipe = json.dumps({"config": c, "identity": data["identity"]},
+                        ensure_ascii=False, separators=(",", ":")).encode("utf8")
+    _require(data["schemaVersion"] == 1 and data["recipeId"] == hashlib.sha256(recipe).hexdigest(),
+             "invalid dataset recipe or identity")
+    _require(type(c["records"]) is int and c["records"] > 0 and type(c["seed"]) is int
+             and 0 <= c["seed"] <= 2**32 - c["records"]
+             and type(c["epochs"]) is int and 1 <= c["epochs"] <= 20
+             and isinstance(c["states"], list) and c["states"] and set(c["states"]) <= set(R.STATES)
+             and len(set(c["states"])) == len(c["states"]) and c["profile"] in _PROFILES
+             and ("spectralModel" not in c or c["spectralModel"] in _SPECTRAL_MODELS),
+             "invalid dataset configuration")
+    _check_participant_option(c)
+    return data
+
+
+def _check_receipt(run: Run, state: str) -> None:
+    p = run.path
+    dataset = _dataset(p.parent)
+    c, identity = dataset["config"], dataset["identity"]
+    receipt = _json(p / "complete.json")
+    index = run.seed - c["seed"]
+    job = {"id": f"record_{index:010d}", "index": index, "seed": run.seed, "state": state}
+    _require(receipt["schemaVersion"] == 1 and receipt["recipeId"] == dataset["recipeId"]
+             and receipt["job"] == job and p.name == job["id"] and 0 <= index < c["records"]
+             and state == c["states"][index % len(c["states"])] and run.n_epochs == c["epochs"]
+             and run.manifest["provenance"] == {**identity["model"], "calibrationSha256": identity["calibration"]}
+             and run.manifest["configuration"]["profile"] == _PROFILES[c["profile"]]
+             and run.manifest["configuration"]["options"].get("spectralModel") == c.get("spectralModel")
+             and run.manifest["configuration"]["options"].get("participantSeed") == c.get("participantSeed"),
+             f"completion receipt or recipe mismatch for {p}")
+    # Hash only paths derived from the validated schema. Never follow paths from a receipt.
+    names = _RUN_FILES | {f"epoch_{i:05d}/{name}" for i in range(run.n_epochs) for name in _EPOCH_FILES}
+    files = []
+    for name in sorted(names):
+        raw = (p / name).read_bytes()
+        files.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+    _require(not (p / "epoch_00000" / "signal.csv").exists()
+             and receipt["files"] == files and receipt["bytes"] == sum(f["bytes"] for f in files),
+             f"record checksum or inventory mismatch for {p}")
+
+
+def iter_batch(path: Path | str) -> Iterator[Run]:
+    """Reject incomplete or unexpected records up front. Verify each receipt before yielding."""
+    p = Path(path)
+    with _reading(p):
+        _ordinary(p, directory=True)
+        data = _dataset(p)
+        count = data["config"]["records"]
+        found = 0
+        for item in p.iterdir():
+            if item.name in {"dataset.json", "progress.json"}:
+                _ordinary(item)
+                continue
+            _require(item.name != ".batch.lock", f"batch is locked: {p}")
+            _ordinary(item, directory=True)
+            partial = re.fullmatch(r"\.partial-record_([0-9]{10})-[A-Za-z0-9-]+", item.name)
+            if partial and int(partial[1]) < count:
+                warnings.warn(f"skipping partial record {item.name}", stacklevel=2)
+                continue
+            _require(re.fullmatch(r"record_[0-9]{10}", item.name) and int(item.name[7:]) < count,
+                     f"unexpected record or directory {item}")
+            found += 1
+        _require(found == count, f"incomplete dataset: found {found} of {count} records")
+    for index in range(count):
+        record = p / f"record_{index:010d}"
+        with _reading(record):
+            _require(not (p / ".batch.lock").exists() and _dataset(p) == data,
+                     f"dataset changed while reading {p}")
+            run = load_run(record)
+        yield run
 
 
 def generate(
@@ -155,6 +550,8 @@ def generate(
     epochs: int = 1,
     snr_db: float | None = None,
     no_graphoelements: bool = False,
+    spectral_model: str = "reference",
+    participant_seed: int | None = None,
     node: str = "node",
 ) -> Run:
     """Invoke the headless TypeScript exporter and load what it wrote.
@@ -166,8 +563,18 @@ def generate(
     while leaving the background bit-identical -- G3's matched null. The event list in the
     exported directory still describes what would have been injected, and the sidecar's
     `graphoelementsSuppressed` records that they did not reach the signal.
+
+    `spectral_model="hmc-v3"` requests the fitted sleep model. Its N3 underproduces
+    high-amplitude slow waves. Experimental `"hmc-v4"` changes N3 and uses v3 spectra
+    for N1, N2 and REM. Experimental `"regional-v5"` adds regional activity to v4 N3.
+    Experimental `"traveling-v6"` changes continuous regional N3 activity while keeping v5 events.
+    Experimental `"adaptive-v7"` adds a participant-specific N3 sigma gain and keeps event timing.
+    Experimental `"individual-v8"` replaces the v7 gain with frontal and posterior N3 sigma gains.
+    Use `participant_seed` with any regional model to preserve one participant across realization
+    seeds. Omitting it selects the standardized prototype. All models retain reference
+    spectra for wake. Static projectionWeights are templates before regional transforms.
     """
-    out = Path(out)
+    out = Path(out).absolute()
     cmd = [
         node,
         "--experimental-strip-types",
@@ -180,6 +587,31 @@ def generate(
     ]
     if snr_db is not None:
         cmd += ["--snr-db", str(snr_db)]
+    if participant_seed is not None:
+        _require(isinstance(participant_seed, Integral) and not isinstance(participant_seed, bool),
+                 "participant_seed must be an unsigned 32-bit integer")
+        _check_participant_option({"spectralModel": spectral_model, "participantSeed": int(participant_seed)})
+        cmd += ["--participant-seed", str(int(participant_seed))]
+    if spectral_model != "reference":
+        if state == "n3" and spectral_model == "hmc-v3":
+            warnings.warn("HMC v3 N3 underproduces high-amplitude slow waves. Use reference for slow-wave scoring.",
+                          UserWarning, stacklevel=2)
+        if state not in ("wake_ec", "wake_eo") and spectral_model == "hmc-v4":
+            warnings.warn("Experimental HMC v4 changes N3 slow waves. N1, N2 and REM use HMC v3 spectra.",
+                          UserWarning, stacklevel=2)
+        if state not in ("wake_ec", "wake_eo") and spectral_model == "regional-v5":
+            warnings.warn("Experimental Regional v5 changes only N3 relative to HMC v4. "
+                          "Participant traits apply to N3 only.", UserWarning, stacklevel=2)
+        if state not in ("wake_ec", "wake_eo") and spectral_model == "traveling-v6":
+            warnings.warn("Experimental Traveling v6 changes continuous N3 activity. "
+                          "It retains Regional v5 participant traits and event timing.", UserWarning, stacklevel=2)
+        if state not in ("wake_ec", "wake_eo") and spectral_model == "adaptive-v7":
+            warnings.warn("Experimental Adaptive v7 changes N3 activity and adds participant-specific sigma gain. "
+                          "Event timing stays unchanged.", UserWarning, stacklevel=2)
+        if state not in ("wake_ec", "wake_eo") and spectral_model == "individual-v8":
+            warnings.warn("Experimental Individual v8 uses separate frontal and posterior N3 sigma gains. "
+                          "Event timing stays unchanged.", UserWarning, stacklevel=2)
+        cmd += ["--spectral-model", spectral_model]
     if no_graphoelements:
         cmd += ["--no-graphoelements", "true"]
     proc = subprocess.run(cmd, cwd=_ROOT, capture_output=True, text=True)

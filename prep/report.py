@@ -15,6 +15,7 @@ Two things the format must not do, and which cost real care to avoid:
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, is_dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,11 +50,13 @@ def _metric_json(m: Any) -> dict[str, Any] | None:
     if m is None:
         return None
     if isinstance(m, ScalarMetric):
+        enough = len(m.per_seed) >= 4
         return {
             "kind": "scalar",
             "unit": m.unit,
-            "median": m.median,
-            "iqr": m.iqr,
+            "median": m.median if m.per_seed else None,
+            "iqr": m.iqr if enough else None,
+            **({} if enough else {"iqr_reason": "Fewer than four seeds"}),
             "n_seeds": len(m.per_seed),
             "per_seed": m.per_seed,
         }
@@ -79,6 +82,18 @@ def _metric_json(m: Any) -> dict[str, Any] | None:
     return {"kind": "unknown", "repr": repr(m)}
 
 
+def _finite_values(value: Any, path: str, reasons: dict[str, str]) -> Any:
+    """Keep each missing numeric result at its original position for strict JSON readers."""
+    if isinstance(value, float) and not math.isfinite(value):
+        reasons[path] = "Undefined numerical result" if math.isnan(value) else "Unbounded numerical result"
+        return None
+    if isinstance(value, dict):
+        return {k: _finite_values(v, f"{path}/{k}", reasons) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_finite_values(v, f"{path}/{i}", reasons) for i, v in enumerate(value)]
+    return value
+
+
 def build_report(
     results: Sequence[GateResult],
     *,
@@ -88,8 +103,8 @@ def build_report(
     tools: dict[str, Any],
     runtime_tier: str,
 ) -> dict[str, Any]:
-    return {
-        "schema": 1,
+    report = {
+        "schema": 2,
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "generator_version": generator_version,
         "registry_digest": registry_digest,
@@ -131,9 +146,18 @@ def build_report(
         ],
         "verdict": overall_verdict(results),
     }
+    for gate in report["gates"]:
+        reasons: dict[str, str] = {}
+        for key in ("metric", "extras"):
+            gate[key] = _finite_values(gate[key], key, reasons)
+        if reasons:
+            gate["unavailable"] = reasons
+    return report
 
 
 def overall_verdict(results: Sequence[GateResult]) -> str:
+    if not results:
+        return "INCOMPLETE"
     if any(r.status is Status.ERROR for r in results):
         return "ERROR"
     if any(r.status is Status.FAIL for r in results):
@@ -173,13 +197,16 @@ def human_summary(report: dict[str, Any]) -> str:
         if m is None:
             metric_s = "--"
         elif m["kind"] == "scalar":
-            metric_s = f"median {m['median']:.6g}  IQR {m['iqr']:.4g}"
+            median = "--" if m["median"] is None else f"{m['median']:.6g}"
+            iqr = "--" if m["iqr"] is None else f"{m['iqr']:.4g}"
+            metric_s = f"median {median}  IQR {iqr}"
         elif m["kind"] == "digest":
             metric_s = f"{len(set(m['per_seed'].values()))} distinct digest(s)"
         elif m["kind"] == "curve":
             metric_s = f"curve {m['y_label']} vs {m['x_label']}"
         elif m["kind"] == "categorical":
-            metric_s = f"{m['match_fraction']:.0%} match {'/'.join(m['expected'])}"
+            fraction = "--" if m["match_fraction"] is None else f"{m['match_fraction']:.0%}"
+            metric_s = f"{fraction} match {'/'.join(m['expected'])}"
         else:
             metric_s = "--"
 
@@ -190,6 +217,10 @@ def human_summary(report: dict[str, Any]) -> str:
             w(f"        threshold: {g['threshold']}")
         if g["detail"]:
             w(f"        -> {g['detail']}")
+        if m and m.get("iqr_reason"):
+            w(f"        IQR unavailable. {m['iqr_reason']}.")
+        for path, reason in g.get("unavailable", {}).items():
+            w(f"        {path} unavailable. {reason}.")
     w("")
 
     # The honesty block. Without it a class letter oversells.
@@ -236,6 +267,6 @@ def write_report(out_dir: Path, report: dict[str, Any]) -> tuple[Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     j = out_dir / "report.json"
     t = out_dir / "report.txt"
-    j.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
+    j.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf8")
     t.write_text(human_summary(report) + "\n", encoding="utf8")
     return j, t

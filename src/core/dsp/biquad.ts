@@ -55,16 +55,22 @@ export function highpass(fc: number, fs: number, q: number): Biquad {
   };
 }
 
-/** Apply one section in place, transposed direct form II. */
-export function applyBiquad(x: Float64Array, s: Biquad): void {
-  let z1 = 0;
-  let z2 = 0;
+export interface BiquadState { z1: number; z2: number }
+
+/** Apply one transposed DF-II section. A supplied state carries through consecutive blocks. */
+export function applyBiquad(x: Float64Array, s: Biquad, state?: BiquadState): void {
+  let z1 = state?.z1 ?? 0;
+  let z2 = state?.z2 ?? 0;
   for (let i = 0; i < x.length; i++) {
     const xn = x[i]!;
     const yn = s.b0 * xn + z1;
     z1 = s.b1 * xn - s.a1 * yn + z2;
     z2 = s.b2 * xn - s.a2 * yn;
     x[i] = yn;
+  }
+  if (state) {
+    state.z1 = z1;
+    state.z2 = z2;
   }
 }
 

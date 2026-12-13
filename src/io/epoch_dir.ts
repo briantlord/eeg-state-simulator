@@ -18,12 +18,24 @@
  * high-byte little-endian probe, CSV precision of 9 significant figures, a 5-digit zero-padded
  * epoch index. Serialization layout, no signal parameter.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { EventList, GeneratedEvent } from '../core/types/event.ts';
+import {
+  lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { EVENT_SCHEMA_VERSION, eventsInWindow, type EventList, type GeneratedEvent } from '../core/types/event.ts';
 import type { StateId } from '../core/types/state.ts';
 import type { ComposeResult } from '../core/generators/compose.ts';
-import { GENERATOR_VERSION, scalarValue } from '../core/registry.ts';
+import { N3_MODEL, validateSlowModel, type SlowWaveModel } from '../core/generators/slowWaveModel.ts';
+import { validateRegionalTruth, type RegionalTruth } from '../core/generators/regionalModel.ts';
+import { TRAVELING_MODEL, type TravelingRecipe } from '../core/generators/travelingModel.ts';
+import { validateIndividualTruth, type IndividualTruth } from '../core/generators/individualModel.ts';
+import { validateAdaptiveTruth, type AdaptiveTruth } from '../core/generators/adaptiveModel.ts';
+import { isRegionalModel, type SleepModel } from '../core/spectrum.ts';
+import { MAX_SEED } from '../core/validation.ts';
+import { GENERATOR_VERSION, electrodeSet, scalarValue } from '../core/registry.ts';
+import { ALL_CHANNELS } from '../core/generators/projection.ts';
 import { RNG_IDENTITY } from '../core/rng/xoshiro128pp.ts';
 
 // v2 added the full aperiodic mixture. v3 added respiratory aperiodic loading/phase and
@@ -32,6 +44,56 @@ import { RNG_IDENTITY } from '../core/rng/xoshiro128pp.ts';
 // released cortical infra-slow source and modulation truth. Legacy primary fields stay so
 // older analyses remain meaningful.
 export const EPOCH_SCHEMA_VERSION = scalarValue('export_schema_version');
+
+export function isFittedSpectralModel(value: unknown): value is SleepModel {
+  return value === 'hmc-v3' || value === 'hmc-v4' || isRegionalModel(value);
+}
+
+export function checkParticipantSeed(seed: unknown, model: unknown): asserts seed is number | undefined {
+  if (seed === undefined) return;
+  if (!isRegionalModel(model)) throw new Error('--participant-seed requires --spectral-model regional-v5, traveling-v6, adaptive-v7 or individual-v8');
+  if (typeof seed !== 'number' || !Number.isSafeInteger(seed) || seed < 0 || seed > MAX_SEED) {
+    throw new Error('--participant-seed must be an unsigned 32-bit integer');
+  }
+}
+
+/** Canonical options for both CLIs. Keep reference recipes identical when explicitly selected. */
+export function spectralOption(value: string | undefined, participant?: string): {
+  spectralModel?: SleepModel; participantSeed?: number;
+} {
+  if (value !== undefined && value !== 'reference' && !isFittedSpectralModel(value)) {
+    throw new Error('Expected --spectral-model reference, hmc-v3, hmc-v4, regional-v5, traveling-v6, adaptive-v7 or individual-v8');
+  }
+  if (participant !== undefined && !/^\d+$/.test(participant)) {
+    throw new Error('--participant-seed must be an unsigned 32-bit integer');
+  }
+  const seed = participant === undefined ? undefined : Number(participant);
+  checkParticipantSeed(seed, value);
+  if (value === undefined || value === 'reference') return {};
+  return { spectralModel: value, ...(seed !== undefined ? { participantSeed: seed } : {}) };
+}
+
+export function spectralNotice(model: SleepModel | undefined, states: readonly StateId[]): string | undefined {
+  if (model === 'hmc-v3' && states.includes('n3')) {
+    return 'Experimental HMC v3 N3 underproduces high-amplitude slow waves. Use reference for slow-wave scoring.';
+  }
+  if (model === 'hmc-v4' && states.some(s => s !== 'wake_ec' && s !== 'wake_eo')) {
+    return 'Experimental HMC v4 changes N3 slow waves. N1, N2 and REM use HMC v3 spectra.';
+  }
+  if (model === 'regional-v5' && states.some(s => s !== 'wake_ec' && s !== 'wake_eo')) {
+    return 'Experimental Regional v5 changes only N3 relative to HMC v4. Participant traits apply to N3 only.';
+  }
+  if (model === 'traveling-v6' && states.some(s => s !== 'wake_ec' && s !== 'wake_eo')) {
+    return 'Experimental Traveling v6 changes continuous N3 activity. It retains Regional v5 participant traits and event timing.';
+  }
+  if (model === 'adaptive-v7' && states.some(s => s !== 'wake_ec' && s !== 'wake_eo')) {
+    return 'Experimental Adaptive v7 changes N3 activity and adds participant-specific sigma gain. Event timing stays unchanged.';
+  }
+  if (model === 'individual-v8' && states.some(s => s !== 'wake_ec' && s !== 'wake_eo')) {
+    return 'Experimental Individual v8 uses separate frontal and posterior N3 sigma gains. Event timing stays unchanged.';
+  }
+  return undefined;
+}
 
 type RespirationTruth = ComposeResult['truth']['respiration'];
 type CardiacTruth = ComposeResult['truth']['cardiac'];
@@ -50,6 +112,20 @@ export interface RunPhysiologyTruth {
 
 /** Ground truth as INJECTED, not as recovered. The harness compares against this. */
 export interface InjectedTruth {
+  /** The fitted spectral model is applied to sleep only. Wake retains the reference model. */
+  readonly spectralModel?: SleepModel;
+  /** N3 models from HMC v4 onward. The recipe applies before event gain/suppression. */
+  readonly slowWaveModel?: SlowWaveModel;
+  /** N3 models from Regional v5 onward. Resolved participant and regional settings for this run. */
+  readonly regionalModel?: RegionalTruth;
+  /** Frozen v6 base. For v7 and later, adaptiveModel.recipe.flatten and baseWaveShare replace flatten and waveShare. */
+  readonly travelingModel?: TravelingRecipe;
+  /** Adaptive v7 N3 and later. Individual v8 holds this base sigma gain at unity. */
+  readonly adaptiveModel?: AdaptiveTruth;
+  /** Individual v8 N3 only. Frozen recipe and resolved participant gains. */
+  readonly individualModel?: IndividualTruth;
+  /** Resolved source scales before the common SNR gain, present for the fitted model. */
+  readonly backgroundRmsUv?: number;
   /** Aperiodic exponent actually used for synthesis, per state. */
   readonly chi: number;
   /** Knee parameter k. Knee frequency is k^(1/chi). Encodes the ~20 Hz knee only (D3). */
@@ -72,6 +148,7 @@ export interface InjectedTruth {
   readonly periodicModulations: readonly {
     generator: string;
     band: readonly [number, number];
+    rmsUv?: number;
     depth: number;
     phi0: number;
   }[];
@@ -113,7 +190,7 @@ export interface InjectedTruth {
    * exists nowhere in the shipped UI. See DECISIONS D8.
    */
   readonly independentChiModFreq: number | null;
-  /** Per-generator channel weights actually applied, from the projection file. */
+  /** Static templates before any regionalModel transform. Each event carries its realized weights. */
   readonly projectionWeights: Readonly<Record<string, readonly number[]>>;
   /**
    * Which respiratory mechanisms were enabled (Build Plan 5.1 a/b/c).
@@ -140,6 +217,8 @@ export interface InjectedTruth {
    * missing and have no way to tell a deliberate null from a broken generator.
    */
   readonly graphoelementsSuppressed: boolean;
+  /** Linear voltage gain for event replay. Zero under suppression. */
+  readonly graphoelementGain: number;
 }
 
 export interface EpochSidecar {
@@ -165,6 +244,8 @@ export interface RunManifest {
   readonly schemaVersion: number;
   readonly generatorVersion: string;
   readonly seed: number;
+  readonly state: StateId;
+  readonly csv: boolean;
   readonly rng: typeof RNG_IDENTITY;
   readonly fs: number;
   readonly channels: readonly string[];
@@ -178,14 +259,27 @@ export interface RunManifest {
    */
   readonly registryDigest: string;
   readonly stateSourceKind: string;
-  readonly configuration?: { readonly profile: string; readonly options: Readonly<Record<string, unknown>> };
-  readonly provenance?: {
+  readonly configuration: { readonly profile: string; readonly options: Readonly<Record<string, unknown>> };
+  readonly provenance: {
     readonly registrySha256: string;
     readonly projectionSha256: string;
+    readonly montageSha256: string;
     readonly implementationSha256: string;
     readonly calibrationSha256: string;
   };
   readonly createdBy: string;
+}
+
+/** The exporter and batch verifier derive the full manifest from the same recipe. */
+export function makeRunManifest(
+  recipe: Pick<RunManifest, 'seed' | 'state' | 'csv' | 'nEpochs' | 'configuration' | 'provenance'>,
+): RunManifest {
+  return {
+    ...defaultManifestFields(), ...recipe,
+    fs: scalarValue('fs'), channels: ALL_CHANNELS, referenceChannels: electrodeSet('reference_channels'),
+    epochDuration: scalarValue('epoch_display'), stateSourceKind: 'fixed',
+    registryDigest: recipe.provenance.registrySha256.slice(0, 16),
+  };
 }
 
 /** Channels x samples, row-major, float64 little-endian. */
@@ -193,8 +287,10 @@ export function encodeSignal(signal: readonly Float64Array[]): Buffer {
   const nCh = signal.length;
   if (nCh === 0) throw new Error('epoch_dir: no channels');
   const nSamp = signal[0]!.length;
+  if (!nSamp) throw new Error('epoch_dir: no samples');
   for (const ch of signal) {
     if (ch.length !== nSamp) throw new Error('epoch_dir: ragged channels');
+    if (!ch.every(Number.isFinite)) throw new Error('epoch_dir: non-finite signal');
   }
   const flat = new Float64Array(nCh * nSamp);
   for (let c = 0; c < nCh; c++) flat.set(signal[c]!, c * nSamp);
@@ -225,28 +321,214 @@ export interface EpochWrite {
   readonly sidecar: EpochSidecar;
 }
 
+// JSON.stringify silently replaces nonfinite values with null. Only explicit null is valid.
+function finite(_key: string, value: unknown): unknown {
+  if (typeof value === 'number' && !Number.isFinite(value)) throw new Error('epoch_dir: non-finite metadata');
+  return value;
+}
+
+function writeJson(path: string, value: unknown): void {
+  writeFileSync(path, JSON.stringify(value, finite, 2) + '\n', { flag: 'wx' });
+}
+
+function epochName(index: number): string {
+  return `epoch_${String(index).padStart(5, '0')}`;
+}
+
 export function writeEpoch(runDir: string, epoch: EpochWrite, options: { csv?: boolean } = {}): string {
-  const dir = join(runDir, `epoch_${String(epoch.sidecar.epochIndex).padStart(5, '0')}`);
+  const dir = join(runDir, epochName(epoch.sidecar.epochIndex));
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'signal.f64'), encodeSignal(epoch.signal));
-  if (options.csv !== false) writeFileSync(join(dir, 'signal.csv'), encodeCsv(epoch.signal, epoch.sidecar.channels));
-  writeFileSync(join(dir, 'sidecar.json'), JSON.stringify(epoch.sidecar, null, 2) + '\n');
+  writeFileSync(join(dir, 'signal.f64'), encodeSignal(epoch.signal), { flag: 'wx' });
+  if (options.csv !== false) writeFileSync(join(dir, 'signal.csv'), encodeCsv(epoch.signal, epoch.sidecar.channels), { flag: 'wx' });
+  writeJson(join(dir, 'sidecar.json'), epoch.sidecar);
   return dir;
 }
 
 export function writeManifest(runDir: string, manifest: RunManifest): void {
   mkdirSync(runDir, { recursive: true });
-  writeFileSync(join(runDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  writeJson(join(runDir, 'manifest.json'), manifest);
 }
 
 export function writeEventList(runDir: string, list: EventList): void {
   mkdirSync(runDir, { recursive: true });
-  writeFileSync(join(runDir, 'events.json'), JSON.stringify(list, null, 2) + '\n');
+  writeJson(join(runDir, 'events.json'), list);
 }
 
 export function writePhysiologyTruth(runDir: string, truth: RunPhysiologyTruth): void {
   mkdirSync(runDir, { recursive: true });
-  writeFileSync(join(runDir, 'physiology.json'), JSON.stringify(truth, null, 2) + '\n');
+  writeJson(join(runDir, 'physiology.json'), truth);
+}
+
+function assertContents(dir: string, files: string[], directories: string[] = []): void {
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const allowedFiles = new Set(files), allowedDirectories = new Set(directories);
+  if (entries.length !== files.length + directories.length ||
+      entries.some(e => !(e.isDirectory() && allowedDirectories.has(e.name)) &&
+                        !(e.isFile() && allowedFiles.has(e.name)))) {
+    throw new Error(`Unexpected or missing record files in ${basename(dir)}`);
+  }
+}
+
+function readJson<T>(dir: string, name: string): T {
+  return JSON.parse(readFileSync(join(dir, name), 'utf8'), finite) as T;
+}
+
+function validSlowWaveModel(model: SlowWaveModel | undefined, fs: number): boolean {
+  if (!model || Object.keys(model).length !== Object.keys(N3_MODEL).length) return false;
+  try { validateSlowModel(model); }
+  catch { return false; }
+  const interval = model.envelopeKnotS * fs;
+  return interval >= 1 && Number.isFinite(interval) && model.ratePerMin <= fs * 60;
+}
+
+/** Inspect the staged files before publication and recheck completed records on resume. */
+export function validateEpochDirectory(dir: string, expected: RunManifest, completed = false): void {
+  if (!lstatSync(dir).isDirectory()) throw new Error('Expected an ordinary record directory');
+  const { channels, nEpochs, fs, epochDuration, state, csv, schemaVersion } = expected;
+  const names = ['manifest.json', 'events.json', 'physiology.json'];
+  if (completed) names.push('complete.json');
+  assertContents(dir, names, Array.from({ length: nEpochs }, (_, i) => epochName(i)));
+  const manifest = readJson<RunManifest>(dir, 'manifest.json');
+  // Serializing also normalizes JSON's representation of negative zero.
+  if (!isDeepStrictEqual(manifest, JSON.parse(JSON.stringify(expected, finite)))) {
+    throw new Error('Record manifest does not match its recipe');
+  }
+  const { spectralModel: requestedModel, participantSeed } = manifest.configuration.options;
+  if (requestedModel !== undefined && !isFittedSpectralModel(requestedModel)) throw new Error('Invalid spectral model');
+  checkParticipantSeed(participantSeed, requestedModel);
+  if ((requestedModel === 'traveling-v6' || requestedModel === 'adaptive-v7' || requestedModel === 'individual-v8') &&
+      (schemaVersion !== EPOCH_SCHEMA_VERSION || manifest.generatorVersion !== GENERATOR_VERSION)) {
+    throw new Error(`${requestedModel} requires the matching generator and epoch schema`);
+  }
+  const appliedModel = state === 'wake_eo' || state === 'wake_ec' ? undefined : requestedModel;
+  const individual = state === 'n3' && appliedModel === 'individual-v8';
+  const adaptive = individual || (state === 'n3' && appliedModel === 'adaptive-v7');
+  const traveling = adaptive || (state === 'n3' && appliedModel === 'traveling-v6');
+  const regional = state === 'n3' && isRegionalModel(appliedModel);
+  const usesSlowWaveModel = regional || (state === 'n3' && appliedModel === 'hmc-v4');
+  let firstSlowWaveModel: InjectedTruth['slowWaveModel'];
+  let firstRegionalModel: InjectedTruth['regionalModel'];
+  const events = readJson<EventList>(dir, 'events.json');
+  const physiology = readJson<RunPhysiologyTruth>(dir, 'physiology.json');
+  if (events.schemaVersion !== EVENT_SCHEMA_VERSION || !Array.isArray(events.events) ||
+      physiology.schemaVersion !== schemaVersion || !Array.isArray(physiology.respiration?.breaths) ||
+      !Array.isArray(physiology.cardiac?.rPeaksS) ||
+      physiology.cardiac.rPeaksS.length !== physiology.cardiac.rrIntervalsS?.length) {
+    throw new Error('Invalid event or physiology truth');
+  }
+  const n = epochSamples();
+  const epochFiles = csv ? ['signal.f64', 'sidecar.json', 'signal.csv'] : ['signal.f64', 'sidecar.json'];
+  for (let i = 0; i < nEpochs; i++) {
+    const epoch = join(dir, epochName(i));
+    assertContents(epoch, epochFiles);
+    const meta = readJson<EpochSidecar>(epoch, 'sidecar.json');
+    const slowWaveModel = meta.truth?.slowWaveModel;
+    if (i === 0) firstSlowWaveModel = slowWaveModel;
+    if ((usesSlowWaveModel ? !validSlowWaveModel(slowWaveModel, fs) : slowWaveModel !== undefined) ||
+        !isDeepStrictEqual(slowWaveModel, firstSlowWaveModel)) {
+      throw new Error(`Invalid slow-wave model in ${epochName(i)}`);
+    }
+    const regionalModel = meta.truth?.regionalModel;
+    if (i === 0) firstRegionalModel = regionalModel;
+    if ((regional ? !validateRegionalTruth(regionalModel, participantSeed)
+                  : regionalModel !== undefined) ||
+        !isDeepStrictEqual(regionalModel, firstRegionalModel)) {
+      throw new Error(`Invalid regional model in ${epochName(i)}`);
+    }
+    // Even a consistent edit across every epoch must match the frozen v6 recipe.
+    if (!isDeepStrictEqual(meta.truth?.travelingModel, traveling ? TRAVELING_MODEL : undefined) ||
+        (traveling && !isDeepStrictEqual(slowWaveModel, N3_MODEL))) {
+      throw new Error(`Invalid traveling model in ${epochName(i)}`);
+    }
+    const adaptiveModel = meta.truth?.adaptiveModel;
+    if (adaptive ? !validateAdaptiveTruth(adaptiveModel, individual ? undefined : participantSeed) : adaptiveModel !== undefined) {
+      throw new Error(`Invalid adaptive model in ${epochName(i)}`);
+    }
+    const individualModel = meta.truth?.individualModel;
+    if (individual ? !validateIndividualTruth(individualModel, participantSeed) : individualModel !== undefined) {
+      throw new Error(`Invalid individual model in ${epochName(i)}`);
+    }
+    if (meta.schemaVersion !== schemaVersion || meta.epochIndex !== i || meta.tStart !== i * epochDuration ||
+        meta.duration !== epochDuration || meta.fs !== fs || meta.state !== state ||
+        meta.dtype !== 'float64' || meta.byteOrder !== 'little' || meta.units !== 'uV' ||
+        !isDeepStrictEqual(meta.channels, channels) || !isDeepStrictEqual(meta.shape, [channels.length, n]) ||
+        meta.truth?.physiologyFile !== 'physiology.json' || meta.truth.snrDb !== expected.configuration.options.snrDb ||
+        meta.truth.spectralModel !== appliedModel ||
+        (appliedModel !== undefined && (typeof meta.truth.backgroundRmsUv !== 'number' ||
+          meta.truth.backgroundRmsUv <= 0 || !meta.truth.periodicModulations?.length ||
+          !meta.truth.periodicModulations.every(o => typeof o.rmsUv === 'number' && o.rmsUv >= 0))) ||
+        !isDeepStrictEqual(meta.events, eventsInWindow(events, i * epochDuration, (i + 1) * epochDuration))) {
+      throw new Error(`Invalid metadata in ${epochName(i)}`);
+    }
+    const path = join(epoch, 'signal.f64');
+    if (lstatSync(path).size !== channels.length * n * 8) throw new Error(`Invalid signal size in ${epochName(i)}`);
+    const data = readFileSync(path);
+    if (!new Float64Array(data.buffer, data.byteOffset, channels.length * n).every(Number.isFinite)) {
+      throw new Error(`Non-finite signal in ${epochName(i)}`);
+    }
+    if (csv && lstatSync(join(epoch, 'signal.csv')).size === 0) throw new Error(`Empty CSV in ${epochName(i)}`);
+  }
+}
+
+/** Return true only for an existing, ordinary, empty directory. Never adopt old output. */
+export function checkExportDestination(path: string): boolean {
+  const stat = lstatSync(path, { throwIfNoEntry: false });
+  if (!stat) return false;
+  if (!stat.isDirectory() || readdirSync(path).length !== 0) {
+    throw new Error('Export destination must be absent or an empty directory. Existing files were preserved.');
+  }
+  return true;
+}
+
+/** Windows can briefly hold a handle on a newly validated file. Retry the same rename only.
+ * There is no copy/delete fallback and a competing directory always stops publication.
+ */
+export function publishStagedDirectory(stage: string, out: string): void {
+  for (let attempt = 0; ; attempt++) {
+    if (lstatSync(out, { throwIfNoEntry: false })) throw new Error('Publication destination already exists');
+    try {
+      renameSync(stage, out);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (process.platform !== 'win32' || attempt >= 5 ||
+          (code !== 'EPERM' && code !== 'EACCES' && code !== 'EBUSY')) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25 * 2 ** attempt);
+    }
+  }
+}
+
+/** Publish by a single same-filesystem rename. Never expose partially written epochs. */
+export function publishEpochDirectory(destination: string, manifest: RunManifest, write: (stage: string) => void): void {
+  const out = resolve(destination);
+  const hadEmptyDirectory = checkExportDestination(out);
+  const parent = dirname(out);
+  mkdirSync(parent, { recursive: true });
+  // Interrupted batch workers must leave their temporary data under a countable partial name.
+  const prefix = basename(out).startsWith('.partial-record_') ? basename(out) + '-' : '.eegsim-stage-';
+  const stage = mkdtempSync(join(parent, prefix));
+  let published = false, removedEmptyDirectory = false;
+  try {
+    writeManifest(stage, manifest);
+    write(stage);
+    validateEpochDirectory(stage, manifest);
+    if (checkExportDestination(out)) {
+      if (!hadEmptyDirectory) throw new Error('Export destination appeared while writing');
+      // Windows cannot rename over an existing directory. rmdir refuses nonempty directories.
+      rmdirSync(out);
+      removedEmptyDirectory = true;
+    }
+    publishStagedDirectory(stage, out);
+    published = true;
+  } finally {
+    if (!published) {
+      if (removedEmptyDirectory && !lstatSync(out, { throwIfNoEntry: false })) mkdirSync(out);
+      // Only the unique sibling created by this invocation can be cleaned up.
+      if (dirname(stage) === parent && stage !== out && basename(stage).startsWith(prefix)) {
+        rmSync(stage, { recursive: true, force: true });
+      }
+    }
+  }
 }
 
 /** Samples per epoch, from the registry. */

@@ -45,10 +45,28 @@ import {
 import type { StateId } from '../core/types/state.ts';
 import { scalarValue } from '../core/registry.ts';
 import { releasedOptions } from '../core/release.ts';
+import { assertSeed } from '../core/validation.ts';
+import { isRegionalModel } from '../core/spectrum.ts';
+import { chainSections, filterInterval, FilterPass, type FilterSpec } from '../core/filters/hpf.ts';
 
 export interface StreamOptions extends ComposeOptions {
   readonly seed: number;
   readonly state: StateId;
+}
+
+interface FilteredSegments {
+  readonly current: Float64Array[];
+  readonly previous: Float64Array[] | null;
+  readonly interval: ReturnType<typeof filterInterval>;
+}
+
+interface FilterHistory {
+  readonly key: string;
+  readonly passes: FilterPass[];
+  before: number;
+  previous: Float64Array[] | null;
+  current: Float64Array[];
+  view: FilteredSegments | null;
 }
 
 export class SignalStream {
@@ -62,6 +80,7 @@ export class SignalStream {
   private cardiacState: CardiacState;
   private infraSlowState: InfraSlowControllerState | null;
   private next: ComposeResult | null = null;
+  private history: FilterHistory | null = null;
   /**
    * The segment before `current`, kept so the display window can span a segment join.
    *
@@ -79,6 +98,7 @@ export class SignalStream {
   private opts: StreamOptions;
 
   constructor(opts: StreamOptions) {
+    assertSeed(opts.seed);
     this.opts = { ...releasedOptions(opts), seed: opts.seed, state: opts.state };
     this.respirationState = this.makeRespiratoryState();
     this.cardiacState = this.makeCardiacState();
@@ -129,7 +149,7 @@ export class SignalStream {
       : null;
     if (infraSlow) this.infraSlowState = infraSlow.state;
     return composeState(
-      this.opts.seed + index * 7919, // @lit-ok a prime decorrelating consecutive segment seeds; any large prime serves
+      (this.opts.seed + index * 7919) >>> 0, // @lit-ok wrap only the derived segment offset in the uint32 seed space
       this.opts.state,
       n,
       this.fs,
@@ -202,6 +222,47 @@ export class SignalStream {
     return this.prev;
   }
 
+  /**
+   * Both sides of the visible join share one forward pass. The zero-phase preview
+   * additionally reverses through one real future segment before the current and
+   * previous ones. Very slow filters can still lack context, reported in interval.
+   * Changing cutoffs restarts from the earliest retained raw segment.
+   */
+  filtered(spec: FilterSpec): FilteredSegments {
+    const key = JSON.stringify(spec);
+    const n = this.current.channels[0]!.length;
+    if (this.history?.key !== key) {
+      const sections = chainSections(spec, this.fs);
+      const passes = this.current.channels.map(() => new FilterPass(sections));
+      const forward = (seg: ComposeResult) => seg.channels.map((ch, i) => passes[i]!.push(ch));
+      const previous = this.prev ? forward(this.prev) : null;
+      this.history = {
+        key, passes, before: previous ? n : 0, previous,
+        current: forward(this.current), view: null,
+      };
+    }
+    const h = this.history;
+    if (h.view) return h.view;
+    let { current, previous } = h;
+    const sections = chainSections(spec, this.fs);
+    const lookAhead = spec.type === 'zeroPhase' && sections.length > 0;
+    if (lookAhead) {
+      const next = this.prefetch();
+      const backward = h.passes.map((pass, i) => {
+        const future = pass.fork().push(next.channels[i]!);
+        const reverse = new FilterPass(sections);
+        reverse.push(future.reverse());
+        return reverse;
+      });
+      // Preserve the cached forward outputs so they can roll into history unchanged.
+      const reverse = (ch: Float64Array, i: number) => backward[i]!.push(ch.slice().reverse()).reverse();
+      current = current.map(reverse);
+      previous = previous?.map(reverse) ?? null;
+    }
+    h.view = { current, previous, interval: filterInterval(n, spec, this.fs, h.before, lookAhead ? n : 0) };
+    return h.view;
+  }
+
   /** Advance the playhead by `dt` seconds, rolling to the next segment when due. */
   advance(dt: number): void {
     if (!Number.isFinite(dt) || dt < 0) throw new Error('Stream advance must be finite and non-negative');
@@ -210,14 +271,21 @@ export class SignalStream {
     // Consume every segment in order, including after a long suspended frame. Stateful
     // physiology must advance through skipped records; a prefetched segment belongs to index+1.
     while (this.segIndex < after) {
+      const next = this.prefetch();
       this.segIndex++;
       this.prev = this.current;
-      this.current = this.next ?? this.generate(this.segIndex);
+      this.current = next;
       this.next = null;
-      this.crossfadeIn();
+      const h = this.history;
+      if (h) {
+        h.before += h.current[0]!.length;
+        h.previous = h.current;
+        h.current = next.channels.map((ch, i) => h.passes[i]!.push(ch));
+        h.view = null;
+      }
     }
     if (this.next === null && this.positionS > this.segmentS * 0.75) { // @lit-ok display prefetch trigger
-      this.next = this.generate(this.segIndex + 1);
+      this.prefetch();
     }
   }
 
@@ -226,19 +294,22 @@ export class SignalStream {
    * correction, not continuous synthesis; scientific long records use fullband.ts/export.
    * The old zero taper manufactured a hard step from the previous sample to zero.
    */
-  private crossfadeIn(): void {
+  private prefetch(): ComposeResult {
+    if (this.next) return this.next;
+    this.next = this.generate(this.segIndex + 1);
     const n = Math.round(this.crossfadeS * this.fs);
     // Respiration and ECG are deliberately absent: their controllers are continuous across
     // chunks, and a taper to zero would manufacture the joins R1/R2 removed.
-    const tracks = this.current.channels;
+    const tracks = this.next.channels;
     for (let c = 0; c < tracks.length; c++) {
       const ch = tracks[c]!;
-      const previous = this.prev!.channels[c]!;
+      const previous = this.current.channels[c]!;
       const offset = previous[previous.length - 1]! - ch[0]!;
       for (let i = 0; i < n && i < ch.length; i++) {
         ch[i] = ch[i]! + offset * 0.5 * (1 + Math.cos((Math.PI * i) / n));
       }
     }
+    return this.next;
   }
 
   /** Seek within the current segment. Used when paused. */
@@ -250,7 +321,15 @@ export class SignalStream {
 
   /** Rebuild from scratch, e.g. after a state or seed change. */
   reset(opts: Partial<StreamOptions> = {}): void {
-    this.opts = { ...this.opts, ...opts };
+    const updated = { ...this.opts, ...opts };
+    // A partial reset can switch models. Drop only a previously inherited participant
+    // so an explicitly conflicting request still fails the generator's validation.
+    if (!isRegionalModel(updated.spectralModel) && opts.participantSeed === undefined) {
+      delete updated.participantSeed;
+    }
+    assertSeed(updated.seed);
+    this.opts = updated;
+    this.history = null;
     this.segIndex = 0;
     this.elapsed = 0;
     this.next = null;

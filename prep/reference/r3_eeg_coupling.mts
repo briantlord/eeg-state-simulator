@@ -12,6 +12,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 import { composeState, type ComposeResult } from '../../src/core/generators/compose.ts';
+import { fitPhaseHarmonic } from '../../src/core/dsp/phaseHarmonic.ts';
 import {
   bandAmplitudeHarmonic,
   chiOverTime,
@@ -50,44 +51,6 @@ interface Harmonic {
   phase: number;
 }
 
-/** Least-squares y = intercept + bcos*cos(phi) + bsin*sin(phi). */
-function harmonic(values: Float64Array, phases: Float64Array): Harmonic {
-  const n = Math.min(values.length, phases.length);
-  const a = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-  const b = [0, 0, 0];
-  for (let i = 0; i < n; i++) {
-    const row = [1, Math.cos(phases[i]!), Math.sin(phases[i]!)];
-    for (let j = 0; j < 3; j++) {
-      b[j] = b[j]! + row[j]! * values[i]!;
-      for (let k = 0; k < 3; k++) a[j]![k] = a[j]![k]! + row[j]! * row[k]!;
-    }
-  }
-  for (let col = 0; col < 3; col++) {
-    let pivot = col;
-    for (let row = col + 1; row < 3; row++) {
-      if (Math.abs(a[row]![col]!) > Math.abs(a[pivot]![col]!)) pivot = row;
-    }
-    [a[col], a[pivot]] = [a[pivot]!, a[col]!];
-    [b[col], b[pivot]] = [b[pivot]!, b[col]!];
-    const d = a[col]![col]!;
-    for (let k = col; k < 3; k++) a[col]![k] = a[col]![k]! / d;
-    b[col] = b[col]! / d;
-    for (let row = 0; row < 3; row++) {
-      if (row === col) continue;
-      const factor = a[row]![col]!;
-      for (let k = col; k < 3; k++) a[row]![k] = a[row]![k]! - factor * a[col]![k]!;
-      b[row] = b[row]! - factor * b[col]!;
-    }
-  }
-  return {
-    mean: b[0]!,
-    cos: b[1]!,
-    sin: b[2]!,
-    amplitude: Math.hypot(b[1]!, b[2]!),
-    phase: Math.atan2(b[2]!, b[1]!),
-  };
-}
-
 function chiHarmonic(result: ComposeResult, channelIndex: number): Harmonic {
   const estimate = chiOverTime(result.channels[channelIndex]!, FS);
   const hopSamples = Math.round(FS / estimate.fsEst);
@@ -99,18 +62,27 @@ function chiHarmonic(result: ComposeResult, channelIndex: number): Harmonic {
       i * hopSamples + halfWindow,
     )]!;
   }
-  return harmonic(estimate.chi, phases);
+  const fit = fitPhaseHarmonic(estimate.chi, phases);
+  if (!fit) throw new Error('Invalid exponent series or insufficient respiratory phase support');
+  return {
+    mean: fit.intercept,
+    cos: fit.cos,
+    sin: fit.sin,
+    amplitude: fit.amplitude,
+    phase: fit.maxPhase,
+  };
 }
 
 function subtract(a: Harmonic, b: Harmonic): Harmonic {
   const cos = a.cos - b.cos;
   const sin = a.sin - b.sin;
+  const amplitude = Math.hypot(cos, sin);
   return {
     mean: a.mean - b.mean,
     cos,
     sin,
-    amplitude: Math.hypot(cos, sin),
-    phase: Math.atan2(sin, cos),
+    amplitude,
+    phase: amplitude > 0 ? Math.atan2(sin, cos) : Number.NaN,
   };
 }
 
@@ -123,10 +95,13 @@ function periodicVector(result: ComposeResult, channelIndex: number): Harmonic {
     osc.band[1],
     FS,
   );
+  if (!Number.isFinite(fit.depth)) {
+    throw new Error('Invalid amplitude envelope or insufficient respiratory phase support');
+  }
   return {
     mean: fit.meanAmplitude,
-    cos: fit.depth * Math.cos(fit.maxPhase),
-    sin: fit.depth * Math.sin(fit.maxPhase),
+    cos: fit.depth === 0 ? 0 : fit.depth * Math.cos(fit.maxPhase),
+    sin: fit.depth === 0 ? 0 : fit.depth * Math.sin(fit.maxPhase),
     amplitude: fit.depth,
     phase: fit.maxPhase,
   };

@@ -1,0 +1,12 @@
+{
+  "protocol": "hmc-traveling-reserve-v1",
+  "frozen_on": "2026-12-13",
+  "source": "https://physionet.org/content/hmc-sleep-staging/1.1/",
+  "cohort": "hmc_traveling_reserve",
+  "subjects": ["SN046", "SN047", "SN048", "SN049", "SN050", "SN051", "SN052", "SN053", "SN054", "SN055"],
+  "policy": "Use the ten consecutive new recordings following the regional reserve. Exclude every earlier development and evaluation participant. Verify all ten recording and scoring pairs against the publisher checksums. Do not inspect waveforms or labels before freezing the traveling-v6 recipe. Keep the full roster, report exclusions, and never tune on or replace any of these participants.",
+  "selection": "spectral_cohort_v3.json",
+  "wave_measurement": "n3_observed_v1.json",
+  "model": "traveling_model_v6.json",
+  "reporting": "Report all sampled N3 epochs and quality-screened N3 separately using a minimum of 20 epochs per participant for each analysis. Give each eligible participant one vote. The four clinical derivations and central slow-wave results measure preservation of spectral and waveform features. They cannot validate full-scalp propagation."
+}

@@ -16,9 +16,8 @@ So G6 compares the projection file against clinical convention, which is a real 
 it is the only Tier 0 gate that reaches outside the project for its expectation without needing
 a tolerance to do it.
 
-`gate_alpha_ratio` (> 3 posterior/frontal) is RECORDED AS A QUANTITY, NOT USED AS A CRITERION.
-It is `invented` and routed to T1-M2. Reporting it beside a structural verdict is safe; letting
-it decide one would put an invented number in charge of the gate that exists to avoid them.
+The historical `gate_alpha_ratio` bound concerns template weights. Both the absolute
+leading-mode ratio and the independent-mode model power ratio are descriptive only.
 """
 from __future__ import annotations
 
@@ -59,12 +58,9 @@ EXPECTATIONS = {
 
 
 def weights_from_sidecar(run_dir: Path) -> tuple[dict[str, list[float]], list[str]]:
-    """Read the weights the generator ACTUALLY APPLIED, from the epoch sidecar.
+    """Read static spatial templates from the epoch sidecar.
 
-    Not from `data/projection_10_20.json`. The sidecar is D7's boundary and carries the
-    injected truth precisely so the harness never has to reconstruct generator internals --
-    and reading the source file instead would let the gate pass while the generator used
-    something else.
+    G6 checks the mode templates. Realized event fields are in each event's projection.
     """
     epochs = sorted(p for p in run_dir.iterdir() if p.name.startswith("epoch_"))
     side = json.loads((epochs[0] / "sidecar.json").read_text(encoding="utf8"))
@@ -75,23 +71,30 @@ def argmax_channel(weights: list[float], channels: list[str]) -> str:
     return channels[int(np.argmax(np.asarray(weights)))]
 
 
-def alpha_ratio(weights: list[float], channels: list[str]) -> float:
-    """Posterior/frontal weight ratio. RECORDED, never a criterion (gate_alpha_ratio)."""
-    w = np.asarray(weights)
-    post = [c for c in ("O1", "O2", "Pz") if c in channels]
-    front = [c for c in ("Fp1", "Fp2", "Fz", "F3", "F4") if c in channels]
-    p = float(np.mean([w[channels.index(c)] for c in post]))
-    f = float(np.mean([w[channels.index(c)] for c in front]))
-    return p / f if f > 0 else float("inf")
+def _posterior_frontal(field: np.ndarray, channels: list[str]) -> float | None:
+    if field.shape != (len(channels),) or not np.all(np.isfinite(field)):
+        raise ValueError("Invalid alpha projection field")
+    post = [channels.index(c) for c in ("O1", "O2", "Pz")]
+    front = [channels.index(c) for c in ("Fp1", "Fp2", "Fz", "F3", "F4")]
+    denominator = float(np.mean(field[front]))
+    return float(np.mean(field[post])) / denominator if denominator > 0 else None
+
+
+def alpha_ratio(weights: list[float], channels: list[str]) -> float | None:
+    """Ratio of mean absolute template weights, invariant to field polarity."""
+    return _posterior_frontal(np.abs(weights), channels)
+
+
+def alpha_power_ratio(weights: dict[str, list[float]], channels: list[str]) -> float | None:
+    """Expected power ratio for independent equal-variance drives of all alpha modes."""
+    modes = [w for key, w in weights.items() if key == "alpha" or key.startswith("alpha_m")]
+    return _posterior_frontal(np.sum(np.square(modes), axis=0), channels)
 
 
 def collect(work: Path, seed: int) -> tuple[dict[str, list[float]], list[str]]:
     """Read each generator's weights FROM THE STATE THAT GENERATES IT.
 
-    One export per state, not one for everything. The sidecar records the weights ACTUALLY
-    APPLIED, and a wake record does not apply a spindle topography — the tempting shortcut was
-    to have the exporter list every generator unconditionally so a single record would satisfy
-    the gate, which would have made the sidecar answer a question that record never asked.
+    A state only lists templates for the generators it used. Collect them across states.
     """
     by_state: dict[str, list[str]] = {}
     for gen, (_key, state) in EXPECTATIONS.items():
@@ -106,7 +109,9 @@ def collect(work: Path, seed: int) -> tuple[dict[str, list[float]], list[str]]:
         # both stochastic spindle systems; the weights themselves remain identical across events.
         run_ = generate(work / f"{state}_s{seed}", seed=seed, state=state, epochs=20)
         w, ch = weights_from_sidecar(run_.path)
-        channels = channels or ch
+        if channels and channels != ch:
+            raise ValueError("Inconsistent channel order across G6 exports")
+        channels = ch
         for g in gens:
             if g not in w:
                 raise KeyError(
@@ -115,6 +120,8 @@ def collect(work: Path, seed: int) -> tuple[dict[str, list[float]], list[str]]:
                     f"generator stopped being produced there."
                 )
             weights[g] = w[g]
+        if "alpha" in gens:
+            weights.update({k: v for k, v in w.items() if k.startswith("alpha_m")})
     return weights, channels
 
 
@@ -146,16 +153,18 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
     results, passed = evaluate(weights, channels)
 
     ratio = alpha_ratio(weights["alpha"], channels)
-    bound_op, bound = R.bound_value("gate_alpha_ratio")
+    power_ratio = alpha_power_ratio(weights, channels)
+    def show(value: float | None) -> str:
+        return "unavailable (zero frontal mean)" if value is None else f"{value:.2f}"
     detail = "; ".join(
         f"{gen} -> {r['argmax']} ({'ok' if r['ok'] else 'FAIL'}, expected one of "
         f"{'/'.join(r['expected'])})"
         for gen, r in results.items()
     )
     detail += (
-        f". alpha posterior/frontal ratio {ratio:.2f} (gate_alpha_ratio {bound_op} {bound:g}) "
-        f"RECORDED ONLY -- that row is invented and routed to T1-M2, so it does not decide "
-        f"this verdict. 1 seed: the weights are a data file, identical across seeds."
+        f". Alpha posterior/frontal mean absolute template ratio {show(ratio)}, "
+        f"model power ratio {show(power_ratio)} for independent equal-variance mode drives. "
+        "Static templates, one seed. Both ratios are descriptive."
     )
 
     return (
@@ -164,5 +173,10 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
         passed,
         detail,
         {"results": results, "alpha_posterior_frontal_ratio": ratio,
-         "alpha_ratio_bound_recorded_only": [bound_op, bound]},
+         "alpha_posterior_frontal_power_ratio": power_ratio,
+         "alpha_modes": [k for k in weights if k == "alpha" or k.startswith("alpha_m")],
+         "alpha_ratio_definition": "Mean absolute leading-mode weights, posterior over frontal",
+         "alpha_power_definition": "Mean sum of squared mode weights, posterior over frontal",
+         **({"alpha_ratio_unavailable_reason": "Zero frontal mean"}
+            if ratio is None or power_ratio is None else {})},
     )

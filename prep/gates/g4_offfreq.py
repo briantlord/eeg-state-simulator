@@ -40,12 +40,8 @@ THE FIXTURE, and two choices in it that decide whether the gate means anything:
   Conflating the respiratory mechanisms is the standard error Build Plan 5.1 warns about; this
   would be that error committed in the gate rather than the generator.
 
-WHAT THIS GATE DOES NOT ESTABLISH. It injects `g4_fixture_chi_mod_depth` = 2.0, which is 13x
-the depth the generator ships. At the shipped 0.15 the recovered line is 1.02x its own null --
-invisible. G4 asks whether the estimator attributes a DETECTABLE line to the RIGHT frequency,
-and a line must be detectable before that question means anything; but it follows that G4 says
-nothing about whether the shipped modulation is recoverable. It is not. That is a property of
-the cheap two-band chi proxy, and replacing it is T1-M2 work.
+Only the amplified fixture is tested here. The released-strength paired
+probe separately quantifies sensitivity to the shipped mechanism.
 """
 from __future__ import annotations
 
@@ -57,26 +53,13 @@ from typing import Any
 import numpy as np
 
 from ..runner import rmtree_robust
-from ..spec import GateSpec, ScalarMetric
+from ..spec import ScalarMetric
+from . import GATE_LEDGER
 from .. import registry as R
 
 _ROOT = Path(__file__).resolve().parent.parent.parent
 
-SPEC = GateSpec(
-    id="G4",
-    title="Respiration–χ off-frequency null — coupling at f₁, not at f₂",
-    gate_class="C",
-    runtime_tier="fast",
-    failable=True,
-    depends_on=("G2",),
-    criterion_key="gate_g4_criterion",
-    criterion_inputs=("g4_fixture_chi_mod_depth", "g4_f1", "g4_f2", "g4_record_length"),
-    requires_tools=(),
-    provenance_keys=("chi_mod_depth", "resp_artifact_amp", "g4_fixture_chi_mod_depth"),
-    claim="The only check that the filter demonstration measures coupling rather than leakage. "
-    "Injects 13x the shipped modulation depth, so it does NOT establish that the shipped "
-    "coupling is recoverable — measured, it is not.",
-)
+SPEC = GATE_LEDGER["G4"]
 
 
 def _epochs() -> int:
@@ -137,7 +120,9 @@ def depths(work: Path, seed: int, *, chi_mod: bool, movement: bool, freqs: list[
     want = R.scalar_value("g4_record_length")
     if abs(out["durationS"] - want) > 1e-6:
         raise RuntimeError(f"estimator saw {out['durationS']} s, expected {want} s")
-    return out["depths"]
+    if not all(np.isfinite(out["depths"][str(f)]) for f in freqs):
+        raise ValueError("Invalid G4 line depth")
+    return {**out["depths"], "lines": out["lines"]}
 
 
 def sign_test(k: int, n: int, two_sided: bool = False) -> float:
@@ -166,6 +151,8 @@ def paired_sign_test(a, b, two_sided: bool = False) -> tuple[int, int, float]:
     import numpy as _np
     av = _np.asarray(a, dtype=float)
     bv = _np.asarray(b, dtype=float)
+    if av.shape != bv.shape or not (np.isfinite(av).all() and np.isfinite(bv).all()):
+        raise ValueError("Paired sign test requires aligned finite values")
     diff = av - bv
     nz = diff[diff != 0]
     n_eff = int(nz.size)
@@ -208,21 +195,21 @@ def measure(seeds: list[int], out_root: Path) -> dict[str, Any]:
 
 def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, str, dict]:
     m = measure(seeds, Path(params["out_root"]))
+    # Reuse the exact observed traces in the matched null during this invocation.
+    params["_g4_pair"] = (tuple(seeds), m)
     used, f1, f2 = m["seeds"], m["f1"], m["f2"]
     n = len(used)
     obs = m["rows"]["observed"]
     nod = m["rows"]["null_detect"]
 
-    k1 = sum(1 for o, d in zip(obs, nod) if o[str(f1)] > d[str(f1)])
-    k2 = sum(1 for o in obs if o[str(f1)] > o[str(f2)])
-    p1 = sign_test(k1, n)
-    p2 = sign_test(k2, n)
-    passed = p1 < 0.05 and p2 < 0.05
-
     at_f1 = np.array([o[str(f1)] for o in obs])
     at_f2 = np.array([o[str(f2)] for o in obs])
+    k1, n1, p1 = paired_sign_test(at_f1, [d[str(f1)] for d in nod])
+    k2, n2, p2 = paired_sign_test(at_f1, at_f2)
+    passed = p1 < 0.05 and p2 < 0.05
+
     detail = (
-        f"detection {k1}/{n} (p={p1:.2g}), selectivity {k2}/{n} (p={p2:.2g}); "
+        f"detection {k1}/{n1} (p={p1:.2g}), selectivity {k2}/{n2} (p={p2:.2g}); "
         f"median depth f1={np.median(at_f1):.4f} vs f2={np.median(at_f2):.4f}, "
         f"ratio {np.median(at_f1)/max(np.median(at_f2), 1e-12):.2f}x. "
         f"Injects g4_fixture_chi_mod_depth={R.scalar_value('g4_fixture_chi_mod_depth')}, "
@@ -247,8 +234,8 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
         detail,
         {
             "n_seeds": n,
-            "detection": {"k": k1, "n": n, "p": p1},
-            "selectivity": {"k": k2, "n": n, "p": p2},
+            "detection": {"k": k1, "n": n1, "p": p1},
+            "selectivity": {"k": k2, "n": n2, "p": p2},
             "median_depth_f1": float(np.median(at_f1)),
             "median_depth_f2": float(np.median(at_f2)),
             "fixture_chi_mod_depth": R.scalar_value("g4_fixture_chi_mod_depth"),

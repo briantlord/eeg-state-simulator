@@ -1,15 +1,8 @@
 /**
  * Seam 1 — the event list is the primary output; the waveform is derived.
  *
- * Events carry time, type, amplitude and provenance. Schema 2 renames the old random
- * prominence field to inclusionTag; it was never a measure of event quality.
- *
- * Two fields beyond the five the source documents name, both needed by gates that already
- * exist:
- *   - `channels` — G3 matches YASA's PER-CHANNEL spindle detections against this list, and G6
- *     needs to know where an event was projected. Without it a detection cannot be matched.
- *   - `provenance` — seed, substream name, generator id. Without it a discrepancy found by a
- *     gate cannot be traced back to the generator that produced it.
+ * Schema 3 separates the intended schedule from the samples covered by each realized
+ * projection. Matched null runs retain the schedule and report zero gain in epoch truth.
  */
 import type { StateId } from './state.ts';
 
@@ -33,21 +26,39 @@ export interface EventProvenance {
   readonly generator: string;
 }
 
+export interface EventProjection {
+  readonly sampleRateHz: number;
+  /** Intended undelayed source interval [startSample, startSample + sampleCount). */
+  readonly startSample: number;
+  readonly sampleCount: number;
+  /** Bounds of delayed support across nonzero channels, clipped to the run, end exclusive. */
+  readonly observedStartSample: number;
+  readonly observedEndSample: number;
+  readonly truncated: boolean;
+  /** Signed coefficients and integer offsets in manifest channel order, before referencing. */
+  readonly weights: readonly number[];
+  readonly delaySamples: readonly number[];
+  /** Isolated peak-to-peak voltage over each channel's visible samples, before mix gain. */
+  readonly peakToPeakUv: readonly number[];
+  /** Spindle stream just before waveform synthesis. A missing Gaussian spare is JSON null. */
+  readonly waveformRng?: readonly (number | null)[];
+}
+
 export interface GeneratedEvent {
+  /** Seed, generator stream and draw ordinal. Stable across epochs and matched nulls. */
+  readonly id: string;
   readonly type: EventType;
-  /** Seconds from the start of the run. */
+  /** Scheduled time and duration in seconds, before sample rounding or clipping. */
   readonly onset: number;
   readonly duration: number;
-  /**
-   * Peak amplitude in microvolts, AT THE SOURCE, before projection to channels.
-   * The per-channel amplitude is this times the projection weight.
-   */
+  /** Nominal source scale in microvolts, before waveform shape, projection and mix gain. */
   readonly amplitude: number;
   readonly inclusionTag: InclusionTag;
   /** State in force when the event was injected. */
   readonly state: StateId;
-  /** Channels the event projects to with non-negligible weight, strongest first. */
+  /** Display subset above 25% of peak absolute weight, strongest first. */
   readonly channels: readonly string[];
+  readonly projection: EventProjection;
   readonly provenance: EventProvenance;
   /**
    * Type-specific parameters, e.g. a spindle's centre frequency or an SO's travel delay.
@@ -62,7 +73,7 @@ export interface EventList {
   readonly schemaVersion: number;
 }
 
-export const EVENT_SCHEMA_VERSION = 2;
+export const EVENT_SCHEMA_VERSION = 3; // @lit-ok event serialization format
 
 export function makeEventList(events: readonly GeneratedEvent[]): EventList {
   return {
@@ -71,13 +82,26 @@ export function makeEventList(events: readonly GeneratedEvent[]): EventList {
   };
 }
 
-/** Events overlapping [from, to) in time. */
+/** Display the sampled support while preserving the continuous schedule for phase analyses. */
+export function eventSpan(event: GeneratedEvent) {
+  const { observedStartSample, observedEndSample, sampleRateHz } = event.projection;
+  return {
+    type: event.type,
+    onset: observedStartSample / sampleRateHz,
+    duration: (observedEndSample - observedStartSample) / sampleRateHz,
+  };
+}
+
+/** Events with nonempty sampled support overlapping [from, to) in seconds. */
 export function eventsInWindow(
   list: EventList,
   from: number,
   to: number,
 ): readonly GeneratedEvent[] {
-  return list.events.filter((e) => e.onset < to && e.onset + e.duration > from);
+  if (to <= from) return [];
+  return list.events.filter(({ projection: p }) =>
+    p.observedEndSample > p.observedStartSample &&
+    p.observedStartSample / p.sampleRateHz < to && p.observedEndSample / p.sampleRateHz > from);
 }
 
 /** Filter by the arbitrary tag for reproducible subsampling, never quality stratification. */

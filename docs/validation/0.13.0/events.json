@@ -1,0 +1,831 @@
+{
+  "scorer": "central-halfwave-cascade-v2",
+  "model_sha256": "6e2867d0133a96592761abcb221ed868a8c5081c46e81a3fb13e43993c2ece6b",
+  "scope": "Secondary checks only. No thresholds fitted. Development EEG uses the QC subset.",
+  "paired_sha256": "61119946f8cc0c819a580d946d6147f38b8d36d5e4db7b3af1fa537e72559f02",
+  "development_sha256": "ddb7ef7bed7f49e2961973348ded40309f7ee13fcc0b0ecdb4a8301c74403894",
+  "synthetic": {
+    "n2": {
+      "reference": {
+        "300": {
+          "epochs": {
+            "n": 60,
+            "qualifying": 0,
+            "fraction": 0.0,
+            "median_occupancy": 0.0
+          },
+          "per_seed": [
+            {
+              "seed": 80001,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80002,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80003,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80004,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80005,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80006,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            }
+          ],
+          "fraction": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "median_occupancy": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "cz": {
+            "median_f1": 0.6933333333333334,
+            "seeds_with_injections": 6,
+            "n_injected": 99,
+            "n_detected": 48,
+            "tp": 48
+          }
+        },
+        "90": {
+          "epochs": {
+            "n": 6,
+            "qualifying": 0,
+            "fraction": 0.0,
+            "median_occupancy": 0.0
+          },
+          "per_seed": [
+            {
+              "seed": 61401,
+              "n": 3,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 61402,
+              "n": 3,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            }
+          ],
+          "fraction": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "median_occupancy": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "cz": {
+            "median_f1": 0.0,
+            "seeds_with_injections": 2,
+            "n_injected": 6,
+            "n_detected": 0,
+            "tp": 0
+          }
+        },
+        "600": {
+          "epochs": {
+            "n": 40,
+            "qualifying": 0,
+            "fraction": 0.0,
+            "median_occupancy": 0.0
+          },
+          "per_seed": [
+            {
+              "seed": 61401,
+              "n": 20,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 61402,
+              "n": 20,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            }
+          ],
+          "fraction": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "median_occupancy": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "cz": {
+            "median_f1": 0.4830188679245283,
+            "seeds_with_injections": 2,
+            "n_injected": 70,
+            "n_detected": 23,
+            "tp": 23
+          }
+        }
+      },
+      "hmc-v3": {
+        "300": {
+          "epochs": {
+            "n": 60,
+            "qualifying": 0,
+            "fraction": 0.0,
+            "median_occupancy": 0.0
+          },
+          "per_seed": [
+            {
+              "seed": 80001,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80002,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80003,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80004,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80005,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 80006,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            }
+          ],
+          "fraction": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "median_occupancy": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "cz": {
+            "median_f1": 0.6933333333333334,
+            "seeds_with_injections": 6,
+            "n_injected": 99,
+            "n_detected": 54,
+            "tp": 54
+          }
+        },
+        "90": {
+          "epochs": {
+            "n": 6,
+            "qualifying": 0,
+            "fraction": 0.0,
+            "median_occupancy": 0.0
+          },
+          "per_seed": [
+            {
+              "seed": 61401,
+              "n": 3,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 61402,
+              "n": 3,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            }
+          ],
+          "fraction": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "median_occupancy": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "cz": {
+            "median_f1": 0.3333333333333333,
+            "seeds_with_injections": 2,
+            "n_injected": 6,
+            "n_detected": 1,
+            "tp": 1
+          }
+        },
+        "600": {
+          "epochs": {
+            "n": 40,
+            "qualifying": 0,
+            "fraction": 0.0,
+            "median_occupancy": 0.0
+          },
+          "per_seed": [
+            {
+              "seed": 61401,
+              "n": 20,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 61402,
+              "n": 20,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            }
+          ],
+          "fraction": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "median_occupancy": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "cz": {
+            "median_f1": 0.6175548589341693,
+            "seeds_with_injections": 2,
+            "n_injected": 70,
+            "n_detected": 32,
+            "tp": 32
+          }
+        }
+      }
+    },
+    "n3": {
+      "reference": {
+        "300": {
+          "epochs": {
+            "n": 60,
+            "qualifying": 26,
+            "fraction": 0.43333333333333335,
+            "median_occupancy": 0.19192708333333336
+          },
+          "per_seed": [
+            {
+              "seed": 80001,
+              "n": 10,
+              "qualifying": 7,
+              "fraction": 0.7,
+              "median_occupancy": 0.22513020833333333
+            },
+            {
+              "seed": 80002,
+              "n": 10,
+              "qualifying": 3,
+              "fraction": 0.3,
+              "median_occupancy": 0.16529947916666665
+            },
+            {
+              "seed": 80003,
+              "n": 10,
+              "qualifying": 6,
+              "fraction": 0.6,
+              "median_occupancy": 0.21933593750000002
+            },
+            {
+              "seed": 80004,
+              "n": 10,
+              "qualifying": 3,
+              "fraction": 0.3,
+              "median_occupancy": 0.19192708333333336
+            },
+            {
+              "seed": 80005,
+              "n": 10,
+              "qualifying": 4,
+              "fraction": 0.4,
+              "median_occupancy": 0.14980468749999998
+            },
+            {
+              "seed": 80006,
+              "n": 10,
+              "qualifying": 3,
+              "fraction": 0.3,
+              "median_occupancy": 0.16764322916666669
+            }
+          ],
+          "fraction": {
+            "q1": 0.3,
+            "median": 0.35,
+            "q3": 0.55
+          },
+          "median_occupancy": {
+            "q1": 0.16588541666666667,
+            "median": 0.17978515625000002,
+            "q3": 0.21248372395833337
+          }
+        },
+        "90": {
+          "epochs": {
+            "n": 6,
+            "qualifying": 1,
+            "fraction": 0.16666666666666666,
+            "median_occupancy": 0.16946614583333333
+          },
+          "per_seed": [
+            {
+              "seed": 61401,
+              "n": 3,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.126953125
+            },
+            {
+              "seed": 61402,
+              "n": 3,
+              "qualifying": 1,
+              "fraction": 0.3333333333333333,
+              "median_occupancy": 0.19505208333333332
+            }
+          ],
+          "fraction": {
+            "q1": 0.08333333333333333,
+            "median": 0.16666666666666666,
+            "q3": 0.25
+          },
+          "median_occupancy": {
+            "q1": 0.14397786458333334,
+            "median": 0.16100260416666667,
+            "q3": 0.17802734374999998
+          }
+        },
+        "600": {
+          "epochs": {
+            "n": 40,
+            "qualifying": 20,
+            "fraction": 0.5,
+            "median_occupancy": 0.20032552083333333
+          },
+          "per_seed": [
+            {
+              "seed": 61401,
+              "n": 20,
+              "qualifying": 10,
+              "fraction": 0.5,
+              "median_occupancy": 0.20247395833333331
+            },
+            {
+              "seed": 61402,
+              "n": 20,
+              "qualifying": 10,
+              "fraction": 0.5,
+              "median_occupancy": 0.20032552083333333
+            }
+          ],
+          "fraction": {
+            "q1": 0.5,
+            "median": 0.5,
+            "q3": 0.5
+          },
+          "median_occupancy": {
+            "q1": 0.20086263020833334,
+            "median": 0.20139973958333332,
+            "q3": 0.2019368489583333
+          }
+        }
+      },
+      "hmc-v3": {
+        "300": {
+          "epochs": {
+            "n": 60,
+            "qualifying": 0,
+            "fraction": 0.0,
+            "median_occupancy": 0.0267578125
+          },
+          "per_seed": [
+            {
+              "seed": 80001,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.036328125
+            },
+            {
+              "seed": 80002,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.017578125
+            },
+            {
+              "seed": 80003,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.044270833333333336
+            },
+            {
+              "seed": 80004,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0189453125
+            },
+            {
+              "seed": 80005,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.019205729166666664
+            },
+            {
+              "seed": 80006,
+              "n": 10,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.03619791666666666
+            }
+          ],
+          "fraction": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "median_occupancy": {
+            "q1": 0.019010416666666665,
+            "median": 0.027701822916666664,
+            "q3": 0.03629557291666667
+          }
+        },
+        "90": {
+          "epochs": {
+            "n": 6,
+            "qualifying": 0,
+            "fraction": 0.0,
+            "median_occupancy": 0.0072265625
+          },
+          "per_seed": [
+            {
+              "seed": 61401,
+              "n": 3,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.0
+            },
+            {
+              "seed": 61402,
+              "n": 3,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.03606770833333333
+            }
+          ],
+          "fraction": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "median_occupancy": {
+            "q1": 0.009016927083333333,
+            "median": 0.018033854166666665,
+            "q3": 0.027050781249999996
+          }
+        },
+        "600": {
+          "epochs": {
+            "n": 40,
+            "qualifying": 0,
+            "fraction": 0.0,
+            "median_occupancy": 0.0177734375
+          },
+          "per_seed": [
+            {
+              "seed": 61401,
+              "n": 20,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.01666666666666667
+            },
+            {
+              "seed": 61402,
+              "n": 20,
+              "qualifying": 0,
+              "fraction": 0.0,
+              "median_occupancy": 0.01998697916666667
+            }
+          ],
+          "fraction": {
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.0
+          },
+          "median_occupancy": {
+            "q1": 0.01749674479166667,
+            "median": 0.01832682291666667,
+            "q3": 0.019156901041666667
+          }
+        }
+      }
+    }
+  },
+  "development": {
+    "n2": {
+      "n_people": 18,
+      "fraction": {
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 0.01754725085910653
+      },
+      "median_occupancy": {
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 0.026676432291666666
+      },
+      "subjects": [
+        {
+          "n": 113,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 116,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.015559895833333334
+        },
+        {
+          "n": 118,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 119,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 59,
+          "qualifying": 2,
+          "fraction": 0.03389830508474576,
+          "median_occupancy": 0.04973958333333333
+        },
+        {
+          "n": 100,
+          "qualifying": 3,
+          "fraction": 0.03,
+          "median_occupancy": 0.0287109375
+        },
+        {
+          "n": 112,
+          "qualifying": 4,
+          "fraction": 0.03571428571428571,
+          "median_occupancy": 0.02057291666666667
+        },
+        {
+          "n": 78,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 110,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 97,
+          "qualifying": 2,
+          "fraction": 0.020618556701030927,
+          "median_occupancy": 0.0296875
+        },
+        {
+          "n": 113,
+          "qualifying": 15,
+          "fraction": 0.13274336283185842,
+          "median_occupancy": 0.07630208333333334
+        },
+        {
+          "n": 113,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 115,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 62,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 117,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 77,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 120,
+          "qualifying": 1,
+          "fraction": 0.008333333333333333,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 89,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.04583333333333333
+        }
+      ]
+    },
+    "n3": {
+      "n_people": 18,
+      "fraction": {
+        "q1": 0.01885504201680672,
+        "median": 0.13734243697478993,
+        "q3": 0.294614290792748
+      },
+      "median_occupancy": {
+        "q1": 0.030843098958333332,
+        "median": 0.08515625,
+        "q3": 0.1431640625
+      },
+      "subjects": [
+        {
+          "n": 23,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 119,
+          "qualifying": 21,
+          "fraction": 0.17647058823529413,
+          "median_occupancy": 0.09765625
+        },
+        {
+          "n": 119,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.01640625
+        },
+        {
+          "n": 64,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.0
+        },
+        {
+          "n": 87,
+          "qualifying": 27,
+          "fraction": 0.3103448275862069,
+          "median_occupancy": 0.140625
+        },
+        {
+          "n": 113,
+          "qualifying": 36,
+          "fraction": 0.3185840707964602,
+          "median_occupancy": 0.14401041666666667
+        },
+        {
+          "n": 114,
+          "qualifying": 23,
+          "fraction": 0.20175438596491227,
+          "median_occupancy": 0.08098958333333334
+        },
+        {
+          "n": 80,
+          "qualifying": 2,
+          "fraction": 0.025,
+          "median_occupancy": 0.05755208333333334
+        },
+        {
+          "n": 118,
+          "qualifying": 4,
+          "fraction": 0.03389830508474576,
+          "median_occupancy": 0.029361979166666666
+        },
+        {
+          "n": 97,
+          "qualifying": 24,
+          "fraction": 0.24742268041237114,
+          "median_occupancy": 0.14765625
+        },
+        {
+          "n": 118,
+          "qualifying": 72,
+          "fraction": 0.6101694915254238,
+          "median_occupancy": 0.22734375
+        },
+        {
+          "n": 120,
+          "qualifying": 22,
+          "fraction": 0.18333333333333332,
+          "median_occupancy": 0.09524739583333333
+        },
+        {
+          "n": 112,
+          "qualifying": 11,
+          "fraction": 0.09821428571428571,
+          "median_occupancy": 0.08932291666666667
+        },
+        {
+          "n": 104,
+          "qualifying": 0,
+          "fraction": 0.0,
+          "median_occupancy": 0.014453125
+        },
+        {
+          "n": 33,
+          "qualifying": 22,
+          "fraction": 0.6666666666666666,
+          "median_occupancy": 0.23046875
+        },
+        {
+          "n": 119,
+          "qualifying": 6,
+          "fraction": 0.05042016806722689,
+          "median_occupancy": 0.0375
+        },
+        {
+          "n": 119,
+          "qualifying": 2,
+          "fraction": 0.01680672268907563,
+          "median_occupancy": 0.03528645833333333
+        },
+        {
+          "n": 76,
+          "qualifying": 41,
+          "fraction": 0.5394736842105263,
+          "median_occupancy": 0.20833333333333334
+        }
+      ]
+    }
+  }
+}

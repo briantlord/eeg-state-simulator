@@ -1,0 +1,93 @@
+{
+  "id": "regional-human-v1",
+  "date": "2026-12-13",
+  "source": "ANPHY-Sleep, doi:10.17605/OSF.IO/R26FH",
+  "cohorts": {
+    "development": [
+      "EPCTL04",
+      "EPCTL07",
+      "EPCTL09"
+    ],
+    "confirmation": [
+      "EPCTL12",
+      "EPCTL13",
+      "EPCTL14"
+    ]
+  },
+  "selection": "Exclude the previous pilot (EPCTL01–03). Take the first six subsequent numerical IDs whose scoring, artifact flags, EDF timing and scalp channels meet spatial_v1.json. Assign the first three to development and the last three to confirmation before EEG analysis. No substitution after lock.",
+  "excluded": {
+    "EPCTL05": "762 artifact-mask rows for 755 complete epochs",
+    "EPCTL06": "919 TXT rows and 894 MAT stage entries",
+    "EPCTL08": "877 TXT rows and 873 MAT stage entries",
+    "EPCTL10": "294 TXT labels disagree with MAT among 951 stage entries",
+    "EPCTL11": "793 MAT labels and 791 artifact-mask rows cannot correspond to the same complete and partial epochs"
+  },
+  "eligibility": "Continuous EDF+C with 1 s records and 1000 Hz scalp channels. The score rows must start at 0 and repeat every 30 s with exact agreement between TXT and MAT. One 83-channel binary mask per complete epoch. Require at least ten N3 epochs with all 83 mask entries equal to one and 10 s context on each side. Select ten midpoint ranks over eligible epochs, as in spatial_v1.json.",
+  "processing": "Direct 19 common positions. Convert to microvolts, resample selected real windows with context to 256 Hz by polyphase filtering, perform common average referencing and zero-phase 0.5–45 Hz filtering, then crop the 30 s center. Apply the same reference and filter to each continuous 256 Hz synthetic recording before dividing into complete epochs.",
+  "descriptors": "Use all spatial-metrics-v1 descriptors. Report RMS voltage per lead and over all leads. Integrate 15 nonoverlapping 2 s periodic Hann periodograms per 30 s epoch with mean removal and bin width 0.5 Hz. Report total [0.5,30], delta [0.5,4), sigma [11,16) in µV² for each lead and the arithmetic mean across leads.",
+  "aggregation": "Linear quartiles over available observations. Report the median and interquartile range across within-person epoch medians, and the median within-person epoch interquartile range. An undefined correlation is null. Independent recordings are the units, yielding three per cohort.",
+  "model": "regional_model_v5.json",
+  "artifactZipSha256": "bcf984d07a5e2702459d5e813b329b7010d813ed991913bf596118cf45c8c615",
+  "records": {
+    "EPCTL04": {
+      "mask": "Artifact matrix/EPCTL04_artndex.mat",
+      "durationS": 22871,
+      "completeN3": 124,
+      "eligibleN3": 95,
+      "scoreSha256": "ef3f02e34d785cf93fb8e8b95083f4e78674c4033e36c5bd2bd004bb0c43afea",
+      "edfHeaderSha256": "790b6b09e7ab743bb5a1df8d8b9733218d82e41e057f2ee421d38a871f20e453",
+      "edfBytes": 4256637614,
+      "zipSha256": "0c43af9f5ed7a773a0552c80edf4c64e723fb51b5f9a5cc8e5a356640569ce03"
+    },
+    "EPCTL07": {
+      "mask": "Artifact matrix/EPCTL07_artndxn.mat",
+      "durationS": 29383,
+      "completeN3": 181,
+      "eligibleN3": 176,
+      "scoreSha256": "836fc1889e5e33f3c859667f5a9129d49031452f6c00ac6bf0c474b8fc21fdc5",
+      "edfHeaderSha256": "c4679cc213c8e0859b90964345396459b66c5588fa3173db4caf58f58dfb5d84",
+      "edfBytes": 5468611982,
+      "zipSha256": "2d6e8b4775ce448912efb5ce90ae2a61ff79988ea12d0861267a964ebaf35f48"
+    },
+    "EPCTL09": {
+      "mask": "Artifact matrix/EPCTL09_artndxn.mat",
+      "durationS": 28374,
+      "completeN3": 103,
+      "eligibleN3": 101,
+      "scoreSha256": "c67ed10d01352b1511d6c94702fcb9e75f5abc8aeb8eb63aebd9e557fe2f3b1e",
+      "edfHeaderSha256": "9b65b21e5c19961e867c58c1ab2b41a556812e2cc8fb9ce001d18c7d65542de3",
+      "edfBytes": 5280822956,
+      "zipSha256": "4c11d1807e275fd7f59b61221f9cb9e39b1fd87cc5274f4e43e144915e708f14"
+    },
+    "EPCTL12": {
+      "mask": "Artifact matrix/EPCTL12_artndxn.mat",
+      "durationS": 23484,
+      "completeN3": 174,
+      "eligibleN3": 158,
+      "scoreSha256": "dcd4f20ad591dc8ce9aa45c1a511250fe8ee21550732715a2d44607565e7a310",
+      "edfHeaderSha256": "e48586fc80a484501464ef7cc949a4f20021042fa13c8b61bbfd33ee44695bda",
+      "edfBytes": 4370725496,
+      "zipSha256": "503d07364a166fd68ea7bf5f093f5ef7b8577c37712357f3d92f7fe3cef394ba"
+    },
+    "EPCTL13": {
+      "mask": "Artifact matrix/EPCTL13_artndxn.mat",
+      "durationS": 27751,
+      "completeN3": 160,
+      "eligibleN3": 148,
+      "scoreSha256": "505019b42e8f5631496796015e139a86ca4a8029e880f8d744bf1b4e90142cbf",
+      "edfHeaderSha256": "459d6d443dfe37ee8d38b2e5410ad6be5cdc2cca3877e92447de5862f9d720b9",
+      "edfBytes": 5164873934,
+      "zipSha256": "f3dfd5c7caec2f96fa4d765c41b556da72d20baea1ced614a1730699243a0d49"
+    },
+    "EPCTL14": {
+      "mask": "Artifact matrix/EPCTL14_artndxn.mat",
+      "durationS": 23207,
+      "completeN3": 195,
+      "eligibleN3": 192,
+      "scoreSha256": "70945d062ee97be1e637b4b946de6e12158289093986169eab6619a6244ce1c0",
+      "edfHeaderSha256": "c3b40b1534b09a4719a6da70e3e3df8f4197e2658c9a96de7a52d80be2ed2a14",
+      "edfBytes": 4319171918,
+      "zipSha256": "beb64ac2efd3c554ea91d7d1238ef28439645f870fb2e375109c0ed4af21aadb"
+    }
+  }
+}

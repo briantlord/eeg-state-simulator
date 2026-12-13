@@ -302,7 +302,10 @@ export function synthesizeEcgChunk(
       break;
     }
 
-    const local = Math.max(0, Math.min(nSamples - 1, Math.round(work.nextBeatSample - chunkStart)));
+    // Hold the most recent respiratory sample through the fractional R peak. Rounding a beat
+    // just before the boundary would request the next chunk's first sample, so clamping it
+    // changed the RR interval and every subsequent beat when the same record was split.
+    const local = Math.floor(work.nextBeatSample) - chunkStart;
     const rrAfterS = scheduleRr(
       work,
       rng,

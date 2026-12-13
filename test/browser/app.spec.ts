@@ -50,6 +50,7 @@ test('continuous overview exposes duration and mechanism controls and fails clos
   page.on('pageerror', (error) => errors.push(error.message));
   await page.locator('#fullband summary').click();
   await expect(page.locator('#fullband-status')).toContainText('120 s continuous record');
+  await expect(page.locator('#fullband-status')).toContainText('excluding shaded edges');
   await expect(page.locator('#fullband-trace')).toBeVisible();
   await page.locator('#fullband-duration').selectOption('300');
   await expect(page.locator('#fullband-status')).toContainText('300 s continuous record');
@@ -66,6 +67,23 @@ test('continuous overview exposes duration and mechanism controls and fails clos
   await expect(page.locator('#fullband-trace')).toBeVisible();
   expect(errors).toEqual([]);
   await page.screenshot({ path: 'prep/out/browser-fullband.png', fullPage: true });
+});
+
+test('clinical preview explains missing context and invalid seeds leave the signal intact', async ({ page }) => {
+  await expect(page.locator('#trace-status')).toContainText('Filter preview only');
+  await expect(page.locator('#filter-status')).toContainText('Filtered power below');
+  const seed = page.locator('#seed');
+  const initial = await seed.inputValue();
+  const before = await spectrum(page);
+  for (const bad of ['4294967296', '-1', '3.25', '']) {
+    await seed.fill(bad);
+    await seed.blur();
+    await expect(seed).toHaveValue(initial);
+    await expect(page.locator('#seed-status')).toContainText('seed is unchanged');
+  }
+  expect(await spectrum(page)).toEqual(before);
+  await page.locator('#hp-on').uncheck();
+  await expect(page.locator('#filter-status')).toContainText('Both curves use the same interval');
 });
 
 test('EEG and raw overlay draw negative voltage up while auxiliary positive voltage draws up', async ({ page }) => {

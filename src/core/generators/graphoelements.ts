@@ -14,8 +14,9 @@
  * restore the wrong sign, which is the fastest way to lose a clinical reader.
  */
 import { Rng } from '../rng/xoshiro128pp.ts';
+import { validateSlowModel, type SlowWaveModel } from './slowWaveModel.ts';
 import type { StateId } from '../types/state.ts';
-import type { GeneratedEvent, EventType } from '../types/event.ts';
+import type { EventProjection, GeneratedEvent, EventType } from '../types/event.ts';
 import { scalarValue, uncertainty, provisionalValue, bandEdges, boundValue } from '../registry.ts';
 import {
   ALL_CHANNELS,
@@ -55,6 +56,7 @@ export interface ScheduledEvent {
  * looks at.
  */
 function scheduleOnsets(rng: Rng, durationS: number, ratePerMin: number): number[] {
+  if (ratePerMin === 0) return [];
   const meanGap = 60 / ratePerMin; // @lit-ok seconds per minute
   const out: number[] = [];
   let t = rng.exponential(1 / meanGap);
@@ -265,13 +267,14 @@ export interface GraphoelementResult {
    * REPORTED RATHER THAN DERIVABLE FROM `events`, because event type and generator id are not
    * the same vocabulary and only this module knows the mapping: a `kcomplex` event projects
    * through `kc`, and a `slow_oscillation` through `delta`. The epoch sidecar records the
-   * weights actually applied, and reconstructing that list from event types outside this file
+   * templates for these patches, and reconstructing that list from event types outside this file
    * would be a second copy of a mapping that is free to change here.
    */
   generators: GeneratorId[];
 }
 
 export interface GraphoelementOptions {
+  readonly slowModel?: SlowWaveModel;
   /** Characterization override for the N3 slow-oscillation scheduler. */
   readonly slowOscRatePerMin?: number;
   /** Characterization override for slow-oscillation peak-to-peak amplitude. */
@@ -353,24 +356,67 @@ export function synthesizeGraphoelements(
     return w.map((v) => (sign * v) / peak);
   };
 
-  const add = (
-    wave: Float64Array,
-    startSample: number,
-    generator: PatchId,
-    weights: readonly number[],
-    perChannelDelay?: Float64Array,
-  ) => {
+  const add = (wave: Float64Array, generator: PatchId, projection: EventProjection) => {
     used.add(generator);
+    const { startSample, weights, delaySamples } = projection;
     for (let c = 0; c < nCh; c++) {
       const w = weights[c]!;
       if (w === 0) continue;
-      const delay = perChannelDelay ? Math.round(perChannelDelay[c]!) : 0;
+      const delay = delaySamples[c]!;
       const dst = channels[c]!;
       for (let i = 0; i < wave.length; i++) {
         const j = startSample + i + delay;
         if (j >= 0 && j < nSamples) dst[j] = dst[j]! + w * wave[i]!;
       }
     }
+  };
+
+  // Render and serialize the same draw. Only the run boundary clips an event, never an epoch.
+  const project = (
+    wave: Float64Array,
+    startSample: number,
+    generator: PatchId,
+    rng: Rng,
+    travel?: Float64Array,
+    waveformRng?: Float64Array,
+  ): EventProjection => {
+    const weights = drawTopography(rng, generator);
+    const delaySamples = weights.map((_, c) => Math.round(travel?.[c] ?? 0));
+    const active = delaySamples.filter((_, c) => weights[c] !== 0);
+    const first = startSample + Math.min(...active);
+    const end = startSample + Math.max(...active) + wave.length;
+    const clip = (sample: number) => Math.min(nSamples, Math.max(0, sample));
+    // Every complete channel shares the same source range. Recompute only clipped ranges,
+    // independently of the final mixing step so the matched null keeps the same schedule.
+    const range = (lo: number, hi: number) => {
+      let min = Infinity, max = -Infinity;
+      for (let i = lo; i < hi; i++) {
+        min = Math.min(min, wave[i]!);
+        max = Math.max(max, wave[i]!);
+      }
+      return hi > lo ? max - min : 0;
+    };
+    const fullRange = range(0, wave.length);
+    const peakToPeakUv = weights.map((w, c) => {
+      const offset = startSample + delaySamples[c]!;
+      const lo = Math.max(0, -offset);
+      const hi = Math.min(wave.length, nSamples - offset);
+      return Math.abs(w) * (lo === 0 && hi === wave.length ? fullRange : range(lo, hi));
+    });
+    const projection = {
+      sampleRateHz: fs,
+      startSample,
+      sampleCount: wave.length,
+      observedStartSample: clip(first),
+      observedEndSample: clip(end),
+      truncated: first < 0 || end > nSamples,
+      weights,
+      delaySamples,
+      peakToPeakUv,
+      ...(waveformRng ? { waveformRng: Array.from(waveformRng, (v) => Number.isNaN(v) ? null : v) } : {}),
+    };
+    add(wave, generator, projection);
+    return projection;
   };
 
   // ---- slow oscillations (N3) --------------------------------------------------
@@ -388,9 +434,15 @@ export function synthesizeGraphoelements(
     const preferredPhase = scalarValue('resp_so_pref_phase');
     const kappa = scalarValue('resp_so_hazard_kappa');
 
-    const ratePerMin = opts.slowOscRatePerMin ?? provisionalValue('so_rate');
-    for (const baseOnset of scheduleOnsets(rng, durationS, ratePerMin)) {
-      const period = 1 / rng.uniform(soFreq * 0.6, soFreq); // @lit-ok invented SO period lower-draw factor; TODO(T1-M1) register+fit
+    const model = opts.slowModel;
+    if (model) validateSlowModel(model);
+    const trainRng = model ? Rng.substream(seed, 'n3/slow_train') : undefined;
+    const ratePerMin = model?.ratePerMin ?? opts.slowOscRatePerMin ?? provisionalValue('so_rate');
+    if (!Number.isFinite(ratePerMin) || ratePerMin < 0 || ratePerMin > fs * 60) { // @lit-ok seconds per minute
+      throw new RangeError('Slow oscillation rate must be finite and between zero and one onset per sample');
+    }
+    for (const [ordinal, baseOnset] of scheduleOnsets(rng, durationS, ratePerMin).entries()) {
+      const period = (model?.periodScale ?? 1) / rng.uniform(soFreq * 0.6, soFreq); // @lit-ok retained lower frequency multiplier
       // The source study phases the DOWNSTATE, not the beginning of the waveform. For the
       // registered rise-decay warp the negative trough occurs at u = r/2 of the event.
       const markerOffset = period * scalarValue('so_rdsym') / 2;
@@ -404,24 +456,31 @@ export function synthesizeGraphoelements(
             kappa,
           )
         : null;
-      const downstate = coupledDownstate ?? baseOnset + markerOffset;
+      // A follower starts at the previous cycle's zero crossing. It inherits the timing
+      // of the train rather than claiming an independent respiratory phase draw.
+      const last = soAnchors.at(-1);
+      const follows = !!(model && trainRng && last && trainRng.nextFloat() < model.trainProbability &&
+        last.onset + last.period + markerOffset < durationS);
+      const downstate = follows ? last!.onset + last!.period + markerOffset :
+        coupledDownstate ?? baseOnset + markerOffset;
       const onset = downstate - markerOffset;
       const nEv = Math.round(period * fs);
-      const amp = (opts.slowOscAmplitudePpUv ?? draw(rng, 'so_amp')) / 2; // p-p to peak
+      const amp = (opts.slowOscAmplitudePpUv ?? draw(rng, 'so_amp')) * (model?.amplitudeScale ?? 1) / 2;
       const wave = slowOscWaveform(nEv, amp, scalarValue('so_rdsym'));
       const start = Math.round(onset * fs);
-      add(wave, start, 'delta', drawTopography(rng, 'delta'), travel);
+      const projection = project(wave, start, 'delta', rng, travel);
       soAnchors.push({ onset, period, downstate });
       events.push(
-        makeEvent('slow_oscillation', 'slow_osc', onset, period, amp, rng, state, seed, {
+        makeEvent('slow_oscillation', ordinal, onset, period, amp, rng, state, seed, {
           periodS: period,
           travelVelocityMps: scalarValue('so_travel_v_used'),
           respMarkerOffsetS: markerOffset,
           respPhase: respiratoryPhase ? phaseAt(respiratoryPhase, downstate, fs) : 0,
-          respCoupled: coupledDownstate !== null ? 1 : 0,
+          ...(model ? { trainFollower: follows ? 1 : 0 } : {}),
+          respCoupled: !follows && coupledDownstate !== null ? 1 : 0,
           respPreferredPhase: preferredPhase,
-          respHazardKappa: coupledDownstate !== null ? kappa : 0,
-        }, 'delta'),
+          respHazardKappa: !follows && coupledDownstate !== null ? kappa : 0,
+        }, 'delta', projection),
       );
     }
   }
@@ -432,14 +491,14 @@ export function synthesizeGraphoelements(
     const sharpW = scalarValue('kc_sharp_width');
     const slowW = scalarValue('kc_slow_width');
     const ratio = scalarValue('kc_slow_ratio');
-    for (const onset of scheduleOnsets(rng, durationS, draw(rng, 'kc_rate'))) {
+    for (const [ordinal, onset] of scheduleOnsets(rng, durationS, draw(rng, 'kc_rate')).entries()) {
       const dur = Math.max(scalarValue('kc_dur_min'), rng.uniform(0.5, 0.9)); // @lit-ok invented KC duration draw upper bound (s); kc_dur_min sets the floor; TODO(T1) fold into a kc_dur interval
       const nEv = Math.round(dur * fs);
       const amp = draw(rng, 'kc_amp') / 2;
       const wave = kComplexWaveform(nEv, fs, amp, sharpW, slowW, ratio);
-      add(wave, Math.round(onset * fs), 'kc', drawTopography(rng, 'kc'));
+      const projection = project(wave, Math.round(onset * fs), 'kc', rng);
       events.push(
-        makeEvent('kcomplex', 'kcomplex', onset, dur, amp, rng, state, seed, {}, 'kc'),
+        makeEvent('kcomplex', ordinal, onset, dur, amp, rng, state, seed, {}, 'kc', projection),
       );
     }
   }
@@ -456,7 +515,7 @@ export function synthesizeGraphoelements(
     const soPrefPhase = provisionalValue('so_spindle_pref_phase');
     const soStrength = provisionalValue('so_spindle_strength');
 
-    for (const baseOnset of baseOnsets) {
+    for (const [ordinal, baseOnset] of baseOnsets.entries()) {
       const fast = rng.nextFloat() < (opts.spindleFastFraction ?? provisionalValue('spindle_fast_fraction'));
       const gen: GeneratorId = fast ? 'spindle_fast' : 'spindle_slow';
       const fRange = fast ? 'spindle_fast_freq' : 'spindle_slow_freq';
@@ -524,12 +583,13 @@ export function synthesizeGraphoelements(
 
       const nEv = Math.round(dur * fs);
       const amp = draw(rng, 'spindle_amp') / 2;
+      const waveformRng = rng.saveState();
       const wave = spindleWaveform(rng, nEv, fs, freq, amp);
-      add(wave, Math.round(onset * fs), gen, drawTopography(rng, gen));
+      const projection = project(wave, Math.round(onset * fs), gen, rng, undefined, waveformRng);
       events.push(
         makeEvent(
           fast ? 'spindle_fast' : 'spindle_slow',
-          `spindle/${state}`,
+          ordinal,
           onset, dur, amp, rng, state, seed,
           {
             centreFreqHz: freq,
@@ -543,7 +603,7 @@ export function synthesizeGraphoelements(
                 }
               : {}),
           },
-          gen,
+          gen, projection,
         ),
       );
     }
@@ -556,7 +616,7 @@ export function synthesizeGraphoelements(
 
 function makeEvent(
   type: EventType,
-  substream: string,
+  ordinal: number,
   onset: number,
   duration: number,
   amplitude: number,
@@ -565,27 +625,52 @@ function makeEvent(
   seed: number,
   params: Record<string, number>,
   generator: GeneratorId,
+  projection: EventProjection,
 ): GeneratedEvent {
   return {
+    id: `${seed}/${rng.label}/${ordinal}`,
     type,
     onset,
     duration,
     amplitude,
     inclusionTag: drawInclusionTag(rng),
     state,
-    channels: topChannels(generator),
-    provenance: { seed, substream, generator },
+    channels: topChannels(projection.weights),
+    projection,
+    provenance: { seed, substream: rng.label, generator },
     params,
   };
 }
 
 /** Channels an event projects to with non-negligible weight, strongest first. */
-function topChannels(generator: GeneratorId): string[] {
-  const w = weightsFor(generator);
-  return ALL_CHANNELS.map((label, i) => ({ label, w: w[i]! }))
-    .filter((c) => c.w > 0.25) // @lit-ok event channel-membership threshold: lists channels carrying >25% of peak weight -- a reporting cutoff, not a signal parameter
+function topChannels(weights: readonly number[]): string[] {
+  const peak = Math.max(...weights.map(Math.abs));
+  return ALL_CHANNELS.map((label, i) => ({ label, w: Math.abs(weights[i]!) }))
+    .filter((c) => c.w > 0.25 * peak) // @lit-ok reporting cutoff only
     .sort((a, b) => b.w - a.w)
     .map((c) => c.label);
+}
+
+/** Replay the isolated, undelayed source with the generating build and registry. */
+export function replayEventWaveform(event: GeneratedEvent): Float64Array {
+  const { sampleCount: n, sampleRateHz: fs, waveformRng } = event.projection;
+  const { amplitude, provenance } = event;
+  switch (event.type) {
+    case 'slow_oscillation':
+      return slowOscWaveform(n, amplitude, scalarValue('so_rdsym'));
+    case 'kcomplex':
+      return kComplexWaveform(n, fs, amplitude, scalarValue('kc_sharp_width'),
+        scalarValue('kc_slow_width'), scalarValue('kc_slow_ratio'));
+    case 'spindle_fast':
+    case 'spindle_slow': {
+      if (!waveformRng) throw new Error(`Missing spindle waveform state for ${event.id}`);
+      const rng = Rng.substream(provenance.seed, provenance.substream);
+      rng.restoreState(Float64Array.from(waveformRng, (v) => v ?? Number.NaN));
+      return spindleWaveform(rng, n, fs, event.params.centreFreqHz!, amplitude);
+    }
+    default:
+      throw new Error(`Unsupported event waveform: ${event.type}`);
+  }
 }
 
 /**

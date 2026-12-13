@@ -1,46 +1,60 @@
-# Current status — 0.11.0
+# Current status - 0.18.0
 
-Updated 7 September 2026. This is the current capability/evidence ledger. The previous mixed
-status and historical measurements are preserved in [the archive](archive/STATUS-before-0.11.md).
+Updated 13 December 2026. See the [Phase 7 findings](validation/0.18.0/README.md),
+[Individual v8 comparison](validation/0.18.0/Individual-Comparison.html),
+[Phase 6 findings](validation/0.17.0/README.md),
+[Adaptive v7 comparison](validation/0.17.0/Adaptive-Comparison.html),
+[Phase 5 findings](validation/0.16.0/README.md),
+[interactive comparison](validation/0.16.0/Traveling-Comparison.html), [regional comparison](validation/0.15.0/Regional-Comparison.html),
+[Phase 4 measurements](validation/0.15.0/README.md), [Phase 3 measurements](validation/0.14.0/README.md),
+[N3 comparison](validation/0.14.0/N3-Comparison.html),
+[Phase 2 measurements](validation/0.13.0/README.md),
+[interactive spectral comparison](validation/0.13.0/Spectral-Comparison.html),
+[Phase 1 measurements](validation/0.12.0/README.md),
+[earlier corrections](validation/0.11.1/README.md) and [scoring contract](Scoring-Contract.md).
 
-The browser, exporter, calibration, and operational slow-wave scorer now have shared, tested
-contracts. The model remains provisional: integration correctness and physiological realism
-are separate questions. See [stabilization results](Stabilization-0.11.0.md) for the repairs and
-independent measurements, and [the scoring contract](Scoring-Contract.md) for exact semantics.
+**Keep Reference as the baseline.** Choose Adaptive v7 to study stable frontal
+sigma power. Use Individual v8 to vary the frontal and posterior contributions
+separately. It improves some estimates of spread but weakens frontal stability
+and regional correlation. All six experimental options give the same N1, N2 and REM signals.
 
-| Area | Current state | Evidence/limitation |
+| Area | Result | Scope |
 | --- | --- | --- |
-| Released configuration | Shared `physiology-v1` | Browser stream/default exporter compared byte-for-byte at identical seed/state/duration |
-| Calibration | 3.4836158752441406 dB | Stored fixture replays 0.20338541666666668 occupancy; content fingerprints enforced |
-| Scoring | TypeScript/SciPy contract reconciled | Same filtered samples and occupancy on common fixtures; central half-wave operational proxy |
-| Trace and spectrum | Repaired | State/seed/reference/filter/segment refresh, endpoint seek, negative-up EEG, and startup timing regressions |
-| Continuous full-band view | Integrated | 120/300/600 s; separate cortical-voltage/source-gain switches; unsupported causal comparison hidden |
-| Respiratory/cardiac controllers | Preserved | Chunk/save/restore and physiological mechanism tests pass |
-| Infra-slow sources | Provisional | Named projected voltage/source gain; recording drift remains a deferred fixture |
-| Events | Schema 2 | Random `inclusionTag` has no quality meaning; G3 reports all-event recovery |
-| Export | Schema 7 | Resolved profile/options and source/calibration fingerprints; invalid input fails before output creation |
-| Local batch datasets | Implemented | Parallel independent records, binary-only output, unique seeds, checksummed resume, resource admission limits; [usage](Batch-Generation.md) |
-| Stabilization verification | Nine configured checks passed | Original evidence snapshot: 104 TypeScript, 50 Python, 3 browser tests; all failable gate/null arms pass |
-| State realism | Record-only | Corrected development analysis plus five reserved HMC nights; N1/REM spectral mismatch remains |
-| Released-strength coupling | Record-only | Full-mixture on/off probe; N2 readout is not specific to exponent modulation |
-| Registry | 291 rows | 116 invented, 19 absent, 74 pending flags across standings; see generated parameter ledger |
+| Release | Shared `physiology-v1` | Match seed, duration, state, options, version and platform for reproduction. |
+| Calibration | 3.4836158752441406 dB | The named 30 s fixture with neutral infra-slow gain reaches 20.3385% occupancy. |
+| Alpha morphology | Full-record shaping | No unprocessed suffix in 30, 90, 120, 300 or 600 s tests. |
+| Clinical filter | Continuous state and zero-phase look-ahead | Default 0.005 Hz high-pass remains a preview on short records. |
+| Full-band comparison | 0.1 Hz high-pass | The comparison excludes the first and last 28.73 s. Use 300 or 600 s to examine the lower band. |
+| Cardiac controller | Identical split and continuous ECG | Six states, 20 seeds each, 1,200 s per record. |
+| Infra-slow activity | Weighted power and cross terms | N3 targets delta and theta. The amplitudes remain provisional. |
+| Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
+| Export and batch | Schema 9 | Staged publication, montage identity, strict reading and receipt verification. See [batch usage](Batch-Generation.md). |
+| Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
+| Verification | 185 Node, 336 Python and ten Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
+| Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
+| Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |
+| Phase 7 HMC | 985 screened epochs from ten new nights | Both profile panels had 2.50 waves/min against 2.19 in humans. The interval for joint error change includes zero. |
+| Adaptive N3 | Four new ANPHY-Sleep participants | Full, delta and sigma covariance error fell 35%, 36% and 73% versus v6. Sigma log-power correlation increased to 0.696 against 0.554 in humans. |
+| Phase 6 repeatability | 12 eligible human pairs and 20 simulated pairs | Frontal sigma rank correlation reached 0.847 versus 0.818 in humans. The simulated between-person IQR was 8.45 versus 3.24 µV². |
+| Phase 6 delay | Ten matched simulation seeds | Reversal changed the score by 16.5 percentage points on the standard probe and zero on the Fz/Pz variant. |
+| Phase 6 HMC | 1,084 screened epochs from ten more nights | V7 had 3.10 detected waves/min against 3.20 in humans. The change in joint error versus v6 remained uncertain. |
+| Traveling N3 | Six scalp recordings and ten HMC nights | Spatial summary error fell 13.2% versus v5. Full and sigma covariance errors rose 6.0% and 31.1%. Slow-wave rates were 2.4/min in v6, 2.6 in v5 and 2.67 in HMC. |
+| Delayed activity | 78.125 ms across the source path | 18/200 v6 and 14/120 human side-epochs passed the timing screen. These estimates do not establish propagation direction. |
+| Two-night stability | 18 eligible Sleep-EDF pairs and 20 simulated pairs | Frontal sigma power rank correlation was 0.711 across people versus −0.054 in v6. Separate recording seeds were used for each night. |
+| Regional N3 | Three new ANPHY-Sleep confirmation nights | Spatial error was 0.409 for HMC v4, 0.298 for Regional v5 and 0.282 for Reference. Sigma power correlation worsened in v5. |
+| Slow-wave preservation | Ten new HMC nights | Detected waves per minute rose from 3.80 to 4.40 versus 3.63 in humans. The interval for the change in joint HMC error includes zero. |
+| Phase 4 participants | Eight profiles with three recordings each | Slow-wave rate IQR was 2.10/min across profiles versus 0.45/min within a typical profile. The shared recording seeds distinguish this from the Phase 5 design. |
+| Paired N3 evaluation | 54 records across three durations | At 600 s, median YASA rates were 5.80/min for Reference, 1.55 for v3, 3.50 for v4 and 3.39 for humans. |
+| Variation across people | V4 rates have a narrower spread | Interquartile range 3.28–3.73/min across v4 seeds versus 2.18–4.84/min across people. |
+| Independent spatial pilot | Three ANPHY-Sleep recordings, 19 scalp electrodes | Median delta log-power correlation was 0.407 in humans and 0.692 in v4. See [the spatial results](validation/0.14.0/README.md). |
+| Slow-wave scoring | Operational C3-A2 proxy | 16 of 36 N3 epochs qualify, compared with zero in N2 and one in attenuated N3. |
+| Respiratory readout | Sensitive to several mechanisms | G4 uses enlarged modulation. At released strength, N2 median exponent coupling remains higher with the mechanism off. |
 
-The current held-out-seed G5 occupancy fraction is 0.44 (N2 0.00; attenuated N3 0.03). G3 all-event
-median F1 is 0.569. G1a/G1b and the positive G3/G5 arms remain record-only. G4's passing fixture
-uses enlarged modulation and does not establish shipped-strength recovery.
+## Next modeling decision
 
-The batch-generation update passed 111 Node/TypeScript tests, 16 Python export-reader tests,
-typechecking, literal checks, calibration replay and production build. A local four-worker
-benchmark generated 60 independent five-minute records (five simulated hours), with 600 epochs
-read successfully by the Python harness. This adds generation capacity, not new realism evidence.
-
-New empirical evidence uses a frozen protocol and publisher-verified data. Five newly reserved
-nights are kept in `prep/realdata/hmc_holdout`, separate from the 19 fitting nights. The current
-code was not tuned on those reserved results. Both cohorts have been evaluated with six generated
-seeds, and the full reports retain per-subject/per-seed measurements and provenance.
-
-Next modeling work: spectral allocation on the development cohort, with declared artifact and
-recording-condition handling; full-montage sleep covariance; event-quality labels; and interpretation
-of mixed-mechanism coupling. Next engineering work: BEM cache derivation fingerprints, portability
-of older exploratory scripts, and smaller composition/UI modules. A clean Linux run and cold
-head-model derivation were not executed locally during this stabilization.
+Preserve the independent test cohorts. Evaluate a partially pooled model on
+development data with explicit checks on frontal stability and regional
+correlation. Obtain new paired recordings for confirmation. All remaining
+paired subjects in this Sleep Cassette selection have now been screened.
+N1 alpha, respiratory timing within trains and a clean Linux run remain open.

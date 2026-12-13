@@ -7,7 +7,8 @@ import {
 } from '../src/render/spectrum.ts';
 import { welch } from '../src/analysis/psd.ts';
 import { bandEdges, scalarValue, enumValue, uiDomain } from '../src/core/registry.ts';
-import { buildFullBandOverview } from '../src/ui/fullband.ts';
+import { buildFullBandOverview, fullBandComparison } from '../src/ui/fullband.ts';
+import { applyFilterChain } from '../src/core/filters/hpf.ts';
 
 test('full-band overview is one released record with named provisional ISF truth', () => {
   const durationS = 4;
@@ -27,6 +28,7 @@ test('full-band overview is one released record with named provisional ISF truth
   });
 
   assert.equal(overview.hasNamedInfraSlowTruth, true);
+  assert.equal(fullBandComparison(overview, 'Fz'), null, 'short record has no settled interval');
   assert.equal(overview.raw.length, 19);
   assert.equal(overview.overviewRaw.length, 19);
   assert.equal(overview.overviewRaw[0]!.length, durationS * scalarValue('isf_overview_rate'));
@@ -45,6 +47,22 @@ test('full-band overview is one released record with named provisional ISF truth
     );
   }
   assert.ok(maxDifference > 0, 'raw and high-passed arms must be a genuine comparison');
+});
+
+test('the continuous panel crops identical guarded intervals after full-rate filtering', () => {
+  const record = buildFullBandOverview({
+    seed: 260825, state: 'wake_ec', durationS: 120, reference: 'linked-mastoid',
+  });
+  const comparison = fullBandComparison(record, 'Fz');
+  assert.ok(comparison);
+  const { start, end } = record.interval;
+  const channel = record.raw[record.labels.indexOf('Fz')]!;
+  assert.ok(start > 0 && end < channel.length);
+  assert.equal(start, channel.length - end);
+  assert.deepEqual(comparison.raw, channel.subarray(start, end));
+  assert.deepEqual(comparison.filtered,
+    applyFilterChain(channel, record.comparisonSpec, record.fs).subarray(start, end));
+  assert.equal(comparison.resolutionHz, record.fs / (end - start));
 });
 
 test('full-record spectrum reaches the low-frequency UI domain when duration supports it', () => {

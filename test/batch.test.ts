@@ -16,6 +16,23 @@ function cleanup(root: string): void {
   rmSync(absolute, { recursive: true, force: true });
 }
 
+for (const spectralModel of ['regional-v5', 'traveling-v6', 'adaptive-v7', 'individual-v8'] as const) {
+  test(`${spectralModel} fixes a participant across the realization seed range`, () => {
+    const regional = { ...config, spectralModel };
+    assert.equal('participantSeed' in planBatch(regional, limits), false);
+    for (const participantSeed of [0, 0xffffffff]) {
+      const c = { ...regional, participantSeed };
+      assert.equal(planBatch(c, limits).participantSeed, participantSeed);
+      assert.equal(jobAt(c, 1).seed, config.seed + 1);
+    }
+    for (const participantSeed of [-1, 0.5, NaN, Infinity, 0x100000000]) {
+      assert.throws(() => planBatch({ ...regional, participantSeed }, limits), /participant-seed/);
+    }
+    assert.throws(() => planBatch({ ...config, participantSeed: 1 }, limits), /regional-v5/);
+    assert.throws(() => planBatch({ ...config, spectralModel: 'hmc-v4', participantSeed: 0 }, limits), /regional-v5/);
+  });
+}
+
 test('batch planning is balanced and seed-unique without allocating a job list', () => {
   const c = { ...config, records: 10000, states: defaultStates() };
   const p = planBatch(c, { ...limits, maxGiB: 500 });
@@ -59,7 +76,23 @@ test('parallel batch preserves exporter bytes; resume regenerates only missing r
     assert.equal(repaired.generatedThisRun, 1);
     assert.deepEqual(readFileSync(signalPath), expected);
     assert.ok(existsSync(partial));
-    assert.equal((await runBatch(out, config, limits, 'verify')).completed, 2);
+    const verified = await runBatch(out, config, limits, 'verify');
+    assert.equal(verified.completed, 2);
+    assert.equal(verified.partialDirectories, 1);
+    assert.equal(verified.partialBytes, 32);
+    for (const name of ['record_0000000002', 'record_123', 'misc']) {
+      const extra = join(out, name);
+      mkdirSync(extra);
+      for (const mode of ['verify', 'resume'] as const) {
+        await assert.rejects(runBatch(out, config, limits, mode), /Unexpected/);
+        assert.ok(existsSync(extra), 'unexpected entries are preserved for inspection');
+      }
+      renameSync(extra, join(root, name));
+    }
+    // A receipt listing only ordinary files cannot reveal an extra empty epoch directory.
+    mkdirSync(join(firstDir, 'epoch_99999'));
+    await assert.rejects(runBatch(out, config, limits, 'verify'), /Unexpected/);
+    renameSync(join(firstDir, 'epoch_99999'), join(root, 'unexpected-epoch'));
     await assert.rejects(runBatch(out, { ...config, seed: 5000 }, limits, 'resume'), /recipe/);
     writeFileSync(join(out, '.batch.lock'), 'active');
     await assert.rejects(runBatch(out, config, limits, 'resume'), /EEXIST/);

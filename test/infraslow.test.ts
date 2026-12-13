@@ -4,11 +4,14 @@ import test from 'node:test';
 import {
   createInfraSlowController,
   powerPreservingInfraSlowGain,
+  scaleInfraSlowSource,
   synthesizeInfraSlow,
   synthesizeInfraSlowChunk,
   type InfraSlowControllerState,
 } from '../src/core/generators/infraslow.ts';
-import { composeState, type InfraSlowFixtureOptions } from '../src/core/generators/compose.ts';
+import {
+  composeState, releasedInfraSlowTemporalConfig, type InfraSlowFixtureOptions,
+} from '../src/core/generators/compose.ts';
 import { ALL_CHANNELS, modesOf, weightsFor } from '../src/core/generators/projection.ts';
 
 const FIXTURE = {
@@ -76,6 +79,113 @@ test('ISF1 and ISF2 can be independently selected without changing their draws',
   assert.deepEqual([...high.combined], [...high.isf2]);
   assert.deepEqual([...low.isf1], [...high.isf1]);
   assert.deepEqual([...low.isf2], [...high.isf2]);
+});
+
+test('source power is measured after weighting and includes the signed finite-record cross term', () => {
+  const low = Float64Array.of(1, 2, 3, 4);
+  for (const fraction of [0, 0.2, 0.5, 1]) {
+    for (const sign of [-1, 1]) {
+      const high = low.map(x => sign * x);
+      const combined = low.map((x, i) =>
+        Math.sqrt(fraction) * x + Math.sqrt(1 - fraction) * high[i]!);
+      const { signal, power } = scaleInfraSlowSource({ isf1: low, isf2: high, combined }, 2, fraction);
+      assert.deepEqual(signal, combined.map(x => x * 2));
+      const [p1, p2] = power.realizedBandPowerUv2;
+      // The mean square of the unweighted component at 2 µV scale is 30.
+      assert.ok(Math.abs(p1 - 30 * fraction) < 1e-12);
+      assert.ok(Math.abs(p2 - 30 * (1 - fraction)) < 1e-12);
+      assert.ok(Math.abs(power.realizedBandCrossTermUv2 -
+        60 * sign * Math.sqrt(fraction * (1 - fraction))) < 1e-12);
+      const total = signal.reduce((s, x) => s + x * x, 0) / signal.length;
+      assert.ok(Math.abs(p1 + p2 + power.realizedBandCrossTermUv2 - total) < 1e-12);
+      assert.equal(power.realizedAdditiveMeanSquareUv2, total);
+      assert.equal(power.realizedAdditiveRmsUv, Math.sqrt(total));
+    }
+  }
+});
+
+test('N3 source and gain truth reconstructs the realized weighted drivers for every mode', () => {
+  const seed = 20260728;
+  const n = 30 * 256;
+  const truth = composeState(seed, 'n3', n).truth.infraSlow!;
+  const family = modesOf('isf_frontomedial');
+  const config = releasedInfraSlowTemporalConfig();
+  const f = config.isf1VarianceFraction;
+  const drivers = synthesizeInfraSlow(seed, family, n, config);
+  assert.equal(truth.isf1VarianceFraction, f);
+  assert.equal(truth.sourceModes.length, family.length);
+  for (const source of truth.sourceModes) {
+    const driver = drivers[source.sourceId]!;
+    const amp2 = source.requestedAdditiveRmsUv ** 2;
+    const ms = (x: Float64Array) => x.reduce((sum, sample) => sum + sample * sample, 0) / n;
+    const [p1, p2] = source.realizedBandPowerUv2;
+    assert.ok(Math.abs(p1 - f * amp2 * ms(driver.isf1)) < 1e-10);
+    assert.ok(Math.abs(p2 - (1 - f) * amp2 * ms(driver.isf2)) < 1e-10);
+    assert.ok(Math.abs(p1 + p2 + source.realizedBandCrossTermUv2 -
+      source.realizedAdditiveMeanSquareUv2) < 1e-10);
+    assert.ok(Math.abs(source.realizedAdditiveRmsUv ** 2 - amp2 * ms(driver.combined)) < 1e-10);
+  }
+  assert.deepEqual(truth.modulation.map(m => m.targetSource), ['delta', 'theta']);
+  for (const m of truth.modulation) {
+    const modes = modesOf(m.targetSource);
+    assert.deepEqual(m.targetModeIds, modes);
+    assert.deepEqual(m.driverModeIds, modes.map((_, i) => family[i % family.length]));
+    let sum = 0;
+    for (const driverId of m.driverModeIds) {
+      for (const x of drivers[driverId]!.combined) {
+        sum += Math.exp(2 * (x * m.requestedDepth - m.requestedDepth ** 2));
+      }
+    }
+    assert.ok(Math.abs(m.realizedGainRms - Math.sqrt(sum / (modes.length * n))) < 1e-12);
+  }
+});
+
+test('N3 theta voltage follows its assigned gain, including streaming driver overrides', () => {
+  const n = 1217;
+  const depth = 0.4;
+  const f = releasedInfraSlowTemporalConfig().isf1VarianceFraction;
+  const combined = Float64Array.from({ length: n }, (_, i) => i / n);
+  const driver = {
+    combined,
+    isf1: combined.map(x => x * Math.sqrt(f)),
+    isf2: combined.map(x => x * Math.sqrt(1 - f)),
+  };
+  const infraSlowOverride = Object.fromEntries(modesOf('isf_frontomedial').map(id => [id, driver]));
+  const arm = (n3Theta: boolean, infraSlowModulation: boolean) => composeState(
+    20260728, 'n3', n, undefined, {
+      infraSlowOverride, n3Theta, infraSlowModulation, infraSlowModulationDepth: depth,
+    });
+  const both = arm(true, true), delta = arm(false, true);
+  const bothOff = arm(true, false), deltaOff = arm(false, false);
+  assert.deepEqual(delta.truth.infraSlow!.modulation.map(m => m.targetSource), ['delta']);
+  assert.deepEqual(bothOff.truth.infraSlow!.modulation, []);
+  let maxChange = 0, maxError = 0;
+  for (let c = 0; c < ALL_CHANNELS.length; c++) {
+    for (let i = 0; i < n; i++) {
+      const thetaOn = both.channels[c]![i]! - delta.channels[c]![i]!;
+      const thetaOff = bothOff.channels[c]![i]! - deltaOff.channels[c]![i]!;
+      const gain = Math.exp(depth * combined[i]! - depth ** 2);
+      maxChange = Math.max(maxChange, Math.abs(thetaOn - thetaOff));
+      maxError = Math.max(maxError, Math.abs(thetaOn - thetaOff * gain));
+    }
+  }
+  assert.ok(maxChange > 0.01);
+  assert.ok(maxError < 1e-10, `theta mismatch ${maxError} µV`);
+  combined[0] = 1;
+  assert.throws(() => arm(true, true), /configured band mixture/);
+});
+
+test('infra-slow truth cannot claim an inactive target or invalid variance split', () => {
+  assert.throws(() => createInfraSlowController(1, ['one'], {
+    ...FIXTURE, isf1VarianceFraction: Number.NaN,
+  }), /variance fraction/);
+  assert.throws(() => composeState(1, 'n3', 512, undefined, {
+    n3Theta: false,
+    infraSlowFixture: {
+      ...FIXTURE,
+      modulation: [{ targetSource: 'theta', driverFamily: 'isf_frontomedial', logAmplitudeDepth: 0.4 }],
+    },
+  }), /inactive infra-slow modulation target/);
 });
 
 test('the modulation gain uses the analytic unit-Gaussian power normalization', () => {

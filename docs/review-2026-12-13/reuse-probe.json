@@ -1,0 +1,47 @@
+{
+  "version": "0.18.0",
+  "node": "v25.5.0",
+  "base": {
+    "state": "n3",
+    "seed": 20260728,
+    "durationS": 300,
+    "compose": {
+      "spectralModel": "individual-v8",
+      "participantSeed": 78501
+    }
+  },
+  "cases": [
+    {
+      "mode": "linked-mastoid",
+      "rebuildMs": 2051.06,
+      "fromCacheMs": 5.019,
+      "identical": true
+    },
+    {
+      "mode": "average",
+      "rebuildMs": 2097.217,
+      "fromCacheMs": 9.39,
+      "identical": true
+    },
+    {
+      "mode": "laplacian",
+      "rebuildMs": 2161.736,
+      "fromCacheMs": 23.921,
+      "identical": true
+    },
+    {
+      "mode": "as-generated",
+      "rebuildMs": 1893.067,
+      "fromCacheMs": 4.051,
+      "identical": true
+    },
+    {
+      "mode": "contralateral",
+      "rebuildMs": 2329.462,
+      "fromCacheMs": 10.515,
+      "identical": true
+    }
+  ],
+  "prepareMs": 2132.29,
+  "retainedMiB": 12.497
+}

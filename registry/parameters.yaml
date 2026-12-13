@@ -1,4 +1,4 @@
-# The constant registry — NORMATIVE SOURCE OF TRUTH
+# The constant registry â€” NORMATIVE SOURCE OF TRUTH
 #
 # docs/PARAMETERS.md is GENERATED from this file. Do not edit that file.
 #   node tools/registry/emit.mjs          regenerate every projection
@@ -28,7 +28,7 @@
 schema_version: 1
 
 # Bumped on any intentional change to a golden gate output. An unintentional change fails the
-# build. Golden baselines are keyed by (generator_version, metric_toolchain_fingerprint) —
+# build. Golden baselines are keyed by (generator_version, metric_toolchain_fingerprint) â€”
 # keying on generator version alone would report a specparam rc7 -> rc8 bump as generator
 # drift, and at Tier 2 would compare the Python generator against TypeScript goldens.
 # 0.2.0: tilt_block_s registered and derived at 0.75 s (was a hardcoded 2.0 s). This changes the
@@ -61,7 +61,11 @@ schema_version: 1
 # loading, breath-depth modulation and a power-preserving periodic gain distinct from slope.
 # 0.9.0: NREM slow-oscillation downstates and fast-spindle onsets now use separately specified,
 # count-preserving respiratory hazards. Slow spindles remain the matched negative-control path.
-generator_version: "0.11.0"
+# 0.11.1 corrects respiratory harmonic readouts, event projections and G3 eligibility.
+# This changes scores and exported truth without changing the simulated voltages.
+# 0.12.0 applies alpha morphology for entire records, fixes cardiac chunk boundaries,
+# and modulates both N3 carriers. Schema 9 records the applied ISF component powers.
+generator_version: "0.18.0"
 
 # Seam 2. The canonical state set, enumerated once. Exported as StateId.
 # chi_n1 was missing from the source markdown although chi_direction and knee_present both
@@ -247,7 +251,7 @@ params:
       regenerating on every frame.
 
   export_schema_version:
-    value: {kind: scalar, v: 7}
+    value: {kind: scalar, v: 9}
     units: null
     standing: chosen
     source: {kind: none, rationale: "epoch-directory schema (seam 9)"}
@@ -258,7 +262,11 @@ params:
       phase/loading and periodic band modulation. v4 added respiratory event-hazard
       configuration and realized event-marker phases. v5 adds realized breath morphology,
       variability, RR/HRV/RSA, and circular event-phase summaries; legacy primary fields remain
-      for older readers.
+      for older readers. v8 embeds event schema 3, including realized projections and
+      clipped sample bounds, and records the applied graphoelement gain in epoch truth.
+      v9 records state, CSV choice and montage identity alongside the resolved configuration.
+      Infra-slow source powers include the applied variance shares, a signed cross term and
+      the mixed mean square. Modulation identifies the target modes and their drivers.
 
   rng_algorithm_ts:
     value: {kind: enum, options: ["xoshiro128++"]}
@@ -273,13 +281,85 @@ params:
     value: {kind: scalar, v: 20}
     units: null
     standing: chosen
-    source: {kind: none, rationale: "provisional; to be set from observed variance — power analysis, not circularity"}
+    source: {kind: none, rationale: "provisional; to be set from observed variance â€” power analysis, not circularity"}
     states: all
     section: "1. Sampling, display, infrastructure"
 
   # =====================================================================
   # 2. SNR and amplitude calibration
   # =====================================================================
+
+  individual_n3_v8:
+    value:
+      kind: solved
+      procedure: "Fit regional log-amplitude offsets and correlated participant gains to paired N3 sigma power, within-person changes, between-person dispersion and overnight ranks per prep/fixtures/individual_fit_v8.json."
+      artifact: "prep/fixtures/individual_model_v8.json"
+    units: null
+    standing: derived
+    source: {kind: procedure, text: "Sleep-EDF Expanded, original 13 eligible development pairs. Fixed adaptive-v7 covariance maps and slow fields."}
+    states: [n3]
+    section: "5. Topography and geometry"
+    note: "The two regional gains replace v7's one multiplier. Frontal and posterior weights vary smoothly by montage position and act on continuous sigma before event injection."
+
+  adaptive_n3_v7:
+    value:
+      kind: solved
+      procedure: "Regularized CAR covariance transport for delta and sigma, paired log-power sigma trait and delayed projections per prep/fixtures/adaptive_fit_v7.json."
+      artifact: "prep/fixtures/adaptive_model_v7.json"
+    units: null
+    standing: derived
+    source: {kind: procedure, text: "ANPHY-Sleep and Sleep-EDF development sets. Delay and projection geometry are modeling assumptions."}
+    states: [n3]
+    section: "5. Topography and geometry"
+    note: "Fixed population transforms of continuous activity. No adaptation to individual recordings. The trait is optional. The slow-field direction can be checked with matched controls."
+
+  traveling_n3_v6:
+    value:
+      kind: solved
+      procedure: "Fit a spatial mode exponent, sigma gain mix and delayed delta mixture per prep/fixtures/traveling_fit_v6.json. Fixed delays and directional proportions are modeling assumptions."
+      artifact: "prep/fixtures/traveling_model_v6.json"
+    units: null
+    standing: derived
+    source: {kind: procedure, text: "ANPHY-Sleep and HMC development sets. Directional hypothesis motivated by Massimini et al. 2004, doi:10.1523/JNEUROSCI.1318-04.2004."}
+    states: [n3]
+    section: "5. Topography and geometry"
+    note: "Experimental continuous sources only. Scalp delays need not recover the imposed source delay. Event injections and participant traits retain the regional N3 definition."
+
+  regional_n3_v5:
+    value:
+      kind: solved
+      procedure: "Separate regional gain and continuous delta redistribution on fixed training seeds. Select source scales and optional participant spreads per prep/fixtures/regional_fit_v5.json."
+      artifact: "prep/fixtures/regional_model_v5.json"
+    units: null
+    standing: derived
+    source: {kind: procedure, text: "ANPHY-Sleep and HMC development recordings. Existing fsaverage cortical modes retain their signed voltage patterns."}
+    states: [n3]
+    section: "5. Topography and geometry"
+    note: "Experimental regional N3 variant. The participant seed changes slow gain traits independently of the recording seed. The template anatomy and injected event schedule stay fixed."
+
+  n3_joint_v4:
+    value:
+      kind: solved
+      procedure: "Select slow-wave morphology, timing and continuous N3 modulation on development spectra and event distributions per prep/fixtures/n3_fit_v4.json."
+      artifact: "prep/fixtures/n3_model_v4.json"
+    units: null
+    standing: derived
+    source: {kind: procedure, text: "HMC N3 development observations with fixed detector and scoring settings. Retains the v3 fit outside N3."}
+    states: [n3]
+    section: "2. SNR and amplitude calibration"
+    note: "Experimental. Voltage multipliers are applied upstream of the existing SNR. The envelope has independent knots and does not depend on epoch labels."
+
+  sleep_spectral_fit_v3:
+    value:
+      kind: solved
+      procedure: "Choose a two-timescale background and rhythm multipliers using participant-weighted HMC development spectra. See prep/fixtures/spectral_fit_v3.json."
+      artifact: "prep/fixtures/spectral_model_v3.json"
+    units: null
+    standing: derived
+    source: {kind: procedure, text: "Empirical four-derivation fit on development subjects. Opt-in, provisional, no physiological acceptance threshold."}
+    states: [n1, n2, n3, rem]
+    section: "2. SNR and amplitude calibration"
+    note: "Multipliers precede the calibrated source gain. Wake, event injection and the reference calibration are unchanged."
 
   snr_nominal:
     value:
@@ -310,7 +390,7 @@ params:
     section: "2. SNR and amplitude calibration"
     note: >-
       In the source markdown this row sat in a one-row table separated from its header by a
-      blank line. Every markdown table parser drops it — and it is the row the entire G5
+      blank line. Every markdown table parser drops it â€” and it is the row the entire G5
       held-out design depends on. Recovered on import.
 
   snr_calibration_epoch:
@@ -523,14 +603,14 @@ params:
   knee_freq_wake_ec: {value: {kind: pending}, provisional: {v: 3, basis: "SOLVED (P10) jointly with chi_wake_ec by inversion, not assigned: the source value whose generated output matches the real measured knee of 9.87 Hz (achieved 10.32). Real knee is the well-determined half of the pair, IQR 9.54-10.19 Hz across 8 subjects", expires_at_milestone: T1-M1, constrained_by: "must not be tuned to hit a target G1b bias"}, units: Hz, standing: invented, source: {kind: none, rationale: ""}, states: [wake_ec], section: "3. Aperiodic background", milestone: T1-M1}
   knee_freq_n1:      {value: {kind: pending}, provisional: {v: 12.0, basis: "attenuated per knee_present", expires_at_milestone: T1-M1, constrained_by: "must not be tuned to hit a target G1b bias"}, units: Hz, standing: invented, source: {kind: none, rationale: ""}, states: [n1], section: "3. Aperiodic background", milestone: T1-M1}
   knee_freq_n2:      {value: {kind: pending}, provisional: {v: 1, basis: "attenuated per knee_present", expires_at_milestone: T1-M1, constrained_by: "must not be tuned to hit a target G1b bias"}, units: Hz, standing: invented, source: {kind: none, rationale: ""}, states: [n2], section: "3. Aperiodic background", milestone: T1-M1}
-  knee_freq_n3:      {value: {kind: pending}, provisional: {v: 1,  basis: "knee effectively ABSENT in N3, i.e. below fit_band_broad's lower edge", expires_at_milestone: T1-M1, constrained_by: "must not be tuned to hit a target G1b bias"}, units: Hz, standing: invented, source: {kind: none, rationale: ""}, states: [n3], section: "3. Aperiodic background", milestone: T1-M1}
+  knee_freq_n3:      {value: {kind: pending}, provisional: {v: 1,  basis: "Primary N3 component at 1 Hz. A second component uses background_fast_knee_n3. One fitted knee summarizes the mixture.", expires_at_milestone: T1-M1, constrained_by: "must not be tuned to hit a target G1b bias"}, units: Hz, standing: invented, source: {kind: none, rationale: ""}, states: [n3], section: "3. Aperiodic background", milestone: T1-M1}
   knee_freq_rem:     {value: {kind: pending}, provisional: {v: 20.0, basis: "knee most prominent in REM; the ~20 Hz location D3 names", expires_at_milestone: T1-M1, constrained_by: "must not be tuned to hit a target G1b bias"}, units: Hz, standing: invented, source: {kind: none, rationale: ""}, states: [rem], section: "3. Aperiodic background", milestone: T1-M1}
 
   k_wake_eo: {value: {kind: pending}, provisional: {v: 9.3597, basis: "k = knee_freq_wake_eo ** chi_wake_eo = 12.0 ** 0.90; cross-checked by emit.mjs", expires_at_milestone: T1-M1, constrained_by: "sets G1b's structural bias; must follow from the knee frequency, never be chosen directly"}, units: null, standing: invented, source: {kind: none, rationale: ""}, states: [wake_eo], section: "3. Aperiodic background", milestone: T1-M1}
   k_wake_ec: {value: {kind: pending}, provisional: {v: 2.5442, basis: "k = knee_freq_wake_ec ** chi_wake_ec = 9.87 ** 0.85, both FITTED jointly against PhysioNet EEGMAT (P10). Cross-checked by emit.mjs, which rejected the stale 15.3851 the moment the knee moved -- the registry catching a derived value left behind by its inputs", expires_at_milestone: T1-M1, constrained_by: "must follow from the knee frequency"}, units: null, standing: invented, source: {kind: none, rationale: ""}, states: [wake_ec], section: "3. Aperiodic background", milestone: T1-M1}
   k_n1:      {value: {kind: pending}, provisional: {v: 32.4230, basis: "k = knee_freq_n1 ** chi_n1 = 12.0 ** 1.40", expires_at_milestone: T1-M1, constrained_by: "must follow from the knee frequency"}, units: null, standing: invented, source: {kind: none, rationale: ""}, states: [n1], section: "3. Aperiodic background", milestone: T1-M1}
-  k_n2:      {value: {kind: pending}, provisional: {v: 1, basis: "k = knee_freq_n2 ** chi_n2 = 10.0 ** 1.70", expires_at_milestone: T1-M1, constrained_by: "must follow from the knee frequency"}, units: null, standing: invented, source: {kind: none, rationale: ""}, states: [n2], section: "3. Aperiodic background", milestone: T1-M1}
-  k_n3:      {value: {kind: pending}, provisional: {v: 1, basis: "k = knee_freq_n3 ** chi_n3 = 0.5 ** 1.66; knee below the fit band, i.e. absent", expires_at_milestone: T1-M1, constrained_by: "must follow from the knee frequency"}, units: null, standing: invented, source: {kind: none, rationale: ""}, states: [n3], section: "3. Aperiodic background", milestone: T1-M1}
+  k_n2:      {value: {kind: pending}, provisional: {v: 1, basis: "k = knee_freq_n2 ** chi_n2 = 1.0 ** 1.9", expires_at_milestone: T1-M1, constrained_by: "must follow from the knee frequency"}, units: null, standing: invented, source: {kind: none, rationale: ""}, states: [n2], section: "3. Aperiodic background", milestone: T1-M1}
+  k_n3:      {value: {kind: pending}, provisional: {v: 1, basis: "Primary component k = knee_freq_n3 ** chi_n3 = 1.0 ** 3.4. The 8 Hz component has a separate k.", expires_at_milestone: T1-M1, constrained_by: "must follow from the knee frequency"}, units: null, standing: invented, source: {kind: none, rationale: ""}, states: [n3], section: "3. Aperiodic background", milestone: T1-M1}
   k_rem:     {value: {kind: pending}, provisional: {v: 539.7131, basis: "k = knee_freq_rem ** chi_rem = 20.0 ** 2.10", expires_at_milestone: T1-M1, constrained_by: "must follow from the knee frequency"}, units: null, standing: invented, source: {kind: none, rationale: ""}, states: [rem], section: "3. Aperiodic background", milestone: T1-M1}
 
   fit_band_broad:
@@ -665,7 +745,7 @@ params:
       SUPERSEDED by DECISIONS D13; nothing reads this row.
       Rate and duration are not independent: together they fix the DUTY CYCLE, which is the
       quantity with physiological meaning. At alpha_burst_dur's midpoint of 1.25 s, 20-30/min
-      gives 42-63% — eyes-closed posterior alpha is the dominant rhythm and is present much of
+      gives 42-63% â€” eyes-closed posterior alpha is the dominant rhythm and is present much of
       the time, so a duty cycle near half is more defensible than the 25% an earlier 8-16/min
       produced.
       T1-M1 should fit the duty cycle and one of the two, not all three independently.
@@ -794,12 +874,12 @@ params:
     note: >-
       Given a Tier 0 value on import; see Execution-Scheme D10. Left blank, this row and
       snr_nominal are under-determined by one degree of freedom and the calibration absorbs it,
-      setting delta amplitude from the 75 uV figure through the back door — the exact
+      setting delta amplitude from the 75 uV figure through the back door â€” the exact
       circularity D5 exists to close, re-entering through the one row D5's prose leaves empty.
       The AASM number appears in gate_aasm_n3 and nowhere else.
       UNITS CORRECTED to uV_pp on review: the textbook 100-200 figure for slow waves is
       peak-to-peak, and it had been placed on a row declared in plain uV. Read as peak it is
-      200-400 uV p-p, which at snr_null_offset = -6 dB still clears the 75 uV criterion — so
+      200-400 uV p-p, which at snr_null_offset = -6 dB still clears the 75 uV criterion â€” so
       G5's null could not have failed, and under D9 that null is G5's only failable arm.
       D10's claim that fixing this row "makes snr_nominal a genuine single-scalar solve" is
       FALSE and is withdrawn: so_amp (100-200 uV, so_freq < 1 Hz) also lands inside
@@ -846,7 +926,7 @@ params:
     section: "4. Oscillations"
     milestone: T1-M1
     note: >-
-      Added on measurement. It had been a bare literal (20) inside compose.ts — exactly the
+      Added on measurement. It had been a bare literal (20) inside compose.ts â€” exactly the
       hidden constant the acceptance check exists to forbid, in the file that sets the
       denominator of every SNR in the project. It is also the scale `snr_nominal` is solved
       against, so it belongs beside the amplitudes rather than in code.
@@ -897,7 +977,7 @@ params:
     note: >-
       Added on measurement, and the measurement is worth recording. Feeding the textbook
       oscillation ranges to the generator AS RMS gave wake_ec an alpha source at 35 uV RMS
-      against a 20 uV background — 1.75x the entire broadband signal — and G1a's recovered chi
+      against a 20 uV background â€” 1.75x the entire broadband signal â€” and G1a's recovered chi
       was +1.22 off the injected value, against -0.03 to +0.11 for the states with no strong
       oscillation. The generator was correct; the number handed to it was not.
       Textbook figures for a visible rhythm are peak-to-peak. 2*sqrt(2) is exact for a
@@ -944,7 +1024,7 @@ params:
 
   event_topography_spread:
     value: {kind: pending}
-    provisional: {v: 0.5, basis: "how much of a patch's HIGHER spatial modes each discrete event admixes with its dominant mode; 0 makes every event identical, 1 is a full sample from the patch covariance", expires_at_milestone: T1-M1, constrained_by: "must not be set from gate_aasm_n3 — G5 measures the amplitude this affects, and tuning it until G5 passes is the circularity D5 exists to prevent"}
+    provisional: {v: 0.5, basis: "how much of a patch's HIGHER spatial modes each discrete event admixes with its dominant mode; 0 makes every event identical, 1 is a full sample from the patch covariance", expires_at_milestone: T1-M1, constrained_by: "must not be set from gate_aasm_n3 â€” G5 measures the amplitude this affects, and tuning it until G5 passes is the circularity D5 exists to prevent"}
     units: null
     standing: invented
     source: {kind: none, rationale: "no source consulted quantifies how much slow-wave or spindle topography varies event to event at 10-20 resolution"}
@@ -1078,7 +1158,7 @@ params:
 
   cortical_coherence_mm:
     value: {kind: pending}
-    provisional: {v: 40.0, basis: "spatial scale over which cortical activity within a patch stays coherent; swept 10-80 mm against PhysioNet EEGMAT under average reference, where 20-40 mm bracketed the real near-pair correlation", expires_at_milestone: T1-M1, constrained_by: "must not be derived from topo_expect_* — G6 compares the projection file against those"}
+    provisional: {v: 40.0, basis: "spatial scale over which cortical activity within a patch stays coherent; swept 10-80 mm against PhysioNet EEGMAT under average reference, where 20-40 mm bracketed the real near-pair correlation", expires_at_milestone: T1-M1, constrained_by: "must not be derived from topo_expect_* â€” G6 compares the projection file against those"}
     units: mm
     standing: invented
     source: {kind: none, rationale: "no source consulted gives a cortical coherence length for a specific rhythm at this resolution; it is the ONE spatial shape parameter left after the lead field replaced 31"}
@@ -1111,7 +1191,7 @@ params:
 
   channel_local_share:
     value: {kind: pending}
-    provisional: {v: 0.20, basis: "fraction of per-channel variance that is spatially INDEPENDENT; fitted against PhysioNet EEGMAT under average reference, where the lead field alone gives near-pair 0.553 against a real 0.413 and only per-electrode independent signal can lower it", expires_at_milestone: T1-M1, constrained_by: "must be fitted under average reference — a linked-ear comparison depends on modelled reference electrodes"}
+    provisional: {v: 0.20, basis: "fraction of per-channel variance that is spatially INDEPENDENT; fitted against PhysioNet EEGMAT under average reference, where the lead field alone gives near-pair 0.553 against a real 0.413 and only per-electrode independent signal can lower it", expires_at_milestone: T1-M1, constrained_by: "must be fitted under average reference â€” a linked-ear comparison depends on modelled reference electrodes"}
     units: null
     standing: invented
     source: {kind: none, rationale: "an independent-EQUIVALENT share under this model, not a measured physiological quantity; part of it is certainly model mismatch"}
@@ -1211,7 +1291,7 @@ params:
     section: "5. Topography and geometry"
     note: >-
       Re-sourced on import, not re-standed. In the source markdown this row read
-      'clinical convention (posterior dominant rhythm)' — naming neither author/year nor
+      'clinical convention (posterior dominant rhythm)' â€” naming neither author/year nor
       standard, which the registry's own discipline calls a contradiction on its face. It is
       the row G6 reads and D6 built the gate around its independence, so the violation sat on
       the load-bearing path. AASM does define the posterior dominant rhythm, so the standard
@@ -1453,21 +1533,21 @@ params:
     states: all
     section: "7. Respiration and coupling"
     milestone: T1-M1
-    note: "Routed to T1-M1 but the source names a specific figure — reading it out is an afternoon, not 8 days of corpus work. Flagged for early conversion to literature."
+    note: "Routed to T1-M1 but the source names a specific figure â€” reading it out is an afternoon, not 8 days of corpus work. Flagged for early conversion to literature."
 
   chi_mod_phi0_wake:
     value: {kind: scalar, v: 2.99}
     units: rad
     standing: literature
-    source: {kind: citation, authors: "Sánchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}
+    source: {kind: citation, authors: "SÃ¡nchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}
     states: [wake_eo, wake_ec]
     section: "7. Respiration and coupling"
     note: "Group mean direction of maximum 1/f slope, 171.09 degrees, under the paper's phase convention: peak inspiration = 0, inspiration -pi..0, expiration 0..pi."
 
-  chi_mod_phi0_n1: {value: {kind: scalar, v: -2.70}, units: rad, standing: literature, source: {kind: citation, authors: "Sánchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}, states: [n1], section: "7. Respiration and coupling", note: "Group mean direction -154.60 degrees; N1 remains wake-like."}
-  chi_mod_phi0_n2: {value: {kind: scalar, v: -1.33}, units: rad, standing: literature, source: {kind: citation, authors: "Sánchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}, states: [n2], section: "7. Respiration and coupling", note: "Group mean direction -76.43 degrees; the phase reversal begins in N2."}
-  chi_mod_phi0_n3: {value: {kind: scalar, v: -1.78}, units: rad, standing: literature, source: {kind: citation, authors: "Sánchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}, states: [n3], section: "7. Respiration and coupling", note: "Published as SWS; group mean direction -102.14 degrees."}
-  chi_mod_phi0_rem: {value: {kind: scalar, v: -1.45}, units: rad, standing: literature, source: {kind: citation, authors: "Sánchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}, states: [rem], section: "7. Respiration and coupling", note: "Group mean direction -83.33 degrees."}
+  chi_mod_phi0_n1: {value: {kind: scalar, v: -2.70}, units: rad, standing: literature, source: {kind: citation, authors: "SÃ¡nchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}, states: [n1], section: "7. Respiration and coupling", note: "Group mean direction -154.60 degrees; N1 remains wake-like."}
+  chi_mod_phi0_n2: {value: {kind: scalar, v: -1.33}, units: rad, standing: literature, source: {kind: citation, authors: "SÃ¡nchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}, states: [n2], section: "7. Respiration and coupling", note: "Group mean direction -76.43 degrees; the phase reversal begins in N2."}
+  chi_mod_phi0_n3: {value: {kind: scalar, v: -1.78}, units: rad, standing: literature, source: {kind: citation, authors: "SÃ¡nchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}, states: [n3], section: "7. Respiration and coupling", note: "Published as SWS; group mean direction -102.14 degrees."}
+  chi_mod_phi0_rem: {value: {kind: scalar, v: -1.45}, units: rad, standing: literature, source: {kind: citation, authors: "SÃ¡nchez Corzo et al.", year: 2026, venue: "Progress in Neurobiology 256:102857"}, states: [rem], section: "7. Respiration and coupling", note: "Group mean direction -83.33 degrees."}
 
   periodic_mod_phi0_low:
     value: {kind: scalar, v: 3.14159265358979}
@@ -1676,7 +1756,7 @@ params:
     section: "7. Respiration and coupling"
 
   tilt_mod_settling_ratio:
-    value: {kind: absent, reason: "Cannot be determined before G4 exists. Measured settling is t99 = 0.164 s against a 10 s modulation period — 61x margin — so the settling constraint is not the binding one. The residual sideband risk lives in the coefficient-interpolation scheme, and any proxy cheap enough to measure it before G4 is nonlinear enough to fabricate the answer. See Tier0-Estimator-Probe Finding 5."}
+    value: {kind: absent, reason: "Cannot be determined before G4 exists. Measured settling is t99 = 0.164 s against a 10 s modulation period â€” 61x margin â€” so the settling constraint is not the binding one. The residual sideband risk lives in the coefficient-interpolation scheme, and any proxy cheap enough to measure it before G4 is nonlinear enough to fabricate the answer. See Tier0-Estimator-Probe Finding 5."}
     units: null
     standing: absent
     source: {kind: procedure, text: "The chosen interpolation scheme is the one whose G4 f2 coupling sits below the surrogate null. Compared as a documented experiment at T0-M4."}
@@ -1847,7 +1927,7 @@ params:
     value: {kind: interval, lo: 0.008, hi: 0.1, meaning: band_edges}
     units: Hz
     standing: literature
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: all
     section: "8a. Infra-slow potentials and coupling"
     note: >-
@@ -1859,7 +1939,7 @@ params:
     value: {kind: interval, lo: 0.008, hi: 0.05, meaning: band_edges}
     units: Hz
     standing: literature
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: all
     section: "8a. Infra-slow potentials and coupling"
     note: "Primary phase-amplitude-coupling band in the source study; periods span 20-125 s."
@@ -1868,7 +1948,7 @@ params:
     value: {kind: interval, lo: 0.05, hi: 0.1, meaning: band_edges}
     units: Hz
     standing: literature
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: all
     section: "8a. Infra-slow potentials and coupling"
     note: >-
@@ -1927,7 +2007,7 @@ params:
     value: {kind: absent, reason: "A weak 0.02 Hz resonance can reproduce a commonly observed peak, but the literature does not show it is universal or identify its mixture weight. The accepted prefix therefore has no explicit resonant component."}
     units: null
     standing: absent
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: all
     section: "8a. Infra-slow potentials and coupling"
 
@@ -2012,7 +2092,7 @@ params:
     value: {kind: procedure, text: "Compare aggregate NREM (N1-N3) with aggregate wake; require the externally reported direction NREM > wake for infra-slow relative power, broadly distributed with a frontal emphasis. Do not infer an ordering among N1, N2 and N3 from this source."}
     units: null
     standing: literature
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: [wake_eo, wake_ec, n1, n2, n3]
     section: "8a. Infra-slow potentials and coupling"
 
@@ -2020,7 +2100,7 @@ params:
     value: {kind: scalar, v: 0.178}
     units: null
     standing: literature
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: [wake_eo, wake_ec]
     section: "8a. Infra-slow potentials and coupling"
     note: >-
@@ -2032,7 +2112,7 @@ params:
     value: {kind: scalar, v: 0.211}
     units: null
     standing: literature
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: [n1, n2, n3]
     section: "8a. Infra-slow potentials and coupling"
     note: >-
@@ -2043,7 +2123,7 @@ params:
     value: {kind: interval, lo: 0.05, hi: 0.15, meaning: uncertainty}
     units: null
     standing: literature
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: [wake_eo, wake_ec]
     section: "8a. Infra-slow potentials and coupling"
     note: "IQR across subjects of the fraction of electrodes with significant ISF-fast coupling under time-shifted surrogates."
@@ -2052,7 +2132,7 @@ params:
     value: {kind: interval, lo: 0.05, hi: 0.35, meaning: uncertainty}
     units: null
     standing: literature
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: [n1, n2, n3]
     section: "8a. Infra-slow potentials and coupling"
     note: "Aggregate-sleep IQR; supports a wider spatial extent than wake, not a stage-by-stage ordering."
@@ -2073,7 +2153,7 @@ params:
     units: uV_rms
     standing: invented
     milestone: T1-M5
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219", note: "Literature anchors the direction and frontal emphasis, not the 1.5x magnitude."}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219", note: "Literature anchors the direction and frontal emphasis, not the 1.5x magnitude."}
     states: [n1, n2, n3]
     section: "8a. Infra-slow potentials and coupling"
 
@@ -2083,7 +2163,7 @@ params:
     units: uV_rms
     standing: invented
     milestone: T1-M5
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: [rem]
     section: "8a. Infra-slow potentials and coupling"
 
@@ -2109,17 +2189,17 @@ params:
     units: null
     standing: invented
     milestone: T1-M5
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: [wake_eo, wake_ec]
     section: "8a. Infra-slow potentials and coupling"
 
   isf_pac_depth_nrem:
     value: {kind: pending}
-    provisional: {v: 0.30, basis: "output-side calibration through the complete BEM and a Väyrynen-structured ISF1-to-fast-envelope PLV estimator: N2 mean PLV 0.205 against the aggregate-sleep reference 0.211, with 7/19 significant channels (0.368), one electrode above the reported 0.05-0.35 range at 19-channel granularity; one aggregate NREM depth avoids an unsupported N1-N3 ladder", expires_at_milestone: T1-M5, constrained_by: "record-only until replicated across seeds and an exact long-FIR estimator; do not tune stages separately or derive this number from a gate threshold"}
+    provisional: {v: 0.30, basis: "output-side calibration through the complete BEM and a VÃ¤yrynen-structured ISF1-to-fast-envelope PLV estimator: N2 mean PLV 0.205 against the aggregate-sleep reference 0.211, with 7/19 significant channels (0.368), one electrode above the reported 0.05-0.35 range at 19-channel granularity; one aggregate NREM depth avoids an unsupported N1-N3 ladder", expires_at_milestone: T1-M5, constrained_by: "record-only until replicated across seeds and an exact long-FIR estimator; do not tune stages separately or derive this number from a gate threshold"}
     units: null
     standing: invented
     milestone: T1-M5
-    source: {kind: citation, authors: "Väyrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
+    source: {kind: citation, authors: "VÃ¤yrynen et al.", year: 2023, venue: "Clinical Neurophysiology 156:207-219"}
     states: [n1, n2, n3]
     section: "8a. Infra-slow potentials and coupling"
 
@@ -2164,7 +2244,7 @@ params:
 
   line_noise_amp:
     value: {kind: pending}
-    provisional: {v: 3.0, basis: "peak amplitude of mains interference on a reasonably-grounded clinical recording, before notch filtering", expires_at_milestone: T1-M1, constrained_by: "must not be derived from any notch-filter gate — that would make the filter test its own input"}
+    provisional: {v: 3.0, basis: "peak amplitude of mains interference on a reasonably-grounded clinical recording, before notch filtering", expires_at_milestone: T1-M1, constrained_by: "must not be derived from any notch-filter gate â€” that would make the filter test its own input"}
     units: uV
     standing: invented
     source: {kind: none, rationale: "uncited; mains amplitude depends on electrode impedance, grounding and environment rather than on physiology"}
@@ -2265,7 +2345,7 @@ params:
     states: all
     section: "10. Filter and analysis controls"
 
-  welch_nperseg:  {value: {kind: scalar, v: 1024}, units: samples, standing: chosen, source: {kind: none, rationale: "4 s at fs=256; 0.25 Hz resolution"}, states: all, section: "10. Filter and analysis controls", note: "Added on import. 7 mandates a Welch PSD and 8 budgets 5.0 ms per second for it, but no Welch settings were registered — and they determine recovered chi as much as band and mode do."}
+  welch_nperseg:  {value: {kind: scalar, v: 1024}, units: samples, standing: chosen, source: {kind: none, rationale: "4 s at fs=256; 0.25 Hz resolution"}, states: all, section: "10. Filter and analysis controls", note: "Added on import. 7 mandates a Welch PSD and 8 budgets 5.0 ms per second for it, but no Welch settings were registered â€” and they determine recovered chi as much as band and mode do."}
   welch_noverlap: {value: {kind: scalar, v: 512}, units: samples, standing: chosen, source: {kind: none, rationale: "50% overlap"}, states: all, section: "10. Filter and analysis controls", note: "Added on import."}
   welch_window:   {value: {kind: enum, options: [hann]}, units: null, standing: chosen, source: {kind: none, rationale: ""}, states: all, section: "10. Filter and analysis controls", note: "Added on import."}
 
@@ -2316,13 +2396,13 @@ params:
     value: {kind: enum, options: [time_shuffled]}
     units: null
     standing: chosen
-    source: {kind: none, rationale: "DECISIONS D1. Destroys the spectrum, so surrogate complexity depends only on length and density — chi-dependence is zero by construction, caching is legal, no characterization needed."}
+    source: {kind: none, rationale: "DECISIONS D1. Destroys the spectrum, so surrogate complexity depends only on length and density â€” chi-dependence is zero by construction, caching is legal, no characterization needed."}
     states: all
     section: "10. Filter and analysis controls"
     note: "Normalizes against 'same density, no structure'. The UI must state that null beside the LZc readout."
 
   lz_parse:
-    value: {kind: absent, reason: "UNDECIDED — LZ76 vs LZW. Does not block Tier 0: landmarks are computed from the generator's own output and are self-consistent under any parse. The parse constrains only comparison to PUBLISHED magnitudes."}
+    value: {kind: absent, reason: "UNDECIDED â€” LZ76 vs LZW. Does not block Tier 0: landmarks are computed from the generator's own output and are self-consistent under any parse. The parse constrains only comparison to PUBLISHED magnitudes."}
     units: null
     standing: absent
     source: {kind: procedure, text: "Decide by which parse the landmark literature used. Settle before citing any published value."}
@@ -2331,20 +2411,20 @@ params:
     note: "Pending decision P1. Standing was EMPTY in the source markdown, which no enum can represent."
 
   # =====================================================================
-  # 11. G4 — off-frequency null parameters
+  # 11. G4 â€” off-frequency null parameters
   # =====================================================================
 
-  g4_record_length: {value: {kind: scalar, v: 300}, units: s, standing: chosen, source: {kind: none, rationale: "1/T ~ 0.0033 Hz; the live 30 s window is too coarse to separate f1 from the sidebands"}, states: all, section: "11. G4 — off-frequency null parameters"}
-  g4_f1: {value: {kind: scalar, v: 0.10}, units: Hz, standing: chosen, source: {kind: none, rationale: "chi modulation frequency"}, states: all, section: "11. G4 — off-frequency null parameters"}
-  g4_f2: {value: {kind: scalar, v: 0.25}, units: Hz, standing: chosen, source: {kind: none, rationale: "respiration frequency"}, states: all, section: "11. G4 — off-frequency null parameters"}
-  g4_min_bin_separation: {value: {kind: bound, op: ge, v: 10}, units: bins, standing: chosen, source: {kind: none, rationale: "f1, f2 and the sidebands f2+-f1 must all be separated by at least this many bins. At 300 s: f1-f2 = 45 bins; f1 to the nearest sideband (0.15 Hz) = 15 bins"}, states: all, section: "11. G4 — off-frequency null parameters"}
+  g4_record_length: {value: {kind: scalar, v: 300}, units: s, standing: chosen, source: {kind: none, rationale: "1/T ~ 0.0033 Hz; the live 30 s window is too coarse to separate f1 from the sidebands"}, states: all, section: "11. G4 â€” off-frequency null parameters"}
+  g4_f1: {value: {kind: scalar, v: 0.10}, units: Hz, standing: chosen, source: {kind: none, rationale: "chi modulation frequency"}, states: all, section: "11. G4 â€” off-frequency null parameters"}
+  g4_f2: {value: {kind: scalar, v: 0.25}, units: Hz, standing: chosen, source: {kind: none, rationale: "respiration frequency"}, states: all, section: "11. G4 â€” off-frequency null parameters"}
+  g4_min_bin_separation: {value: {kind: bound, op: ge, v: 10}, units: bins, standing: chosen, source: {kind: none, rationale: "f1, f2 and the sidebands f2+-f1 must all be separated by at least this many bins. At 300 s: f1-f2 = 45 bins; f1 to the nearest sideband (0.15 Hz) = 15 bins"}, states: all, section: "11. G4 â€” off-frequency null parameters"}
   g4_n_surrogates:
-    value: {kind: absent, reason: "No surrogates are drawn. D14 replaced the circular-shift null with a paired matched null, so the comparison distribution is generated by re-running the generator with the mechanism under test switched off rather than by permuting a phase reference. A circular shift of a near-periodic phase ramp is not a null for a magnitude estimator at all: shift by half a respiratory cycle and it anti-aligns, and |.| hands the signal straight back. That is measured twice over — as G4's zero-IQR degeneracy (D12) and again in the Demo 1 noise floor, where the same mistake was made and caught (test/coupling.test.ts pins it)."}
+    value: {kind: absent, reason: "No surrogates are drawn. D14 replaced the circular-shift null with a paired matched null, so the comparison distribution is generated by re-running the generator with the mechanism under test switched off rather than by permuting a phase reference. A circular shift of a near-periodic phase ramp is not a null for a magnitude estimator at all: shift by half a respiratory cycle and it anti-aligns, and |.| hands the signal straight back. That is measured twice over â€” as G4's zero-IQR degeneracy (D12) and again in the Demo 1 noise floor, where the same mistake was made and caught (test/coupling.test.ts pins it)."}
     units: null
     standing: absent
     source: {kind: none, rationale: "withdrawn with the circular-shift null"}
     states: all
-    section: "11. G4 — off-frequency null parameters"
+    section: "11. G4 â€” off-frequency null parameters"
 
   g4_n_seeds:
     value: {kind: scalar, v: 12}
@@ -2352,41 +2432,41 @@ params:
     standing: chosen
     source: {kind: none, rationale: "12 paired seeds give an exact one-sided sign-test p of 1/4096 at k = n, comfortably below 0.05, and cost ~25 s of the fast tier at 3 exports per seed"}
     states: all
-    section: "11. G4 — off-frequency null parameters"
+    section: "11. G4 â€” off-frequency null parameters"
     note: >-
       G4 caps at its own seed count rather than consuming n_seeds. Each seed costs THREE 300 s
       exports (observed, detection null, leakage null) because the comparisons are paired, so
       the runner's default 20 would put the gate over the fast tier's 2-minute budget on its
-      own. The cap is stated in the report rather than left implicit — harness section 9: a
+      own. The cap is stated in the report rather than left implicit â€” harness section 9: a
       workflow that silently truncates coverage reads as having covered everything.
 
   g4_percentile_level:
     value: {kind: scalar, v: 95}
     units: percent
     standing: chosen
-    source: {kind: none, rationale: "the percentile LEVEL is a convention — 99 would serve as well"}
+    source: {kind: none, rationale: "the percentile LEVEL is a convention â€” 99 would serve as well"}
     states: all
-    section: "11. G4 — off-frequency null parameters"
+    section: "11. G4 â€” off-frequency null parameters"
     note: >-
       Split from g4_percentile on import. The level and the threshold value at that level have
       different standings; as one derived row the UI renders the level read-only and the report
       prints the wrong threshold standing for the gate whose provenance matters most.
 
   g4_threshold_value:
-    value: {kind: absent, reason: "D14 replaced both percentile nulls with PAIRED comparisons, which need no threshold value at all. Each seed is measured twice — once with the mechanism under test on, once with it off, everything else identical — and the gate counts how often the pair orders correctly. The criterion is then an exact binomial against p = 0.5, which is a property of the sign test rather than a number anyone chose. Retained as an absent row rather than deleted so that the removal is legible: G4 is the gate the harness calls the most important in Tier 0, and a reader who remembers the percentile construction should find out here that it is gone and why."}
+    value: {kind: absent, reason: "D14 replaced both percentile nulls with PAIRED comparisons, which need no threshold value at all. Each seed is measured twice â€” once with the mechanism under test on, once with it off, everything else identical â€” and the gate counts how often the pair orders correctly. The criterion is then an exact binomial against p = 0.5, which is a property of the sign test rather than a number anyone chose. Retained as an absent row rather than deleted so that the removal is legible: G4 is the gate the harness calls the most important in Tier 0, and a reader who remembers the percentile construction should find out here that it is gone and why."}
     units: null
     standing: absent
     source: {kind: procedure, text: "No threshold. See gate_g4_criterion and gate_g4_seed_aggregation."}
     states: all
-    section: "11. G4 — off-frequency null parameters"
+    section: "11. G4 â€” off-frequency null parameters"
 
   g4_f1_neighbourhood_halfwidth:
-    value: {kind: absent, reason: "D8's f1 spectral-neighbourhood null is withdrawn (D12 defect 1, confirmed then superseded). MEASURED, D12's objection did not survive contact: the chi-hat floor below 0.05 Hz sits at 0.9x the floor over 0.10-0.35 Hz, so the drift band is NOT the problem it was argued to be. The neighbourhood null was dropped for a different and better reason — a matched null (toggle the mechanism, hold everything else) is frequency-matched and assumes nothing about local spectral flatness, so the question the halfwidth answers stops being asked."}
+    value: {kind: absent, reason: "D8's f1 spectral-neighbourhood null is withdrawn (D12 defect 1, confirmed then superseded). MEASURED, D12's objection did not survive contact: the chi-hat floor below 0.05 Hz sits at 0.9x the floor over 0.10-0.35 Hz, so the drift band is NOT the problem it was argued to be. The neighbourhood null was dropped for a different and better reason â€” a matched null (toggle the mechanism, hold everything else) is frequency-matched and assumes nothing about local spectral flatness, so the question the halfwidth answers stops being asked."}
     units: bins
     standing: absent
     source: {kind: none, rationale: "withdrawn with D8's f1 null"}
     states: all
-    section: "11. G4 — off-frequency null parameters"
+    section: "11. G4 â€” off-frequency null parameters"
 
   g4_fixture_chi_mod_depth:
     value: {kind: scalar, v: 2.0}
@@ -2394,7 +2474,7 @@ params:
     standing: derived
     source: {kind: procedure, text: "Smallest depth on a 0.8-2.0 sweep at which the f1 line clears its own depth-0 null in >=95% of seeds. Measured: prep/reference/probe_g4_fixture.py, 40 seeds, 300 s, N3, Fz, linked mastoid."}
     states: all
-    section: "11. G4 — off-frequency null parameters"
+    section: "11. G4 â€” off-frequency null parameters"
     note: >-
       THE DEPTH G4 INJECTS, WHICH IS NOT THE DEPTH THE GENERATOR SHIPS. chi_mod_depth's
       provisional value is 0.15, and at 0.15 the recovered line is 1.02x its own null --
@@ -2403,7 +2483,7 @@ params:
       This is legitimate because of what G4 asks: whether the estimator attributes a DETECTABLE
       line to the RIGHT FREQUENCY. A line has to be detectable before that question means
       anything, so the fixture supplies one. It is 13x the shipped depth, and the gate therefore
-      DOES NOT establish that the shipped modulation is recoverable. It is not — that is a
+      DOES NOT establish that the shipped modulation is recoverable. It is not â€” that is a
       property of the cheap two-band chi proxy in src/analysis/coupling.ts, whose floor over a
       300 s record is ~0.10 in its own units. Replacing that estimator is T1-M2 work.
 
@@ -2433,7 +2513,7 @@ params:
     states: [n3]
     section: "12. Gate criteria"
     gate: {id: G5, arm: positive, failable: false}
-    note: "THE AASM NUMBER APPEARS HERE AND NOWHERE ELSE. delta_amp must not be set from it — that would generate N3 to satisfy the check meant to test it."
+    note: "THE AASM NUMBER APPEARS HERE AND NOWHERE ELSE. delta_amp must not be set from it â€” that would generate N3 to satisfy the check meant to test it."
 
   gate_aasm_n3_band:
     value: {kind: interval, lo: 0.5, hi: 2.0, meaning: band_edges}
@@ -2465,7 +2545,7 @@ params:
     note: >-
       G5's positive arm is RECORD-ONLY: it reports a pass fraction with no threshold, because
       any threshold on that fraction would be invented or read from our own generator's spread,
-      both prohibited. The null carries the verdict — which D5 already says carries the
+      both prohibited. The null carries the verdict â€” which D5 already says carries the
       discriminative weight.
 
   gate_g4_criterion:
@@ -2494,17 +2574,17 @@ params:
       REPLACES the exact-binomial-against-5% construction, which D12 measured as false: the
       per-seed false-exceedance rate of a percentile null is a function of respiration
       regularity, not of the percentile, and ran 0.317 at the provisional resp_period_cv_n3. Pairing
-      removes the dependency entirely — the seed is its own control, so seed-to-seed variance
+      removes the dependency entirely â€” the seed is its own control, so seed-to-seed variance
       cancels instead of having to be modelled.
-      THE NULL ARM IS ABSENCE OF EVIDENCE and the report says so: it establishes that leakage
-      is not gross, not that it is zero. Measured, mechanism (a) shifts the f2 line by 0.2% of
-      the null median, far below what a sign test at these n could resolve.
+      Apply the same effect threshold to paired depth increases and decreases. A negative
+      result means the test did not establish leakage above the detection floor. Phase-vector
+      differences are reported separately. The fixture uses enlarged exponent modulation.
 
   gate_topography:
     value: {kind: procedure, text: "argmax over electrodes matches the topo_expect_* rows"}
     units: null
     standing: derived
-    source: {kind: procedure, text: "structural — no tolerance required; expectations are literature and independent of the projection file"}
+    source: {kind: procedure, text: "structural â€” no tolerance required; expectations are literature and independent of the projection file"}
     states: all
     section: "12. Gate criteria"
     gate: {id: G6, arm: positive, failable: true}
@@ -2558,10 +2638,10 @@ params:
       rows. That is a weaker claim than DECISIONS D3's comparability argument.
 
   gate_spindle_f1:
-    value: {kind: absent, reason: "record-only at Tier 0; a curve, not a threshold. F1 as a function of inclusion threshold on the prominence field"}
+    value: {kind: absent, reason: "Record-only F1 at Cz against all injected fast and slow spindles with observed samples. Channel membership and inclusionTag do not select events."}
     units: null
     standing: absent
-    source: {kind: procedure, text: "T1 sets the criterion by roll-off shape against MODA's per-event agreement counts"}
+    source: {kind: procedure, text: "Greedy one-to-one YASA matching across both subtypes requires overlap above 20% of the observed injection duration. Report subtype recall separately."}
     states: [n2]
     section: "12. Gate criteria"
     gate: {id: G3, arm: positive, failable: false}
@@ -2581,7 +2661,7 @@ params:
       generator's spread. The bounds here are of a different kind: they answer "did the fit
       return zero", at the numerical resolution of the estimate, on a signal whose correct
       answer is known analytically rather than measured from anything we built. Standing is
-      `chosen` — a convention about what counts as zero — not `derived`, because no procedure
+      `chosen` â€” a convention about what counts as zero â€” not `derived`, because no procedure
       computes 0.10 from anything; Finding 1 only establishes that the true values are far
       below it.
       The null is a check on the harness's PSD-and-fit path, NOT on the generator: it
@@ -2620,8 +2700,8 @@ params:
     note: >-
       The harness spec asks for "false-positive rate near zero", which is not directly testable
       as written: 'near zero' has no stated value and any number chosen for it would be
-      invented. What IS testable without inventing anything is the PAIRED contrast — the same
-      background, the same seed, the same everything, with and without the events — and that is
+      invented. What IS testable without inventing anything is the PAIRED contrast â€” the same
+      background, the same seed, the same everything, with and without the events â€” and that is
       the stronger claim anyway, because it attributes the detections to the events rather than
       to the record.
       The suppression happens at the summation, not at the draw, so the background is
@@ -2638,18 +2718,10 @@ params:
     milestone: T1-M2
     gate: {id: G6, arm: positive, failable: false}
     note: >-
-      THE RECORDED QUANTITY NOW CONTRADICTS THIS BOUND, and that is recorded rather than quietly
-      reconciled. Posterior/frontal alpha weight ratio measured 1049.77 before volume conduction
-      was modelled -- frontal alpha was absent, so the ratio was nearly unbounded -- and measures
-      1.95 after (D18). The invented bound of > 3 was therefore set against a generator with no
-      far field at all, and it is not evidence about the new value.
-      IT DOES NOT FAIL ANYTHING: the row is `invented` and record-only, so G6's verdict rests on
-      the structural argmax check alone, which is the whole reason D6 made it record-only. It is
-      also not directly comparable to the fitted target -- the fit matched PROMINENCE excess
-      (real 0.271, i.e. ~3.7 posterior/frontal) while this row is a raw WEIGHT ratio, and the two
-      differ by the background each channel carries. T1-M2 must settle which quantity the bound
-      is about before giving it a value.
-      RECORDED, NOT A PASS CRITERION, until T1-M2. G6 uses structural argmax instead.
+      Historical bound for the earlier projection model. G6 now reports the ratio of
+      absolute leading-mode amplitudes and the independent-mode power ratio separately.
+      Neither estimate has a pass threshold. The structural argmax check decides G6.
+      Reassess empirical alpha prominence with the background and reference included.
 
   gate_pac_tol:
     value: {kind: absent, reason: "REFUTED. Circular SE ~ sqrt((1-R^2)/(nR^2)). At 2-5 spindles/min a 5 min segment gives ~15 events => 95% CI ~ +-50 deg at R=0.5, +-30 deg at R=0.7. The proposed +-15 deg is arithmetically unreachable at that n."}

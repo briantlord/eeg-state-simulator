@@ -13,6 +13,7 @@
  */
 import { scalarValue, bandEdges } from '../core/registry.ts';
 import { bandpassSections, filtfilt } from '../core/dsp/biquad.ts';
+import { fitPhaseHarmonic } from '../core/dsp/phaseHarmonic.ts';
 import { welch } from './psd.ts';
 
 /**
@@ -96,8 +97,14 @@ export function chiOverTime(
  * is what makes the ground-truth line on Demo 1 meaningful.
  */
 export function modulationDepth(chi: Float64Array, fsEst: number, freqHz: number): number {
+  return modulationLine(chi, fsEst, freqHz).depth;
+}
+
+/** Hann-windowed cosine and sine coefficients relative to the first estimator window. */
+export function modulationLine(chi: Float64Array, fsEst: number, freqHz: number) {
+  const unavailable = { cos: Number.NaN, sin: Number.NaN, depth: Number.NaN };
   const n = chi.length;
-  if (n < 8) return Number.NaN; // @lit-ok minimum-sample guard
+  if (n < 8) return unavailable; // @lit-ok minimum-sample guard
   let mean = 0;
   let valid = 0;
   for (let i = 0; i < n; i++) {
@@ -106,7 +113,7 @@ export function modulationDepth(chi: Float64Array, fsEst: number, freqHz: number
       valid++;
     }
   }
-  if (valid < 8) return Number.NaN; // @lit-ok minimum-sample guard
+  if (valid < 8) return unavailable; // @lit-ok minimum-sample guard
   mean /= valid;
 
   let re = 0;
@@ -122,7 +129,7 @@ export function modulationDepth(chi: Float64Array, fsEst: number, freqHz: number
     wsum += w;
   }
   // 2/sum(w) recovers the amplitude of a cosine rather than its half-amplitude.
-  return (2 * Math.hypot(re, im)) / wsum;
+  return { cos: 2 * re / wsum, sin: 2 * im / wsum, depth: 2 * Math.hypot(re, im) / wsum };
 }
 
 export interface CouplingReadout {
@@ -159,15 +166,15 @@ export function bandAmplitudeCoupling(
 }
 
 export interface BandAmplitudeHarmonic {
-  /** Fractional envelope modulation depth. */
+  /** Fitted harmonic amplitude divided by the fitted baseline. */
   readonly depth: number;
-  /** Respiratory phase at maximum band amplitude, radians. */
+  /** Respiratory phase at maximum band amplitude, radians. NaN if undefined. */
   readonly maxPhase: number;
   /** Mean running-RMS envelope in signal units. */
   readonly meanAmplitude: number;
 }
 
-/** Same estimator as `bandAmplitudeCoupling`, retaining the phase and mean-amplitude terms. */
+/** Returns NaNs for inadequate phase coverage, invalid data or a nonpositive baseline. */
 export function bandAmplitudeHarmonic(
   x: Float64Array,
   respPhase: Float64Array,
@@ -175,49 +182,47 @@ export function bandAmplitudeHarmonic(
   bandHi: number,
   fs = scalarValue('fs'),
 ): BandAmplitudeHarmonic {
-  const n = Math.min(x.length, respPhase.length);
+  const unavailable = { depth: Number.NaN, maxPhase: Number.NaN, meanAmplitude: Number.NaN };
+  const n = x.length;
+  const win = Math.round(fs / Math.max(bandHi - bandLo, 1));
+  if (
+    n !== respPhase.length || n < win || !Number.isFinite(fs) ||
+    !(0 < bandLo && bandLo < bandHi && bandHi < fs / 2)
+  ) return unavailable;
+  // Filtering a constant with zero initial conditions creates only an edge transient.
+  if (x.every((sample) => sample === x[0])) return unavailable;
 
   // EXTRACT THE BAND FIRST. An earlier version took the running RMS of the raw signal and
   // only used the band edges to size the window — so it measured the envelope of everything,
   // including the movement artifact, whose own RMS modulates at TWICE the respiratory rate
   // and diluted the very component being measured. The result moved in the wrong direction
   // with cutoff, which is how the bug surfaced.
-  const band = Float64Array.from(x.subarray(0, n));
+  const band = Float64Array.from(x);
   filtfilt(band, bandpassSections(bandLo, bandHi, fs, scalarValue('filter_order')));
 
-  const win = Math.round(fs / Math.max(bandHi - bandLo, 1));
   // Running RMS over one beat period of the band: a cheap envelope, adequate because the
   // modulation being measured is far slower than the band itself.
   const cum = new Float64Array(n + 1);
   for (let i = 0; i < n; i++) cum[i + 1] = cum[i]! + band[i]! * band[i]!;
   const half = win >> 1;
 
-  let sumRe = 0;
-  let sumIm = 0;
-  let sumEnv = 0;
+  // The cumulative energy now holds everything needed to reuse the band buffer.
+  const envelope = band;
   for (let i = 0; i < n; i++) {
     const lo = Math.max(0, i - half);
     const hi = Math.min(n, i + half + 1);
-    const env = Math.sqrt((cum[hi]! - cum[lo]!) / (hi - lo));
-    sumEnv += env;
-    sumRe += env * Math.cos(respPhase[i]!);
-    sumIm += env * Math.sin(respPhase[i]!);
+    envelope[i] = Math.sqrt((cum[hi]! - cum[lo]!) / (hi - lo));
   }
-  const meanEnv = sumEnv / n;
-  if (meanEnv <= 0) {
-    return { depth: Number.NaN, maxPhase: Number.NaN, meanAmplitude: Number.NaN };
-  }
-  // Modulation depth: 2|<env e^{i phi}>| / <env> recovers `d` for env = 1 + d cos(phi).
-  return {
-    depth: (2 * Math.hypot(sumRe / n, sumIm / n)) / meanEnv,
-    maxPhase: Math.atan2(sumIm, sumRe),
-    meanAmplitude: meanEnv,
-  };
+  const fit = fitPhaseHarmonic(envelope, respPhase);
+  if (!fit || fit.intercept <= 0) return unavailable;
+  const depth = fit.amplitude / fit.intercept;
+  if (!Number.isFinite(depth)) return unavailable;
+  return { depth, maxPhase: fit.maxPhase, meanAmplitude: fit.mean };
 }
 
 /**
  * DIRECT respiration–EEG coupling: the component of the signal locked to respiratory phase,
- * in microvolts. This is Demo 1's quantity.
+ * in microvolts. A constant voltage gives zero. An unsupported fit gives NaN.
  *
  * WHY THIS AND NOT AN ENVELOPE MEASURE, which cost a round of measurement to establish:
  *
@@ -241,15 +246,7 @@ export function respiratoryCoupling(
   x: Float64Array,
   respPhase: Float64Array,
 ): number {
-  const n = Math.min(x.length, respPhase.length);
-  let re = 0;
-  let im = 0;
-  for (let i = 0; i < n; i++) {
-    re += x[i]! * Math.cos(respPhase[i]!);
-    im += x[i]! * Math.sin(respPhase[i]!);
-  }
-  // 2|<x e^{i phi}>| recovers the amplitude of a component locked to phi.
-  return (2 * Math.hypot(re / n, im / n));
+  return fitPhaseHarmonic(x, respPhase)?.amplitude ?? Number.NaN;
 }
 
 export function couplingReadout(

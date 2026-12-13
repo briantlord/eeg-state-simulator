@@ -7,11 +7,15 @@ the Python package behind, so a break here is a break in the upgrade path.
 from __future__ import annotations
 
 import json
+from pathlib import Path
+import shutil
+import subprocess
+
 import numpy as np
 import pytest
 
 from . import registry as R
-from .epochio import EpochIOError, generate, load_run
+from .epochio import EpochIOError, generate, iter_batch, load_run
 
 SEED = 4242
 
@@ -136,6 +140,39 @@ def test_sidecar_carries_injected_ground_truth(run):
     assert len(physiology["cardiac"]["rPeaksS"]) == len(physiology["cardiac"]["rrIntervalsS"])
 
 
+def test_sampled_event_support_and_suppression_round_trip(tmp_path):
+    on = generate(tmp_path / "on", seed=1000, state="n3", epochs=3)
+    off = generate(tmp_path / "off", seed=1000, state="n3", epochs=3, no_graphoelements=True)
+    assert on.manifest["schemaVersion"] == 9
+    assert on.events["schemaVersion"] == 3
+    assert on.events == off.events
+    events = on.events["events"]
+    assert len({e["id"] for e in events}) == len(events)
+    assert any(e["projection"]["truncated"] for e in events)
+    seen = []
+    for i, ep in enumerate(on.epochs()):
+        assert not ep.truth["graphoelementsSuppressed"]
+        assert ep.truth["graphoelementGain"] == pytest.approx(10 ** (ep.truth["snrDb"] / 20))
+        muted = off.epoch(i)
+        assert muted.truth["graphoelementsSuppressed"]
+        assert muted.truth["graphoelementGain"] == 0
+        assert muted.events == ep.events
+        start = i * ep.signal.shape[1]
+        end = start + ep.signal.shape[1]
+        expected = []
+        for event in events:
+            p = event["projection"]
+            assert p["sampleRateHz"] == ep.fs
+            assert len(p["weights"]) == len(p["delaySamples"]) == len(ep.channels)
+            assert len(p["peakToPeakUv"]) == len(ep.channels)
+            if max(start, p["observedStartSample"]) < min(end, p["observedEndSample"]):
+                expected.append(event)
+        assert ep.events == expected
+        seen.extend(e["id"] for e in ep.events)
+    # The same event crosses an epoch boundary, with a single run-level identity.
+    assert len(seen) > len(set(seen))
+
+
 def test_aasm_reference_channels_are_present(run):
     """A 19-channel 10-20 montage has no mastoids, but gate_aasm_n3 is referenced to
     contralateral mastoid and anchors every absolute uV amplitude in the registry."""
@@ -182,3 +219,109 @@ def test_missing_manifest_raises(tmp_path):
 def test_unknown_channel_raises(run):
     with pytest.raises(EpochIOError, match="no channel"):
         run.epoch(0).channel("NOT_A_CHANNEL")
+
+
+@pytest.fixture
+def mutable_run(run, tmp_path):
+    return shutil.copytree(run.path, tmp_path / "record")
+
+
+def _edit(path, update):
+    value = json.loads(path.read_text(encoding="utf8"))
+    update(value)
+    path.write_text(json.dumps(value), encoding="utf8")
+
+
+@pytest.mark.parametrize("name", ["events.json", "physiology.json", "epoch_00000/signal.csv"])
+def test_missing_files_are_not_optional(mutable_run, name):
+    (mutable_run / name).unlink()
+    with pytest.raises(EpochIOError, match=Path(name).name):
+        load_run(mutable_run)
+
+
+def test_extra_epoch_cannot_extend_a_run(mutable_run):
+    record = load_run(mutable_run)
+    shutil.copytree(mutable_run / "epoch_00000", mutable_run / "epoch_00003")
+    for index in (-1, 3, True):
+        with pytest.raises(EpochIOError, match="bounds"):
+            record.epoch(index)
+    with pytest.raises(EpochIOError, match="extra"):
+        load_run(mutable_run)
+
+
+@pytest.mark.parametrize("change", [
+    {"epochIndex": 0}, {"schemaVersion": 7}, {"units": "V"}, {"duration": 15}, {"fs": 128},
+    {"tStart": 0}, {"state": "n3"}, {"shape": [42, 3840]}, {"truth": {}},
+])
+def test_inconsistent_epoch_fails_at_load(mutable_run, change):
+    _edit(mutable_run / "epoch_00001/sidecar.json", lambda side: side.update(change))
+    with pytest.raises(EpochIOError):
+        load_run(mutable_run)
+
+
+def test_channel_order_checked_even_when_manifest_and_sidecars_agree(mutable_run):
+    for path in [mutable_run / "manifest.json", *mutable_run.glob("epoch_*/sidecar.json")]:
+        _edit(path, lambda obj: obj["channels"].reverse())
+    with pytest.raises(EpochIOError, match="channel order"):
+        load_run(mutable_run)
+
+
+def test_inconsistent_event_truth_fails_at_load(mutable_run):
+    _edit(mutable_run / "events.json", lambda data: data.update(events=[]))
+    with pytest.raises(EpochIOError, match="event list"):
+        load_run(mutable_run)
+
+
+def test_inconsistent_infra_slow_powers_fail_at_load(mutable_run):
+    _edit(mutable_run / "physiology.json",
+          lambda data: data["infraSlow"]["sourceModes"][0].update(realizedAdditiveMeanSquareUv2=1e12))
+    with pytest.raises(EpochIOError, match="mean square"):
+        load_run(mutable_run)
+
+
+def test_signal_checks_exact_byte_count_and_finite_samples(mutable_run):
+    path = mutable_run / "epoch_00002/signal.f64"
+    data = path.read_bytes()
+    path.write_bytes(data + b"x")
+    with pytest.raises(EpochIOError, match="byte length"):
+        load_run(mutable_run)
+    path.write_bytes(data[:-8] + np.array([np.nan], dtype="<f8").tobytes())
+    with pytest.raises(EpochIOError, match="non-finite"):
+        load_run(mutable_run)
+
+
+def test_bad_json_reports_a_reader_error(mutable_run):
+    path = mutable_run / "events.json"
+    for data in ['{', '{"events": [], "events": [], "schemaVersion": 3}',
+                 '{"events": [], "schemaVersion": 3, "value": NaN}']:
+        path.write_text(data, encoding="utf8")
+        with pytest.raises(EpochIOError):
+            load_run(mutable_run)
+
+
+def test_batch_verifies_recipe_inventory_and_receipts(tmp_path):
+    dataset = tmp_path / "dataset"
+    subprocess.run([
+        "node", "--experimental-strip-types", "--no-warnings", "bin/eegsim-batch.mts",
+        "--out", str(dataset), "--records", "2", "--epochs", "1", "--seed", "0",
+        "--states", "wake_ec,n2", "--max-gib", "1", "--min-free-gib", "0",
+    ], cwd=Path(__file__).resolve().parents[1], check=True)
+    runs = list(iter_batch(dataset))
+    assert [r.seed for r in runs] == [0, 1]
+    assert runs[0].events["events"] == []  # Real event-free data retains its events.json.
+    stale = dataset / "record_0000000002"
+    stale.mkdir()
+    with pytest.raises(EpochIOError, match="unexpected record"):
+        next(iter_batch(dataset))
+    stale.rename(dataset / ".partial-record_0000000000-test")
+    with pytest.warns(UserWarning, match="partial"):
+        assert len(list(iter_batch(dataset))) == 2
+    (dataset / ".partial-record_0000000000-test").rmdir()
+    path = runs[1].path / "epoch_00000/signal.f64"
+    data = path.read_bytes()
+    path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+    with pytest.raises(EpochIOError, match="checksum"):
+        list(iter_batch(dataset))
+    _edit(dataset / "dataset.json", lambda d: d["config"].update(seed=1))
+    with pytest.raises(EpochIOError, match="recipe"):
+        next(iter_batch(dataset))

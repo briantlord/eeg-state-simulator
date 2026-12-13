@@ -4,6 +4,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { composeState } from '../../src/core/generators/compose.ts';
+import { fitPhaseHarmonic } from '../../src/core/dsp/phaseHarmonic.ts';
 import { releasedOptions, RELEASE_PROFILE_ID } from '../../src/core/release.ts';
 import { scalarValue, GENERATOR_VERSION } from '../../src/core/registry.ts';
 import { applyReference } from '../../src/analysis/referencing.ts';
@@ -15,32 +16,9 @@ const fs = scalarValue('fs');
 const durationS = protocol.generated_epochs * scalarValue('epoch_display');
 
 function harmonic(values: Float64Array, phases: Float64Array) {
-  const a = Array.from({ length: 3 }, () => [0, 0, 0]);
-  const b = [0, 0, 0];
-  for (let i = 0; i < values.length; i++) {
-    const row = [1, Math.cos(phases[i]!), Math.sin(phases[i]!)];
-    for (let j = 0; j < 3; j++) {
-      b[j] = b[j]! + row[j]! * values[i]!;
-      for (let k = 0; k < 3; k++) a[j]![k] = a[j]![k]! + row[j]! * row[k]!;
-    }
-  }
-  for (let col = 0; col < 3; col++) {
-    let pivot = col;
-    for (let r = col + 1; r < 3; r++) if (Math.abs(a[r]![col]!) > Math.abs(a[pivot]![col]!)) pivot = r;
-    [a[col], a[pivot]] = [a[pivot]!, a[col]!];
-    [b[col], b[pivot]] = [b[pivot]!, b[col]!];
-    const d = a[col]![col]!;
-    if (Math.abs(d) < Number.EPSILON) throw new Error('Insufficient respiratory phase support');
-    for (let k = col; k < 3; k++) a[col]![k] = a[col]![k]! / d;
-    b[col] = b[col]! / d;
-    for (let r = 0; r < 3; r++) {
-      if (r === col) continue;
-      const factor = a[r]![col]!;
-      for (let k = col; k < 3; k++) a[r]![k] = a[r]![k]! - factor * a[col]![k]!;
-      b[r] = b[r]! - factor * b[col]!;
-    }
-  }
-  return { depth: Math.hypot(b[1]!, b[2]!), maxPhase: Math.atan2(b[2]!, b[1]!) };
+  const fit = fitPhaseHarmonic(values, phases);
+  if (!fit) throw new Error('Invalid response or insufficient respiratory phase support');
+  return { depth: fit.amplitude, maxPhase: fit.amplitude > 0 ? fit.maxPhase : null };
 }
 
 const rows = [];

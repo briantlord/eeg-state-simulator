@@ -1,0 +1,336 @@
+{
+  "generatorVersion": "0.12.0",
+  "profile": "physiology-v1",
+  "options": {
+    "respirationMode": "natural",
+    "movementArtifact": true,
+    "amplitudeModulation": true,
+    "chiModulation": true,
+    "eventRespirationCoupling": true,
+    "infraSlowCortical": true,
+    "infraSlowModulation": true,
+    "lineNoise": false,
+    "lineFreqHz": 60,
+    "suppressGraphoelements": false,
+    "snrDb": 3.4836158752441406
+  },
+  "fingerprint": {
+    "registrySha256": "6a66e7923fa23c08e23e7be8ddb736bb54599f5c45fe597ae83bca93d40420c7",
+    "projectionSha256": "0454a32c37f49967036111aaea4650092356796473043736a292f0587f5e3167",
+    "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+    "implementationSha256": "94c1ed603ea94ee10997928c82268adadfa62883a37baf4c0696a9808138f7b3"
+  },
+  "calibrationSha256": "ddf8153b4eeb3d6e49375780daa30da26c926d11cd15e762240b951c2accdb2a",
+  "durationS": 300,
+  "channel": "Fz",
+  "reference": "linked-mastoid",
+  "rows": [
+    {
+      "state": "wake_ec",
+      "seed": 80001,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.03928499807512684,
+        "maxPhase": 2.7508874856546472
+      },
+      "off": {
+        "depth": 0.009088787731599105,
+        "maxPhase": 1.4390121756228798
+      },
+      "pairedChange": {
+        "depth": 0.037987880772005975,
+        "maxPhase": 2.9842804263073988
+      }
+    },
+    {
+      "state": "wake_ec",
+      "seed": 80002,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.06099108085099435,
+        "maxPhase": 2.373804689109763
+      },
+      "off": {
+        "depth": 0.03805092141325564,
+        "maxPhase": 1.7995467300378454
+      },
+      "pairedChange": {
+        "depth": 0.035647906625350875,
+        "maxPhase": 2.992324315872569
+      }
+    },
+    {
+      "state": "wake_ec",
+      "seed": 80003,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.03942441763322204,
+        "maxPhase": -2.3448992022483965
+      },
+      "off": {
+        "depth": 0.03568467412288077,
+        "maxPhase": -1.33278603137921
+      },
+      "pairedChange": {
+        "depth": 0.03655441520399736,
+        "maxPhase": 2.9631496481157673
+      }
+    },
+    {
+      "state": "wake_ec",
+      "seed": 80004,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.019079334260042505,
+        "maxPhase": -2.8019108386885114
+      },
+      "off": {
+        "depth": 0.018688588307738924,
+        "maxPhase": -0.6252794583267506
+      },
+      "pairedChange": {
+        "depth": 0.03345708035168464,
+        "maxPhase": 3.0042126680711125
+      }
+    },
+    {
+      "state": "wake_ec",
+      "seed": 80005,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.03953021889591955,
+        "maxPhase": 2.6987533406083712
+      },
+      "off": {
+        "depth": 0.010781500685712528,
+        "maxPhase": 1.4257047251398751
+      },
+      "pairedChange": {
+        "depth": 0.037799671497017275,
+        "maxPhase": 2.9749279928518875
+      }
+    },
+    {
+      "state": "wake_ec",
+      "seed": 80006,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.060188869430542025,
+        "maxPhase": 3.0765546278626568
+      },
+      "off": {
+        "depth": 0.021993940766812867,
+        "maxPhase": -3.0141446601202695
+      },
+      "pairedChange": {
+        "depth": 0.03882974257540392,
+        "maxPhase": 2.967985561278591
+      }
+    },
+    {
+      "state": "n2",
+      "seed": 80001,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.14372927414754613,
+        "maxPhase": 2.96225275320808
+      },
+      "off": {
+        "depth": 0.15783725221943468,
+        "maxPhase": 2.810030586714387
+      },
+      "pairedChange": {
+        "depth": 0.02690144188729748,
+        "maxPhase": -1.2759815430948815
+      }
+    },
+    {
+      "state": "n2",
+      "seed": 80002,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.194841676479365,
+        "maxPhase": -3.040993877006585
+      },
+      "off": {
+        "depth": 0.20087534443726646,
+        "maxPhase": 3.116093722824211
+      },
+      "pairedChange": {
+        "depth": 0.025649834753537742,
+        "maxPhase": -1.296269756547431
+      }
+    },
+    {
+      "state": "n2",
+      "seed": 80003,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.2289368064190507,
+        "maxPhase": -2.797395262460327
+      },
+      "off": {
+        "depth": 0.22893152245063877,
+        "maxPhase": -2.906144788035663
+      },
+      "pairedChange": {
+        "depth": 0.02488421592525287,
+        "maxPhase": -1.281185726795174
+      }
+    },
+    {
+      "state": "n2",
+      "seed": 80004,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.17970639542340203,
+        "maxPhase": 3.0655203196371477
+      },
+      "off": {
+        "depth": 0.1896359349444542,
+        "maxPhase": 2.94433255807103
+      },
+      "pairedChange": {
+        "depth": 0.024463866467995456,
+        "maxPhase": -1.290329445925154
+      }
+    },
+    {
+      "state": "n2",
+      "seed": 80005,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.16546461681232355,
+        "maxPhase": -2.7920817596321412
+      },
+      "off": {
+        "depth": 0.16593856775825955,
+        "maxPhase": -2.9454017956083365
+      },
+      "pairedChange": {
+        "depth": 0.02538489676232382,
+        "maxPhase": -1.2793286219747009
+      }
+    },
+    {
+      "state": "n2",
+      "seed": 80006,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.15892860320319238,
+        "maxPhase": -2.852030203359451
+      },
+      "off": {
+        "depth": 0.1610466582117839,
+        "maxPhase": -3.008476333452153
+      },
+      "pairedChange": {
+        "depth": 0.025092931108234375,
+        "maxPhase": -1.275206984461523
+      }
+    },
+    {
+      "state": "n3",
+      "seed": 80001,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.230693713389406,
+        "maxPhase": -2.897883539711072
+      },
+      "off": {
+        "depth": 0.22259512109486534,
+        "maxPhase": -2.986496515210389
+      },
+      "pairedChange": {
+        "depth": 0.021645948941125443,
+        "maxPhase": -1.7544659093934136
+      }
+    },
+    {
+      "state": "n3",
+      "seed": 80002,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.19424095035246194,
+        "maxPhase": -3.0359410978254497
+      },
+      "off": {
+        "depth": 0.19015185512231605,
+        "maxPhase": -3.137017025817528
+      },
+      "pairedChange": {
+        "depth": 0.01984295896709816,
+        "maxPhase": -1.7229738330417441
+      }
+    },
+    {
+      "state": "n3",
+      "seed": 80003,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.15456702333991357,
+        "maxPhase": 3.1255150123206157
+      },
+      "off": {
+        "depth": 0.15213271970463224,
+        "maxPhase": 2.9866038653705194
+      },
+      "pairedChange": {
+        "depth": 0.02142296810873215,
+        "maxPhase": -1.7699303010265832
+      }
+    },
+    {
+      "state": "n3",
+      "seed": 80004,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.2760416708837332,
+        "maxPhase": -2.904054362329106
+      },
+      "off": {
+        "depth": 0.2693039730986132,
+        "maxPhase": -2.970235263888387
+      },
+      "pairedChange": {
+        "depth": 0.01925815478589917,
+        "maxPhase": -1.7235679033195732
+      }
+    },
+    {
+      "state": "n3",
+      "seed": 80005,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.19949813700588057,
+        "maxPhase": -2.9343666413584586
+      },
+      "off": {
+        "depth": 0.1922641695541266,
+        "maxPhase": -3.0329438348879556
+      },
+      "pairedChange": {
+        "depth": 0.02060958288394943,
+        "maxPhase": -1.7710427564496884
+      }
+    },
+    {
+      "state": "n3",
+      "seed": 80006,
+      "injectedDepth": 0.15,
+      "on": {
+        "depth": 0.20972887301914264,
+        "maxPhase": -2.796807323962636
+      },
+      "off": {
+        "depth": 0.20169156481459558,
+        "maxPhase": -2.884694900504101
+      },
+      "pairedChange": {
+        "depth": 0.019776931793137983,
+        "maxPhase": -1.688033951469207
+      }
+    }
+  ],
+  "claim": "Record-only on/off sensitivity of the shipped slope estimator to released-strength chi modulation. Natural respiratory phase sampled at estimator-window centers. Other respiratory mechanisms remain enabled; nonzero off-arm coupling is not attributed to chi modulation. No recovery tolerance or physiological-validity threshold is established."
+}

@@ -1550,3 +1550,110 @@ Five additional HMC subjects were named before download and analysis. Their resu
 without fitting parameters or acceptance thresholds to them. The corrected development analysis
 and the released-strength coupling probe also remain visible when they disagree with intended
 behavior. See `Stabilization-0.11.0.md` and Finding 49 for measured outcomes and remaining work.
+
+---
+
+## D36 — use sampled event truth and fit respiratory baselines explicitly
+
+Version 0.11.1 preserves the random draws and the signal mix. The event list now records
+each projection and can replay the isolated source. G6 checks the patch templates. G3 compares
+one detector channel to both spindle populations without selecting events by a display cutoff.
+Splitting the resulting matches by subtype avoids assigning a detection twice.
+
+The respiratory fit estimates a constant alongside sine and cosine terms because natural
+breathing spends unequal time in different phases. The same fit supplies the direct voltage,
+envelope, RR and paired exponent analyses. Unsupported estimates remain unavailable.
+
+See the [contract](Scoring-Contract.md) and [measurements](validation/0.11.1/README.md).
+
+## D37 - distinguish the generated record from its display and its measurements
+
+Version 0.12.0 shapes alpha over the requested length, carries filter history across the
+scroll and separates a finite-window preview from the steady-state response. The continuous
+overview compares the same settled samples in both arms. ECG timing uses the latest available
+respiratory sample at the fractional beat time, so a chunk boundary cannot change the lookup.
+
+The composer resolves carrier modes before assigning infra-slow gains. Schema 9 stores the
+weighted source powers, their cross term and the driver-to-target assignments. The montage
+joins the model fingerprint because its geometry affects event delays. The forward cache
+also verifies the derivation inputs and the cached array digest.
+
+Exporters publish only after validation. The batch reader follows the recipe and verifies
+the receipt for each record. Matching version and recipe are required for resume. The
+scientific runner requires a nonempty selection, evaluates dependencies and distinguishes
+isolated source recovery from mixed-record summaries. See the
+[0.12.0 evidence](validation/0.12.0/README.md).
+
+## D38 - make the HMC spectral fit an explicit experimental choice
+
+The HMC v3 recipe improves the selected four-derivation spectral objective across all four
+sleep stages. The same recipe produces too few high-amplitude N3 half-waves. Reference
+therefore remains the default. The UI, CLI and batch generator support matched comparisons.
+The release fingerprint includes the frozen recipe, and a batch cannot silently switch models.
+
+The spectral fit has its own training seeds, held-out participants, quality screen and error
+metric. The named SNR fixture and the scientific regression suite keep their original scope.
+See the [paired evaluation](validation/0.13.0/README.md).
+
+## D39 - separate slow-wave realism from spectral and spatial agreement
+
+Keep HMC v4 optional. It replaces the N3 slow-wave schedule and adds a variable gain on the
+slow background and delta. The change brings detected incidence and occupancy closer to the
+new HMC sample. Total power still exceeds the human median and the rate distribution across
+seeds remains narrow. Reference and HMC v3 are preserved for paired comparisons.
+
+The new reserve and independent spatial pilot are evaluation sets. The fit does not
+use either set. Future model selection needs separate development and evaluation participants.
+Reference retains its calibration and gate definitions. See the
+[Phase 3 comparison](validation/0.14.0/README.md).
+
+## D40 - separate regional dynamics, projection and participant identity
+
+Keep Regional v5 optional and use Reference for regression checks. Separate random
+streams control slow and broadband envelopes over three spatial templates in N3.
+A participant seed controls repeatable amplitude traits independently from recording
+noise. Existing template weights and scheduled events keep their original meaning.
+The power-matched analysis is a diagnostic. Released recordings keep their own power.
+
+On the new confirmation nights, v5 had the lowest combined error under the fixed weights.
+Reference had lower spatial error and v4 had lower HMC error. Those rankings depend on
+the question being asked. Keep all confirmation nights out of future fits, including
+selection of the final amplitude scale. See [Phase 4](validation/0.15.0/README.md).
+
+## D41 - retain separate checks for voltage covariance, band power and lag
+
+Traveling v6 changes continuous N3 source activity. It retains the v5 participant
+traits and injected event list. A common sigma envelope brought the across-channel
+correlation of sigma power nearer to human measurements. Redistributing mode
+energies raised the error in signed voltage covariance. The model stays optional.
+
+Maintain the frozen fit even though follow-up comparisons suggest keeping the
+older broadband mode weights. That choice now needs independent evaluation.
+Use separate realization seeds for every person and night in repeatability
+experiments. See [Phase 5](validation/0.16.0/README.md).
+
+## D42 - retain separate tests for scalp maps, participant spread and wave direction
+
+Freeze the v7 scalp maps after fitting on the three original development
+recordings. They reduced signed covariance error on four unseen recordings.
+A common participant gain brought the two-night frontal sigma rank correlation
+close to the human estimate, but the simulated spread exceeded twice the
+observed interquartile range. Keep the control that removes just this gain.
+The reversal effect also disappeared on a second electrode configuration.
+Retain Reference for scoring and keep v7 optional. See the
+[Phase 6 measurements](validation/0.17.0/README.md).
+
+## D43 - keep regional gains experimental and measure direction by intervention
+
+A single shared sigma gain gave too little variation in the front-to-back ratio.
+Individual v8 adds a regional contrast to that common draw. Across 40 simulated pairs
+it increased the ratio IQR from 0.39 to 1.75 dB, but frontal rank correlation fell
+from 0.802 to 0.125. The new paired sample contains only six eligible pairs. On three additional
+scalp recordings, sigma covariance error rose 72.6% for profiles and 61.5% for
+prototypes. Include the covariance matrix in the next development comparison.
+Retain the frozen recipe for study. Keep Reference as the default and retain v7
+for comparisons that depend on stable frontal ranks.
+
+Report the change under matched delay reversal alongside synchronous and removed
+field controls. A large count of phase-consistent epochs also occurs with unrelated
+fixed tones. See [Phase 7](validation/0.18.0/README.md).

@@ -20,9 +20,12 @@
  * So the boundary stays where D7 put it — the harness reads an exported epoch directory — and
  * the estimator on the far side of it is the shipped one. `/prep` does statistics only.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { chiOverTime, modulationDepth } from '../src/analysis/coupling.ts';
+import { chiOverTime, modulationLine } from '../src/analysis/coupling.ts';
+import { validateEpochDirectory, EPOCH_SCHEMA_VERSION, type RunManifest } from '../src/io/epoch_dir.ts';
+import { assertSignalDimensions } from '../src/core/validation.ts';
+import { scalarValue } from '../src/core/registry.ts';
 import { applyReference, type ReferenceMode } from '../src/analysis/referencing.ts';
 
 function parseArgs(argv: string[]): Record<string, string> {
@@ -38,11 +41,13 @@ function parseArgs(argv: string[]): Record<string, string> {
 
 const args = parseArgs(process.argv.slice(2));
 const runDir = resolve(args['run'] ?? '');
-const manifest = JSON.parse(readFileSync(join(runDir, 'manifest.json'), 'utf8')) as {
-  fs: number;
-  channels: string[];
-  nEpochs: number;
-};
+const manifest = JSON.parse(readFileSync(join(runDir, 'manifest.json'), 'utf8')) as RunManifest;
+if (manifest.schemaVersion !== EPOCH_SCHEMA_VERSION || !Number.isSafeInteger(manifest.nEpochs) ||
+    manifest.fs !== scalarValue('fs') || manifest.epochDuration !== scalarValue('epoch_display')) {
+  throw new Error('Invalid or unsupported record manifest');
+}
+assertSignalDimensions(manifest.nEpochs * manifest.epochDuration * manifest.fs, manifest.fs, 0);
+validateEpochDirectory(runDir, manifest, existsSync(join(runDir, 'complete.json')));
 
 const epochs = readdirSync(runDir).filter((d) => d.startsWith('epoch_')).sort();
 if (epochs.length === 0) throw new Error(`no epochs in ${runDir}`);
@@ -76,6 +81,13 @@ if (idx < 0) throw new Error(`no channel '${label}' after referencing; have ${re
 
 const { chi, fsEst } = chiOverTime(ref.channels[idx]!, manifest.fs);
 const freqs = (args['freqs'] ?? '0.1,0.25').split(',').map(Number);
+const lines = Object.fromEntries(freqs.map((f) => {
+  const line = modulationLine(chi, fsEst, f);
+  if (!(f > 0 && f < fsEst / 2) || !Number.isFinite(line.depth)) {
+    throw new Error(`Invalid or unsupported chi modulation frequency: ${f}`);
+  }
+  return [String(f), line];
+}));
 
 process.stdout.write(
   JSON.stringify({
@@ -87,6 +99,7 @@ process.stdout.write(
     durationS: total / manifest.fs,
     chiSamples: chi.length,
     fsEst,
-    depths: Object.fromEntries(freqs.map((f) => [String(f), modulationDepth(chi, fsEst, f)])),
+    depths: Object.fromEntries(Object.entries(lines).map(([f, line]) => [f, line.depth])),
+    lines,
   }),
 );

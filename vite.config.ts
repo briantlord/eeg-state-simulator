@@ -13,7 +13,11 @@ export default defineConfig({
   // Research reports and downloaded corpora are not application entries or HMR inputs.
   optimizeDeps: { entries: ['index.html'] },
   server: {
-    watch: { ignored: ['**/prep/out/**', '**/prep/realdata/**', '**/prep/leadfield/cache/**', '**/.venv*/**', '**/mne_data/**'] },
+    // A watcher on a staged directory can block its atomic rename on Windows.
+    watch: { ignored: [
+      '**/prep/out/**', '**/prep/realdata/**', '**/prep/leadfield/cache/**', '**/.venv*/**',
+      '**/mne_data/**', '**/.eegsim-stage-*', '**/.eegsim-stage-*/**', '**/.partial-*', '**/.partial-*/**',
+    ] },
     // Honour PORT so a harness that assigns one is obeyed. Without this, vite falls back to
     // its own next-free port and the caller watches the wrong address.
     port: process.env['PORT'] ? Number(process.env['PORT']) : 5173,

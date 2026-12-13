@@ -1,0 +1,24 @@
+{
+  "versions": [
+    "0.13.0",
+    "0.14.0"
+  ],
+  "seed": 80001,
+  "seconds": 90,
+  "profile": "physiology-v1",
+  "data": "EEG channels in order, ECG, respiratory belt, respiratory phase, UTF-8 JSON events",
+  "sha256": {
+    "reference_wake_eo": "565c4cfc041b3d3b4beca7d2a1b17136130b1fed20b535a57b2c1a58034b4a22",
+    "reference_wake_ec": "186d1a852e0d0778a7375d17f05c7cd78a0f56ca775e8dfa47636551d021cdd4",
+    "reference_n1": "fe8902708ecc71f6fb80d48696cf3aee5d815990182fc1fc0987b2b314e6d8f7",
+    "reference_n2": "ee95df5cb8274c9e7abcb219b905d5c5a4f1a94a3f30b4e4322fc40a9b453827",
+    "reference_n3": "6104722abefa2c8f64c89a10c8afb590b9093ed2ef6f0388e95549f464b5b7bd",
+    "reference_rem": "8de59f27352dbc8e82fefc101ed501ef770fdf55c56e0c4c993a7cf73c8f931d",
+    "hmc-v3_wake_eo": "565c4cfc041b3d3b4beca7d2a1b17136130b1fed20b535a57b2c1a58034b4a22",
+    "hmc-v3_wake_ec": "186d1a852e0d0778a7375d17f05c7cd78a0f56ca775e8dfa47636551d021cdd4",
+    "hmc-v3_n1": "9722098a2befe7ddb9daa5b78ee4c38f5e1357684a5f23afc958ac8a31a5aff0",
+    "hmc-v3_n2": "b5944e2ae47735205df4ad2b6a700433f17b55a53434f3bfa6b73a8c679d2dcd",
+    "hmc-v3_n3": "9f6f29497127ac9aa1bc9b5e77fcff6ea7e1f391329a128718906ecb9447c9e9",
+    "hmc-v3_rem": "d71d4310b4e66d93a88cdf7b68c1f3c6dfe6b86efb55110c8454fa4e04d22ec7"
+  }
+}

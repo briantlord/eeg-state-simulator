@@ -1,0 +1,49 @@
+{
+  "id": "hmc-v3",
+  "protocol_sha256": "a6330cafc0a4410f18b1366d293109830332a20fb9ee360a9362319c15f260bb",
+  "selection_sha256": "9158776527840ea846f5ab971d0bb4ea4545a1410ecec48d0845bbf64070af20",
+  "states": {
+    "n1": {
+      "chi": 2.5,
+      "k": 0.409963413001697,
+      "fastKneeHz": 8,
+      "fastFraction": 0.25,
+      "backgroundScale": 1.15,
+      "rhythms": {
+        "theta": 0.35
+      }
+    },
+    "n2": {
+      "chi": 2.5,
+      "k": 0.409963413001697,
+      "fastKneeHz": 8,
+      "fastFraction": 0.15,
+      "backgroundScale": 1.45,
+      "rhythms": {
+        "theta": 0.5
+      }
+    },
+    "n3": {
+      "chi": 3.4,
+      "k": 1,
+      "fastKneeHz": 8,
+      "fastFraction": 0.3,
+      "backgroundScale": 0.7,
+      "rhythms": {
+        "delta": 0.35,
+        "theta": 0.5
+      }
+    },
+    "rem": {
+      "chi": 2.5,
+      "k": 0.409963413001697,
+      "fastKneeHz": 8,
+      "fastFraction": 0.25,
+      "backgroundScale": 1,
+      "rhythms": {
+        "theta": 0.35,
+        "alpha": 0.35
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 /** Lazy continuous-record view; never concatenates clinical display buffers. */
-import { buildFullBandOverview, type FullBandOptions, type FullBandOverview } from './fullband.ts';
+import { buildFullBandOverview, fullBandComparison, sleepModelLabel, type FullBandOptions, type FullBandOverview } from './fullband.ts';
 import { drawTrace } from '../render/trace.ts';
 import { drawSpectrum } from '../render/spectrum.ts';
 import { scalarValue, uiDomain } from '../core/registry.ts';
@@ -36,22 +36,27 @@ export function mountFullBandPanel(
         key = nextKey;
       }
       const index = record.labels.indexOf('Fz');
-      if (index < 0) throw new Error('Full-band view requires Fz');
+      const comparison = fullBandComparison(record, 'Fz');
+      if (!comparison) throw new Error('Select a longer record for the filters to settle.');
       drawTrace(trace, {
         channels: [record.overviewRaw[index]!, record.overviewHighPassed[index]!],
         labels: ['Fz full', 'Fz HP'],
         fs: record.overviewFs, windowS: record.durationS, tOffsetS: 0,
+        measurement: comparison,
         sensitivityUvPerMm: scalarValue('display_sensitivity'),
         pxPerMm: scalarValue('display_px_per_mm'),
       });
       const domain = uiDomain('isf_spectrum_range');
       drawSpectrum(spectrum, {
-        raw: record.raw[index]!, fs: record.fs,
+        raw: comparison.raw, filtered: comparison.filtered, fs: record.fs,
         spec: record.comparisonSpec, fMin: domain.lo, fMax: domain.hi,
         showFiltered: true, estimator: 'full-record',
       });
-      status.textContent = `${options.state} · seed ${options.seed} · ${options.reference} · ` +
+      const model = sleepModelLabel(options.compose?.spectralModel, options.state, options.compose?.participantSeed);
+      status.textContent = `${options.state} · seed ${options.seed} · ${options.reference} · ${model} · ` +
         `${record.durationS} s continuous record · Fz · comparison HP ${record.comparisonSpec.highpassHz} Hz. ` +
+        `Both spectra use ${comparison.startS.toFixed(1)}–${comparison.endS.toFixed(1)} s, ` +
+        `excluding shaded edges. Resolution ${comparison.resolutionHz.toFixed(4)} Hz. ` + // @lit-ok display precision
         'Both traces share the same anti-alias filter and voltage scale. Cortical ISF remains provisional.';
       host.dataset['recordKey'] = key;
     } catch (error) {

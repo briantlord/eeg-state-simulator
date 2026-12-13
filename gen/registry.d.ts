@@ -4,6 +4,7 @@
 export type StateId = 'wake_eo' | 'wake_ec' | 'n1' | 'n2' | 'n3' | 'rem';
 
 export type ParamKey =
+  | 'adaptive_n3_v7'
   | 'alpha_amp'
   | 'alpha_band'
   | 'alpha_bandwidth_broad'
@@ -121,6 +122,7 @@ export type ParamKey =
   | 'hr_mean_n3'
   | 'hr_mean_rem'
   | 'hr_mean_wake'
+  | 'individual_n3_v8'
   | 'isf1_band'
   | 'isf2_band'
   | 'isf_band'
@@ -188,6 +190,7 @@ export type ParamKey =
   | 'lz_channel_order'
   | 'lz_parse'
   | 'lz_surrogate'
+  | 'n3_joint_v4'
   | 'n_channels'
   | 'n_seeds'
   | 'nasal_oral_factor'
@@ -199,6 +202,7 @@ export type ParamKey =
   | 'periodic_mod_phi0_low'
   | 'reference_channels'
   | 'reference_dc_drift_rms'
+  | 'regional_n3_v5'
   | 'render_decimation'
   | 'resp_amp_mod_depth'
   | 'resp_artifact_amp'
@@ -251,6 +255,7 @@ export type ParamKey =
   | 'rsa_relative_wake'
   | 'rsa_rr_amp_rem'
   | 'sensor_noise_rms'
+  | 'sleep_spectral_fit_v3'
   | 'snr_calibration_epoch'
   | 'snr_calibration_seed'
   | 'snr_nominal'
@@ -292,6 +297,7 @@ export type ParamKey =
   | 'topo_expect_spindle_fast'
   | 'topo_expect_spindle_slow'
   | 'topo_sigma_resp_artifact'
+  | 'traveling_n3_v6'
   | 'welch_noverlap'
   | 'welch_nperseg'
   | 'welch_window';
@@ -299,6 +305,7 @@ export type ParamKey =
 export type Standing = 'definitional' | 'chosen' | 'literature' | 'derived' | 'fitted' | 'invented' | 'absent';
 
 export interface ParamKindMap {
+  'adaptive_n3_v7': 'solved';
   'alpha_amp': 'interval';
   'alpha_band': 'interval';
   'alpha_bandwidth_broad': 'pending';
@@ -416,6 +423,7 @@ export interface ParamKindMap {
   'hr_mean_n3': 'scalar';
   'hr_mean_rem': 'scalar';
   'hr_mean_wake': 'scalar';
+  'individual_n3_v8': 'solved';
   'isf1_band': 'interval';
   'isf2_band': 'interval';
   'isf_band': 'interval';
@@ -483,6 +491,7 @@ export interface ParamKindMap {
   'lz_channel_order': 'procedure';
   'lz_parse': 'absent';
   'lz_surrogate': 'enum';
+  'n3_joint_v4': 'solved';
   'n_channels': 'scalar';
   'n_seeds': 'scalar';
   'nasal_oral_factor': 'pending';
@@ -494,6 +503,7 @@ export interface ParamKindMap {
   'periodic_mod_phi0_low': 'scalar';
   'reference_channels': 'electrodes';
   'reference_dc_drift_rms': 'absent';
+  'regional_n3_v5': 'solved';
   'render_decimation': 'enum';
   'resp_amp_mod_depth': 'pending';
   'resp_artifact_amp': 'interval';
@@ -546,6 +556,7 @@ export interface ParamKindMap {
   'rsa_relative_wake': 'scalar';
   'rsa_rr_amp_rem': 'pending';
   'sensor_noise_rms': 'interval';
+  'sleep_spectral_fit_v3': 'solved';
   'snr_calibration_epoch': 'scalar';
   'snr_calibration_seed': 'scalar';
   'snr_nominal': 'solved';
@@ -587,6 +598,7 @@ export interface ParamKindMap {
   'topo_expect_spindle_fast': 'electrodes';
   'topo_expect_spindle_slow': 'electrodes';
   'topo_sigma_resp_artifact': 'scalar';
+  'traveling_n3_v6': 'solved';
   'welch_noverlap': 'scalar';
   'welch_nperseg': 'scalar';
   'welch_window': 'enum';

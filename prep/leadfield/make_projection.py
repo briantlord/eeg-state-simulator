@@ -38,9 +38,12 @@ That is the point of moving it.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import BadZipFile
 
 import numpy as np
 
@@ -193,25 +196,86 @@ def num(key: str) -> float:
         return R.provisional_value(key)
 
 
+_SRC = 'bem/fsaverage-ico-5-src.fif'
+_BEM = 'bem/fsaverage-5120-5120-5120-bem-sol.fif'
+_ANATOMY = (_SRC, _BEM, 'label/lh.aparc.annot', 'label/rh.aparc.annot',
+            'surf/lh.white', 'surf/rh.white')
+
+
+def _digest(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):  # @lit-ok 1 MiB I/O buffer
+            h.update(block)
+    return h.hexdigest()
+
+
+def _derivation(fs_dir: Path, info, transform: Path, montage: Path) -> dict:
+    """Hash the actual anatomy and sensor coordinates even if cache filenames are unchanged."""
+    import mne
+    import scipy
+    return {
+        'format': 1,
+        'anatomy': {name: _digest(fs_dir / name) for name in _ANATOMY},
+        'mriTransform': _digest(transform),
+        'montage': _digest(montage),
+        'standard1005': {c['ch_name']: c['loc'][:3].tolist() for c in info['chs']},  # @lit-ok XYZ
+        'channels': list(info['ch_names']),
+        'fs': info['sfreq'],
+        'mindistMm': num('bem_source_mindist_mm'),
+        'solver': 'fsaverage EEG BEM, surface-normal fixed orientation, CPS, aparc bilateral',
+        'packages': {'mne': mne.__version__, 'numpy': np.__version__, 'scipy': scipy.__version__},
+        'implementation': hashlib.sha256(Path(__file__).read_text(encoding='utf8').encode()).hexdigest(),
+    }
+
+
+def _read_cache(cache: Path, inputs: dict):
+    array_path = cache / 'forward.npz'
+    try:
+        manifest = json.loads((cache / 'derivation.json').read_text(encoding='utf8'))
+        if (not isinstance(manifest, dict) or manifest.get('inputs') != inputs
+                or manifest.get('sha256') != _digest(array_path)):
+            return None
+        with np.load(array_path, allow_pickle=False) as data:
+            return (data['L'], data['names'].tolist(), data['pos'],
+                    {k.removeprefix('label_'): data[k] for k in data.files if k.startswith('label_')})
+    except (OSError, ValueError, KeyError, BadZipFile, EOFError):
+        return None
+
+
+def _write_cache(cache: Path, inputs: dict, L, names, pos, labels):
+    cache.mkdir(parents=True, exist_ok=True)
+    # Publish the manifest last. An interrupted write becomes a miss on the next check.
+    with TemporaryDirectory(dir=cache) as temp:
+        array_path = Path(temp) / 'forward.npz'
+        manifest_path = Path(temp) / 'derivation.json'
+        np.savez_compressed(array_path, L=L, names=np.asarray(names, dtype=str), pos=pos,
+                            **{f'label_{name}': v for name, v in labels.items()})
+        manifest = {'inputs': inputs, 'sha256': _digest(array_path)}
+        manifest_path.write_text(json.dumps(manifest, indent=2, allow_nan=False) + '\n', encoding='utf8')
+        array_path.replace(cache / array_path.name)
+        manifest_path.replace(cache / manifest_path.name)
+
+
 def build_leadfield(subjects_dir: Path):
-    """fsaverage 3-shell BEM, cached. Returns (L, names, pos, labels)."""
-    CACHE.mkdir(parents=True, exist_ok=True)
-    npz = CACHE / 'fsaverage_leadfield.npz'
-    lab_npz = CACHE / 'fsaverage_labels.npz'
-    if npz.exists() and lab_npz.exists():
-        d = np.load(npz, allow_pickle=True)
-        lab = np.load(lab_npz, allow_pickle=True)
-        return (d['L'], list(d['names']), d['pos'],
-                {k: lab[k] for k in lab.files})
+    """Return (L, names, pos, labels) only for the current verified fsaverage inputs."""
 
     import mne
     mne.set_log_level('ERROR')
-    fs_dir = Path(mne.datasets.fetch_fsaverage(subjects_dir=subjects_dir, verbose=False))
-    src_path = fs_dir / 'bem' / 'fsaverage-ico-5-src.fif'
-    bem_path = fs_dir / 'bem' / 'fsaverage-5120-5120-5120-bem-sol.fif'
+    fs_dir = subjects_dir / 'fsaverage'
+    if not all((fs_dir / name).is_file() for name in _ANATOMY):
+        fs_dir = Path(mne.datasets.fetch_fsaverage(subjects_dir=subjects_dir, verbose=False))
+    src_path = fs_dir / _SRC
+    bem_path = fs_dir / _BEM
 
     info = mne.create_info(SCALP + REFS, sfreq=float(num('fs')), ch_types='eeg')
     info.set_montage('standard_1005', on_missing='raise')
+    transform = Path(mne.__file__).parent / 'data' / 'fsaverage' / 'fsaverage-trans.fif'
+    inputs = _derivation(fs_dir, info, transform, _ROOT / 'data' / 'montage_10_20.json')
+    cached = _read_cache(CACHE, inputs)
+    if cached is not None:
+        return cached
+    print('Rebuilding lead field from verified inputs')
     fwd = mne.make_forward_solution(info, trans='fsaverage', src=str(src_path),
                                     bem=str(bem_path), eeg=True, meg=False,
                                     mindist=num('bem_source_mindist_mm'), verbose=False)
@@ -233,10 +297,6 @@ def build_leadfield(subjects_dir: Path):
     for lb in labels:
         base = lb.name.rsplit('-', 1)[0]
         hemi = 0 if lb.hemi == 'lh' else 1
-        idx = np.searchsorted(verts[hemi], lb.vertices)
-        idx = idx[(idx < len(verts[hemi]))]
-        idx = idx[verts[hemi][idx] == np.intersect1d(verts[hemi], lb.vertices)[:len(idx)]] \
-            if len(idx) else idx
         keep = np.intersect1d(verts[hemi], lb.vertices)
         idx = np.searchsorted(verts[hemi], keep) + offset[hemi]
         if base in out:
@@ -244,8 +304,7 @@ def build_leadfield(subjects_dir: Path):
         else:
             out[base] = idx
 
-    np.savez_compressed(npz, L=L, names=np.array(names, dtype=object), pos=pos)
-    np.savez_compressed(lab_npz, **out)
+    _write_cache(CACHE, inputs, L, names, pos, out)
     return L, names, pos, out
 
 
@@ -287,26 +346,25 @@ def modes_of(C: np.ndarray, keep_var: float, anchor: int) -> np.ndarray:
     return M
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--check', action='store_true')
-    args = ap.parse_args()
-
-    import mne
-    mne.set_log_level('ERROR')
-    # Locate already-fetched data without touching MNE's user config. CI caches under
-    # ~/mne_data; this workspace may also expose a repository-local link. If the lead-field
-    # cache exists, build_leadfield returns before reading either path.
+def default_leadfield():
+    """Prefer existing anatomy over an unverified legacy array cache."""
     candidates = (
         Path.home() / 'mne_data' / 'MNE-fsaverage-data',
         _ROOT / 'mne_data' / 'MNE-fsaverage-data',
     )
     subjects_dir = next(
-        (p for p in candidates if (p / 'fsaverage' / 'bem' / 'fsaverage-ico-5-src.fif').exists()),
+        (p for p in candidates if all((p / 'fsaverage' / name).is_file() for name in _ANATOMY)),
         candidates[0],
     )
 
-    L, names, pos, labels = build_leadfield(subjects_dir)
+    return build_leadfield(subjects_dir)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--check', action='store_true')
+    args = ap.parse_args()
+    L, names, pos, labels = default_leadfield()
     lam = num('cortical_coherence_mm')
     keep = num('patch_mode_variance')
     idx = {n: i for i, n in enumerate(names)}

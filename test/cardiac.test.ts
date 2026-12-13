@@ -13,7 +13,10 @@ import {
   synthesizeRespirationChunk,
 } from '../src/core/generators/respiration.ts';
 import { SignalStream } from '../src/ui/stream.ts';
-import { scalarValue } from '../src/core/registry.ts';
+import { scalarValue, STATES, type StateId } from '../src/core/registry.ts';
+import { Rng } from '../src/core/rng/xoshiro128pp.ts';
+import { composeState } from '../src/core/generators/compose.ts';
+import { fitPhaseHarmonic } from '../src/core/dsp/phaseHarmonic.ts';
 
 const FS = scalarValue('fs');
 
@@ -67,6 +70,55 @@ test('a cardiac checkpoint survives JSON serialization exactly', () => {
   assert.deepEqual(json.result.ecg, memory.result.ecg);
   assert.deepEqual(json.result.rPeaks, memory.result.rPeaks);
   assert.deepEqual(json.state, memory.state);
+});
+
+function compareChunks(seed: number, state: StateId, lengths: number[]) {
+  const n = lengths.reduce((sum, len) => sum + len, 0);
+  const initial = createCardiacState(seed, state, FS);
+  const whole = synthesizeEcgChunk(initial, synthesizeRespiration(seed, n, state, FS));
+  let respiratory = createRespiratoryState(seed, state, FS);
+  let cardiac = initial;
+  const ecg = new Float64Array(n);
+  const peaks: number[] = [], intervals: number[] = [];
+  for (const length of lengths) {
+    const resp = synthesizeRespirationChunk(respiratory, length);
+    const { result, state: next } = synthesizeEcgChunk(cardiac, resp.result);
+    ecg.set(result.ecg, cardiac.absoluteSample);
+    for (const peak of result.rPeaks) peaks.push(peak + cardiac.absoluteSample / FS);
+    intervals.push(...result.rrIntervalsS);
+    respiratory = JSON.parse(JSON.stringify(resp.state));
+    cardiac = JSON.parse(JSON.stringify(next));
+  }
+  assert.deepEqual(intervals, whole.result.rrIntervalsS);
+  assert.deepEqual(peaks, whole.result.rPeaks);
+  assert.deepEqual(ecg, whole.result.ecg);
+  assert.deepEqual(cardiac, whole.state);
+  return whole.result;
+}
+
+test('fractional R peaks at a 90 s boundary use the same respiratory sample in both runs', () => {
+  const split = 90 * FS;
+  const result = compareChunks(339, 'n2', [split, split]);
+  assert.ok(result.rPeaks.some(peak => peak * FS > split - 0.5 && peak * FS < split));
+});
+
+test('ECG, peaks, RR and state survive randomized chunk sizes and JSON checkpoints in every state', () => {
+  for (const state of STATES) {
+    const sizes = Rng.substream(339, `cardiac/chunk-test/${state}`);
+    const lengths = Array.from({ length: 128 }, (_, i) =>
+      i % 5 === 0 ? 1 : Math.floor(sizes.uniform(1, FS * 3)));
+    compareChunks(339, state, lengths);
+  }
+});
+
+test('RSA truth uses the respiratory sample held at each fractional R peak', () => {
+  const result = composeState(339, 'n2', 30 * FS, FS);
+  const cardiac = result.truth.cardiac;
+  const phases = cardiac.rPeaksS.map(t => result.respirationPhase[Math.floor(t * FS)]!);
+  const fit = fitPhaseHarmonic(cardiac.rrIntervalsS, phases);
+  assert.ok(fit);
+  assert.equal(cardiac.recoveredRsaAmplitudeMs, fit.amplitude * 1000);
+  assert.equal(cardiac.recoveredRsaR2, fit.r2);
 });
 
 test('one seed carries the same cardiac phenotype through every state', () => {

@@ -28,6 +28,17 @@
         text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 0; }
       table.readout-table td { padding: 2px 0; text-align: right; }
       .control { margin-bottom: var(--gap-md); }
+      #model-status, #participant-note, #participant-status { color: var(--ink-soft); font-size: var(--size-sm); }
+      #participant-status { color: var(--status-bad); }
+      #participant-seed { width: 100%; font: inherit; }
+      .gain-table { width: 100%; border-collapse: collapse; color: var(--ink-soft); font-size: var(--size-sm); }
+      .gain-table caption { text-align: left; margin-bottom: var(--gap-xs); }
+      .gain-table th { font-weight: 500; border-top: 1px solid var(--paper-rule-major); }
+      #regional-sigma { margin-top: var(--gap-sm); }
+      #participant-sigma { border-top: 1px solid var(--paper-rule-major); padding-top: var(--gap-xs);
+        text-align: center; font-size: var(--size-sm); }
+      #participant-sigma label { display: inline; margin-right: var(--gap-sm); }
+      .gain-table td, #gain-sigma { text-align: center; font-family: var(--font-mono); color: var(--pen-reference); }
       .seg { display: flex; gap: 0; border: 1px solid var(--paper-rule-major); }
       .seg button { flex: 1; border: 0; background: transparent; font: inherit; font-size: var(--size-sm);
         padding: 5px 4px; cursor: pointer; color: var(--ink-soft); }
@@ -77,9 +88,10 @@
             <select id="linefreq" class="inline-sel" aria-label="mains frequency"></select>
             <span class="clock" id="clock"></span>
           </div>
-          <canvas id="trace"></canvas>
+          <canvas id="trace" role="img" aria-describedby="trace-status"></canvas>
           <!-- max and value are set by app.ts from the stream (display_buffer_s). -->
-          <input id="scrub" type="range" min="0" step="0.1" value="0" /> <!-- @lit-ok scrub granularity (s); a UI control step, not a signal parameter -->
+          <input id="scrub" aria-label="Position in segment" type="range" min="0" step="0.1" value="0" /> <!-- @lit-ok scrub granularity (s); a UI control step, not a signal parameter -->
+          <p class="note" id="trace-status"></p>
           <p class="note">
             The trace scrolls: new signal arrives at the right-hand edge and older signal
             leaves at the left, as on a paper chart. Drag the slider to scrub — that pauses.
@@ -124,18 +136,60 @@
           <div class="panel">
             <h2>State</h2>
             <div class="control">
-              <select id="state"></select>
+              <select id="state" aria-label="State"></select>
             </div>
             <div class="control">
-              <label for="seed">Seed</label>
+              <label for="spectral-model">Sleep spectrum</label>
+              <select id="spectral-model" aria-describedby="model-status">
+                <option value="reference">Reference</option>
+                <option value="hmc-v3">HMC v3 · experimental</option>
+                <option value="hmc-v4">HMC v4 · experimental</option>
+                <option value="regional-v5">Regional v5 · experimental</option>
+                <option value="traveling-v6">Traveling v6 · experimental</option>
+                <option value="adaptive-v7">Adaptive v7 · experimental</option>
+                <option value="individual-v8">Individual v8 · experimental</option>
+              </select>
+              <p class="note" id="model-status" role="status"></p>
+            </div>
+            <div class="control" id="participant-control" hidden>
+              <label for="participant-seed">Participant seed (optional)</label>
+              <input id="participant-seed" type="text" inputmode="numeric" autocomplete="off"
+                placeholder="Standard prototype" aria-describedby="participant-note participant-status" />
+              <span id="participant-status" role="status"></span>
+              <p class="note" id="participant-note">
+                Reuse this seed to keep the same slow-wave gains across N3 recordings and models.
+                Leave blank for the standard prototype.
+              </p>
+              <table class="gain-table" id="participant-gains">
+                <caption>Continuous slow source gains vs. prototype</caption>
+                <thead><tr><th scope="col">Anterior</th><th scope="col">Central</th><th scope="col">Posterior</th></tr></thead>
+                <tbody><tr><td id="gain-anterior"></td><td id="gain-central"></td><td id="gain-posterior"></td></tr></tbody>
+              </table>
+              <p class="note" id="participant-sigma" hidden>
+                <label for="gain-sigma">Sigma gain vs. prototype</label>
+                <output id="gain-sigma" for="participant-seed"></output>
+              </p>
+              <table class="gain-table" id="regional-sigma" hidden>
+                <caption>Continuous sigma gains vs. v7 prototype</caption>
+                <thead><tr>
+                  <th scope="col" id="sigma-front-label">Frontal</th>
+                  <th scope="col" id="sigma-back-label">Posterior</th>
+                </tr></thead>
+                <tbody><tr>
+                  <td><output id="gain-sigma-frontal" aria-labelledby="sigma-front-label" for="participant-seed"></output></td>
+                  <td><output id="gain-sigma-posterior" aria-labelledby="sigma-back-label" for="participant-seed"></output></td>
+                </tr></tbody>
+              </table>
+            </div>
+            <div class="control">
+              <label for="seed">Recording seed</label>
               <!-- value is set by app.ts from snr_calibration_seed on mount. -->
-              <input id="seed" type="number" step="1" />
+              <input id="seed" type="number" step="1" required aria-describedby="seed-status" />
               <button id="newseed">new seed</button>
+              <span class="note" id="seed-status" role="status"></span>
               <p class="note">
-                A new seed is a new <em>subject</em>, not a new setting: every parameter is
-                unchanged and only the random draws differ. The number stays editable so a seed
-                can be written down and returned to — determinism is only useful if you can act
-                on it.
+                Change the recording seed for new random draws. Reuse the seed and
+                settings to replay a recording.
               </p>
             </div>
           </div>
@@ -176,11 +230,12 @@
           <div class="panel">
             <h2>Filter panel</h2>
             <canvas id="spectrum"></canvas>
+            <p class="note" id="filter-status"></p>
             <p class="note">
               Drag the <strong>HP</strong> and <strong>LP</strong> handles on the spectrum. The
-              faint curve is the raw signal, the dark curve is what survives the filter, and the
-              dashed line is the filter's own response computed from its coefficients — not from
-              the ratio of the two, so it can disagree with them.
+              faint curve shows raw power and the dark curve shows filtered power. The dashed
+              line shows <strong>steady-state gain</strong>. Short records and filter edges can
+              produce a different response.
             </p>
             <div class="control filt-row">
               <label><input type="checkbox" id="hp-on" checked /> high-pass</label>

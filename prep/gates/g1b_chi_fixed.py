@@ -24,38 +24,24 @@ in the registry, which is a constraint on P10 rather than on this gate. See Find
 """
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
-from ..spec import GateSpec, ScalarMetric
+from ..spec import ScalarMetric
+from . import GATE_LEDGER
 from ._g1_common import CHANNEL, EPOCHS, STATES, error_stats, rows_for
 
-SPEC = GateSpec(
-    id="G1b",
-    title="χ round-trip, fixed mode over 30–45 Hz",
-    gate_class="V",
-    runtime_tier="fast",
-    failable=False,
-    depends_on=("G2",),
-    criterion_key="gate_chi_tol_fixed",
-    requires_tools=("specparam",),
-    provenance_keys=("chi_n2", "k_n2", "fit_band_narrow"),
-    claim="A DIFFERENT quantity from G1a, not a second estimate of the same one. Its bias "
-    "is structural and originates in the modelled 20 Hz knee, so its magnitude is a "
-    "function of the invented k_* rows -- not evidence of comparability with published "
-    "narrowband exponents.",
-)
+SPEC = GATE_LEDGER["G1b"]
 
 
 def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, str, dict]:
-    out_root = Path(params["out_root"])
     per_state: dict[str, dict] = {}
     parts = []
 
     for st in STATES:
-        rows = rows_for(seeds, out_root, st)
+        rows = rows_for(seeds, params, st)
         stats = error_stats(rows, "g1b_chi")
-        stats.update({"band": [30, 45], "mode": "fixed"})
+        stats.update({"band": [30, 45], "mode": "fixed",
+                      "aperiodic_components": rows[0]["aperiodic_components"]})
         per_state[st] = stats
         parts.append(
             f"[{st}] injected χ={stats['injected_chi']:.3f}: err "
@@ -64,13 +50,11 @@ def run(seeds: list[int], params: dict[str, Any]) -> tuple[ScalarMetric, bool, s
 
     detail = (
         f"{CHANNEL}, {EPOCHS} epochs x {len(seeds)} seeds. " + " | ".join(parts) + ". "
-        f"The bias is EXPECTED and kept: a fixed-mode fit across the modelled knee is what the "
-        f"published narrowband exponents were fitted with. Its magnitude is set by the invented "
-        f"knee_freq_* rows, so it is reproduced in form but not in mechanism. "
-        f"RECORD-ONLY. A DIFFERENT QUANTITY from G1a — never differenced against it."
+        "Record-only fixed-mode comparison to the common asymptotic slope. "
+        "Modelled knees can affect apparent slopes in the fit band."
     )
 
-    head = rows_for(seeds, out_root, STATES[0])
+    head = rows_for(seeds, params, STATES[0])
     return (
         ScalarMetric(
             per_seed={int(r["seed"]): float(r["g1b_chi"] - r["chi"]) for r in head},

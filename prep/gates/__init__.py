@@ -35,10 +35,10 @@ GATE_LEDGER: dict[str, GateSpec] = {
         depends_on=("G2",),
         criterion_key="gate_chi_tol_knee",
         requires_tools=("specparam",),
-        provenance_keys=("chi_n2", "k_n2", "fit_band_broad"),
-        claim="Records the recovery error distribution for chi and k. Sets no tolerance at "
-        "Tier 0; the tolerance is derived at T1-M2 from specparam bias and variance at our "
-        "SNR and window.",
+        provenance_keys=("chi_rem", "k_rem", "chi_n3", "k_n3", "background_fast_knee_n3",
+                         "background_fast_fraction_n3", "fit_band_broad"),
+        claim="Records knee-mode fits to isolated aperiodic sources and full EEG. "
+        "A single knee on a mixture describes that mixture. It cannot identify both source knees.",
     ),
     "G1b": GateSpec(
         id="G1b",
@@ -49,11 +49,10 @@ GATE_LEDGER: dict[str, GateSpec] = {
         depends_on=("G2",),
         criterion_key="gate_chi_tol_fixed",
         requires_tools=("specparam",),
-        provenance_keys=("chi_n2", "k_n2", "fit_band_narrow"),
-        claim="A DIFFERENT quantity from G1a, not a second estimate of the same one. Its bias "
-        "is structural and originates in the modelled 20 Hz knee, so its magnitude is a "
-        "function of the invented k_* rows -- not evidence of comparability with published "
-        "narrowband exponents.",
+        provenance_keys=("chi_rem", "k_rem", "chi_n3", "k_n3", "background_fast_knee_n3",
+                         "background_fast_fraction_n3", "fit_band_narrow"),
+        claim="Records the difference between a narrowband fixed-mode fit and the common "
+        "asymptotic source slope. Modelled knees affect this comparison.",
     ),
     "G2": GateSpec(
         id="G2",
@@ -69,17 +68,17 @@ GATE_LEDGER: dict[str, GateSpec] = {
     ),
     "G3": GateSpec(
         id="G3",
-        title="Spindle detection, F1 vs inclusion threshold",
+        title="Spindle detection at Cz, F1 against all injected spindles",
         gate_class="V",
         runtime_tier="slow",
         failable=False,
         depends_on=("G2",),
         criterion_key="gate_spindle_f1",
         requires_tools=("yasa",),
-        provenance_keys=("spindle_amp", "spindle_rate", "spindle_fast_freq"),
-        claim="Records the agreement curve. Sets no pass band: our ground truth has no label "
-        "noise, so a realistic generator should score ABOVE the human ceiling, and forcing F1 "
-        "down would mean injecting events too marginal to be spindles.",
+        provenance_keys=("spindle_amp", "spindle_rate", "spindle_fast_freq", "spindle_slow_freq"),
+        claim="Records YASA recovery at Cz against all injected fast and slow spindles. "
+        "A weak projection can limit detectability at this electrode. No human-agreement "
+        "or physiological-realism threshold is implied.",
     ),
     "G4": GateSpec(
         id="G4",
@@ -90,10 +89,10 @@ GATE_LEDGER: dict[str, GateSpec] = {
         depends_on=("G2",),
         criterion_key="gate_g4_criterion",
         requires_tools=(),
-        provenance_keys=("chi_mod_depth", "tilt_n_poles", "resp_period_cv_n3"),
-        claim="The only check that the filter demonstration measures coupling rather than "
-        "leakage from a tilt filter modulated at the respiratory rate. Class C -- we wrote the "
-        "estimator -- and still the most important gate in Tier 0.",
+        criterion_inputs=("g4_fixture_chi_mod_depth", "g4_f1", "g4_f2", "g4_record_length"),
+        provenance_keys=("chi_mod_depth", "resp_artifact_amp", "g4_fixture_chi_mod_depth"),
+        claim="Checks detection and frequency selectivity with amplified modulation in an "
+        "isolated fixture. Released-depth recovery requires separate evidence.",
     ),
     "G5": GateSpec(
         id="G5",

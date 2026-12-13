@@ -12,6 +12,7 @@ difference an estimator property. It declares no SPEC and is skipped by module d
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -25,20 +26,8 @@ from .. import registry as R
 CHANNEL = "Pz"
 EPOCHS = 10
 
-#: TWO STATES, because the knee is in the fit band in one and deliberately outside it in the
-#: other, and reporting only one would misrepresent what G1a recovers.
-#:
-#:   rem  knee_freq 20 Hz, `knee_present: prominent`. This is the regime D3 describes and the
-#:        only one in which "recover both chi and k" is answerable.
-#:   n3   knee_freq 0.5 Hz, BELOW the 1-45 Hz band. Not an accident: D11 recorded that with one
-#:        `k` per state the only way to express `knee_present: absent` is to MOVE the knee out
-#:        of the band rather than weaken it. So G1a's knee arm cannot work in N3 by
-#:        construction, and running N3 makes that visible in the harness instead of only in a
-#:        decision document.
-#:
-#: The first version of this gate ran N3 alone and reported a knee of "-0.3+0.6j Hz" — a
-#: negative fitted parameter raised to a fractional power. The complex number was the symptom;
-#: the cause was asking a state with no in-band knee to produce one.
+# REM has a single background component. N3 combines populations with distinct knees.
+_BRIDGE = Path(__file__).resolve().parents[1] / "reference" / "g1_component.mts"
 STATES = ("rem", "n3")
 
 
@@ -53,34 +42,60 @@ def welch_psd(x: np.ndarray, fs: float) -> tuple[np.ndarray, np.ndarray]:
     return f, p
 
 
-def fit_both(f: np.ndarray, p: np.ndarray) -> dict[str, float]:
-    """G1a and G1b on one spectrum. Returns χ̂ for each, plus G1a's recovered knee.
-
-    Always zip `get_params` against `modes.aperiodic.params.labels`: the knee-mode and
-    fixed-mode arrays differ in length, and index 1 means `knee` in one and `exponent` in the
-    other. That is seam 7's argument restated at the library boundary.
-    """
+def fit_knee(f: np.ndarray, p: np.ndarray) -> dict[str, float]:
+    """The same external fit for individual sources and full mixtures."""
     from specparam import SpectralModel
 
-    out: dict[str, float] = {}
-
     knee = SpectralModel(aperiodic_mode="knee", verbose=False)
-    knee.fit(f, p, [1, 45])
+    knee.fit(f, p, list(R.band_edges("fit_band_broad")))
     kp = dict(zip(knee.modes.aperiodic.params.labels, knee.get_params("aperiodic")))
-    out["g1a_chi"] = float(kp["exponent"])
-    out["g1a_knee"] = float(kp["knee"])
+    return {"g1a_chi": float(kp["exponent"]), "g1a_knee": float(kp["knee"])}
 
+
+def fit_both(f: np.ndarray, p: np.ndarray) -> dict[str, float]:
+    """The two modes have different parameter labels. Fit both on the same spectrum."""
+    from specparam import SpectralModel
+
+    out = fit_knee(f, p)
     fixed = SpectralModel(aperiodic_mode="fixed", verbose=False)
-    fixed.fit(f, p, [30, 45])
+    fixed.fit(f, p, list(R.band_edges("fit_band_narrow")))
     fp = dict(zip(fixed.modes.aperiodic.params.labels, fixed.get_params("aperiodic")))
     out["g1b_chi"] = float(fp["exponent"])
     return out
 
 
-def truth_from_sidecar(run_dir: Path) -> dict[str, float]:
-    epochs = sorted(p for p in run_dir.iterdir() if p.name.startswith("epoch_"))
-    t = json.loads((epochs[0] / "sidecar.json").read_text(encoding="utf8"))["truth"]
-    return {"chi": float(t["chi"]), "knee": float(t["knee"])}
+def truth_from_sidecar(run_dir: Path) -> dict[str, Any]:
+    t = json.loads((run_dir / "epoch_00000/sidecar.json").read_text(encoding="utf8"))["truth"]
+    components = []
+    for component in t["aperiodicComponents"]:
+        chi = float(component["chi"])
+        knee = float(component["knee"])
+        share = float(component["rmsFraction"])
+        if not np.isfinite([chi, knee, share]).all() or chi <= 0 or knee <= 0 or not 0 <= share <= 1:
+            raise ValueError("Invalid aperiodic component")
+        if share > 0:
+            components.append({"chi": chi, "knee": knee, "knee_hz": knee_hz(knee, chi),
+                               "variance_share": share})
+    if not np.isclose(sum(c["variance_share"] for c in components), 1.0):
+        raise ValueError("Aperiodic variance shares must sum to one")
+    if len({c["chi"] for c in components}) != 1:
+        raise ValueError("G1 exponent errors require a common asymptotic exponent")
+    return {"chi": components[0]["chi"], "aperiodic_components": components}
+
+
+def isolated_source(seed: int, state: str, index: int, component: dict[str, float],
+                    fs: float, samples: int) -> np.ndarray:
+    """Single-source control using the simulator's TypeScript generator."""
+    command = ["node", "--experimental-strip-types", "--no-warnings", str(_BRIDGE),
+               str(seed), str(samples), str(fs), str(component["chi"]), str(component["knee"]),
+               f"g1/{state}/component/{index}"]
+    result = subprocess.run(command, capture_output=True)
+    if result.returncode:
+        raise RuntimeError(result.stderr.decode("utf8", errors="replace")[:800])
+    x = np.frombuffer(result.stdout, dtype="<f8")
+    if len(x) != samples or not np.isfinite(x).all():
+        raise ValueError("Invalid isolated G1 source")
+    return x
 
 
 def knee_hz(knee_param: float, chi: float) -> float:
@@ -96,34 +111,32 @@ def knee_hz(knee_param: float, chi: float) -> float:
     return float(knee_param ** (1.0 / chi))
 
 
-def measure(seeds: list[int], out_root: Path, state: str) -> list[dict[str, float]]:
+def measure(seeds: list[int], out_root: Path, state: str) -> list[dict[str, Any]]:
     work = out_root / "g1" / state
     rmtree_robust(work)
     fs = R.scalar_value("fs")
 
-    rows: list[dict[str, float]] = []
+    rows: list[dict[str, Any]] = []
     for s in seeds:
         run_ = generate(work / f"s{s}", seed=s, state=state, epochs=EPOCHS)
         sig, ch = run_.concatenated()
         f, p = welch_psd(sig[ch.index(CHANNEL)], fs)
-        r = fit_both(f, p)
+        r: dict[str, Any] = fit_both(f, p)
         r.update(truth_from_sidecar(run_.path))
+        if rows and rows[0]["aperiodic_components"] != r["aperiodic_components"]:
+            raise ValueError("Aperiodic component truth changed between fixture seeds")
         r["seed"] = s
         rows.append(r)
     return rows
 
 
-#: Cache keyed by (state, seed tuple) so G1a and G1b share one set of exports instead of
-#: generating the same records twice. They are separate gates measuring the same spectrum; the
-#: separation is about what each RECOVERS, not about running the generator twice.
-_CACHE: dict[tuple, list[dict[str, float]]] = {}
-
-
-def rows_for(seeds: list[int], out_root: Path, state: str) -> list[dict[str, float]]:
-    key = (state, tuple(seeds), str(out_root))
-    if key not in _CACHE:
-        _CACHE[key] = measure(seeds, out_root, state)
-    return _CACHE[key]
+def rows_for(seeds: list[int], params: dict[str, Any], state: str) -> list[dict[str, Any]]:
+    """Share spectra between G1a and G1b only within this runner invocation."""
+    cache = params.setdefault("_g1_rows", {})
+    key = state, tuple(seeds)
+    if key not in cache:
+        cache[key] = measure(seeds, Path(params["out_root"]), state)
+    return cache[key]
 
 
 def error_stats(rows: list[dict[str, float]], which: str) -> dict[str, float]:

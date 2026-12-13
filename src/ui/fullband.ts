@@ -12,11 +12,32 @@
  * buffers together.
  */
 import { applyReference, type ReferenceMode } from '../analysis/referencing.ts';
-import { applyFilterChain, type FilterSpec } from '../core/filters/hpf.ts';
+import { applyFilterChain, filterInterval, type FilterSpec } from '../core/filters/hpf.ts';
 import { composeState, type ComposeOptions } from '../core/generators/compose.ts';
 import { scalarValue } from '../core/registry.ts';
 import type { StateId } from '../core/types/state.ts';
 import { releasedOptions } from '../core/release.ts';
+import { isRegionalModel } from '../core/spectrum.ts';
+
+export type SleepModel = 'reference' | NonNullable<ComposeOptions['spectralModel']>;
+
+const regionalLabels = {
+  'regional-v5': 'Regional v5',
+  'traveling-v6': 'Traveling v6',
+  'adaptive-v7': 'Adaptive v7',
+  'individual-v8': 'Individual v8',
+};
+
+export function sleepModelLabel(model: SleepModel = 'reference', state?: StateId, participantSeed?: number): string {
+  if (isRegionalModel(model)) {
+    const label = regionalLabels[model];
+    const traits = participantSeed === undefined ? 'standard prototype' : `participant ${participantSeed}`;
+    return state === 'n3' ? `${label} (experimental, ${traits})` : `${label} (experimental)`;
+  }
+  if (model === 'hmc-v4') return 'HMC v4 (experimental)';
+  if (model === 'hmc-v3') return 'HMC v3 (experimental)';
+  return 'Reference';
+}
 
 export interface FullBandOptions {
   readonly seed: number;
@@ -26,6 +47,8 @@ export interface FullBandOptions {
   /** Released mechanisms shared with the clinical scroll. Fixture-only ISF fields are excluded. */
   readonly compose?: Pick<
     ComposeOptions,
+    | 'spectralModel'
+    | 'participantSeed'
     | 'respirationMode'
     | 'infraSlowCortical'
     | 'infraSlowModulation'
@@ -51,6 +74,8 @@ export interface FullBandOverview {
   readonly overviewFs: number;
   readonly durationS: number;
   readonly comparisonSpec: FilterSpec;
+  /** Full-rate sample bounds shared by the comparison spectrum and trace highlighting. */
+  readonly interval: ReturnType<typeof filterInterval>;
   /** True when either named cortical ISF path contributed generator truth. */
   readonly hasNamedInfraSlowTruth: boolean;
 }
@@ -112,6 +137,23 @@ export function buildFullBandOverview(options: FullBandOptions): FullBandOvervie
     overviewFs,
     durationS: options.durationS,
     comparisonSpec,
+    interval: filterInterval(nSamples, overviewHighPassedSpec, fs),
     hasNamedInfraSlowTruth: generated.truth.infraSlow !== undefined,
+  };
+}
+
+/** Filter at full rate over the whole record. Only then crop both inputs identically. */
+export function fullBandComparison(record: FullBandOverview, channel: string) {
+  const { start, end } = record.interval;
+  const raw = record.raw[record.labels.indexOf(channel)];
+  if (!raw) throw new Error(`Full-band view requires ${channel}`);
+  if (end - start < record.fs) return null;
+  const filtered = applyFilterChain(raw, record.comparisonSpec, record.fs);
+  return {
+    raw: raw.subarray(start, end),
+    filtered: filtered.subarray(start, end),
+    startS: start / record.fs,
+    endS: end / record.fs,
+    resolutionHz: record.fs / (end - start),
   };
 }

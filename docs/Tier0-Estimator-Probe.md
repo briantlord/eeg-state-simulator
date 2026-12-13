@@ -3361,3 +3361,86 @@ exponent modulation. This record-only result complements the intentionally enlar
 Reproduce with `npm run verify`, `python -m prep.reference.t1m1_state_realism --cohort development`,
 `python -m prep.reference.t1m1_state_realism --cohort holdout`, and
 `node --experimental-strip-types --no-warnings prep/reference/released_coupling.mts`.
+
+# Finding 50 — event eligibility and respiratory phase sampling affect scores
+
+The 0.569 G3 value in Finding 49 omitted all fast spindles. The corrected comparison
+includes 274 injections and gives median F1 0.549 at Cz. Separately, a steady 10 Hz carrier
+paired with natural N2 respiration gave 33.38% apparent modulation. Fitting an intercept with
+the harmonic terms reduces this to 0.045%. See the [0.11.1 validation](validation/0.11.1/README.md)
+for the paired controls, interpretation and reproduction commands.
+
+# Finding 51 - the N3 mixture does not have a single injected knee
+
+The 0.12.0 isolated-source controls recover median knee frequencies of 0.96 and 7.90 Hz
+for the individual 1 and 8 Hz N3 sources. The single-knee fit to the complete Pz mixture
+gives 0.95 Hz. That number describes the fit to the simulated recording. It cannot measure
+recovery of both injected components. The [Phase 1 report](validation/0.12.0/README.md)
+retains the per-seed results, signed off-frequency controls and finite alpha topography ratios.
+
+# Finding 52 - matching median spectra can remove high-amplitude slow waves
+
+The experimental HMC v3 N3 fit moved typical 0.5–30 Hz power from 978 to 450 µV², near
+476 µV² in the screened reserve set. Meanwhile, the number of synthetic epochs satisfying
+the C3–A2 occupancy proxy fell from 26/60 to 0/60. Keep spectral and event objectives
+separate in the evidence ledger. See the [Phase 2 analysis](validation/0.13.0/README.md).
+
+# Finding 53 - typical slow-wave incidence can agree while participant variation is missing
+
+The HMC v4 median YASA rate was 3.50 waves/min across eight 600 s seeds versus 3.39
+across eight eligible new nights. The respective interquartile ranges were 3.28–3.73
+and 2.18–4.84. The central proxy qualified 15.0% of epochs for the median v4 seed
+and 13.3% for the median person. Pooling epochs gives 17.5% and 27.8%, respectively.
+Participant coverage and event counts change the estimand. Keep the unit of analysis
+explicit. See the [Phase 3 distributions](validation/0.14.0/N3-Comparison.html).
+
+# Finding 54 - a close voltage correlation can conceal excessive power cofluctuation
+
+Across distant electrode pairs, median absolute voltage correlation was 0.563 for three
+ANPHY-Sleep participants and 0.569 for six HMC v4 seeds. Across the montage, median
+delta log-power correlation was 0.407 versus 0.692. The narrow pilot supports testing
+the shared slow gain separately from projection weights. It gives no clinical threshold.
+See [the spatial comparison](validation/0.14.0/spatial.json).
+
+# Finding 55 - spatial redistribution and independent envelopes change different measures
+
+With eight new matched seeds and whole-record mean square held at the v4 level,
+regional slow envelopes reduced median delta log-power correlation from 0.750 to 0.678.
+Redistributing continuous delta alone changed it to 0.745. Both together reached 0.659.
+The released v5 result was 0.651 versus 0.488 across three new confirmation nights.
+The 30–45 Hz result was close to the human median, but sigma power became less
+correlated than observed. Inspect the [controlled comparisons](validation/0.15.0/ablation.json)
+and [unadjusted results](validation/0.15.0/README.md) separately.
+
+# Finding 56 - a closer sigma envelope can conceal a worse voltage covariance
+
+In Phase 5, sigma log-power correlation rose from 0.497 to 0.628 against a human
+median of 0.603. At the same time the distance between unit-trace sigma covariance
+matrices rose from 0.235 to 0.309. The mode change alone reproduced the regression.
+On a separate two-night sample, frontal sigma power had a rank correlation of 0.711
+across people, compared with −0.054 in v6. These measurements address three distinct
+properties. See the [matrix and two-night comparisons](validation/0.16.0/Traveling-Comparison.html).
+
+# Finding 57 - stable power ranks can coexist with excessive participant spread
+
+Across two independent simulated nights per person, frontal sigma power had
+a Spearman correlation of 0.847 versus 0.818 in 12 human pairs. The
+between-person interquartile range in v7 was 8.45 µV² against 3.24 µV².
+The front-to-back ratio was almost independent between simulated nights
+(0.065), while the human estimate was 0.762. A single shared multiplier
+largely cancels in this ratio. Compare the full model, fixed-sigma control
+and neutral participant in the [Phase 6 viewer](validation/0.17.0/Adaptive-Comparison.html).
+
+# Finding 58 - regional variation and rank stability can move in opposite directions
+
+Individual v8 puts a shared draw and a regional contrast on the continuous N3
+sigma field. Across 40 pairs the contrast increased the front-to-back ratio IQR
+from 0.65 dB with the shared draw alone to 1.75 dB. Frontal rank stability stayed
+low in both variants (0.106 and 0.125). Removing the contrast alone therefore
+fails to recover the 0.802 achieved by v7. Differences in the calibrated level
+and common spread also matter. See the [paired controls](validation/0.18.0/Individual-Comparison.html).
+
+In ten additional profiles, reversing the delayed field shifted both signed
+multichannel scores in the expected direction. Only the primary mean changed sign.
+Stable phase relationships can arise with independent tones. See the
+[negative controls](validation/0.18.0/Propagation.md).

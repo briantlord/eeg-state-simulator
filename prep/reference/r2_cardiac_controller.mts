@@ -13,6 +13,7 @@ import {
   synthesizeRespirationChunk,
 } from '../../src/core/generators/respiration.ts';
 import { GENERATOR_VERSION, scalarValue } from '../../src/core/registry.ts';
+import { fitPhaseHarmonic } from '../../src/core/dsp/phaseHarmonic.ts';
 import type { StateId } from '../../src/core/types/state.ts';
 
 const FS = scalarValue('fs');
@@ -44,41 +45,16 @@ function rmssd(values: readonly number[]): number {
   return Math.sqrt(mean(values.slice(1).map((value, i) => (value - values[i]!) ** 2)));
 }
 
-function rsaFit(rr: readonly number[], phases: readonly number[]): { amplitudeS: number; r2: number } {
-  const yMean = mean(rr);
-  let cc = 0, ss = 0, cs = 0, cy = 0, sy = 0;
-  for (let i = 0; i < rr.length; i++) {
-    const c = Math.cos(phases[i]!);
-    const s = Math.sin(phases[i]!);
-    const y = rr[i]! - yMean;
-    cc += c * c;
-    ss += s * s;
-    cs += c * s;
-    cy += c * y;
-    sy += s * y;
-  }
-  const determinant = cc * ss - cs * cs;
-  const betaC = (cy * ss - sy * cs) / determinant;
-  const betaS = (sy * cc - cy * cs) / determinant;
-  let residual = 0, total = 0;
-  for (let i = 0; i < rr.length; i++) {
-    const centered = rr[i]! - yMean;
-    const predicted = betaC * Math.cos(phases[i]!) + betaS * Math.sin(phases[i]!);
-    residual += (centered - predicted) ** 2;
-    total += centered * centered;
-  }
-  return { amplitudeS: Math.hypot(betaC, betaS), r2: 1 - residual / total };
-}
-
 function characterize(state: StateId, seed: number, durationS: number) {
   const n = Math.round(durationS * FS);
   const respiration = synthesizeRespiration(seed, n, state, FS);
   const cardiac = synthesizeEcg(seed, state, respiration, FS);
   const rr = cardiac.rPeaks.slice(1).map((peak, i) => peak - cardiac.rPeaks[i]!);
   const phases = cardiac.rPeaks.slice(0, -1).map((peak) =>
-    respiration.phase[Math.min(n - 1, Math.max(0, Math.round(peak * FS)))]!,
+    respiration.phase[Math.floor(peak * FS)]!,
   );
-  const rsa = rsaFit(rr, phases);
+  const rsa = fitPhaseHarmonic(rr, phases);
+  if (!rsa || rsa.r2 === null) throw new Error('R2 requires enough beats and respiratory phase coverage');
 
   const split = Math.round(n * 0.43);
   const firstResp = synthesizeRespirationChunk(createRespiratoryState(seed, state, FS), split);
@@ -100,7 +76,7 @@ function characterize(state: StateId, seed: number, durationS: number) {
     meanHrBpm: 60 / mean(rr),
     sdnnMs: sd(rr) * 1000,
     rmssdMs: rmssd(rr) * 1000,
-    rsaAmplitudeMs: rsa.amplitudeS * 1000,
+    rsaAmplitudeMs: rsa.amplitude * 1000,
     rsaR2: rsa.r2,
     requestedRsaAmplitudeMs: cardiac.rsaAmplitudeS * 1000,
     targetSdnnMs: cardiac.targetSdnnS * 1000,

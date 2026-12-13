@@ -9,8 +9,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Rng } from '../src/core/rng/xoshiro128pp.ts';
-import { synthesizeDampedOscillator } from '../src/core/generators/oscillations.ts';
+import { applyWaveformShape, synthesizeDampedOscillator } from '../src/core/generators/oscillations.ts';
 import { envelopeAndPhase } from '../src/core/dsp/fft.ts';
+import { scalarValue } from '../src/core/registry.ts';
 
 const FS = 256;
 const N = 1 << 16; // 256 s
@@ -109,4 +110,66 @@ test('triangularity sharpens extrema without breaking peak/trough symmetry', () 
   for (let i = 0; i < N; i++) if (x[i]! > 0) pos++;
   const frac = pos / N;
   assert.ok(Math.abs(frac - 0.5) < 0.03, `fraction above zero ${frac}, expected ~0.5`);
+});
+
+function meanSquare(x: Float64Array): number {
+  return x.reduce((sum, v) => sum + v * v, 0) / x.length;
+}
+
+function harmonicPower(x: Float64Array, hz: number): number {
+  let re = 0, im = 0;
+  for (let i = 0; i < x.length; i++) {
+    const phase = 2 * Math.PI * hz * i / FS;
+    re += x[i]! * Math.cos(phase);
+    im += x[i]! * Math.sin(phase);
+  }
+  return 2 * (re * re + im * im) / (x.length * x.length);
+}
+
+test('alpha retains cycle shape, power and harmonics across the former radix-2 cutoff', () => {
+  const shape = {
+    triangularity: scalarValue('alpha_shape_triangularity'),
+    riseDecaySymmetry: scalarValue('alpha_shape_rdsym'),
+  };
+  const h2 = (v: Float64Array) => harmonicPower(v, 2 * F0) / harmonicPower(v, F0);
+  // The stationary tone isolates the processing step from stochastic bursting. Matching
+  // five-second windows on either side contain the same integer number of cycles.
+  for (const seconds of [30, 90, 120, 300, 600]) {
+    const n = seconds * FS;
+    const cut = 2 ** Math.floor(Math.log2(n));
+    for (let seed = 1000; seed <= 1005; seed++) {
+      const phase = Rng.substream(seed, 'shape').uniform(-Math.PI, Math.PI);
+      const x = Float64Array.from({ length: n }, (_, i) => Math.sin(2 * Math.PI * F0 * i / FS + phase));
+      applyWaveformShape(x, shape);
+      const before = x.subarray(cut - FS * 5, cut);
+      const after = x.subarray(cut, cut + FS * 5);
+      const label = `${seconds} s, seed ${seed}`;
+      assert.ok(Math.abs(1 - meanSquare(before) / meanSquare(after)) < 0.001, label);
+      assert.ok(h2(after) > 0.001 && Math.abs(1 - h2(before) / h2(after)) < 0.001, label);
+      for (const block of [before, after]) {
+        // The sampled peak is quantized to within a sample of the requested cycle position.
+        assert.ok(Math.abs(riseDecaySymmetry(block) - shape.riseDecaySymmetry) < F0 / FS, label);
+      }
+    }
+  }
+});
+
+test('reflected analytic extension agrees with a known triangle at both ends', () => {
+  // Include the last cosine peak so both reflections continue the known periodic waveform.
+  const x = Float64Array.from({ length: FS * 30 + 1 }, (_, i) => Math.cos(2 * Math.PI * F0 * i / FS));
+  const expected = x.map(v => 2 / Math.PI * Math.asin(v));
+  applyWaveformShape(x, { triangularity: 1, riseDecaySymmetry: 0.5 });
+  const maxError = x.reduce((worst, v, i) => Math.max(worst, Math.abs(v - expected[i]!)), 0);
+  assert.ok(maxError < 0.0001, `largest error ${maxError}`);
+});
+
+test('non-power-of-two damped oscillators replay deterministically at the requested RMS', () => {
+  const draw = () => synthesizeDampedOscillator(Rng.substream(119, 'alpha'), 90 * FS, {
+    f0: F0, bandwidthSharpHz: 1, rmsUv: 10,
+    shape: { triangularity: 0.45, riseDecaySymmetry: 0.35 },
+  }, FS);
+  const x = draw();
+  assert.deepEqual(draw(), x);
+  assert.ok(Math.abs(Math.sqrt(meanSquare(x.subarray(0, FS * 30))) - 10) < 1e-10);
+  assert.ok(riseDecaySymmetry(x.subarray(64 * FS)) < 0.45);
 });

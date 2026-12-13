@@ -8,9 +8,20 @@
  * path — this function's shape does not change when they arrive.
  */
 import { Rng } from '../rng/xoshiro128pp.ts';
+import { fitPhaseHarmonic } from '../dsp/phaseHarmonic.ts';
+import { assertSeed, assertSignalDimensions } from '../validation.ts';
 import type { StateId } from '../types/state.ts';
 import { provisionalValue, scalarValue, uncertainty, bandEdges, enumValue } from '../registry.ts';
 import { synthesizeAperiodic } from './aperiodic.ts';
+import { resolveSpectrum, isRegionalModel, type SpectralRecipe, type SleepModel } from '../spectrum.ts';
+import { INDIVIDUAL_MODEL, individualTruth, sigmaGains, type IndividualRecipe, type IndividualTruth } from './individualModel.ts';
+import { ADAPTIVE_MODEL, adaptiveTruth, adaptContinuous, type AdaptiveCandidate, type AdaptiveTruth } from './adaptiveModel.ts';
+import { travelingDrives, TRAVELING_MODEL, type TravelingRecipe } from './travelingModel.ts';
+import { N3_MODEL, slowEnvelope, type SlowWaveModel } from './slowWaveModel.ts';
+import {
+  REGIONAL_MODEL, backgroundRegions, localRegions, deltaModes, regionalDrives, regionalTruth,
+  type RegionalRecipe, type RegionalTruth, type Region,
+} from './regionalModel.ts';
 import {
   synthesizeOscillation,
   synthesizeDampedOscillator,
@@ -24,7 +35,6 @@ import {
   modesOf,
   patchPowerLoading,
   type GeneratorId,
-  type PatchId,
 } from './projection.ts';
 import { synthesizeGraphoelements } from './graphoelements.ts';
 import { synthesizeEcg, type CardiacResult } from './cardiac.ts';
@@ -40,10 +50,13 @@ import {
 import { applyTimeVaryingTilt } from '../filters/tilt.ts';
 import type { GeneratedEvent } from '../types/event.ts';
 import {
+  assertInfraSlowMixture,
   powerPreservingInfraSlowGain,
   rms as infraSlowRms,
+  scaleInfraSlowSource,
   synthesizeInfraSlow,
   type InfraSlowDriverChunk,
+  type InfraSlowSourcePower,
   type InfraSlowTemporalConfig,
 } from './infraslow.ts';
 import {
@@ -117,6 +130,7 @@ const INFRA_SLOW_DRIVER_FOR_TARGET: Readonly<Record<InfraSlowModulationTarget, I
 
 function releasedInfraSlowSpec(
   state: StateId,
+  oscillationSpecs: readonly OscSpec[],
   corticalVoltage: boolean,
   excitabilityModulation: boolean,
   corticalRmsOverride?: number,
@@ -132,9 +146,7 @@ function releasedInfraSlowSpec(
   // receive 1/sqrt(N), so adding anatomy does not silently multiply the requested variance.
   const familyRms = aggregateRms / Math.sqrt(activeFamilies.length);
   const depth = modulationDepthOverride ?? provisionalValue(infraSlowDepthKey(state));
-  const targets: InfraSlowModulationTarget[] = [...new Set(STATE_OSCILLATIONS[state].map(
-    (spec) => spec.generator as Exclude<InfraSlowModulationTarget, 'background'>,
-  ))];
+  const targets = [...new Set(oscillationSpecs.map((spec) => spec.generator))];
   return {
     ...releasedInfraSlowTemporalConfig(),
     ...(corticalVoltage
@@ -157,7 +169,7 @@ function releasedInfraSlowSpec(
 /** Which oscillations each state carries, and which registry rows describe them. */
 interface OscSpec {
   // A band rhythm owns a PATCH, so its modes can be enumerated. `resp_artifact` is not one.
-  generator: PatchId;
+  generator: Exclude<InfraSlowModulationTarget, 'background'>;
   bandKey: 'alpha_band' | 'beta_band' | 'theta_band' | 'delta_band';
   ampKey: 'alpha_amp' | 'beta_amp' | 'theta_amp' | 'delta_amp';
 }
@@ -181,6 +193,22 @@ const STATE_OSCILLATIONS: Record<StateId, OscSpec[]> = {
  * false arm exists for matched characterization.
  */
 export interface ComposeOptions {
+  /** Opt-in development fit. The reference profile and wake states stay unchanged. */
+  readonly spectralModel?: SleepModel;
+  /** Stable trait seed for either regional model. Omit for the prototype. */
+  readonly participantSeed?: number;
+  /** Research driver only. Requires an unnamed candidate with frozen v5 regional gains. */
+  readonly travelingOverride?: TravelingRecipe;
+  /** Unnamed N3 training and matched direction controls only. */
+  readonly adaptiveOverride?: AdaptiveCandidate;
+  /** Unnamed paired-night development and direction controls only. */
+  readonly individualOverride?: IndividualRecipe;
+  /** Research driver only. Requires an unnamed N3 spectral and slow-wave candidate. */
+  readonly regionalOverride?: RegionalRecipe;
+  /** Research candidates only. Cannot be combined with a named recipe. */
+  readonly slowWaveOverride?: SlowWaveModel;
+  /** Unpublished candidates used only by the paired fitting driver. */
+  readonly spectralOverride?: SpectralRecipe;
   /** Released provisional cortical ISF and excitability coupling. On unless explicitly disabled. */
   readonly infraSlow?: boolean;
   /** Separately switch the released projected-voltage path; master `infraSlow: false` wins. */
@@ -349,6 +377,12 @@ export interface ComposeResult {
     chi: number;
     knee: number;
     /** Aperiodic components actually synthesized; rmsFraction values sum to one. */
+    spectralModel?: SleepModel;
+    slowWaveModel?: SlowWaveModel;
+    regionalModel?: RegionalTruth;
+    travelingModel?: TravelingRecipe;
+    adaptiveModel?: AdaptiveTruth;
+    individualModel?: IndividualTruth;
     aperiodicComponents: readonly {
       chi: number;
       knee: number;
@@ -391,6 +425,8 @@ export interface ComposeResult {
      * the signal.
      */
     graphoelementGenerators: readonly string[];
+    /** Linear gain actually applied to projected events, zero in the matched null. */
+    graphoelementGain: number;
     /** Achieved mean heart rate, for the sidecar. */
     meanHrBpm: number;
     /** HMC-fitted total RR standard-deviation target. */
@@ -435,29 +471,33 @@ export interface ComposeResult {
       meanPhase: number | null;
       resultantLength: number | null;
     }[];
-    /** Present only when an explicit ISF cortical or recording-drift fixture is requested. */
+    /** Present when the released controller, an explicit ISF fixture or recording drift is active. */
     infraSlow?: {
       readonly fixture: boolean;
       readonly profile: 'explicit_fixture' | 'provisional_release';
       readonly extrapolated: boolean;
       readonly temporalModel: 'band_limited_power_law_state_space';
+      /** Configured variance allocation. A drift-only record has no cortical controller. */
+      readonly isf1VarianceFraction: number | null;
       readonly bandsHz: {
         readonly isf1: readonly [number, number];
         readonly isf2: readonly [number, number];
       };
-      readonly sourceModes: readonly {
+      readonly sourceModes: readonly (InfraSlowSourcePower & {
         readonly sourceId: string;
         readonly family: InfraSlowFamily;
         readonly sharedFraction: null;
         readonly delayS: null;
         readonly requestedAdditiveRmsUv: number;
-        readonly realizedAdditiveRmsUv: number;
-        readonly realizedBandPowerUv2: readonly [number, number];
-      }[];
+      })[];
       readonly modulation: readonly {
         readonly targetSource: InfraSlowModulationTarget;
         readonly driverFamily: InfraSlowFamily;
+        /** Each target mode receives the gain from the corresponding driver mode. */
+        readonly targetModeIds: readonly GeneratorId[];
+        readonly driverModeIds: readonly GeneratorId[];
         readonly requestedDepth: number;
+        /** RMS over the gains actually applied across all samples and target modes. */
         readonly realizedGainRms: number;
         readonly preferredPhase: null;
         readonly phaseInverted: boolean;
@@ -545,43 +585,6 @@ function lagOneCorrelation(values: readonly number[]): number | null {
   return va === 0 || vb === 0 ? null : covariance / Math.sqrt(va * vb);
 }
 
-function harmonicFit(
-  values: readonly number[],
-  phases: readonly number[],
-): { amplitude: number | null; r2: number | null } {
-  if (values.length < 3 || values.length !== phases.length) { // @lit-ok intercept plus sine and cosine require three observations
-    return { amplitude: null, r2: null };
-  }
-  const center = mean(values)!;
-  let cc = 0, ss = 0, cs = 0, cy = 0, sy = 0;
-  for (let i = 0; i < values.length; i++) {
-    const c = Math.cos(phases[i]!);
-    const s = Math.sin(phases[i]!);
-    const y = values[i]! - center;
-    cc += c * c;
-    ss += s * s;
-    cs += c * s;
-    cy += c * y;
-    sy += s * y;
-  }
-  const determinant = cc * ss - cs * cs;
-  if (Math.abs(determinant) < Number.EPSILON) return { amplitude: null, r2: null };
-  const betaC = (cy * ss - sy * cs) / determinant;
-  const betaS = (sy * cc - cy * cs) / determinant;
-  let residual = 0;
-  let total = 0;
-  for (let i = 0; i < values.length; i++) {
-    const centered = values[i]! - center;
-    const predicted = betaC * Math.cos(phases[i]!) + betaS * Math.sin(phases[i]!);
-    residual += (centered - predicted) ** 2;
-    total += centered * centered;
-  }
-  return {
-    amplitude: Math.hypot(betaC, betaS),
-    r2: total === 0 ? null : 1 - residual / total,
-  };
-}
-
 function circularSummary(
   events: readonly GeneratedEvent[],
   type: 'slow_oscillation' | 'spindle_fast' | 'spindle_slow',
@@ -616,6 +619,8 @@ export function composeState(
   fs = scalarValue('fs'),
   opts: ComposeOptions = {},
 ): ComposeResult {
+  assertSeed(seed);
+  assertSignalDimensions(nSamples, fs, opts.snrDb ?? 0, { allowMutedSources: true });
   const nCh = ALL_CHANNELS.length;
   const out: Float64Array[] = Array.from({ length: nCh }, () => new Float64Array(nSamples));
 
@@ -642,44 +647,87 @@ export function composeState(
     0,
     requestedBackgroundRms * requestedBackgroundRms - releasedInfraSlowRms * releasedInfraSlowRms,
   ));
-  const chi = provisionalValue(`chi_${state}` as Parameters<typeof provisionalValue>[0]);
-  const knee = provisionalValue(`k_${state}` as Parameters<typeof provisionalValue>[0]);
-  const n3FastShare = state === 'n3'
+  const spectrum = resolveSpectrum(state, opts.spectralModel, opts.spectralOverride);
+  if (opts.slowWaveOverride && (state !== 'n3' || opts.spectralModel || !opts.spectralOverride)) {
+    throw new Error('Slow wave override requires an unnamed N3 spectral candidate');
+  }
+  if (opts.participantSeed !== undefined) {
+    assertSeed(opts.participantSeed);
+    if (!isRegionalModel(opts.spectralModel) && !opts.adaptiveOverride) throw new Error('Participant seed requires regional-v5, traveling-v6, adaptive-v7 or individual-v8');
+  }
+  if (opts.regionalOverride && (!opts.slowWaveOverride || opts.spectralModel ||
+      opts.slowWaveOverride !== N3_MODEL)) {
+    throw new Error('Regional override requires the unnamed, frozen N3 slow-wave recipe');
+  }
+  if (opts.travelingOverride && opts.regionalOverride !== REGIONAL_MODEL) {
+    throw new Error('Traveling override requires the unnamed, frozen regional recipe');
+  }
+  if (opts.adaptiveOverride && opts.travelingOverride !== TRAVELING_MODEL) {
+    throw new Error('Adaptive override requires the unnamed, frozen traveling recipe');
+  }
+  if (opts.individualOverride && (!opts.adaptiveOverride || opts.adaptiveOverride.sigmaGain !== undefined)) {
+    throw new Error('Individual override requires an unnamed adaptive candidate without a scalar gain');
+  }
+  const individual = opts.individualOverride ??
+    (state === 'n3' && opts.spectralModel === 'individual-v8' ? INDIVIDUAL_MODEL : undefined);
+  const individualModel = individual ? individualTruth(individual, opts.participantSeed) : undefined;
+  const adaptive = opts.adaptiveOverride?.recipe ??
+    (state === 'n3' && (opts.spectralModel === 'adaptive-v7' || individual) ? ADAPTIVE_MODEL : undefined);
+  const adaptiveModel = adaptive && opts.adaptiveOverride?.sigmaGain !== undefined
+    ? {recipe: adaptive, sigmaGain: opts.adaptiveOverride.sigmaGain}
+    : adaptive ? adaptiveTruth(adaptive, individualModel ? undefined : opts.participantSeed) : undefined;
+  const travelingModel = opts.travelingOverride ??
+    (state === 'n3' && (opts.spectralModel === 'traveling-v6' || adaptive) ? TRAVELING_MODEL : undefined);
+  // v7 keeps the v6 sigma envelope, replacing broadband flattening and the
+  // original three individual mode delays with band maps and signed fields.
+  const baseTravel = adaptive ? {...TRAVELING_MODEL, flatten:adaptive.flatten, waveShare:adaptive.baseWaveShare} : travelingModel;
+  const travel = baseTravel ? travelingDrives(baseTravel, seed, nSamples, fs) : undefined;
+  const regionalRecipe = opts.regionalOverride ??
+    (state === 'n3' && isRegionalModel(opts.spectralModel) ? REGIONAL_MODEL : undefined);
+  const regionalModel = regionalRecipe ? regionalTruth(regionalRecipe, opts.participantSeed) : undefined;
+  const slowModel = opts.slowWaveOverride ??
+    (state === 'n3' && (opts.spectralModel === 'hmc-v4' || regionalModel) ? N3_MODEL : undefined);
+  if (slowModel && (opts.slowOscRatePerMin !== undefined || opts.slowOscAmplitudePpUv !== undefined ||
+      opts.deltaAmplitudePpUv !== undefined || opts.backgroundGain !== undefined)) {
+    throw new Error('Conflicting N3 amplitude or rate override');
+  }
+  const slowGain = slowModel ? slowEnvelope(seed, nSamples, fs, slowModel) : undefined;
+  const drives = regionalModel ? regionalDrives(regionalModel, seed, fs, slowGain!) : undefined;
+  const chi = spectrum?.chi ?? provisionalValue(`chi_${state}` as Parameters<typeof provisionalValue>[0]);
+  const knee = spectrum?.k ?? provisionalValue(`k_${state}` as Parameters<typeof provisionalValue>[0]);
+  const fastShare = spectrum?.fastFraction ?? (state === 'n3'
     ? (opts.n3FastBackgroundFraction ?? provisionalValue('background_fast_fraction_n3'))
-    : 0;
-  if (n3FastShare < 0 || n3FastShare > 1) {
+    : 0);
+  if (!Number.isFinite(fastShare) || fastShare < 0 || fastShare > 1) {
     throw new Error('compose: n3FastBackgroundFraction must be between 0 and 1');
   }
   const fastChi = chi;
-  const fastKneeHz = opts.n3FastBackgroundKneeHz ??
+  const fastKneeHz = spectrum?.fastKneeHz ?? opts.n3FastBackgroundKneeHz ??
     provisionalValue('background_fast_knee_n3');
   const fastKnee = Math.pow(fastKneeHz, fastChi);
 
   /**
    * Synthesize one background drive as a mixture of slow- and fast-timescale populations.
-   * Both have the fitted N3 asymptotic exponent, so adding the tail cannot silently flatten the
-   * quantity `chi_n3` denotes.  Their different knees model different correlation times.
+   * Both have the same asymptotic exponent. Their different knees model different correlation times.
    * Square-root splitting preserves the requested variance when the components are independent.
    */
-  const makeBackground = (streamName: string, rmsUv: number): Float64Array => {
-    if (n3FastShare === 0) {
-      return synthesizeAperiodic(
-        Rng.substream(seed, streamName),
-        nSamples,
-        { chi, k: knee, rmsUv },
-        fs,
-      );
-    }
+  const makeBackground = (streamName: string, rmsUv: number, region: Region): Float64Array => {
     const slow = synthesizeAperiodic(
       Rng.substream(seed, streamName),
       nSamples,
-      { chi, k: knee, rmsUv: rmsUv * Math.sqrt(1 - n3FastShare) },
+      { chi, k: knee, rmsUv: rmsUv * Math.sqrt(1 - fastShare) },
       fs,
     );
+    if (drives) {
+      drives.slow(slow, region);
+    } else if (slowGain) {
+      for (let i = 0; i < nSamples; i++) slow[i] = slow[i]! * slowGain[i]!;
+    }
+    if (fastShare === 0) return slow;
     const fast = synthesizeAperiodic(
       Rng.substream(seed, `${streamName}/fast_timescale`),
       nSamples,
-      { chi: fastChi, k: fastKnee, rmsUv: rmsUv * Math.sqrt(n3FastShare) },
+      { chi: fastChi, k: fastKnee, rmsUv: rmsUv * Math.sqrt(fastShare) },
       fs,
     );
     for (let i = 0; i < nSamples; i++) slow[i] = slow[i]! + fast[i]!;
@@ -702,6 +750,11 @@ export function composeState(
     throw new Error('compose: respirationOverride must be sample-aligned to the requested record');
   }
 
+  // Resolve the carriers once so the modulation map and synthesized rhythms always agree.
+  const oscillationSpecs: readonly OscSpec[] = state === 'n3' && (opts.n3Theta ?? true)
+    ? [...STATE_OSCILLATIONS[state], { generator: 'theta', bandKey: 'theta_band', ampKey: 'theta_amp' }]
+    : STATE_OSCILLATIONS[state];
+
   // An explicit fixture always wins for matched characterization. Otherwise the released path
   // uses the registry's conspicuously provisional values. Keeping the two paths distinct means a
   // fixture can never inherit or validate the shipped values by accident.
@@ -709,6 +762,7 @@ export function composeState(
     releasedInfraSlowEnabled
       ? releasedInfraSlowSpec(
           state,
+          oscillationSpecs,
           releasedInfraSlowCortical,
           releasedInfraSlowModulation,
           opts.infraSlowCorticalRmsUv,
@@ -724,13 +778,9 @@ export function composeState(
     family: InfraSlowFamily;
     signal: Float64Array;
     requestedRmsUv: number;
-    realizedRmsUv: number;
-    bandPowerUv2: [number, number];
+    power: InfraSlowSourcePower;
   }[] = [];
-  const infraGains = new Map<InfraSlowModulationTarget, {
-    driverFamily: InfraSlowFamily;
-    gains: Float64Array[];
-  }>();
+  const infraGains = new Map<InfraSlowModulationTarget, Float64Array[]>();
   const infraModTruth: NonNullable<ComposeResult['truth']['infraSlow']>['modulation'][number][] = [];
   let infraTruth: ComposeResult['truth']['infraSlow'] | null = null;
   if (infraSpec) {
@@ -744,6 +794,10 @@ export function composeState(
     const modulation = infraSpec.modulation ?? [];
     const targets = new Set<InfraSlowModulationTarget>();
     for (const item of modulation) {
+      if (item.targetSource !== 'background' &&
+          !oscillationSpecs.some((spec) => spec.generator === item.targetSource)) {
+        throw new Error(`compose: inactive infra-slow modulation target ${item.targetSource} for ${state}`);
+      }
       if (targets.has(item.targetSource)) {
         throw new Error(`compose: duplicate infra-slow modulation target ${item.targetSource}`);
       }
@@ -772,43 +826,53 @@ export function composeState(
           driver.isf2.length !== nSamples) {
         throw new Error(`compose: infraSlowOverride is missing a sample-aligned '${driverId}' driver`);
       }
+      if (opts.infraSlowOverride) assertInfraSlowMixture(driver, infraSpec.isf1VarianceFraction);
     }
 
     for (const [family, amplitude] of additiveEntries) {
       for (const generator of modesOf(family)) {
-        const driver = drivers[generator]!;
-        const combined = driver.combined;
-        const low = driver.isf1;
-        const high = driver.isf2;
-        const signal = Float64Array.from(combined, (value) => value * amplitude);
-        const lowRms = infraSlowRms(low) * amplitude;
-        const highRms = infraSlowRms(high) * amplitude;
         infraAdditive.push({
           generator,
           family,
-          signal,
           requestedRmsUv: amplitude,
-          realizedRmsUv: infraSlowRms(signal),
-          bandPowerUv2: [lowRms * lowRms, highRms * highRms],
+          ...scaleInfraSlowSource(drivers[generator]!, amplitude, infraSpec.isf1VarianceFraction),
         });
       }
     }
 
     for (const item of modulation) {
-      const gains = modesOf(item.driverFamily).map((driverId) => {
+      // The extra delta carriers reuse template geography only. Preserve the
+      // ordinal of the v4 infra-slow driver separately within each family,
+      // and expose every realized target/driver pair in the sidecar.
+      const regionalTargets = regionalModel && item.targetSource === 'delta'
+        ? deltaModes(regionalModel.recipe) : undefined;
+      const targetModeIds = regionalTargets?.map(m => m.gen) ?? modesOf(item.targetSource);
+      const familyModes = modesOf(item.driverFamily);
+      const driverModeIds = targetModeIds.map((_, i) =>
+        familyModes[(regionalTargets?.[i]?.k ?? i) % familyModes.length]!);
+      // Families have different mode counts. Reuse repeated drivers and leave unused ones
+      // out of the realized gain calculation. The exported IDs are the exact assignment.
+      const familyGains = new Map<GeneratorId, Float64Array>();
+      const gains = driverModeIds.map((driverId) => {
+        const cached = familyGains.get(driverId);
+        if (cached) return cached;
         const sourceDriver = drivers[driverId]!.combined;
         const driver = item.phaseInverted
           ? Float64Array.from(sourceDriver, (value) => -value)
           : sourceDriver;
-        return powerPreservingInfraSlowGain(driver, item.logAmplitudeDepth);
+        const gain = powerPreservingInfraSlowGain(driver, item.logAmplitudeDepth);
+        familyGains.set(driverId, gain);
+        return gain;
       });
-      infraGains.set(item.targetSource, { driverFamily: item.driverFamily, gains });
+      infraGains.set(item.targetSource, gains);
       const realizedGainRms = Math.sqrt(
         gains.reduce((sum, gain) => sum + infraSlowRms(gain) ** 2, 0) / gains.length,
       );
       infraModTruth.push({
         targetSource: item.targetSource,
         driverFamily: item.driverFamily,
+        targetModeIds,
+        driverModeIds,
         requestedDepth: item.logAmplitudeDepth,
         realizedGainRms,
         preferredPhase: null,
@@ -823,6 +887,7 @@ export function composeState(
       profile: infraProfile,
       extrapolated: infraProfile === 'provisional_release' && state === 'rem',
       temporalModel: 'band_limited_power_law_state_space',
+      isf1VarianceFraction: infraSpec.isf1VarianceFraction,
       bandsHz: { isf1: [isf1.lo, isf1.hi], isf2: [isf2.lo, isf2.hi] },
       sourceModes: infraAdditive.map((source) => ({
         sourceId: source.generator,
@@ -830,8 +895,7 @@ export function composeState(
         sharedFraction: null,
         delayS: null,
         requestedAdditiveRmsUv: source.requestedRmsUv,
-        realizedAdditiveRmsUv: source.realizedRmsUv,
-        realizedBandPowerUv2: source.bandPowerUv2,
+        ...source.power,
       })),
       modulation: infraModTruth,
       electrodeDrift: { enabled: false },
@@ -892,13 +956,13 @@ export function composeState(
   // peak-1 Gaussian carried it -- `background_rms_uv` keeps its meaning across the change.
   const bgModes = modesOf('background');
   const bgSources: Float64Array[] = bgModes.map((_, i) =>
-    makeBackground(`background_${i}/${state}`, backgroundRms),
+    makeBackground(`background_${i}/${state}`, backgroundRms, backgroundRegions[i]!),
   );
-  const backgroundInfraGains = infraGains.get('background')?.gains;
+  const backgroundInfraGains = infraGains.get('background');
   if (backgroundInfraGains) {
     for (let mode = 0; mode < bgSources.length; mode++) {
       const source = bgSources[mode]!;
-      const gain = backgroundInfraGains[mode % backgroundInfraGains.length]!;
+      const gain = backgroundInfraGains[mode]!;
       for (let i = 0; i < nSamples; i++) source[i] = source[i]! * gain[i]!;
     }
   }
@@ -929,11 +993,12 @@ export function composeState(
     () => new Float64Array(nSamples),
   );
   for (let i = 0; i < bgSources.length; i++) {
+    travel?.scale(bgSources[i]!, bgModes[i]!);
     projectInto(backgroundOut, bgSources[i]!, bgModes[i]!);
   }
   if (localShare > 0) {
     for (let c = 0; c < nCh; c++) {
-      const local = makeBackground(`channel_local/${state}/${ALL_CHANNELS[c]!}`, localRms);
+      const local = makeBackground(`channel_local/${state}/${ALL_CHANNELS[c]!}`, localRms, localRegions[c]!);
       const dst = backgroundOut[c]!;
       for (let i = 0; i < nSamples; i++) {
         // Channel-local residuals repair measured scalp covariance; they are not a named cortical
@@ -1005,21 +1070,29 @@ export function composeState(
     scalarValue('background_envelope_rate'),
     fs,
   );
+  const regionalBroadband = drives?.broadband(bgEnvelope,
+    opts.backgroundEnvelopeDepth ?? provisionalValue('background_envelope_depth'),
+    scalarValue('background_envelope_rate'));
+  const backgroundGain = opts.backgroundGain ??
+    (state === 'n3' ? provisionalValue('background_gain_n3') : 1) * (spectrum?.backgroundScale ?? 1);
   for (let c = 0; c < nCh; c++) {
     const dst = out[c]!;
     const src = backgroundOut[c]!;
-    const gain = opts.backgroundGain ?? (state === 'n3' ? provisionalValue('background_gain_n3') : 1);
-    for (let i = 0; i < nSamples; i++) dst[i] = dst[i]! + src[i]! * bgEnvelope[i]! * gain;
+    const gain = regionalBroadband?.[localRegions[c]!] ?? bgEnvelope;
+    const correction = travel?.sigma(src, gain);
+    for (let i = 0; i < nSamples; i++) dst[i] = dst[i]! + src[i]! * gain[i]! * backgroundGain;
+    if (correction) for (let i = 0; i < nSamples; i++) dst[i] = dst[i]! + correction[i]! * backgroundGain;
   }
 
+  const bypass = adaptiveModel ? out.map(()=>new Float64Array(nSamples)) : out;
   if (respArtifact !== null) {
-    projectInto(out, respArtifact, 'resp_artifact');
+    projectInto(bypass, respArtifact, 'resp_artifact');
   }
 
   // Additive cortical infra-slow voltage uses the same projection seam as every neural source.
   // It is deliberately independent of SNR and respiratory/background gains: those parameters
   // describe different causes and may not borrow one another's scale.
-  for (const source of infraAdditive) projectInto(out, source.signal, source.generator);
+  for (const source of infraAdditive) projectInto(bypass, source.signal, source.generator);
 
   // Seam 5: the mix is explicit. Background is the reference and is never scaled.
   const snrDb = opts.snrDb ?? 0;
@@ -1027,7 +1100,7 @@ export function composeState(
 
   // AN INJECTED CONNECTION WITH A KNOWN LAG, off unless asked for.
   //
-  // Every source in this generator projects INSTANTANEOUSLY, so all inter-channel coupling is
+  // In the Reference model every source projects instantaneously, so inter-channel coupling is
   // zero-lag volume conduction, and debiased wPLI -- built to reject exactly that -- correctly
   // reports almost nothing: 0.004 against a real 0.068 (Findings 25, 26). A blank connectivity map
   // is then unfalsifiable. It could mean the measure is doing its job, or that it never shows
@@ -1069,7 +1142,7 @@ export function composeState(
     const dstModes = modesOf('coupling_dst');
     for (let m = 0; m < srcModes.length; m++) {
       const driver = mk(`coupling/${state}/src${m}`);
-      projectInto(out, driver, srcModes[m]!);
+      projectInto(bypass, driver, srcModes[m]!);
     }
     // Each destination mode is driven by its OWN delayed copy of a driver, so the connection is
     // between the two patches rather than between one pair of modes.
@@ -1082,7 +1155,7 @@ export function composeState(
         const j = i - lagSamples;
         mixed[i] = (j >= 0 ? c * driver[j]! : 0) + w * indep[i]!;
       }
-      projectInto(out, mixed, dstModes[m]!);
+      projectInto(bypass, mixed, dstModes[m]!);
     }
   }
 
@@ -1105,16 +1178,14 @@ export function composeState(
   //
   // No coherent/spread fraction survives: `osc_coherent_fraction`, `osc_n_sources` and
   // `osc_source_spread` were all consequences of having to invent a spatial basis.
-  const oscillationSpecs = state === 'n3' && (opts.n3Theta ?? true)
-    ? [...STATE_OSCILLATIONS[state],
-       { generator: 'theta', bandKey: 'theta_band', ampKey: 'theta_amp' } as OscSpec]
-    : STATE_OSCILLATIONS[state];
   for (const spec of oscillationSpecs) {
     const { lo, hi } = bandEdges(spec.bandKey);
-    const rmsUv = spec.generator === 'delta'
+    const rhythmScale = (spectrum?.rhythms[spec.generator] ?? 1) *
+      (spec.generator === 'delta' && slowModel ? slowModel.deltaScale : 1);
+    const rmsUv = rhythmScale * (spec.generator === 'delta'
       ? (opts.deltaAmplitudePpUv ?? provisionalValue('delta_amp')) /
         scalarValue('amp_pp_to_rms')
-      : rmsFromPeakToPeak(spec.ampKey);
+      : rmsFromPeakToPeak(spec.ampKey));
     // ALPHA IS MODELLED DIFFERENTLY FROM THE OTHERS, deliberately.
     //
     // Alpha is a genuine resonance — it stands out as a peak above the aperiodic background
@@ -1159,20 +1230,30 @@ export function composeState(
 
     // Mode 0 keeps the ORIGINAL substream name, so seam 4 holds: the modes added beside it do
     // not perturb the draws of anything that existed before them.
-    const components = modesOf(spec.generator).map((gen, k) => ({
-      gen,
-      signal: makeSource(k === 0 ? `${spec.generator}/${state}`
-                                 : `${spec.generator}/${state}/m${k}`, rmsUv),
-    }));
+    const components = regionalModel && spec.generator === 'delta'
+      ? deltaModes(regionalModel.recipe)
+      : modesOf(spec.generator).map((gen,k) => ({gen, k, scale: 1, region: 'anterior' as const}));
     const lowBand = hi <= 8; // @lit-ok 8 Hz is the registered alpha-band lower edge
     const ampMod = lowBand ? ampModLow : ampModHigh;
     const bandRespDepth = lowBand ? respAmpModDepth : respAmpModDepthHigh;
     const bandRespPhi0 = lowBand
       ? scalarValue('periodic_mod_phi0_low')
       : scalarValue('periodic_mod_phi0_high');
-    const targetInfraGains = infraGains.get(spec.generator as InfraSlowModulationTarget)?.gains;
+    const targetInfraGains = infraGains.get(spec.generator);
     for (let component = 0; component < components.length; component++) {
-      const { gen, signal } = components[component]!;
+      const { gen, k, region, scale } = components[component]!;
+      const stream = region === 'anterior'
+        ? (k === 0 ? `${spec.generator}/${state}` : `${spec.generator}/${state}/m${k}`)
+        : `n3/region/delta/${region}/m${k}`;
+      const signal = makeSource(stream, rmsUv);
+      if (drives && spec.generator === 'delta') {
+        travel?.propagate(signal, gen, region);
+        drives.slow(signal, region);
+        travel?.scale(signal, gen);
+        if (scale !== 1) for (let i = 0; i < nSamples; i++) signal[i] = signal[i]! * scale;
+      } else if (slowGain && spec.generator === 'delta') {
+        for (let i = 0; i < nSamples; i++) signal[i] = signal[i]! * slowGain[i]!;
+      }
       if (sourceGain !== 1) {
         for (let i = 0; i < nSamples; i++) signal[i] = signal[i]! * sourceGain;
       }
@@ -1182,7 +1263,7 @@ export function composeState(
       if (ampMod) {
         for (let i = 0; i < nSamples; i++) signal[i] = signal[i]! * ampMod[i]!;
       }
-      const infraGain = targetInfraGains?.[component % targetInfraGains.length];
+      const infraGain = targetInfraGains?.[component];
       if (infraGain) {
         for (let i = 0; i < nSamples; i++) signal[i] = signal[i]! * infraGain[i]!;
       }
@@ -1199,6 +1280,15 @@ export function composeState(
     });
   }
 
+  if (adaptiveModel) {
+    adaptContinuous(out, seed, fs, adaptiveModel.sigmaGain, opts.adaptiveOverride, sourceGain,
+                    individualModel ? sigmaGains(individualModel) : undefined);
+    for (const [c,y] of out.entries()) {
+      const x = bypass[c]!;
+      for (let i=0;i<nSamples;i++) y[i] = y[i]! + x[i]!;
+    }
+  }
+
   // Graphoelements. Injected as events; the waveform is derived from the list (seam 1).
   //
   // SYNTHESISED EVEN WHEN SUPPRESSED, and the draws are not skipped. G3's null needs the same
@@ -1207,6 +1297,7 @@ export function composeState(
   // graphoelements, and the null would no longer be matched. Seam 4's substreams make the
   // suppression free: the cost is one wasted synthesis on a path only a gate takes.
   const grapho = synthesizeGraphoelements(seed, state, nSamples, fs, {
+    ...(slowModel ? { slowModel } : {}),
     ...(opts.slowOscRatePerMin !== undefined
       ? { slowOscRatePerMin: opts.slowOscRatePerMin }
       : {}),
@@ -1285,6 +1376,7 @@ export function composeState(
         profile: 'explicit_fixture',
         extrapolated: false,
         temporalModel: 'band_limited_power_law_state_space',
+        isf1VarianceFraction: null,
         bandsHz: { isf1: [isf1.lo, isf1.hi], isf2: [isf2.lo, isf2.hi] },
         sourceModes: [],
         modulation: [],
@@ -1302,10 +1394,11 @@ export function composeState(
   const exhalePauseFractions = resp.breaths.map(
     (breath) => breath.exhalePauseSamples / breath.durationSamples,
   );
+  // Use the same sample-and-hold convention as RR scheduling at fractional R peaks.
   const rrPhases = cardiac.rPeaks.map((peak) =>
-    resp.phase[Math.max(0, Math.min(nSamples - 1, Math.round(peak * fs)))]!,
+    resp.phase[Math.max(0, Math.min(nSamples - 1, Math.floor(peak * fs)))]!,
   );
-  const rsa = harmonicFit(cardiac.rrIntervalsS, rrPhases);
+  const rsa = fitPhaseHarmonic(cardiac.rrIntervalsS, rrPhases);
   const rrDifferences = cardiac.rrIntervalsS.slice(1).map(
     (value, i) => value - cardiac.rrIntervalsS[i]!,
   );
@@ -1320,13 +1413,21 @@ export function composeState(
     truth: {
       chi,
       knee,
-      aperiodicComponents: n3FastShare > 0
+      ...(spectrum && opts.spectralModel ? { spectralModel: opts.spectralModel } : {}),
+      ...(slowModel ? { slowWaveModel: slowModel } : {}),
+      ...(regionalModel ? { regionalModel } : {}),
+      ...(travelingModel ? { travelingModel } : {}),
+      ...(adaptiveModel ? { adaptiveModel } : {}),
+      ...(individualModel ? { individualModel } : {}),
+      aperiodicComponents: fastShare > 0
         ? [
-            { chi, knee, rmsFraction: 1 - n3FastShare },
-            { chi: fastChi, knee: fastKnee, rmsFraction: n3FastShare },
+            { chi, knee, rmsFraction: 1 - fastShare },
+            { chi: fastChi, knee: fastKnee, rmsFraction: fastShare },
           ]
         : [{ chi, knee, rmsFraction: 1 }],
-      backgroundRmsUv: backgroundRms,
+      // Preserve the historical unscaled reference field. Fitted sidecars carry the
+      // nominal source RMS including the full multiplier, before channel projection.
+      backgroundRmsUv: spectrum ? backgroundRms * backgroundGain : backgroundRms,
       oscillations: oscTruth,
       sensorNoiseRmsUv: sensorRms,
       snrDb,
@@ -1348,6 +1449,7 @@ export function composeState(
       },
       independentChiModFreq: opts.independentChiModFreq ?? null,
       graphoelementGenerators: grapho.generators,
+      graphoelementGain: opts.suppressGraphoelements === true ? 0 : sourceGain,
       meanHrBpm: cardiac.meanHrBpm,
       rrSdnnTargetMs: cardiac.targetSdnnS * 1000, // @lit-ok milliseconds per second
       rsaAmplitudeMs: cardiac.rsaAmplitudeS * 1000, // @lit-ok milliseconds per second
@@ -1382,8 +1484,8 @@ export function composeState(
           ? null
           : Math.sqrt(rrDifferences.reduce((sum, value) => sum + value * value, 0) / rrDifferences.length) * 1000, // @lit-ok milliseconds per second
         requestedRsaAmplitudeMs: cardiac.rsaAmplitudeS * 1000, // @lit-ok milliseconds per second
-        recoveredRsaAmplitudeMs: rsa.amplitude === null ? null : rsa.amplitude * 1000, // @lit-ok milliseconds per second
-        recoveredRsaR2: rsa.r2,
+        recoveredRsaAmplitudeMs: rsa ? rsa.amplitude * 1000 : null, // @lit-ok milliseconds per second
+        recoveredRsaR2: rsa?.r2 ?? null,
       },
       eventPhaseSummaries: (['slow_oscillation', 'spindle_fast', 'spindle_slow'] as const)
         .map((type) => circularSummary(grapho.events, type)),

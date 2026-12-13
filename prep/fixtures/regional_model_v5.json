@@ -1,0 +1,23 @@
+{
+  "id": "regional-v5",
+  "stage": "frozen",
+  "recipe": {
+    "regionalShare": 1,
+    "centralShare": 0.3,
+    "posteriorShare": 0.4,
+    "broadbandShare": 0.75,
+    "slowScale": 0.9,
+    "amplitudeSpread": 0.2959706,
+    "regionalSpread": 0.11933536
+  },
+  "inputs": {
+    "regional_fit_v5.json": "ec6ca6d977e4e5554ff34077b2a01d1a1c53b96a7122bda1802b553edbbc952f",
+    "regional_human_v1.json": "1b00f1ab3e14b48b8a3a77daa46696fad33f2debbc4ee39a915093d3fbde2b8b",
+    "development.json": "8655264d24e7ecb814dee527c5ba65b7d48148bd180f0a8b0b031c7219000889",
+    "observed.json": "da6b567457431e3edb0ed8ef384caf56b083b5d2858d5e6cbf06448490ee8bce",
+    "development-report.json": "f38b5d9cb277c2a0aa558036b84f377ffb980d38b5a44d38288d291127465049",
+    "n3_fit_v4.json": "6a21535dc7cc770efaefc09c099e36c78282ffb70f4a7fa2df944c25195163e0",
+    "spectral_fit_v3.json": "a6330cafc0a4410f18b1366d293109830332a20fb9ee360a9362319c15f260bb",
+    "n3_model_v4.json": "99e1ec590e0741cd021bbfdd64d68c38a310c9f9efc6ec21ab33e10a97f90c9c"
+  }
+}

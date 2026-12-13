@@ -12,7 +12,7 @@
   },
   "target_fraction": 0.2,
   "achieved_fraction": 0.20338541666666668,
-  "generator_version": "0.11.0",
+  "generator_version": "0.18.0",
   "profile": "physiology-v1",
   "scorer_version": "central-halfwave-cascade-v2",
   "options": {
@@ -28,9 +28,10 @@
     "suppressGraphoelements": false
   },
   "fingerprint": {
-    "registrySha256": "e3fb57710b6832961359f960644f34e908d518336c10f6188055e7227f1cb13b",
+    "registrySha256": "46d49e5fa71027730192f61d7d0df911c77be5953c7d08f2cf77feceb241c43e",
     "projectionSha256": "0454a32c37f49967036111aaea4650092356796473043736a292f0587f5e3167",
-    "implementationSha256": "fff48a633a6c0035e37beb3d8cf0c37cd2d1d72c49a04217515da8d56fe9d2bf"
+    "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+    "implementationSha256": "d600a9212b5cb1259849d57f115f228d0bbf9fc10778d1097b11c1f0131e0cdb"
   },
   "warning": "HELD OUT of every G5 evaluation. G5 must run on other seeds and report a pass fraction. Tuning this value until G5 passes would make G5 pass by construction."
 }

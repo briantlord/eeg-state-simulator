@@ -24,12 +24,16 @@
  */
 import { welch } from '../analysis/psd.ts';
 import { fft } from '../core/dsp/fft.ts';
-import { applyFilterChain, chainMagnitude, type FilterSpec } from '../core/filters/hpf.ts';
+import { chainMagnitude, type FilterSpec } from '../core/filters/hpf.ts';
 import { bandEdges, scalarValue } from '../core/registry.ts';
 
 export interface SpectrumOptions {
   /** The channel to analyse, already referenced. Unfiltered. */
   readonly raw: Float64Array;
+  /** Same interval, filtered before cropping so surrounding context is retained. */
+  readonly filtered: Float64Array;
+  /** Suppress the slow part of the filtered curve in edge-limited previews. */
+  readonly filteredFromHz?: number;
   readonly fs: number;
   readonly spec: FilterSpec;
   /** Frequency axis limits, in Hz. */
@@ -246,7 +250,8 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
     return welch(signal, o.fs, welchNper, welchNper / 2);
   };
   const rawPsd = estimate(o.raw);
-  const filtPsd = o.showFiltered ? estimate(applyFilterChain(o.raw, o.spec, o.fs)) : null;
+  if (o.filtered.length !== o.raw.length) throw new Error('Spectrum intervals must be aligned');
+  const filtPsd = o.showFiltered ? estimate(o.filtered) : null;
   // ZERO PADDING CHANGES PLOTTED BIN SPACING, NOT INFORMATION. A complete-record estimate has
   // no independent frequency information below 1/T even if its padded FFT contains bins there.
   const resolvedFromHz = o.estimator === 'full-record'
@@ -326,14 +331,14 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
     ctx.fillText(`1/T ${resolvedFromHz.toFixed(3)} Hz`, xResolved + 3, bottom - 3);
   }
 
-  const curve = (psd: { freqs: Float64Array; power: Float64Array }, colour: string, w: number) => {
+  const curve = (psd: { freqs: Float64Array; power: Float64Array }, colour: string, w: number, from = 0) => {
     ctx.strokeStyle = colour;
     ctx.lineWidth = w;
     ctx.beginPath();
     let started = false;
     for (let i = 0; i < psd.freqs.length; i++) {
       const f = psd.freqs[i]!;
-      if (f < Math.max(o.fMin, resolvedFromHz) || f > o.fMax) continue;
+      if (f < Math.max(o.fMin, resolvedFromHz, from) || f > o.fMax) continue;
       const x = xOf(f);
       const y = Math.max(top, Math.min(bottom, yOf(psd.power[i]!)));
       if (!started) {
@@ -359,7 +364,7 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
   }
 
   curve(rawPsd, faint, 1);
-  if (filtPsd) curve(filtPsd, ink, 1.4);
+  if (filtPsd) curve(filtPsd, ink, 1.4, o.filteredFromHz);
 
   // --- the filter's analytic response, on its own scale --------------------
   if (o.showFiltered) {
@@ -416,5 +421,7 @@ export function drawSpectrum(canvas: HTMLCanvasElement, o: SpectrumOptions): voi
   if (o.showFiltered) {
     ctx.fillStyle = ink;
     ctx.fillText('filtered', right - 34, top + 2);
+    ctx.fillStyle = accent;
+    ctx.fillText('steady-state gain', right - 76, top + 2);
   }
 }
