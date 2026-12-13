@@ -8,6 +8,14 @@ mechanisms, referencing, and filtering affect synthetic signals.
 mechanism settings so analysis can be compared with known inputs. Those inputs describe the
 model; they do not establish that its output reproduces human physiology.
 
+**Phase 12** introduces [Pooled v9](docs/validation/pooled-v9/README.md), an
+experimental N3 participant model. Across 64 new simulated pairs, frontal
+rank stability rose from 0.090 in v8 to 0.517 in v9, below the 0.550 target.
+Regional correlation increased from 0.510 to 0.843. Explore the
+[offline two-night comparison](docs/validation/pooled-v9/Pooled-Comparison.html)
+or generate a matched panel with the research command. The browser model
+choices and Reference baseline are unchanged.
+
 **Phase 11** adds [Python measurement and replay](docs/validation/research-v1/README.md).
 Read the original EEG from a browser export or an epoch directory, reuse one
 verified array and trace the results back to the exact signal and analysis
@@ -237,7 +245,7 @@ See the [0.20.0 validation](docs/validation/0.20.0/README.md), the [0.19.0 valid
 | Evaluation | Result and scope |
 | --- | --- |
 | Individual v8 | Across 40 simulated pairs, frontal sigma rank stability fell from 0.802 to 0.125. On three human scalp recordings the sigma covariance distance increased 72.6% for simulated profiles. The multichannel reversal score changed in the expected direction in all ten simulations. |
-| Software verification | Phase 11 passed 222 Node, 439 Python and 22 Chrome tests on Windows. All 94 projection entries matched. |
+| Software verification | Phase 12 passed 224 Node, 468 Python and 23 Chrome tests on Windows. All 94 projection entries matched. |
 | Traveling N3 | On six new ANPHY-Sleep nights, spatial summary error decreased by 13.2% versus v5 but sigma covariance error increased by 31.1%. In the paired-night study, neither model reproduced the stability of frontal sigma power. |
 | Regional N3 | Delta log-power correlation dropped from 0.750 in v4 to 0.651 in v5. The median for three new people was 0.488. Across ten other nights, median detected waves per minute were 3.63, compared with 3.80 for v4 and 4.40 for v5. |
 | Calibration and scoring | The saved full-precision SNR replays its fixture. TypeScript and SciPy agree on filtered samples within numerical tolerances and on occupancy for shared fixtures. This is an operational central-derivation slow-wave proxy, not expert sleep staging. |
@@ -394,6 +402,7 @@ record-only, without a general physiological-realism acceptance threshold.
 | `docs/validation/0.12.0/` | Phase 1 signal probes, gate results, synthetic replay and limitations. |
 | `docs/validation/0.13.0/` | Phase 2 spectral calibration, paired validation, interactive comparison and event checks. |
 | `docs/validation/0.20.0/` | Phase 10 high-pass experiment, replayable reports, independent SciPy check and validation. |
+| `docs/validation/pooled-v9/` | Phase 12 participant model, paired bootstrap results and offline comparison. |
 | `docs/validation/0.19.0/` | Phase 9 production browser runs, paired reference timings, signal equality and full release checks. |
 | `docs/validation/0.18.1/` | Phase 8 slow-wave experiment, compatibility, integrity and full validation coverage. |
 | `docs/validation/0.18.0/` | Phase 7 participant gains, independent paired nights and slow-wave direction experiments. |
