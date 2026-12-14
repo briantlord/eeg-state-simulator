@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { buffer } from 'node:stream/consumers';
 import { createHash } from 'node:crypto';
 
-const app = new URL('../../../prep/out/phase14/EEG-Simulator-0.21.0.html', import.meta.url);
-const browser = await chromium.launch({ channel: process.env.EEGSIM_BROWSER_CHANNEL || 'chrome' });
+const app = new URL(process.env.EEGSIM_RELEASE_URL || '../../../prep/out/phase14/EEG-Simulator-0.21.0.html', import.meta.url);
+const browser = await chromium.launch({ channel: process.env.EEGSIM_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 try {
   const page = await browser.newPage({ offline: true });
   const errors = [];

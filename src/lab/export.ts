@@ -1,17 +1,22 @@
 import pkg from '../../package.json' with { type: 'json' };
 import { CHANNELS } from '../core/generators/projection.ts';
 import { GENERATOR_VERSION } from '../core/registry.ts';
-import { FS, N } from '../mixer/model.ts';
+import { FS, samplesOf } from '../mixer/model.ts';
 import { parseExperiment, type Experiment, type Result } from './model.ts';
 
 const REPORT = 'eeg-lab-report-v1';
 export function report(experiment: Experiment, result: Result, channel: number) {
   return {
     schema: REPORT, app: pkg.version, generator: GENERATOR_VERSION, experiment,
-    lead: CHANNELS[channel], fsHz: FS, sampleCount: N, retained: result.retained,
+    lead: CHANNELS[channel], fsHz: FS, sampleCount: result.rejected.length, retained: result.retained,
     scoring: 'RMS in microvolts on retained samples. relativeChange and lostEnergy are fractions.',
     overall: result.overall,
     channels: CHANNELS.map((lead, c) => ({ lead, ...result.scores[c] })),
+    icaFit: experiment.settings.ica ? {
+      rank: result.components.length,
+      unconverged: result.components.flatMap((component, i) => component.converged ? [] : [i]),
+      excessKurtosis: result.components.map(component => component.kurtosis),
+    } : null,
     // Store the fitted maps for excluded directions. A different decomposition
     // must never silently apply an old index to a new source.
     excludedMaps: experiment.settings.excluded.map(i => Array.from(result.components[i]!.map)),
@@ -33,10 +38,17 @@ export function readLabFile(text: string): Imported {
     return { experiment, lead: 0, maps: [] };
   }
   const file = value as Record<string, unknown>;
-  if (file.app !== pkg.version || file.generator !== GENERATOR_VERSION) {
+  // Phase 16 reports predate timelines. Their unchanged 30 s recipes can be
+  // replayed, subject to the same exact exclusion-map check used for new fits.
+  const legacy = file.app === '0.23.0' && file.app !== pkg.version;
+  if ((!legacy && file.app !== pkg.version) || file.generator !== GENERATOR_VERSION) {
     throw new Error('Open this lab report with its original simulator version.');
   }
   const experiment = parseExperiment(file.experiment);
+  if ((legacy && experiment.recipe.timeline) || file.fsHz !== FS ||
+      file.sampleCount !== samplesOf(experiment.recipe)) {
+    throw new Error('The saved recording length or sampling rate does not match the experiment.');
+  }
   const maps = file.excludedMaps;
   const lead = typeof file.lead === 'string' ? CHANNELS.indexOf(file.lead) : -1;
   if (lead < 0 || !Array.isArray(maps) || maps.length !== experiment.settings.excluded.length ||
@@ -57,7 +69,7 @@ export function sameExclusions(input: Imported, data: Result): boolean {
 export function traceCsv(data: Result, channel: number): string {
   const rows = ['sample,time_s,channel,rejected,target_uV,contaminated_uV,processed_uV,error_uV,residual_uV,target_distortion_uV,neural_change_uV'];
   const label = CHANNELS[channel]!;
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < data.rejected.length; i++) {
     const values = [
       i, i / FS, label, data.rejected[i], data.target[channel]![i], data.contaminated[channel]![i],
     ];

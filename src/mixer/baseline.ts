@@ -1,5 +1,5 @@
 /**
- * Separate one 30 s Reference epoch before rereferencing. Replay the released draws,
+ * Separate one whole Reference recording before rereferencing. Replay the released draws,
  * including their controller gains and signed projections. A scalp bandpass would
  * incorrectly assign part of the aperiodic field and events to every rhythm.
  */
@@ -20,6 +20,7 @@ import type { StateId } from '../core/types/state.ts';
 import { blank, FS, N, type Bank, type Signals } from './model.ts';
 
 function replayEvents(bank: Bank, { events, truth }: ComposeResult): void {
+  const n = bank.events[0]!.length;
   for (const event of events) {
     const group = event.type === 'spindle_fast' || event.type === 'spindle_slow'
       ? bank.spindles : bank.events;
@@ -27,7 +28,7 @@ function replayEvents(bank: Bank, { events, truth }: ComposeResult): void {
     const { startSample, weights, delaySamples } = event.projection;
     for (const [c, row] of group.entries()) {
       const start = startSample + delaySamples[c]!;
-      const stop = Math.min(signal.length, N - start);
+      const stop = Math.min(signal.length, n - start);
       for (let i = Math.max(0, -start); i < stop; i++) {
         row[start + i] = row[start + i]! + weights[c]! * signal[i]!;
       }
@@ -35,7 +36,7 @@ function replayEvents(bank: Bank, { events, truth }: ComposeResult): void {
   }
   for (const group of [bank.spindles, bank.events]) {
     for (const row of group) {
-      for (let i = 0; i < N; i++) row[i] = row[i]! * truth.graphoelementGain;
+      for (let i = 0; i < n; i++) row[i] = row[i]! * truth.graphoelementGain;
     }
   }
 }
@@ -62,6 +63,7 @@ function renderPatch(
   depth: number, driverModes: readonly GeneratorId[],
   resp: RespirationResult, drivers: Readonly<Record<string, InfraSlowDriverChunk>>,
 ): Signals {
+  const n = patch[0]!.length;
   const low = id === 'delta' || id === 'theta';
   const envelope = amplitudeModulation(resp.phase, resp.depth,
     provisionalValue(low ? 'resp_amp_mod_depth' : 'periodic_mod_depth_high'),
@@ -72,7 +74,7 @@ function renderPatch(
     const stream = k === 0 ? `${id}/${state}` : `${id}/${state}/m${k}`;
     const rng = Rng.substream(seed, stream);
     const signal = id === 'alpha'
-      ? synthesizeDampedOscillator(rng, N, {
+      ? synthesizeDampedOscillator(rng, n, {
           f0: hz, bandwidthSharpHz: bandwidth,
           bandwidthBroadHz: provisionalValue('alpha_bandwidth_broad'),
           dwellS: provisionalValue('alpha_mode_dwell'),
@@ -82,13 +84,13 @@ function renderPatch(
           },
           rmsUv,
         }, FS)
-      : synthesizeOscillation(rng, N, {
+      : synthesizeOscillation(rng, n, {
           bandLo: hz - bandwidth / 2, bandHi: hz + bandwidth / 2, rmsUv,
           envelopeDepth: DEFAULT_ENVELOPE_DEPTH, envelopeRateHz: DEFAULT_ENVELOPE_RATE_HZ,
         }, FS);
     const driver = drivers[driverModes[k % driverModes.length]!]!;
     const gain = powerPreservingInfraSlowGain(driver.combined, depth);
-    for (let i = 0; i < N; i++) signal[i] = signal[i]! * sourceGain * envelope[i]! * gain[i]!;
+    for (let i = 0; i < n; i++) signal[i] = signal[i]! * sourceGain * envelope[i]! * gain[i]!;
     projectInto(patch, signal, mode);
   }
   return patch;
@@ -97,32 +99,32 @@ function renderPatch(
 /** Render only one edited patch. Inactive rhythms get their own state-specific
  * substreams, so activating a patch never moves another patch's draws. */
 export function renderNativeRhythm(
-  id: Rhythm, seed: number, state: StateId, hz: number, bandwidth: number, depth?: number,
+  id: Rhythm, seed: number, state: StateId, hz: number, bandwidth: number, depth?: number, n = N,
 ): Signals {
   const defaults = controller(id, state);
-  const drivers = synthesizeInfraSlow(seed, defaults.modes, N, releasedInfraSlowTemporalConfig(), FS);
-  return renderPatch(blank(), id, seed, state, hz, bandwidth, depth ?? defaults.depth, defaults.modes,
-    synthesizeRespiration(seed, N, state, FS), drivers);
+  const drivers = synthesizeInfraSlow(seed, defaults.modes, n, releasedInfraSlowTemporalConfig(), FS);
+  return renderPatch(blank(n), id, seed, state, hz, bandwidth, depth ?? defaults.depth, defaults.modes,
+    synthesizeRespiration(seed, n, state, FS), drivers);
 }
 
-export function baseline(state: StateId, seed: number, depth?: number): {
+export function baseline(state: StateId, seed: number, depth?: number, n = N): {
   original: Signals; bank: Bank; events: ComposeResult['events']; eventGain: number;
   ecg: Float64Array; rPeaks: readonly number[];
 } {
   // Share the exact controllers with the composer. Its per-driver substreams
   // ensure unused families in NREM cannot change the active family.
   const config = releasedInfraSlowTemporalConfig();
-  const drivers = synthesizeInfraSlow(seed, releasedInfraSlowDriverIds(), N, config, FS);
-  const resp = synthesizeRespiration(seed, N, state, FS);
-  const epoch = composeState(seed, state, N, FS, releasedOptions({
+  const drivers = synthesizeInfraSlow(seed, releasedInfraSlowDriverIds(), n, config, FS);
+  const resp = synthesizeRespiration(seed, n, state, FS);
+  const epoch = composeState(seed, state, n, FS, releasedOptions({
     respirationOverride: resp, infraSlowOverride: drivers,
     ...(depth === undefined ? {} : { infraSlowModulationDepth: depth }),
   }));
   const { channels: original, truth } = epoch;
   const bank: Bank = {
-    alpha: blank(), beta: blank(), theta: blank(), delta: blank(),
-    spindles: blank(), events: blank(), infra: blank(), recording: blank(),
-    connectivity: blank(), background: original.map(row => row.slice()),
+    alpha: blank(n), beta: blank(n), theta: blank(n), delta: blank(n),
+    spindles: blank(n), events: blank(n), infra: blank(n), recording: blank(n),
+    connectivity: blank(n), background: original.map(row => row.slice()),
   };
   for (const { generator: id, band: [lo, hi] } of truth.oscillations) {
     if (id !== 'alpha' && id !== 'beta' && id !== 'delta' && id !== 'theta') {
@@ -145,7 +147,7 @@ export function baseline(state: StateId, seed: number, depth?: number): {
   projectInto(bank.recording, respiratoryArtifact(resp.belt, truth.respArtifactAmpUv), 'resp_artifact');
   for (const [c, row] of bank.recording.entries()) {
     const rng = Rng.substream(seed, `sensor_noise/${ALL_CHANNELS[c]}`);
-    for (let i = 0; i < N; i++) row[i] = row[i]! + rng.normal() * truth.sensorNoiseRmsUv;
+    for (let i = 0; i < n; i++) row[i] = row[i]! + rng.normal() * truth.sensorNoiseRmsUv;
   }
 
   // Leave the fully tilted and enveloped background in the remainder. This
@@ -155,7 +157,7 @@ export function baseline(state: StateId, seed: number, depth?: number): {
     if (group === bank.background) continue;
     for (const [c, row] of bank.background.entries()) {
       const contribution = group[c]!;
-      for (let i = 0; i < N; i++) row[i] = row[i]! - contribution[i]!;
+      for (let i = 0; i < n; i++) row[i] = row[i]! - contribution[i]!;
     }
   }
   return { original, bank, events: epoch.events, eventGain: truth.graphoelementGain,

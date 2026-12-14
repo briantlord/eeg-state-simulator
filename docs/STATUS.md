@@ -1,6 +1,8 @@
-# Current status - Application 0.23.0 and generator 0.18.1
+# Current status - Application 0.50.0 and generator 0.18.1
 
-Updated 13 December 2026. See the [Phase 16 processing lab](validation/lab-v1/README.md),
+Updated 13 December 2026. See the [Phases 17–20 studio guide](validation/studio-v1/README.md),
+[Phase 18 timeline](validation/studio-v1/timeline.md), [Phase 19 paired benchmarks](validation/studio-v1/comparison.md),
+[Phase 16 processing lab](validation/lab-v1/README.md),
 [Phase 15 artifact mixer](validation/artifacts-v1/README.md),
 [Phase 14 source mixer](validation/mixer-v1/README.md),
 [Phase 13 sigma analysis](validation/sigma-v1/README.md),
@@ -25,20 +27,18 @@ Updated 13 December 2026. See the [Phase 16 processing lab](validation/lab-v1/RE
 [Phase 1 measurements](validation/0.12.0/README.md),
 [earlier corrections](validation/0.11.1/README.md) and [scoring contract](Scoring-Contract.md).
 
-**Use Processing lab to measure recovery.** Start with the blink example or
-choose **Process mix** in the Source mixer. Compare the target, contaminated
-EEG, processed EEG and error. Neural distortion, residual contamination and
-discarded neural energy report different costs of processing.
-
-**Use Source mixer for direct control of the EEG.** Start with any Reference
-state and compare edited signals with the original at a shared seed, playhead
-and reference. The live preview and fixed recording remain separate. The
-mixer uses the existing Reference generator and synthetic source edits.
-Choose **Artifacts** to add contamination before referencing. Bypass the
-eight additions to recover the same underlying EEG with your source edits.
+**Use Examples → Alpha fades into theta** for a one-minute tour. Edit
+the timeline in Compose, inspect the mixture, set up pipeline A in Process,
+and compare B at shared times. Save the project for editable branches and
+the Signals CSV for exact voltages. The preview is separate. Fixed can
+transfer compatible 120 s Reference recordings to Compose.
 
 | Area | Result | Scope |
 | --- | --- | --- |
+| Experiment identity | A round trip through Compose and Inspect returned exactly the original ICA report | Thirty-second blink example, IC 1 excluded. An independently reopened project gave the same report. |
+| Timeline | 30, 60 and 120 s editable Reference recordings | Duration changes regenerate the whole recording. A one-minute offline test matched all 291,840 mixed lead-samples. |
+| Paired processing | Shared sample masks for error, individual coverage and lost energy | A 50 µV rejection limit in the one-minute example kept 12,569 of 15,360 time points in common with no rejection. |
+| Distribution | Identical HTML across five network-disabled workflows | Chrome replayed the two archived Fixed reports. A local production server also passed a seven-workspace mobile smoke test. |
 | Processing lab | Checked 437,760 exported lead-samples across three conditions | In the blink example, excluding IC 1 after the 60 Hz notch reduced error from 5.14 to 2.75 µV RMS and increased neural distortion from 0.83 to 2.15 µV RMS. |
 | Artifact mixer | Eight independently controlled additions | In the offline check, bypass restored the edited recording exactly. A saved preset reproduced both the mixed EEG and its event intervals. An older custom N2 preset yielded identical samples. |
 | Source mixer | Neutral output matched all 30 state and reference combinations | The offline alpha test halved O1 RMS at half gain and moved the measured peak from 9.93 to 12.40 Hz. The saved preset regenerated identical CSV bytes. |
@@ -48,7 +48,7 @@ eight additions to recover the same underlying EEG with your source edits.
 | Two-night replay | 400 of 400 regenerated signals and 3,200 of 3,200 endpoint values matched | All eight synthetic summaries and both human selections reproduced. Human results used saved night-level measurements. |
 | Paired high-pass experiment | Same continuous recording and shared sample bounds | Fz phase-fit amplitude changed from 9.057 to 0.763 µV in the 300 s example. All 30,720 data rows in the crop agreed with the original. |
 | Replay | Local HTML, report, paired CSV and full EEG | Chrome replayed the production report offline. Keep original files because exact regeneration depends on runtime math. |
-| Browser | Independent preview, continuous, fixed-recording and mixer workers | Local median reference change fell from 2,044.6 to 33.6 ms on a 300 s N3 record. Initial generation still took about two seconds. |
+| Browser | Independent workers for preview, continuous, fixed, mixer, lab, comparison and project jobs | Local median reference change fell from 2,044.6 to 33.6 ms on a 300 s N3 record. Initial generation still took about two seconds. |
 | Signal reuse | One continuous record and up to four preview streams | Preview cache is limited to 96 MiB of typed arrays. Paused traces repaint on edits and resize. |
 | Phase 9 compatibility | All 15 paired numerical comparisons matched | All three records of a Phase 8 batch verified and resumed without regeneration. |
 | Phase 8 compatibility | 50 paired 0.18.0 cases matched | All six states, seven choices and eight N3 participant settings. |
@@ -64,7 +64,7 @@ eight additions to recover the same underlying EEG with your source edits.
 | Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
 | Export and batch | Schema 9 | Staged publication, SHA-256 receipts for all new exports and verified signal and physiology reads. See [batch usage](Batch-Generation.md). |
 | Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
-| Verification | 278 Node, 502 Python and 36 Chrome tests passed | Ten previously checked scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Verification | 302 Node, 502 Python and 47 Chrome tests passed | The six-seed release check executed 14 scientific arms. All ten with thresholds passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
 | Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
 | Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
 | Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |
@@ -87,10 +87,10 @@ eight additions to recover the same underlying EEG with your source edits.
 
 ## Next simulator work
 
-Compare processing against the known inputs. Display the underlying EEG,
-added artifacts, combined signal and processed output on the same sample
-interval. Measure both residual contamination and distortion of the neural
-signal. Keep the existing recording layer explicit when defining the target.
+The next work is external interchange. Preserve the sample index, reference,
+channel labels, annotations and physical units through standard EEG export
+and independent import. Current exports are CSV and versioned JSON plus the
+existing binary formats in Fixed and the command-line tools.
 
 Keep the experimental population models and their prior results available
 for replay. The current priority is direct control over simulated signals.

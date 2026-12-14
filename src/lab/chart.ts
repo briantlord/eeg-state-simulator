@@ -2,7 +2,8 @@
  * precision and selectable chart ranges only. No settings affect processing. */
 import './chart.css';
 import { CHANNELS } from '../core/generators/projection.ts';
-import { FS, N, SECONDS } from '../mixer/model.ts';
+import { DURATIONS, FS, SECONDS, type Marker } from '../mixer/model.ts';
+import { markerMenu } from '../mixer/marker-menu.ts';
 import type { LabPlot } from './model.ts';
 
 const rows = [
@@ -71,7 +72,7 @@ function trace(ctx: CanvasRenderingContext2D, samples: Float64Array, mask: Uint8
 
 function grid(ctx: CanvasRenderingContext2D, w: number, height: number, start: number, count: number) {
   const seconds = count / FS;
-  const tick = [0.1, 0.25, 0.5, 1, 2, 5, 10].find(step => w * step / seconds >= 41) ?? 10;
+  const tick = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 20, 30, 60].find(step => w * step / seconds >= 41) ?? 60;
   ctx.font = '11px ui-monospace, monospace';
   ctx.fillStyle = '#55524a';
   ctx.textAlign = 'center';
@@ -112,11 +113,12 @@ export function mountChart(host: HTMLElement) {
   host.innerHTML = `
     <div class="lc-controls">
       <label>Window <select id="lab-window" aria-label="Trace window">
-        ${[1, 2, 5, 10, 15, SECONDS].map(t => `<option value="${t}">${t} s</option>`).join('')}
+        ${[1, 2, 5, 10, 15, ...DURATIONS].map(t => `<option value="${t}">${t} s</option>`).join('')}
       </select></label>
       <label>Scale <select id="lab-scale" aria-label="Shared voltage scale">
         ${[10, 25, 50, 100, 150, 200, 500, 1000, 2000].map(v => `<option value="${v}">±${v} µV</option>`).join('')}
       </select></label>
+      <select id="lab-marker" aria-label="Jump to annotation" hidden></select>
       <span id="lab-read-time"></span>
     </div>
     <div class="lc-plot">
@@ -134,7 +136,7 @@ export function mountChart(host: HTMLElement) {
       <span class="lc-rejected">Rejected</span><span class="lc-clipped" hidden>Off scale</span>
     </div>
     <div class="lc-nav">
-      <span>0 s</span><span>Full error trace</span><span id="lab-interval"></span><span>${SECONDS} s</span>
+      <span>0 s</span><span>Full error trace</span><span id="lab-interval"></span><span id="lab-length"></span>
     </div>
     <canvas id="lab-overview" aria-hidden="true" title="Click or drag to move the window"></canvas>
     <input id="lab-scrub" type="range" min="0" step="1" value="0" aria-label="Window start">`;
@@ -147,13 +149,16 @@ export function mountChart(host: HTMLElement) {
   windowS.value = '5';
   scale.value = '150';
   let data: LabPlot | undefined;
+  let samples = SECONDS * FS;
+  let markers: readonly Marker[] = [];
   let lead = 0, count = Number(windowS.value) * FS, start = 0, offset = Math.floor(count / 2);
+  const showMarkers = markerMenu(get<HTMLSelectElement>('#lab-marker'), jump);
 
   function inspect(index: number) {
     if (!data) return;
     offset = Math.max(0, Math.min(count - 1, index));
     const sample = start + offset;
-    cursor.style.left = 100 * (offset + 0.5) / count + '%';
+    cursor.style.left = `min(100% - 1px, ${100 * (offset + 0.5) / count}%)`;
     const stamp = (sample / FS).toFixed(3) + ' s';
     const rejected = !!data.rejected[sample];
     time.textContent = stamp + (rejected ? ' · Rejected' : '');
@@ -185,23 +190,30 @@ export function mountChart(host: HTMLElement) {
     inspect(offset);
 
     const small = surface(overview);
-    const dx = small.w / N;
-    shade(small.ctx, data.rejected, 0, N, dx, small.h);
-    trace(small.ctx, data.error[lead]!, data.rejected, 0, N, dx, small.h / 2, small.h, limit, rows[3][2]);
+    const dx = small.w / samples;
+    shade(small.ctx, data.rejected, 0, samples, dx, small.h);
+    trace(small.ctx, data.error[lead]!, data.rejected, 0, samples, dx, small.h / 2, small.h, limit, rows[3][2]);
+    small.ctx.fillStyle = '#896a37';
+    for (const marker of markers) small.ctx.fillRect(marker.sample * dx, 0, 2, 8);
     small.ctx.fillStyle = 'rgba(44,90,160,0.1)';
     small.ctx.fillRect(start * dx, 0, count * dx, small.h);
     small.ctx.strokeStyle = '#2c5aa0';
     small.ctx.strokeRect(start * dx + 0.5, 0.5, count * dx - 1, small.h - 1);
     const interval = (start / FS).toFixed(2) + '–' + (stop / FS).toFixed(2) + ' s';
     get('#lab-interval').textContent = interval;
-    scrub.max = String(N - count);
-    scrub.disabled = count === N;
+    scrub.max = String(samples - count);
+    scrub.disabled = count === samples;
     scrub.value = String(start);
     scrub.setAttribute('aria-valuetext', interval);
   }
 
   function move(sample: number) {
-    start = Math.max(0, Math.min(N - count, Math.round(sample)));
+    start = Math.max(0, Math.min(samples - count, Math.round(sample)));
+    draw();
+  }
+  function jump(sample: number) {
+    start = Math.max(0, Math.min(samples - count, sample - Math.floor(count / 2)));
+    offset = sample - start;
     draw();
   }
   function point(event: PointerEvent) {
@@ -210,7 +222,7 @@ export function mountChart(host: HTMLElement) {
   }
   function navigate(event: PointerEvent) {
     const box = overview.getBoundingClientRect();
-    move(N * (event.clientX - box.left) / box.width - count / 2);
+    move(samples * (event.clientX - box.left) / box.width - count / 2);
   }
   wave.onpointermove = wave.onpointerdown = point;
   wave.onkeydown = event => {
@@ -232,14 +244,28 @@ export function mountChart(host: HTMLElement) {
   scrub.oninput = () => move(Number(scrub.value));
   scale.onchange = draw;
   windowS.onchange = () => {
-    const sample = start + offset;
     count = FS * Number(windowS.value);
-    start = Math.max(0, Math.min(N - count, sample - Math.floor(count / 2)));
-    offset = sample - start;
-    draw();
+    jump(start + offset);
   };
   new ResizeObserver(draw).observe(wave);
   return {
-    show(next: LabPlot, channel: number) { data = next; lead = channel; draw(); },
+    show(next: LabPlot, channel: number, annotations: readonly Marker[] = []) {
+      data = next;
+      lead = channel;
+      markers = annotations;
+      showMarkers(markers);
+      if (samples !== next.rejected.length) {
+        start = 0;
+        samples = next.rejected.length;
+        count = Math.min(count, samples);
+        windowS.value = String(count / FS);
+        offset = Math.floor(count / 2);
+      }
+      for (const option of windowS.options) {
+        option.hidden = option.disabled = Number(option.value) * FS > samples;
+      }
+      get('#lab-length').textContent = samples / FS + ' s';
+      draw();
+    },
   };
 }

@@ -12,6 +12,7 @@ import { kneeFrequencyOf } from '../core/generators/aperiodic.ts';
 export const FS = scalarValue('fs');
 export const SECONDS = 30; // @lit-ok one mixer editing window in seconds
 export const N = SECONDS * FS;
+export const DURATIONS = [SECONDS, 2 * SECONDS, 4 * SECONDS] as const; // @lit-ok supported whole recording lengths
 const V1 = 'eeg-source-mixer-v1';
 export const SCHEMA = 'eeg-source-mixer-v2';
 export const IDS = ['alpha', 'beta', 'theta', 'delta', 'spindles', 'events', 'background', 'infra', 'connectivity', 'recording'] as const;
@@ -26,6 +27,20 @@ export type Signals = Float64Array[];
 export type Bank = Record<BaseId, Signals>;
 export type Params = Record<string, number>;
 export interface Strip { gain: number; mute: boolean; solo: boolean; params: Params }
+/** A lane with clips is active only inside their half-open sample intervals.
+ * Clip gains multiply the fader. Fade is a raised cosine on both edges. */
+export interface Clip {
+  track: SourceId;
+  start: number;
+  end: number;
+  from: number;
+  to: number;
+  fade: number;
+  hzFrom?: number;
+  hzTo?: number;
+}
+export interface Marker { sample: number; label: string }
+export interface Timeline { seconds: number; clips: Clip[]; markers: Marker[] }
 export interface Recipe {
   schema: typeof SCHEMA;
   state: StateId;
@@ -34,10 +49,23 @@ export interface Recipe {
   bypass: boolean;
   reference: ReferenceMode;
   strips: Record<SourceId, Strip>;
+  timeline?: Timeline;
 }
 
-export function blank(): Signals {
-  return ALL_CHANNELS.map(() => new Float64Array(N));
+export function durationOf(recipe: Recipe) { return recipe.timeline?.seconds ?? SECONDS; }
+export function samplesOf(recipe: Recipe) { return durationOf(recipe) * FS; }
+export function canRetune(id: SourceId) {
+  return id === 'alpha' || id === 'beta' || id === 'theta' || id === 'delta' || id === 'connectivity';
+}
+export function timedEvent(id: SourceId) {
+  return id === 'blink' || id === 'saccade' || id === 'emg' || id === 'pop' || id === 'contact';
+}
+export function minClipLength(id: SourceId) {
+  return timedEvent(id) ? Math.ceil(FS / 10) : 2; // @lit-ok discrete events need at least 100 ms
+}
+
+export function blank(n = N): Signals {
+  return ALL_CHANNELS.map(() => new Float64Array(n));
 }
 
 export const NAMES: Record<SourceId, string> = {
@@ -150,17 +178,70 @@ function number(v: unknown, min: number, max: number, step: number, initial: num
   return Number((min + step * Math.round((v - min) / step)).toFixed(8)); // @lit-ok canonical slider precision
 }
 
+function finite(v: unknown, min: number, max: number, integer = false) {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max ||
+      (integer && !Number.isSafeInteger(v))) throw new Error('Timeline value outside the allowed range.');
+  return v;
+}
+
+function parseTimeline(value: unknown): Timeline {
+  const { seconds, clips, markers } = object(value, ['seconds', 'clips', 'markers']);
+  const maxItems = 128; // @lit-ok bound file size and same-lane overlap checks
+  if (!DURATIONS.some(t => t === seconds) || typeof seconds !== 'number' ||
+      !Array.isArray(clips) || !Array.isArray(markers) || clips.length > maxItems || markers.length > maxItems) {
+    throw new Error('Choose 30, 60 or 120 seconds with at most 128 clips and 128 markers.');
+  }
+  const n = seconds * FS;
+  const result: Timeline = { seconds, clips: [], markers: [] };
+  for (const raw of clips) {
+    const hasHz = raw && typeof raw === 'object' && ('hzFrom' in raw || 'hzTo' in raw);
+    const fields = ['track', 'start', 'end', 'fade', 'from', 'to'];
+    const c = object(raw, hasHz ? [...fields, 'hzFrom', 'hzTo'] : fields);
+    const track = TRACKS.find(id => id === c.track);
+    if (!track) throw new Error('Unknown timeline track.');
+    const start = finite(c.start, 0, n - 1, true);
+    const end = finite(c.end, start + minClipLength(track), n, true);
+    if (result.clips.some(a => a.track === track && a.start < end && start < a.end)) {
+      throw new Error('Clips on one track cannot overlap.');
+    }
+    const clip: Clip = {
+      track, start, end, from: finite(c.from, 0, MAX_GAIN), to: finite(c.to, 0, MAX_GAIN),
+      fade: finite(c.fade, 0, Math.floor((end - start) / 2), true),
+    };
+    if (hasHz) {
+      if (!canRetune(track)) throw new Error('This track does not have a tunable carrier.');
+      const [, , , min, max] = DIALS[track].find(([key]) => key === 'hz')!;
+      clip.hzFrom = finite(c.hzFrom, min, max);
+      clip.hzTo = finite(c.hzTo, min, max);
+    }
+    result.clips.push(clip);
+  }
+  for (const raw of markers) {
+    const { sample, label } = object(raw, ['sample', 'label']);
+    if (typeof label !== 'string' || !label.trim() || label.length > 64 || /[\x00-\x1f\x7f]/.test(label)) { // @lit-ok maximum label length
+      throw new Error('Use 1 to 64 printable characters for each marker.');
+    }
+    if (result.markers.some(m => m.sample === sample && m.label === label)) {
+      throw new Error('Use a distinct label for each marker at this sample.');
+    }
+    result.markers.push({ sample: finite(sample, 0, n - 1, true), label });
+  }
+  return result;
+}
+
 /** Rebuild from a known schema. Never copy arbitrary properties into UI state. */
 export function parseRecipe(value: unknown): Recipe {
   const legacy = !!value && typeof value === 'object' && 'schema' in value && value.schema === V1;
   const keys = ['schema', 'state', 'seed', 'reference', 'strips'];
-  const { schema, state, seed, reference, strips, bypass, artifactSeed } =
+  if (!legacy && value && typeof value === 'object' && Object.hasOwn(value, 'timeline')) keys.push('timeline');
+  const { schema, state, seed, reference, strips, bypass, artifactSeed, timeline } =
     object(value, legacy ? keys : [...keys, 'artifactSeed', 'bypass']);
   if ((!legacy && schema !== SCHEMA) || typeof state !== 'string' || !STATE_IDS.includes(state as StateId) ||
       typeof seed !== 'number' || typeof reference !== 'string' || !Object.hasOwn(REFERENCE_LABEL, reference)) {
     throw new Error('Choose a valid source mixer v1 or v2 preset.');
   }
   const result = preset(state as StateId, seed, reference as ReferenceMode);
+  if (keys.includes('timeline')) result.timeline = parseTimeline(timeline);
   if (!legacy) {
     if (typeof bypass !== 'boolean' || typeof artifactSeed !== 'number') {
       throw new Error('Invalid artifact settings.');

@@ -2,7 +2,7 @@ import './panel.css';
 import { REFERENCE_LABEL } from '../analysis/referencing.ts';
 import { CHANNELS } from '../core/generators/projection.ts';
 import { STATE_LABELS } from '../core/types/state.ts';
-import { ARTIFACTS, audible, N, NAMES, type Recipe } from '../mixer/model.ts';
+import { ARTIFACTS, audible, FS, NAMES, type Recipe } from '../mixer/model.ts';
 import { mountChart } from './chart.ts';
 import { mountComponents } from './components.ts';
 import type { Request, Response } from './engine.ts';
@@ -26,8 +26,14 @@ const uv = (x: number | null) => x === null ? '—' : number(x) + ' µV';
 const filterMenu = { highpass: HIGH_PASS, lowpass: LOW_PASS, notch: NOTCH };
 const filterKeys = ['highpass', 'lowpass', 'notch'] as const;
 
-export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edit: () => void) {
+export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edit: () => void,
+  changed: (next: Experiment, origin: string) => void) {
   host.innerHTML = layout;
+  const compare = document.createElement('button');
+  compare.id = 'lab-compare';
+  compare.textContent = 'Compare A/B →';
+  compare.title = 'Use this pipeline as A and compare it with B';
+  host.querySelector('.pl-bar')!.append(compare);
   const get = <T extends HTMLElement = HTMLElement>(id: string) => host.querySelector<T>('#lab-' + id)!;
   const button = (id: string) => get<HTMLButtonElement>(id);
   const select = (id: string) => get<HTMLSelectElement>(id);
@@ -68,11 +74,13 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
     button('save').disabled = button('csv').disabled = value || !data;
     get('components').inert = value;
     button('open').disabled = value;
+    compare.disabled = value || !data;
     button('inspect').disabled = value;
     host.classList.toggle('pl-empty', !data);
   }
   function score() {
     if (!data) return;
+    const N = data.rejected.length;
     const s = all ? data.overall : data.scores[channel]!;
     const label = CHANNELS[channel]!;
     text('one', label);
@@ -93,7 +101,7 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
     get('after').classList.toggle('pl-good', diff !== null && diff < 0);
     text('reading', !data.retained ? 'All samples were rejected. Raise the limit or turn rejection off to measure error.' :
       `${all ? 'All leads' : label} · Target change ${uv(s.distortion)} RMS. ${data.retained < N ?
-        'Both error scores exclude the shaded intervals.' : 'Errors use the full 30 seconds.'}`);
+        'Both error scores exclude the shaded intervals.' : `Errors use the full ${N / FS} seconds.`}`);
   }
   function showLead() {
     select('lead').value = String(channel);
@@ -101,7 +109,7 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
     text('trace-title', CHANNELS[channel]! + ' · Matched traces');
     text('csv', CHANNELS[channel]! + ' CSV ↓');
     if (!data) return;
-    chart.show(data, channel);
+    chart.show(data, channel, completed?.state.recipe.timeline?.markers);
     score();
   }
   function draw() {
@@ -195,6 +203,7 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
           restore = undefined;
           data = reply.result;
           completed = { state: structuredClone(state), data, channel, source: source.value };
+          changed(structuredClone(state), source.value);
           busy(false);
           draw();
         };
@@ -281,7 +290,7 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
     if (!file || button('open').disabled) return;
     const ticket = ++revision;
     try {
-      if (file.size > 131072) throw new Error('Choose a preset or report smaller than 128 KiB.'); // @lit-ok bounded JSON input
+      if (file.size > 262144) throw new Error('Choose a preset or report up to 256 KiB.'); // @lit-ok bounded JSON input
       const imported = readLabFile(await file.text());
       if (ticket === revision) load(imported.experiment, 'file', imported.lead, imported);
     } catch (err) {
@@ -290,21 +299,34 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
   };
 
   return {
-    visible(enabled: boolean, fromMixer: boolean) {
+    visible(enabled: boolean, active: Experiment, origin: string) {
       visible = enabled;
-      if (!visible) {
+      if (!enabled) {
         revision++;
         stop();
         return;
       }
-      const current = mixer();
-      mixerOption.disabled = !current;
-      if (fromMixer && current && (source.value !== 'mixer' || JSON.stringify(current) !== JSON.stringify(state?.recipe))) {
-        loadMixer();
-      } else if (!state) {
-        load(example('blink'), 'blink', CHANNELS.indexOf('Fp1'));
-      } else if (host.getAttribute('aria-busy') === 'true') submit();
-      else draw();
+      if (pending) {
+        revision++;
+        stop();
+      }
+      mixerOption.disabled = !mixer();
+      const current = completed && JSON.stringify(completed.state) === JSON.stringify(active);
+      if (current && completed) {
+        state = structuredClone(completed.state);
+        restore = undefined;
+        channel = completed.channel;
+        source.value = completed.source = origin;
+        data = completed.data;
+        sync();
+        busy(false);
+        draw();
+      } else {
+        // Discard results belonging to another branch, even if this job is canceled.
+        completed = undefined;
+        data = undefined;
+        load(structuredClone(active), origin, channel);
+      }
     },
   };
 }

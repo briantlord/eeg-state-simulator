@@ -6,10 +6,17 @@ import { serveMixer } from '../mixer/engine.ts';
 
 import { serveLab } from '../lab/engine.ts';
 
-// Five independent workers share a hashed script. Fixed and continuous
+import { serveCompare } from '../compare/engine.ts';
+import { serveProject } from '../studio/files.ts';
+
+// Independent workers share a hashed script. Fixed and continuous
 // views start on demand and can be canceled without losing live history.
 const port = self as unknown as Pick<Worker, 'postMessage' | 'onmessage'>;
-if (self.name === 'lab') {
+if (self.name === 'project') {
+  serveProject(port);
+} else if (self.name === 'compare') {
+  serveCompare(port);
+} else if (self.name === 'lab') {
   serveLab(port);
 } else if (self.name === 'mixer') {
   serveMixer(port);

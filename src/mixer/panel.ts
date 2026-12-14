@@ -7,10 +7,11 @@ import { STATE_IDS, STATE_LABELS, type StateId } from '../core/types/state.ts';
 import { MAX_SEED } from '../core/validation.ts';
 import type { Command, MixResult, Reply } from './engine.ts';
 import { mountMap } from './map.ts';
+import { mountTimeline } from './timeline.ts';
 import { mountScope } from './scope.ts';
 import { HELP, options } from './artifacts/catalog.ts';
 import { eventCsv } from './artifacts/events.ts';
-import { ARTIFACTS, TRACKS, isArtifact, audible, DIALS, FS, GAIN_STEP, IDS, LEAD, MAX_GAIN, N, NAMES, parseRecipe, preset,
+import { ARTIFACTS, TRACKS, isArtifact, audible, DIALS, FS, GAIN_STEP, IDS, LEAD, MAX_GAIN, durationOf, NAMES, parseRecipe, preset,
   type Recipe, type SourceId, type Signals } from './model.ts';
 
 const NOTES: Record<SourceId, string> = {
@@ -37,7 +38,7 @@ function download(name: string, type: string, text: string) {
 
 function csv(data: Signals) {
   const lines = [['sample', 'time_s', ...CHANNELS.map(label => label + '_uV')].join(',')];
-  for (let i = 0; i < N; i++) lines.push([i, i / FS, ...data.map(row => row[i]!)].join(','));
+  for (let i = 0; i < data[0]!.length; i++) lines.push([i, i / FS, ...data.map(row => row[i]!)].join(','));
   return lines.join('\n') + '\n';
 }
 
@@ -53,7 +54,7 @@ function strip(id: SourceId) {
   </div>`;
 }
 
-export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'state'|'seed'|'reference'>) {
+export function mountMixer(host: HTMLElement, changed: (recipe: Recipe) => void) {
   host.innerHTML = `
     <div class="mx-bar mx-line">
       <div class="mx-line mx-recipe">
@@ -73,8 +74,12 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     </div>
     <div class="mx-line mx-notice">
       <span id="mx-status" role="status"></span>
-      <span>Reference · ${FS} Hz · 30 s · Experimental edits</span>
+      <span id="mx-duration"></span>
     </div>
+    <details id="mx-arrange">
+      <summary>Timeline <span id="mx-clip-count"></span></summary>
+      <div id="mx-editor"></div>
+    </details>
     <div class="mx-grid">
       <div class="mx-console">
         <div class="mx-banks mx-seg" role="group" aria-label="Mixer controls">
@@ -101,7 +106,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
           <p>Choose an artifact to preview it. Click <b>M</b> to add it or <b>S</b> to isolate it.</p>
           <div class="mx-line mx-artifact-actions">
             <button id="mx-reset-artifacts">Reset artifacts</button>
-            <button id="mx-events-csv" title="Sample ranges of all active artifact tracks before referencing" disabled>Events CSV ↓</button>
+            <button id="mx-events-csv" title="Active artifact spans, automation and markers before referencing" disabled>Events CSV ↓</button>
           </div>
         </div>
       </div>
@@ -129,7 +134,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
       <p>Artifact levels describe raw electrodes at unity gain. Electrode faults occur before referencing. A mastoid fault can spread to many scalp leads or disappear with a different reference. Use Source to inspect the selected track even if it is muted.</p>
       <p>Shuffle the artifact seed to change the added signals while keeping the EEG fixed. ECG pickup follows the recording heartbeat. Bypass artifacts temporarily excludes all eight additions and their solo switches. The separate Recording fader still controls the original sensor noise and breathing movement.</p>
       <p>Events CSV lists pre-reference intervals for active artifacts, with the final sample excluded. ECG has a continuous row and one-sample R markers. The event strip follows the selected artifact. Choose a marker to jump to it.</p>
-      <p>Scalp shading interpolates the 30 s electrode RMS. Lock scale holds the current maximum for comparisons. Darkest blue includes stronger values. Use the numeric readout for comparisons. Short epochs can contain no spindles and can show only part of an infra-slow cycle. The frequency control adds a tone in place of the broadband infra-slow voltage. Set modulation depth to zero to remove the separate gain modulation.</p>
+      <p>Scalp shading interpolates the recording's electrode RMS. Lock scale holds the current maximum for comparisons. Darkest blue includes stronger values. Use the numeric readout for comparisons. Short epochs can contain no spindles and can show only part of an infra-slow cycle. The frequency control adds a tone in place of the broadband infra-slow voltage. Set modulation depth to zero to remove the separate gain modulation.</p>
       <p>These controls are for synthetic experiments. Their ranges and added sources are illustrative. Connectivity settings describe the injected pair, and the measured scalp signals also reflect projection and referencing.</p>
     </details>`;
   const el = <T extends HTMLElement = HTMLElement>(key: string) => host.querySelector<T>('#mx-' + key)!;
@@ -149,6 +154,10 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
   const scope = mountScope(el('scope'));
   const map = mountMap(el('map'), channel => { lead = channel; paint(); });
 
+  const editor = mountTimeline(el('editor'), next => {
+    recipe = structuredClone(next);
+    refresh();
+  }, pick, time => scope.seek(time));
   const field = el<HTMLSelectElement>('field');
   const lock = input('lock');
   let limit: number | undefined;
@@ -176,7 +185,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     host.setAttribute('aria-busy', String(value));
     button('csv').disabled = value || !result;
     button('next').disabled = value || !result;
-    button('events-csv').disabled = value || !result?.added.length;
+    button('events-csv').disabled = value || !result || (!result.added.length && !recipe.timeline?.markers.length && !recipe.timeline?.clips.some(c => audible(recipe, c.track)));
   }
   function fail(msg: string) {
     worker?.terminate();
@@ -209,9 +218,9 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
           const count = selectedInsert ? selectedInsert.spans.length : result.starts.length;
           if (selectedInsert) {
             el('bursts').hidden = !count;
-            button('next').textContent = `Next ${selected === 'ecg' ? 'R peak' : 'event'} → (${count} in 30 s)`;
+            button('next').textContent = `Next ${selected === 'ecg' ? 'R peak' : 'event'} → (${count} in ${durationOf(recipe)} s)`;
           } else {
-            button('next').textContent = count ? `Next spindle → (${count} in 30 s)` : 'No spindles · Add two';
+            button('next').textContent = count ? `Next spindle → (${count} in ${durationOf(recipe)} s)` : 'No spindles · Add a train';
           }
           const muted = !audible(recipe, selected);
           const mutedAll = !TRACKS.some(id => audible(recipe, id));
@@ -231,6 +240,11 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
   }
 
   function refresh() {
+    changed(structuredClone(recipe));
+    editor.show(recipe, selected);
+    const t = recipe.timeline;
+    el('clip-count').textContent = t ? ` · ${t.clips.length} clips · ${t.markers.length} markers` : ' · Schedule clips, ramps and markers';
+    el('duration').textContent = `Reference · ${FS} Hz · ${durationOf(recipe)} s · Synthetic edits`;
     const solos = TRACKS.some(id => recipe.strips[id].solo);
     const added = ARTIFACTS.filter(id => !recipe.strips[id].mute && recipe.strips[id].gain > 0);
     el('count').textContent = String(added.length);
@@ -373,6 +387,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
   button('reset-artifacts').onclick = () => {
     const initial = preset(recipe.state, recipe.seed, recipe.reference);
     for (const id of ARTIFACTS) recipe.strips[id] = initial.strips[id];
+    if (recipe.timeline) recipe.timeline.clips = recipe.timeline.clips.filter(c => !isArtifact(c.track));
     recipe.artifactSeed = initial.artifactSeed;
     recipe.bypass = false;
     pick(selected);
@@ -433,7 +448,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     if (!file) return;
     const old = revision;
     try {
-      if (file.size > 65536) throw new Error('Preset file too large.'); // @lit-ok local JSON input limit in bytes
+      if (file.size > 262144) throw new Error('Preset file too large.'); // @lit-ok local JSON input limit in bytes
       const next = parseRecipe(JSON.parse(await file.text()));
       if (old === revision) {
         insert = ARTIFACTS.find(id => !next.strips[id].mute) ?? 'blink';
@@ -446,16 +461,19 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
   };
   return {
     snapshot(): Recipe | undefined { return recipe && structuredClone(recipe); },
-    visible(enabled: boolean) {
+    visible(enabled: boolean, active: Recipe) {
       visible = enabled;
       if (!enabled) {
+        revision++;
         scope.pause();
         worker?.terminate();
         worker = undefined;
         pending = false;
-      } else if (!recipe) {
-        const { state, seed, reference } = readLive();
-        load(preset(state, seed, reference));
+      } else if (!recipe || JSON.stringify(recipe) !== JSON.stringify(active)) {
+        const prior = recipe && recipe.state === active.state ? selected : LEAD[active.state];
+        insert = ARTIFACTS.find(id => !active.strips[id].mute) ?? 'blink';
+        result = undefined;
+        load(structuredClone(active), prior);
       } else if (host.getAttribute('aria-busy') === 'true') submit();
       else paint();
     },

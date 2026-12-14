@@ -3,7 +3,7 @@
  *
  * Build the real application in memory. A module worker cannot normally load a
  * sibling file from a file: URL. Chrome can also reject a module worker loaded
- * from blob:null there. Use one embedded data URL for all five named workers.
+ * from blob:null there. Use one embedded data URL for the named workers.
  */
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -16,7 +16,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const args = process.argv.slice(2);
 const destination = args.length
   ? resolve(args[0])
-  : resolve(root, 'prep/out/phase16', `EEG-Simulator-${pkg.version}.html`);
+  : resolve(root, 'prep/out/phase20', `EEG-Simulator-${pkg.version}.html`);
 if (args.length > 1 || !/\.html$/i.test(destination)) {
   throw new Error('Usage: node tools/build/standalone.mjs [output.html]');
 }
@@ -68,5 +68,6 @@ assert.ok(html.includes(bootstrap) && html.includes(css.source), 'Could not inli
 assert.doesNotMatch(html, /<(?:link|script|img)\b[^>]*\b(?:src|href)=/i);
 
 await mkdir(dirname(destination), { recursive: true });
-await writeFile(destination, html);
+const license = await (await import('node:fs/promises')).readFile(resolve(root, 'LICENSE'), 'utf8');
+await writeFile(destination, html.replace('</body>', () => `<!--\n${license}\n-->\n</body>`));
 console.log(`Standalone simulator ${pkg.version} written to ${destination}`);

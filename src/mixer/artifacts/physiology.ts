@@ -5,7 +5,7 @@ import { ALL_POSITIONS } from '../../core/generators/projection.ts';
 import { boundValue } from '../../core/registry.ts';
 import { Rng } from '../../core/rng/xoshiro128pp.ts';
 import { blank, FS, N, type Params } from '../model.ts';
-import { schedule, type ArtifactTrack } from './types.ts';
+import { eventSpans, type ArtifactTrack, type Span } from './types.ts';
 
 const samples = (ms: number) => Math.round(ms * FS / 1000); // @lit-ok milliseconds per second
 const reserve = 2 * FS; // Longest burst on the duration dial, in samples.
@@ -13,7 +13,7 @@ const band = bandpassSections(boundValue('emg_band').v, FS * 3 / 8, FS, 4); // @
 
 function carrier(seed: number, stream: string, length: number) {
   const rng = Rng.substream(seed, stream);
-  const noise = Float64Array.from({ length: reserve }, () => rng.normal());
+  const noise = Float64Array.from({ length: Math.max(reserve, length) }, () => rng.normal());
   filtfilt(noise, band);
   const burst = noise.subarray(0, length);
   for (let i = 0; i < length; i++) {
@@ -25,10 +25,9 @@ function carrier(seed: number, stream: string, length: number) {
 /** Two shared carriers per temple. Rotate their mixture smoothly front to
  * back, so neighboring sites are coherent without duplicating every trace.
  * The dominant temple has the requested RMS over each tapered burst. */
-export function emg(seed: number, p: Params): ArtifactTrack {
-  const signals = blank();
-  const length = samples(p.duration!);
-  const starts = schedule(seed, 'emg', p.rate!, reserve);
+export function emg(seed: number, p: Params, n = N, clips?: readonly Span[]): ArtifactTrack {
+  const signals = blank(n);
+  const spans = eventSpans(seed, 'emg', p.rate!, reserve, samples(p.duration!), n, clips);
   for (const side of [-1, 1]) {
     const gain = p.uv! * Math.min(1, 1 + side * p.side! / 100); // @lit-ok signed percentage
     if (!gain) continue;
@@ -38,7 +37,8 @@ export function emg(seed: number, p: Params): ArtifactTrack {
       const scale = gain * local * Math.exp(-2 * distance2);
       return [scale * Math.cos(y), scale * Math.sin(y)] as const;
     });
-    for (const [ordinal, start] of starts.entries()) {
+    for (const [ordinal, { start, end }] of spans.entries()) {
+      const length = end - start;
       const key = `mixer/artifacts/emg/${side}/${ordinal}`;
       const a = carrier(seed, key + '/a', length);
       const b = carrier(seed, key + '/b', length);
@@ -48,28 +48,28 @@ export function emg(seed: number, p: Params): ArtifactTrack {
       }
     }
   }
-  return { signals, spans: starts.map(start => ({ start, end: start + length })) };
+  return { signals, spans };
 }
 
 /** Use the actual recording's ECG and R times. Zero degrees points right,
  * positive angles rotate anteriorly. Peak is across the full unshifted
  * field including mastoids. Delay crops the tail without wrap or rescaling.
  * Spans identify R markers only. The PQRST waveform runs continuously. */
-export function ecg(wave: Float64Array, peaks: readonly number[], p: Params): ArtifactTrack {
-  if (wave.length !== N) throw new Error('ECG must cover the mixer epoch.');
+export function ecg(wave: Float64Array, peaks: readonly number[], p: Params, n = N): ArtifactTrack {
+  if (wave.length !== n) throw new Error('ECG must cover the mixer epoch.');
   const delay = samples(p.delay!);
   const angle = p.axis! * Math.PI / 180; // @lit-ok degrees to radians
   const weights = ALL_POSITIONS.map(({ x, y }) => x * Math.cos(angle) + y * Math.sin(angle));
   let peak = 0;
   for (const v of wave) peak = Math.max(peak, Math.abs(v));
   const gain = peak ? p.uv! / (peak * Math.max(...weights.map(Math.abs))) : 0;
-  const signals = blank();
+  const signals = blank(n);
   for (const [c, row] of signals.entries()) {
     const scale = gain * weights[c]!;
-    for (let i = delay; i < N; i++) row[i] = scale * wave[i - delay]!;
+    for (let i = delay; i < n; i++) row[i] = scale * wave[i - delay]!;
   }
   const spans = peaks.map(time => Math.round(time * FS) + delay)
-    .filter(start => start >= 0 && start < N)
+    .filter(start => start >= 0 && start < n)
     .map(start => ({ start, end: start + 1 }));
   return { signals, spans };
 }

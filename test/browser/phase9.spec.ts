@@ -52,6 +52,7 @@ test('canceling a preview restores its original labels and rejects late frames',
   const trace = page.locator('#trace');
   await expect(trace).toHaveAttribute('aria-label', /Individual v8.*seed 84/);
   const count = await trace.getAttribute('data-generations');
+  await page.locator('#advanced-models summary').click();
   await page.locator('#spectral-model').selectOption('hmc-v3');
   await previewReady(page);
   await expect(trace).toHaveAttribute('aria-label', /HMC v3.*seed 84/);

@@ -77,7 +77,7 @@ test('fixed replay verifies archived samples, rejects altered inputs and regener
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /CSV samples.*raw recording.*exact regeneration/);
 
-  for (const appVersion of ['0.20.0', '0.21.0', '0.22.0']) {
+  for (const appVersion of ['0.20.0', '0.21.0', '0.22.0', '0.23.0']) {
     const archived = { ...r, recording: { ...r.recording, appVersion } };
     save(archived);
     assert.ok((await verifyFixed([json, csv, raw, '--regenerate'])).includes('exact regeneration'));

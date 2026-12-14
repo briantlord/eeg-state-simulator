@@ -4,9 +4,11 @@ The simulator runs locally in a browser with JavaScript modules and Web Workers.
 
 ## Standalone file
 
-Run `npm run standalone` from the project with dependencies installed. Open `prep/out/phase16/EEG-Simulator-0.23.0.html` in Chrome. This version embeds its stylesheet and application scripts, including the worker script, and can run with the network disconnected. Keep the file with your saved experiment reports if you need to reproduce a comparison. Browser math can vary by version.
+Run `npm run standalone` from the project with dependencies installed. Open `prep/out/phase20/EEG-Simulator-0.50.0.html` in Chrome. This version embeds its stylesheet and application scripts, including the worker script, and can run with the network disconnected. Keep the file with your saved experiment reports if you need to reproduce a comparison. Browser math can vary by version.
 
-Select **Processing lab** or append `#lab` to the URL for the matched EEG comparison. Choose **Source mixer** and **Process mix** to evaluate a custom recording.
+Select **Examples** for a guided experiment, **Compose** to edit a recording or **Compare** for shared-sample scoring. Direct links accept `#live`, `#fixed`, `#mixer`, `#inspect`, `#lab`, `#compare` and `#export`. The project file holds branches and settings. Download the Signals CSV for exact samples.
+
+Run `node tools/build/check-release.mjs` to exercise the current standalone file offline, or supply a candidate HTML path as its argument. Verification checks the SHA-256 digest throughout all five workflows.
 
 The standalone build uses an embedded worker data URL. Use the separate hosted build for deployments with a same-origin worker policy.
 

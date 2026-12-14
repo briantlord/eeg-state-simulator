@@ -1,0 +1,401 @@
+/* Surround the paper plots with desk controls. Keep the pen colours and
+   physical chart geometry in tokens.css and the individual renderers. */
+:root {
+  --studio-ink: #183a36;
+  --studio-accent: #146059;
+  --studio-tint: #e3ede7;
+  --studio-field: #fffefa;
+  --studio-surface: #fcfbf6;
+  --studio-edge: #d1cfc3;
+  --studio-field-edge: #b9b9ac;
+  --studio-rule: 1px solid var(--studio-edge);
+  --studio-pad: clamp(12px, 2vw, 32px);
+  --font-label: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+body { background: #eeede6; }
+body main {
+  margin: auto;
+  max-width: 1720px;
+  padding: 0 var(--studio-pad) var(--gap-lg);
+  font-variant-numeric: tabular-nums;
+}
+main [hidden] { display: none !important; }
+main :is(input, select, button, output) { font-variant-numeric: tabular-nums; }
+main :where(button:enabled, select:enabled, summary) { cursor: pointer; }
+main :focus-visible { outline: 2px solid var(--pen-reference); outline-offset: 2px; }
+main :is(input[type=checkbox], input[type=range]) { accent-color: var(--studio-accent); }
+main :where(button, input, select, summary) { scroll-margin-block: 24px; }
+main > :is(section, div), .studio-brand > div { min-width: 0; }
+
+/* Masthead, active experiment and workflow. */
+.studio-head, .studio-brand, .studio-actions, .studio-project, .studio-fields,
+.studio-context, .studio-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.studio-head, .studio-project, .studio-context, .studio-dialog-head { justify-content: space-between; }
+.studio-head, .studio-project {
+  margin-inline: calc(-1 * var(--studio-pad));
+  padding-inline: var(--studio-pad);
+}
+.studio-head {
+  padding-block: 12px;
+  color: var(--paper);
+  background: var(--studio-ink);
+}
+.studio-brand { flex-wrap: nowrap; gap: 12px; }
+.studio-brand svg { flex: none; color: #a9dbcb; }
+.studio-brand h1 { margin: 0; font-size: 21px; line-height: 1.18; font-weight: 600; letter-spacing: -.025em; }
+.studio-edition {
+  display: block;
+  color: #d0ded8;
+  font: 11px/1.35 var(--font-mono);
+  margin-top: 3px;
+}
+.studio-head button, .studio-project :is(input, select, button), .studio-dialog button, #studio-use-live,
+#live-mode :is(button, select, input[type=number], input[type=text]) {
+  border: 1px solid var(--studio-field-edge);
+  border-radius: 4px;
+  background: var(--studio-field);
+  padding: 5px 10px;
+  min-height: 32px;
+  color: var(--ink);
+  font: 500 13px/1.3 var(--font-label);
+}
+.studio-head button, .studio-head #studio-size {
+  border-color: #72918b;
+  color: #f9f8f2;
+  padding-inline: 14px;
+  background: transparent;
+}
+.studio-head #studio-size {
+  width: auto;
+  color-scheme: dark;
+  background-color: var(--studio-ink);
+  font: 500 13px var(--font-label);
+  border: 1px solid #72918b;
+  border-radius: 4px;
+  min-height: 32px;
+  padding-inline: 8px;
+}
+.studio-head button:hover:enabled { background: #32524d; border-color: #cbded5; }
+.studio-head :focus-visible { outline-color: white; }
+.studio-head .studio-primary { background: var(--paper); color: var(--studio-ink); border-color: var(--paper); font-weight: 650; }
+.studio-head .studio-primary:hover:enabled { background: #d0e8dd; }
+.studio-project {
+  background: var(--studio-surface);
+  border-bottom: var(--studio-rule);
+  padding-block: 8px;
+}
+.studio-fields { flex: 1 1 auto; gap: 6px; min-width: 0; }
+.studio-fields > :is(input, select) { padding-inline: 8px; min-width: 0; }
+#studio-name { font-weight: 650; font-size: 14px; width: clamp(162px, 18vw, 294px); }
+#studio-branch { width: clamp(192px, 17vw, 260px); text-overflow: ellipsis; }
+#studio-undo { margin-left: 7px; }
+.studio-project button:hover:enabled, .studio-dialog button:hover:enabled,
+#live-mode button:hover:enabled { background: var(--studio-tint); border-color: var(--studio-accent); }
+.studio-project :disabled, .studio-head :disabled, .studio-dialog :disabled { opacity: .5; cursor: default; }
+#studio-record { font: 12px/1.4 var(--font-mono); color: var(--ink-soft); overflow-wrap: anywhere; }
+main #modes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 0;
+  border-bottom: 1px solid var(--studio-field-edge);
+  margin: 8px 0 0;
+  gap: 2px;
+}
+main #modes button {
+  padding: 9px 4px;
+  min-height: 40px;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+main #modes span {
+  font: 12px var(--font-mono);
+  color: #686b60;
+  margin-right: 5px;
+}
+main #modes button:hover { background: var(--studio-surface); color: var(--studio-ink); }
+main #modes button[aria-pressed=true] {
+  background: var(--studio-tint);
+  color: var(--studio-ink);
+  box-shadow: inset 0 -3px var(--studio-accent);
+}
+main #modes button[aria-pressed=true] span { color: var(--studio-accent); }
+.studio-context {
+  font-size: 13px;
+  color: #42473f;
+  line-height: 1.4;
+  padding: 9px 0;
+  gap: 4px 12px;
+}
+#studio-use-live {
+  padding: 3px 9px;
+  min-height: 27px;
+  font-size: 12px;
+  color: var(--studio-ink);
+  background: var(--studio-field);
+  border-color: var(--studio-accent);
+  font-weight: 600;
+}
+#studio-use-live:hover:enabled { background: var(--studio-tint); }
+#studio-status:empty { display: none; }
+#studio-status { color: var(--studio-accent); font-weight: 600; overflow-wrap: anywhere; }
+#studio-status:is(.error, [data-error=true]) { color: var(--status-bad); }
+main > .subtitle { font: 11px/1.4 var(--font-mono); margin-bottom: 10px; overflow-wrap: anywhere; }
+main > .subtitle:has(#version[hidden]) { display: none; }
+@media (min-width: 960px) and (min-height: 740px) {
+  .studio-dock {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #eeede6;
+  }
+  html { scroll-padding-top: 126px; }
+}
+
+/* In-app examples and keyboard reference. */
+.studio-dialog {
+  width: min(760px, calc(100% - 24px));
+  max-height: 86vh;
+  padding: 0 20px 20px;
+  border: var(--studio-rule);
+  border-radius: 8px;
+  box-shadow: 0 18px 60px #102f2c38;
+  color: var(--ink);
+  background: var(--paper);
+}
+.studio-dialog::backdrop { background: rgb(21 38 36 / 46%); }
+.studio-dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-bottom: 14px;
+  padding: 16px 0 12px;
+  background: var(--paper);
+  border-bottom: var(--studio-rule);
+}
+.studio-dialog h2 { margin: 0; font-size: 20px; color: var(--studio-ink); }
+.studio-dialog h3 { margin: 18px 0 6px; font-size: 15px; color: var(--studio-ink); }
+.studio-dialog p { margin: 6px 0; color: var(--ink-soft); }
+.studio-dialog kbd {
+  display: inline-block;
+  border: var(--studio-rule);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: 12px var(--font-mono);
+  padding: 3px 6px;
+  color: var(--ink);
+  background: var(--studio-field);
+}
+.studio-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.studio-gallery button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 16px;
+  gap: 6px;
+  border-color: var(--studio-edge);
+}
+.studio-gallery small { color: var(--studio-accent); font: 600 11px var(--font-label); letter-spacing: .06em; text-transform: uppercase; }
+.studio-gallery strong { font-size: 16px; font-weight: 650; color: var(--studio-ink); }
+.studio-gallery span { font-weight: 400; line-height: 1.45; color: var(--ink-soft); }
+
+/* Shared recording surfaces and instrument controls. */
+main :is(.panel, .fx-box, .mx-console, .mx-screen, .mx-detail, .pl-grid, #lab-metrics) {
+  border: var(--studio-rule);
+  border-radius: 5px;
+  background: var(--studio-surface);
+}
+main :is(.mx-bar, .pl-bar, .transport) {
+  padding: 9px 11px;
+  border: var(--studio-rule);
+  background: var(--studio-surface);
+  border-radius: 5px;
+}
+main :is(#mixer-mode, #lab-mode, #fixed-mode) select,
+main :is(#mx-seed, #mx-artifact-seed), #fixed-mode .fx-fields input {
+  border-radius: 3px;
+  background: var(--studio-field);
+  border-color: var(--studio-field-edge);
+}
+main :is(#mixer-mode, #lab-mode, #fixed-mode) button { border-radius: 3px; }
+main :is(#mixer-mode, #lab-mode) :is(.mx-seg, .pl-seg) button { border-radius: 0; }
+main :is(#mixer-mode, #lab-mode) :is(.mx-seg, .pl-seg) button[aria-pressed=true],
+#live-mode button[aria-pressed=true], #live-mode button[aria-pressed=true]:hover,
+#mixer-mode #mx-process, #fixed-mode .fx-primary, #lab-mode button.pl-primary, #lab-mode #lab-compare,
+main > section button.studio-primary {
+  background: var(--studio-ink);
+  border-color: var(--studio-ink);
+  color: var(--studio-field);
+}
+#mixer-mode #mx-process:hover:enabled, #fixed-mode .fx-primary:hover:enabled,
+#lab-mode button.pl-primary:hover:enabled, #lab-mode #lab-compare:hover:enabled,
+main > section button.studio-primary:hover:enabled {
+  background: var(--studio-accent);
+}
+#mixer-mode #mx-csv { color: var(--ink); background: var(--studio-field); border-color: var(--studio-field-edge); }
+#mixer-mode #mx-csv:hover:enabled { background: var(--studio-tint); }
+main :is(.mx-notice, .pl-info) { margin-block: 8px; padding-inline: 2px; }
+main :is(.mx-title, .mx-banks, .mx-switches, .mx-console h3, .pl-controls, #fixed-info) {
+  background: #f4f3eb;
+}
+main :is(.mx-title, .mx-banks, .pl-controls) { border-radius: 5px 5px 0 0; }
+main :is(.mx-tools, .mx-transport, .mx-compare) { background: var(--studio-surface); border-radius: 5px; }
+main #mixer-mode .mx-banks { padding-block: 10px; }
+#mx-arrange { margin: 8px 0 12px; background: var(--studio-surface); border: var(--studio-rule); border-radius: 5px; }
+#mx-arrange > summary { color: var(--studio-ink); font-size: 14px; padding: 8px 12px; }
+#mx-arrange > summary:hover { background: var(--studio-tint); }
+#mx-arrange[open] > summary { border-bottom: var(--studio-rule); }
+#mx-arrange > #mx-editor { padding: 10px 12px; }
+#mx-clip-count { margin-left: 8px; color: var(--ink-soft); font: 12px var(--font-mono); }
+#lab-mode .pl-title h2, #mixer-mode .mx-title h2, main #fixed-mode h2 { color: var(--studio-ink); }
+#lab-mode .pl-title h2, #mixer-mode .mx-title h2 { font-size: 17px; }
+#lab-mode .pl-results { padding-inline: 12px; }
+#lab-mode .lab-chart { background: transparent; }
+#lab-mode .lc-labels span, #lab-mode .lc-caption { font-size: 12px; }
+#lab-metrics b { letter-spacing: -.035em; }
+#lab-mode .pl-table table { margin-top: 10px; background: var(--studio-surface); }
+#lab-mode .pl-table tr:hover { background: var(--studio-tint); }
+main #fixed-mode .fx-chart { background: var(--paper); border: var(--studio-rule); border-radius: 5px; padding: 10px; }
+main #fixed-setup { border-top: 3px solid var(--studio-accent); }
+main #fixed-info { border-bottom: 0; border-radius: 5px 5px 0 0; }
+main #fixed-controls { border-radius: 0 0 5px 5px; }
+#fixed-mode :is(#fixed-id, #fixed-options, #fixed-point, #fixed-export-status) { overflow-wrap: anywhere; }
+
+/* Live monitor. A flexible control column keeps the trace dominant on desktop. */
+#live-mode { grid-template-columns: minmax(0, 1fr) clamp(300px, 23vw, 360px); gap: 14px; }
+#live-mode > div { min-width: 0; }
+#live-mode .panel { padding: 14px; margin-bottom: 12px; }
+#live-mode .panel h2 {
+  margin-bottom: 10px;
+  font: 600 15px/1.25 var(--font-label);
+  letter-spacing: -.01em;
+  text-transform: none;
+  color: var(--studio-ink);
+}
+#live-mode .transport { gap: 6px; margin-bottom: 8px; }
+#live-mode .transport :is(button, select) { padding-inline: 8px; font-size: 12px; }
+#live-mode .transport .inline { margin-inline-start: 4px; }
+#live-mode .inline, #live-mode .clock { color: var(--ink-soft); font-size: 11px; }
+#live-mode .clock { color: var(--studio-accent); font-weight: 600; white-space: nowrap; }
+#live-mode .note { font-size: 12px; line-height: 1.48; color: var(--ink-soft); margin-block: 6px; }
+#live-mode > div:first-child > .note { max-width: 105ch; }
+#live-mode .control { margin-bottom: 12px; }
+#live-mode .control:last-child { margin-bottom: 0; }
+#live-mode .seg { border: 0; }
+#live-mode .seg button { border-radius: 0; font-size: 12px; padding-inline: 6px; }
+#live-mode .seg button + button { margin-left: -1px; }
+#live-mode .filt-row { gap: 6px; }
+#live-mode .filt-row label { margin: 0; }
+#live-mode .filt-val { font-size: 11px; }
+#live-mode #seed { width: min(150px, 56%); font-family: var(--font-mono); }
+#live-mode #seed-status { display: block; color: var(--status-bad); }
+#live-mode #trace-status { color: var(--ink); font-size: 13px; }
+#live-mode #preview-message { font-size: 14px; }
+#live-mode #scrub { margin-top: 8px; }
+#live-mode details { margin-top: 12px; }
+#live-mode summary { font-size: 13px; color: var(--studio-ink); }
+#live-mode .panel details { border-top: var(--studio-rule); padding-top: 8px; }
+
+/* Change available plot height rather than stretching rasterized traces.
+   The chart renderer measures its element again on resize. */
+main[data-size=compact] #trace { height: 470px; }
+main[data-size=tall] #trace { height: 820px; }
+main[data-size=compact] #fixed-traces { height: 240px; }
+main[data-size=tall] #fixed-traces { height: 420px; }
+main[data-size=compact] #mx-trace { height: 370px; }
+main[data-size=tall] #mx-trace { height: 650px; }
+main[data-size=compact] #inspect-trace { height: 420px; }
+main[data-size=tall] #inspect-trace { height: 820px; }
+main[data-size=compact] #lab-mode .lc-plot { --trace-height: 252px; }
+main[data-size=tall] #lab-mode .lc-plot { --trace-height: 448px; }
+
+@media (max-width: 990px) {
+  #studio-record { font-size: 11px; }
+  .studio-project { gap: 5px 12px; }
+  main #modes span { margin-right: 2px; font-size: 11px; }
+  main #modes button { font-size: 13px; }
+}
+@media (max-width: 900px) {
+  #live-mode { grid-template-columns: minmax(0, 1fr); }
+  #live-mode > div:nth-child(2) { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 10px; }
+  #live-mode .panel { margin-bottom: 0; min-width: 0; }
+}
+@media (max-width: 890px) {
+  /* On narrow screens, don't bury the signal under a full bank of faders. */
+  .mx-grid .mx-screen { grid-row: 1; }
+}
+@media (max-width: 800px) {
+  #lab-mode .pl-grid { display: flex; flex-direction: column; }
+  #lab-mode .pl-results { order: -1; }
+  #lab-mode .pl-controls { border-top: var(--studio-rule); border-bottom: 0; }
+}
+@media (max-width: 768px) {
+  main #modes span { display: none; }
+  main #modes button { font-size: 12px; }
+  .studio-brand h1 { font-size: 19px; }
+  .studio-head button { padding-inline: 10px; }
+  .studio-actions { gap: 5px; }
+  #lab-mode .pl-results { padding-inline: 8px; }
+}
+@media (max-width: 640px) {
+  :root { --studio-pad: 10px; }
+  .studio-head, .studio-project { padding-block: 9px; }
+  .studio-brand { gap: 8px; }
+  .studio-brand svg { width: 32px; height: 30px; }
+  .studio-edition { margin-top: 1px; }
+  .studio-actions { width: 100%; }
+  .studio-head #studio-size { font-size: 12px; padding-inline: 3px; }
+  .studio-actions button { flex: 1 1 auto; padding-inline: 4px; font-size: 12px; }
+  .studio-fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  #studio-name, #studio-branch { width: 100%; grid-column: span 3; font-size: 13px; }
+  .studio-fields:has(#studio-branch:disabled) #studio-name { grid-column: 1 / -1; }
+  #studio-branch:disabled { display: none; }
+  .studio-fields button { grid-column: span 2; padding-inline: 3px; font-size: 12px; }
+  #studio-undo { margin-left: 0; }
+  main #modes { grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: 4px; }
+  main #modes button { grid-column: span 3; min-height: 33px; padding: 5px 2px; }
+  main #modes button:nth-child(n+5) { grid-column: span 4; }
+  .studio-context { font-size: 12px; padding-block: 7px; }
+  main > .subtitle { margin-bottom: 8px; }
+  .studio-dialog { padding-inline: 12px; }
+  .studio-gallery, #live-mode > div:nth-child(2) { grid-template-columns: minmax(0, 1fr); }
+  .studio-gallery button { padding: 12px; }
+  main :is(.mx-bar, .pl-bar, .transport) { padding: 7px; }
+  #mx-arrange > #mx-editor { padding: 8px 6px; }
+  #live-mode .panel { padding: 10px; }
+  #live-mode .filt-row { flex-wrap: wrap; }
+  #live-mode .filt-row input[type=range] { flex: 1; min-width: 50px; }
+  #live-mode .transport { gap: 4px; }
+  #live-mode .transport :is(button, select) { padding-inline: 5px; }
+  #live-mode #window, #live-mode #sens { max-width: 72px; }
+}
+@media (max-width: 445px) {
+  .mx-actions { display: grid; width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mx-actions button { grid-column: span 2; }
+  .mx-actions :is(#mx-csv, #mx-process) { grid-column: span 3; }
+  #lab-mode .pl-bar .pl-line:has(#lab-csv) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #lab-mode #lab-compare { flex: 1 0 100%; }
+}
+@media (max-width: 350px) {
+  .studio-actions { gap: 3px; }
+  .studio-actions button, .studio-head #studio-size { padding-inline: 2px; }
+}
+#advanced-models, #trace-guide {
+  border-top: 1px solid var(--paper-rule);
+  margin-block: 8px 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+#advanced-models summary, #trace-guide summary { padding-top: 10px; color: var(--studio-ink); }
+#advanced-models[open] summary { padding-bottom: 10px; }
+#studio-stop { font: inherit; border: 1px solid var(--paper-rule-major); background: var(--paper); cursor: pointer; }
+@media (forced-colors: active) {
+  main #modes button[aria-pressed=true], main button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
+}

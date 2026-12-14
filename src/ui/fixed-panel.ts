@@ -10,6 +10,8 @@ import { fixedElement as el, input, select, mountFixedView } from './fixed-view.
 import { sleepModelLabel, type FullBandOptions } from './fullband.ts';
 import type { FixedRecipe, RecordingIdentity, ComparisonReport } from './fixed-export.ts';
 import type { FixedCommand, FixedReply } from './fixed-worker.ts';
+import type { Recipe } from '../mixer/model.ts';
+import { editableFixed } from './fixed-bridge.ts';
 
 function choices(name: string, values: readonly (string | number)[], selected: string | number) {
   const control = select(name);
@@ -110,7 +112,7 @@ function download(name: string, blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000); // @lit-ok allow browser to acquire a large download
 }
 
-export function mountFixedPanel(readLive: () => FullBandOptions) {
+export function mountFixedPanel(readLive: () => FullBandOptions, onCompose?: (recipe: Recipe) => void) {
   const host = el('mode');
   const view = mountFixedView();
   const initial = setupOptions();
@@ -124,11 +126,33 @@ export function mountFixedPanel(readLive: () => FullBandOptions) {
   let inFlight = false;
   let queued: ComparisonSpec | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const handoff = document.createElement('div');
+  handoff.className = 'fx-line';
+  const editMix = document.createElement('button');
+  editMix.type = 'button';
+  editMix.id = 'fixed-compose';
+  editMix.textContent = 'Edit in Compose →';
+  editMix.disabled = true;
+  const explain = document.createElement('span');
+  explain.id = 'fixed-compose-info';
+  editMix.setAttribute('aria-describedby', explain.id);
+  handoff.append(explain, editMix);
+  if (onCompose) el('results').prepend(handoff);
+  editMix.onclick = () => {
+    if (!report || building || el('results').hidden || editMix.disabled) return;
+    const recipe = editableFixed(report);
+    if (recipe) onCompose?.(recipe);
+  };
   const message = (text: string, busy = false) => {
     host.dataset.busy = String(busy);
     host.setAttribute('aria-busy', String(busy));
     el('status').textContent = text;
     el('status').classList.toggle('fx-error', !busy && !!text);
+    const ready = report && !busy && !el('results').hidden && editableFixed(report);
+    editMix.disabled = !ready;
+    explain.textContent = ready
+      ? 'Edit the full unfiltered recording with the selected reference. Filters and crop stay in Fixed.'
+      : 'Editing requires 120 s of Reference EEG with natural breathing, movement and both infra-slow settings on, and mains off.';
   };
   const showSetup = (setup: boolean) => {
     el('setup').hidden = !setup || !!building;

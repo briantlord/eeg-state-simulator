@@ -8,6 +8,7 @@ const previewReady = (page: Page) =>
 
 async function startPaused(page: Page) {
   await page.goto('/');
+  await page.locator('#advanced-models summary').click();
   await previewReady(page);
   await expect(page.locator('#version')).toContainText('physiology-v1');
   await page.locator('#play').click();

@@ -31,6 +31,7 @@ test.afterEach(async ({ page }) => { expect(browserErrors.get(page)).toEqual([])
 
 test('late filter edits preserve Pz samples across models and trailing scope stops at the playhead', async ({ page }) => {
   await page.locator('#state').selectOption('n2');
+  await page.locator('#advanced-models summary').click();
   const model = page.getByLabel('Sleep spectrum');
   await model.selectOption('adaptive-v7');
   await page.locator('#ftype button[data-v="causal"]').click();

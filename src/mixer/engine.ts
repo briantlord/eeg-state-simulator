@@ -5,12 +5,14 @@ import { connectivity, rhythm } from './rhythms.ts';
 import { spindleTrack } from './spindles.ts';
 import { generateArtifact } from './artifacts/render.ts';
 import type { ArtifactTrack, Span } from './artifacts/types.ts';
-import { ARTIFACTS, audible, blank, IDS, isArtifact, N, preset,
-  type ArtifactId, type BaseId, type Recipe, type Signals, type SourceId } from './model.ts';
+import { automate, automateArtifact, includes, lane, spansFor } from './automation.ts';
+import { ARTIFACTS, audible, blank, FS, IDS, isArtifact, samplesOf, preset,
+  type ArtifactId, type BaseId, type Marker, type Recipe, type Signals, type SourceId } from './model.ts';
 
 export interface ArtifactInfo {
   id: ArtifactId;
   spans: Span[];
+  coverage?: Span[];
   active: boolean;
 }
 
@@ -23,6 +25,7 @@ export interface MixResult {
   added: ArtifactId[];
   artifact?: ArtifactInfo;
   annotations: ArtifactInfo[];
+  markers?: Marker[];
 }
 
 type Entry = { key: string; data: Signals };
@@ -41,9 +44,10 @@ export function createMixer() {
   return function render(recipe: Recipe, selected: SourceId): MixResult {
     const { seed, state, strips } = recipe;
     const defaults = preset(state, seed, recipe.reference);
-    const id = state + '/' + seed;
+    const n = samplesOf(recipe);
+    const id = state + '/' + seed + '/' + n;
     if (identity !== id) {
-      reference = baseline(state, seed);
+      reference = baseline(state, seed, undefined, n);
       base = reference;
       depth = defaults.strips.infra.params.depth!;
       identity = id;
@@ -53,7 +57,7 @@ export function createMixer() {
     }
     if (depth !== strips.infra.params.depth) {
       const next = strips.infra.params.depth!;
-      base = next === defaults.strips.infra.params.depth ? reference : baseline(state, seed, next);
+      base = next === defaults.strips.infra.params.depth ? reference : baseline(state, seed, next, n);
       depth = next;
       cache.clear();
     }
@@ -62,17 +66,20 @@ export function createMixer() {
       const p = strips[id].params;
       // ECG follows the recording's actual heart. Other inserts depend on
       // the independent artifact seed and can be reused across state changes.
-      const key = JSON.stringify([id === 'ecg' ? identity : recipe.artifactSeed, p]);
+      const clips = lane(recipe, id);
+      const key = JSON.stringify([id === 'ecg' ? identity : recipe.artifactSeed, p, n, clips]);
       const previous = inserts.get(id);
       if (previous?.key === key) return previous.data;
-      const data = generateArtifact(id, recipe.artifactSeed, p, reference);
+      const raw = generateArtifact(id, recipe.artifactSeed, p, reference, n, clips);
+      const data = automateArtifact(raw, clips);
       inserts.set(id, { key, data });
       return data;
     }
 
     function track(id: BaseId): Signals {
       const p = strips[id].params;
-      const key = JSON.stringify(p);
+      const clips = lane(recipe, id);
+      const key = JSON.stringify([p, clips]);
       const cached = cache.get(id);
       if (cached?.key === key) return cached.data;
       const native = base.bank[id];
@@ -82,15 +89,16 @@ export function createMixer() {
           data = rhythm(id, seed, native, p, state, depth); break;
         case 'spindles': {
           const edited = spindleTrack(base, seed, p);
-          starts = edited.starts;
+          starts = clips.length ? edited.starts.filter(t => includes(clips, t * FS)) : edited.starts;
           data = edited.signals;
           break;
         }
         case 'background': data = background(native, state, p); break;
         case 'infra': data = infra(native, seed, p, state); break;
-        case 'connectivity': data = connectivity(seed, p); break;
+        case 'connectivity': data = connectivity(seed, p, n); break;
         case 'events': case 'recording': data = native; break;
       }
+      data = automate(data, clips, p.hz);
       cache.set(id, { key, data });
       return data;
     }
@@ -101,19 +109,19 @@ export function createMixer() {
       const standard = defaults.strips[key];
       if (standard.mute) return !audible(recipe, key);
       const strip = strips[key];
-      return audible(recipe, key) && strip.gain === standard.gain &&
+      return audible(recipe, key) && !lane(recipe, key).length && strip.gain === standard.gain &&
         Object.keys(standard.params).every(name => standard.params[name] === strip.params[name]);
     });
     const added = ARTIFACTS.filter(id => audible(recipe, id));
     const neutral = untouched && added.length === 0;
     const sum = untouched
       ? (neutral ? reference.original : reference.original.map(row => row.slice()))
-      : blank();
+      : blank(n);
 
     function add(signals: Signals, gain: number) {
       for (const [c, row] of signals.entries()) {
         const dest = sum[c]!;
-        for (let i = 0; i < N; i++) dest[i] = dest[i]! + gain * row[i]!;
+        for (let i = 0; i < n; i++) dest[i] = dest[i]! + gain * row[i]!;
       }
     }
     if (!untouched) for (const id of IDS) {
@@ -121,20 +129,25 @@ export function createMixer() {
     }
     // Apply contamination to raw sensor voltages, including the mastoids.
     // A reference electrode fault can therefore spread or disappear naturally.
+    function info(id: ArtifactId): ArtifactInfo {
+      const clips = lane(recipe, id);
+      return {
+        id, spans: artifact(id).spans, active: added.includes(id),
+        ...(clips.length ? { coverage: spansFor(clips) } : {}),
+      };
+    }
     const annotations = added.map(id => {
-      const { signals, spans } = artifact(id);
-      add(signals, strips[id].gain);
-      return { id, spans, active: true };
+      add(artifact(id).signals, strips[id].gain);
+      return info(id);
     });
     const refer = (buffer: Signals) => applyReference(buffer, recipe.reference).channels;
     const source = refer(isArtifact(selected) ? artifact(selected).signals : track(selected));
     const gain = strips[selected].gain;
-    for (const row of source) for (let i = 0; i < N; i++) row[i] = row[i]! * gain;
+    for (const row of source) for (let i = 0; i < n; i++) row[i] = row[i]! * gain;
     return {
       mix: refer(sum), source, original: refer(reference.original), neutral, added, annotations,
-      ...(isArtifact(selected) ? { artifact: {
-        id: selected, spans: artifact(selected).spans, active: added.includes(selected),
-      } } : {}),
+      ...(isArtifact(selected) ? { artifact: info(selected) } : {}),
+      ...(recipe.timeline ? { markers: recipe.timeline.markers.map(m => ({ ...m })) } : {}),
       starts: selected === 'spindles' ? starts : [],
     };
   };

@@ -1,5 +1,5 @@
 import { createMixer } from '../mixer/engine.ts';
-import { audible, IDS, N, type Recipe, type Signals } from '../mixer/model.ts';
+import { audible, IDS, type Recipe, type Signals } from '../mixer/model.ts';
 import { filterSignals, rejectionMask, type Filters } from './filters.ts';
 import { fitIca, projectIca, type IcaComponent, type IcaFit } from './ica.ts';
 import { parseExperiment, type Experiment, type Result, type Score } from './model.ts';
@@ -32,6 +32,15 @@ export function matchedInput(render: ReturnType<typeof createMixer>, recipe: Rec
 
 type Input = ReturnType<typeof matchedInput>;
 
+/** In-worker access for benchmarking. The fit always belongs to the filtered
+ * observation, never to the isolated source being measured. */
+export interface LabContext {
+  fit: IcaFit | undefined;
+  raw: Input;
+  render: ReturnType<typeof createMixer>;
+  apply: (track: Signals) => Signals;
+}
+
 function filtered(input: Input, settings: Filters) {
   const mix = filterSignals(input.mix, settings);
   const underlying = input.underlying === input.mix ? mix : filterSignals(input.underlying, settings);
@@ -41,14 +50,14 @@ function filtered(input: Input, settings: Filters) {
 
 /** Diagnostic only, computed after fitting. No truth data is passed to ICA. */
 function artifactCorrelation(ic: IcaComponent, noise: Signals) {
-  const x = new Float64Array(N);
+  const x = new Float64Array(ic.activation.length);
   for (const [c, row] of noise.entries()) {
     const w = ic.weights[c]!;
-    for (let i = 0; i < N; i++) x[i] = x[i]! + w * row[i]!;
+    for (let i = 0; i < x.length; i++) x[i] = x[i]! + w * row[i]!;
   }
-  const mean = x.reduce((s, v) => s + v, 0) / N;
+  const mean = x.reduce((s, v) => s + v, 0) / x.length;
   let xx = 0, xy = 0, yy = 0;
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < x.length; i++) {
     const a = x[i]! - mean;
     const b = ic.activation[i]!;
     xx += a * a;
@@ -70,8 +79,13 @@ interface Scored {
 
 /** Pool sums of squares across all retained lead-samples for the overall
  * score. Rejection uses one time mask for all channels and both comparisons. */
-function score(data: Scored, neural: Signals) {
-  const retained = N - data.rejected.reduce((a, b) => a + b, 0);
+export function score(data: Scored, neural: Signals) {
+  const samples = data.rejected.length;
+  if (!neural.length || [neural, data.contaminated, data.target, data.residual, data.distortion,
+    data.neuralChange, data.error].some(rows => rows.length !== neural.length || rows.some(row => row.length !== samples))) {
+    throw new Error('Recovery scoring requires a common recording length, channel count and time mask.');
+  }
+  const retained = samples - data.rejected.reduce((a, b) => a + b, 0);
   type Energy = { before: number; after: number; residual: number; distortion: number;
     change: number; neural: number; rejected: number };
   const zero = (): Energy => ({
@@ -89,7 +103,7 @@ function score(data: Scored, neural: Signals) {
   }
   const scores = neural.map((row, c) => {
     const e = zero();
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < samples; i++) {
       if (data.rejected[i]) {
         e.rejected += row[i]! ** 2;
         continue;
@@ -114,7 +128,7 @@ export function createLab() {
   let signals: ReturnType<typeof filtered>;
   let fit: IcaFit | undefined;
 
-  return function run(request: Experiment): Result {
+  return function run(request: Experiment, inspect?: (context: LabContext) => void): Result {
     const { recipe, settings } = parseExperiment(request);
     const source = JSON.stringify(recipe);
     const frequency = JSON.stringify(settings.filters);
@@ -130,9 +144,10 @@ export function createLab() {
     }
     // Only observed, filtered EEG enters the fit. Changing the scoring target,
     // excluded components or rejection rule never changes its decomposition.
-    if (settings.ica) fit ??= fitIca(signals.mix);
+    const activeFit = settings.ica ? (fit ??= fitIca(signals.mix)) : undefined;
     const transform = (input: Signals) => settings.excluded.length
-      ? projectIca(fit!, input, settings.excluded) : input;
+      ? projectIca(activeFit!, input, settings.excluded) : input;
+    inspect?.({ fit: activeFit, raw, render, apply: track => transform(filterSignals(track, settings.filters)) });
     const processed = transform(signals.mix);
     const target = raw[settings.target];
     const clean = signals[settings.target];
@@ -149,7 +164,7 @@ export function createLab() {
     const noise = settings.ica ? difference(signals.mix, clean) : undefined;
     return {
       ...result, ...score(result, raw.neural), added: raw.added, recording: raw.recording,
-      components: settings.ica && fit ? fit.components.map(ic => ({
+      components: activeFit ? activeFit.components.map(ic => ({
         map: ic.map, activation: ic.activation, kurtosis: ic.kurtosis, converged: ic.converged,
         correlation: artifactCorrelation(ic, noise!),
       })) : [],

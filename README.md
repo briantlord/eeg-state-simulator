@@ -8,6 +8,16 @@ mechanisms, referencing, and filtering affect synthetic signals.
 mechanism settings so analysis can be compared with known inputs. Those inputs describe the
 model; they do not establish that its output reproduces human physiology.
 
+**Phases 17–20** bring the recording, timeline, processing and benchmarks
+into a [shared experiment](docs/validation/studio-v1/README.md) in 0.50.0.
+Open **Examples → Alpha fades into theta** to inspect a one-minute sequence
+of source changes and precisely timed artifacts. Duplicate the branch,
+edit a clip in **Compose**, then use **Process** and **Compare** to measure
+two pipelines on the same retained samples. Use **Save project** for all
+branches and **Export** for the voltages and results.
+
+### Earlier releases
+
 **Phase 16** adds the [Processing lab](docs/validation/lab-v1/README.md)
 in application 0.23.0. Open **Processing lab** for a blink and mains hum
 example, or choose **Process mix** in the Source mixer. Compare the target,
@@ -120,10 +130,11 @@ subdirectory, including a GitHub Pages project path. The GitHub workflow runs ve
 publishing a site is a separate step.
 
 For a single local HTML file, run `npm run standalone` after installing dependencies.
-Open `prep/out/phase16/EEG-Simulator-0.23.0.html` directly in Chrome. This offline
-build embeds the application and all five worker roles. Use **Source mixer** to
-edit the Reference sources or add artifacts. Use **Processing lab** to evaluate
-recovery. Direct links can use the `#mixer` or `#lab` fragment.
+Open `prep/out/phase20/EEG-Simulator-0.50.0.html` directly in Chrome.
+The standalone file embeds the application and its background workers.
+Run `node tools/build/check-release.mjs` to check the same file against
+five offline workflows. Use `#mixer`, `#inspect`, `#lab` or `#compare`
+to open a specific workspace directly.
 
 Include the hashed worker script when deploying the hosted build. All workers must be able to load
 from the page's origin. See [Hosting](HOSTING.md) for the complete file list.
@@ -136,10 +147,14 @@ provides development assets and live reload.
 
 | Area | Current behavior |
 | --- | --- |
-| Processing lab | Compare matched 30 s traces. Score filtering, ICA and rejection across 19 leads. Export a per-lead trace CSV or a replayable JSON report. |
-| Artifacts | Control eight additive signals before referencing. Shuffle the artifact seed independently, bypass the additions, inspect the 125 Hz spectrum and export an event CSV. |
-| Source mixer | Edit projected sources, play a 30 s epoch, compare the original and edited signals, and export 19 referenced channels. |
-| Fixed recording | Generate 120, 300 or 600 s. Pick a lead, reference, two cutoffs and a common crop. The traces, belt, spectra and measurements use the same recording. Replay a saved JSON report in the original browser to verify exact reproduction. |
+| Project | Save, open, rename, duplicate and switch branches. Undo and redo in-session edits. |
+| Generate | Explore a rolling preview. Use its state, reference and seed to start a new Reference mix. |
+| Fixed | Generate 120, 300 or 600 s. Compare two filter cutoffs on a common crop. Compatible 120 s Reference recordings transfer to Compose. |
+| Compose | Edit 30, 60 or 120 s of continuous EEG. Schedule source gain, frequency and fades, place artifacts, add markers and export events. |
+| Inspect | Examine referenced voltages, scalp projection, a lead or event and Welch spectra. |
+| Process | Compare the target with the mixture, processed EEG and remaining error. Score filters, ICA exclusions and rejection. |
+| Compare | Evaluate A and B on a shared sample mask. Measure source distortion, spectral recovery and event timing. Run seed and parameter sweeps. |
+| Export | Save 19-lead samples, events, pipeline reports and paired comparison results. |
 | States | Wake with eyes open (`wake_eo`), wake with eyes closed (`wake_ec`), N1 (`n1`), N2 (`n2`), N3 (`n3`), and REM (`rem`). Select one state at a time; changing state restarts the signal. |
 | Sleep spectrum | Pause and switch between Reference, HMC v3, HMC v4, Regional v5, Traveling v6, Adaptive v7 and Individual v8 at a matched seed and playhead. Equivalent fits share one signal. A new N3 model can require replay to restore controller and filter history. |
 | Participant | In N3 with Regional v5, Traveling v6, Adaptive v7 or Individual v8, enter an integer from 0 to 4294967295 or leave it blank for the prototype. The v8 prototype keeps its calibrated offsets. Hold that number fixed and change the recording seed for another realization. |
@@ -278,7 +293,7 @@ See the [artifact checks](docs/validation/artifacts-v1/README.md), [mixer checks
 | Evaluation | Result and scope |
 | --- | --- |
 | Individual v8 | Across 40 simulated pairs, frontal sigma rank stability fell from 0.802 to 0.125. On three human scalp recordings the sigma covariance distance increased 72.6% for simulated profiles. The multichannel reversal score changed in the expected direction in all ten simulations. |
-| Software verification | Phase 16 passed 278 Node, 502 Python and 36 Chrome tests on Windows. All 94 projection entries matched. |
+| Software verification | Application 0.50.0 passed 302 Node, 502 Python and 47 Chrome tests on Windows. All 94 projection entries and five offline workflows passed. |
 | Traveling N3 | On six new ANPHY-Sleep nights, spatial summary error decreased by 13.2% versus v5 but sigma covariance error increased by 31.1%. In the paired-night study, neither model reproduced the stability of frontal sigma power. |
 | Regional N3 | Delta log-power correlation dropped from 0.750 in v4 to 0.651 in v5. The median for three new people was 0.488. Across ten other nights, median detected waves per minute were 3.63, compared with 3.80 for v4 and 4.40 for v5. |
 | Calibration and scoring | The saved full-precision SNR replays its fixture. TypeScript and SciPy agree on filtered samples within numerical tolerances and on occupancy for shared fixtures. This is an operational central-derivation slow-wave proxy, not expert sleep staging. |
@@ -437,6 +452,7 @@ record-only, without a general physiological-realism acceptance threshold.
 | `docs/validation/0.20.0/` | Phase 10 high-pass experiment, replayable reports, independent SciPy check and validation. |
 | `src/mixer/` | Source presets, track separation and editing, mixer worker, trace controls and scalp map. |
 | `src/mixer/artifacts/` | Artifact controls, recording-layer generators, deterministic timing and event export. |
+| `docs/validation/studio-v1/` | Phases 17–20 experiment, timeline, benchmark and release checks. |
 | `docs/validation/lab-v1/` | Phase 16 processing guide and independent offline score checks. |
 | `docs/validation/artifacts-v1/` | Phase 15 guide and checks of standalone CSV exports. |
 | `docs/validation/mixer-v1/` | Phase 14 guide and independent offline checks on exported EEG. |

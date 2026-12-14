@@ -124,6 +124,18 @@ const STEPS = [
     args: [join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js'), 'test'],
   },
   {
+    name: 'standalone release',
+    why: 'build the exact embedded application and worker distributed for offline use',
+    cmd: process.execPath,
+    args: [join(ROOT, 'tools', 'build', 'standalone.mjs')],
+  },
+  {
+    name: 'standalone regression and replay',
+    why: 'exercise the same network-disabled artifact across the recording, mixer, artifact, lab and studio workflows',
+    cmd: process.execPath,
+    args: [join(ROOT, 'tools', 'build', 'check-release.mjs')],
+  },
+  {
     name: 'gate runner (all tiers)',
     why: 'the gates themselves, with V/C/U printing and matched nulls',
     cmd: PY,

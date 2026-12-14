@@ -5,7 +5,7 @@
 import './components.css';
 import { welch } from '../analysis/psd.ts';
 import { CHANNEL_POSITIONS as leads } from '../core/generators/projection.ts';
-import { FS, SECONDS } from '../mixer/model.ts';
+import { FS } from '../mixer/model.ts';
 import type { ComponentView } from './model.ts';
 
 function strongest(map: Float64Array) {
@@ -65,10 +65,11 @@ function curve(canvas: HTMLCanvasElement, signal: Float64Array, spectrum: boolea
   const ctx = canvas.getContext('2d')!;
   ctx.scale(dpr, dpr);
   const psd = spectrum ? welch(signal, FS) : undefined;
-  const top = psd ? 10 : Math.max(1, Math.ceil(Math.max(...signal.map(Math.abs))));
+  const top = psd ? 10 : Math.max(1, Math.ceil(signal.reduce((peak, v) => Math.max(peak, Math.abs(v)), 0)));
   const bottom = psd ? -70 : -top;
   const step = psd ? 20 : top;
-  const max = psd ? FS / 2 : SECONDS;
+  const max = psd ? FS / 2 : signal.length / FS;
+  if (!psd) canvas.setAttribute('aria-label', 'Normalized component activation, ' + max + ' seconds');
   const width = w - 54;
   const x = (t: number) => 31 + t * width / max;
   const y = (v: number) => 8 + (h - 28) * (top - v) / (top - bottom);
@@ -81,7 +82,7 @@ function curve(canvas: HTMLCanvasElement, signal: Float64Array, spectrum: boolea
     ctx.beginPath(); ctx.moveTo(x(0), y(v)); ctx.lineTo(x(max), y(v)); ctx.stroke();
   }
   ctx.textAlign = 'center';
-  const tick = psd ? (width < 320 ? 40 : 20) : (width < 320 ? 10 : 5);
+  const tick = psd ? (width < 320 ? 40 : 20) : max / (width < 320 ? 3 : 6);
   for (let t = 0; t <= max; t += tick) {
     ctx.fillText(String(t) + (t + tick > max ? (psd ? ' Hz' : ' s') : ''), x(t), h - 4);
     ctx.beginPath(); ctx.moveTo(x(t), y(top)); ctx.lineTo(x(t), y(bottom)); ctx.stroke();

@@ -57,3 +57,4 @@ jobs:
             prep/out/report/
             prep/out/browser-report/
             prep/out/browser-results/
+            prep/out/phase20/EEG-Simulator-*.html

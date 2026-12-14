@@ -7,13 +7,14 @@ import { rms } from '../core/generators/infraslow.ts';
 import { enumValue, scalarValue } from '../core/registry.ts';
 import { drawTrace } from '../render/trace.ts';
 import type { MixResult } from './engine.ts';
-import { FS, N, NAMES, SECONDS } from './model.ts';
+import { markerMenu } from './marker-menu.ts';
+import { DURATIONS, FS, NAMES, SECONDS } from './model.ts';
 
 const VIEWS = ['mix', 'source', 'original'] as const;
 type View = typeof VIEWS[number];
 const colors = { mix: '#1a1a18', source: '#2c5aa0', original: '#896a37' };
 
-function spectrum(canvas: HTMLCanvasElement, data: MixResult, lead: number, view: View) {
+export function drawMixerSpectrum(canvas: HTMLCanvasElement, data: MixResult, lead: number, view: View) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(w * dpr);
@@ -65,6 +66,8 @@ function spectrum(canvas: HTMLCanvasElement, data: MixResult, lead: number, view
     }
     ctx.stroke();
   }
+  // The selected signal is always drawn last. Inspect uses those exact bins.
+  return curves.at(-1)!.psd;
 }
 
 /** The shaded window follows playback. Event positions stay fixed in sample time. */
@@ -75,23 +78,26 @@ function mountTimeline(host: HTMLElement, seek: (seconds: number) => void) {
       <div id="mx-viewport" aria-hidden="true"></div>
       <div id="mx-markers"></div>
     </div>
-    <div class="mx-ticks" aria-hidden="true">
-      ${Array.from({ length: 7 }, (_, i) => `<span>${i * SECONDS / 6}${i === 6 ? ' s' : ''}</span>`).join('')}
-    </div>`;
+    <div class="mx-ticks" aria-hidden="true"></div>`;
   const rail = host.querySelector<HTMLElement>('#mx-ruler')!;
   const markers = host.querySelector<HTMLElement>('#mx-markers')!;
   const viewport = host.querySelector<HTMLElement>('#mx-viewport')!;
+  let duration = SECONDS;
   rail.onclick = event => {
     const box = rail.getBoundingClientRect();
-    seek((event.clientX - box.left) / box.width * SECONDS);
+    seek((event.clientX - box.left) / box.width * duration);
   };
-  function show(artifact: MixResult['artifact']) {
+  function show(artifact: MixResult['artifact'], samples: number) {
     host.hidden = !artifact;
     markers.replaceChildren();
     if (!artifact) return;
+    duration = samples / FS;
+    host.querySelector('.mx-ticks')!.innerHTML = Array.from({ length: 7 }, (_, i) =>
+      `<span>${i * duration / 6}${i === 6 ? ' s' : ''}</span>`).join('');
     const { id, spans, active } = artifact;
-    const continuous = id === 'drift' || id === 'mains';
-    const unit = id === 'ecg' ? 'R peak' : 'event';
+    const sustained = id === 'drift' || id === 'mains';
+    const continuous = sustained && !spans.length;
+    const unit = id === 'ecg' ? 'R peak' : sustained ? 'interval' : 'event';
     const count = spans.length;
     const summary = continuous ? 'Continuous' : `${count} ${unit}${count === 1 ? '' : 's'}`;
     host.querySelector('strong')!.textContent = `${NAMES[id]} · ${summary}`;
@@ -101,8 +107,8 @@ function mountTimeline(host: HTMLElement, seek: (seconds: number) => void) {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.start = String(start);
-      button.style.left = 100 * start / N + '%';
-      button.style.width = 100 * (end - start) / N + '%';
+      button.style.left = 100 * start / samples + '%';
+      button.style.width = 100 * (end - start) / samples + '%';
       button.tabIndex = i === 0 ? 0 : -1;
       button.title = `${NAMES[id]} · ${unit} ${i + 1} · ${(start / FS).toFixed(2)} s`;
       button.setAttribute('aria-label', 'Jump to ' + button.title);
@@ -132,8 +138,8 @@ function mountTimeline(host: HTMLElement, seek: (seconds: number) => void) {
     show,
     position(offset: number, width: number) {
       if (host.hidden) return;
-      viewport.style.left = 100 * offset / SECONDS + '%';
-      viewport.style.width = 100 * width / SECONDS + '%';
+      viewport.style.left = 100 * offset / duration + '%';
+      viewport.style.width = 100 * width / duration + '%';
     },
   };
 }
@@ -146,6 +152,7 @@ export function mountScope(host: HTMLElement) {
         <button id="mx-source" aria-pressed="false" title="Selected source before mute and solo">Source</button>
         <button id="mx-original" aria-pressed="false">Original</button>
       </div>
+      <select id="mx-marker" aria-label="Jump to annotation" hidden></select>
       <div class="mx-line">
         <select id="mx-window" aria-label="Time window"></select>
         <select id="mx-scale" aria-label="Trace sensitivity"></select>
@@ -159,39 +166,43 @@ export function mountScope(host: HTMLElement) {
     </div>
     <div id="mx-timeline" hidden></div>
     <div class="mx-compare">
-      <div class="mx-line"><strong id="mx-lead"></strong><small>30 s RMS · µV</small></div>
+      <div class="mx-line"><strong id="mx-lead"></strong><small id="mx-rms-label"></small></div>
       <div class="mx-values">
         <span>Mix <b id="mx-rms-mix"></b></span>
         <span>Source <b id="mx-rms-source"></b></span>
         <span>Original <b id="mx-rms-original"></b></span>
       </div>
       <canvas id="mx-psd" role="img" aria-label="Selected lead, Welch power spectra of mix, selected source and original"></canvas>
-      <small>Welch spectrum · dB re 1 µV²/Hz · 30 s</small>
+      <small id="mx-psd-label"></small>
     </div>`;
   const get = <T extends HTMLElement = HTMLElement>(id: string) => host.querySelector<T>('#mx-' + id)!;
   const plot = get<HTMLCanvasElement>('trace'), psd = get<HTMLCanvasElement>('psd');
   const scrub = get<HTMLInputElement>('scrub'), play = get<HTMLButtonElement>('play');
   const timeline = mountTimeline(get('timeline'), seek);
+  const showMarkers = markerMenu(get<HTMLSelectElement>('marker'), sample => seek(sample / FS));
   const width = get<HTMLSelectElement>('window'), scale = get<HTMLSelectElement>('scale');
-  for (const value of enumValue('display_window_options')) {
-    if (Number(value) <= SECONDS) width.add(new Option(value + ' s', String(value)));
+  const windows = new Set([...enumValue('display_window_options').map(Number), ...DURATIONS]);
+  for (const value of windows) {
+    width.add(new Option(value + ' s', String(value)));
   }
   for (const value of enumValue('display_sensitivity_options')) scale.add(new Option(value + ' µV/mm', String(value)));
   width.value = '5';
   scale.value = '10';
   let data: MixResult | undefined;
+  let duration = SECONDS;
   let lead = 0, frame = 0, previous = 0;
   let view: View = 'mix';
   function trace() {
     const windowS = Number(width.value);
-    scrub.max = String(N - windowS * FS);
-    scrub.disabled = play.disabled = windowS === SECONDS;
+    scrub.max = String((duration - windowS) * FS);
+    scrub.disabled = play.disabled = windowS === duration;
     const tOffsetS = Number(scrub.value) / FS;
     timeline.position(tOffsetS, windowS);
     get('time').textContent = `${tOffsetS.toFixed(1)}–${(tOffsetS + windowS).toFixed(1)} s`;
     scrub.setAttribute('aria-valuetext', tOffsetS.toFixed(2) + ' seconds');
     if (!data || !plot.clientWidth) return;
-    drawTrace(plot, { channels: data[view], labels: CHANNELS, fs: FS,
+    const events = (data.markers ?? []).map(({ sample }) => ({ onset: sample / FS, duration: 1 / FS, type: 'marker' }));
+    drawTrace(plot, { channels: data[view], labels: CHANNELS, fs: FS, events,
       sensitivityUvPerMm: Number(scale.value), pxPerMm: scalarValue('display_px_per_mm'),
       windowS, tOffsetS, highlight: lead });
   }
@@ -200,7 +211,7 @@ export function mountScope(host: HTMLElement) {
     if (!data || !psd.clientWidth) return;
     get('lead').textContent = CHANNELS[lead]! + ' electrode';
     for (const key of VIEWS) get('rms-' + key).textContent = rms(data[key][lead]!).toFixed(2);
-    spectrum(psd, data, lead, view);
+    drawMixerSpectrum(psd, data, lead, view);
   }
   function pause() {
     if (frame) cancelAnimationFrame(frame);
@@ -243,7 +254,20 @@ export function mountScope(host: HTMLElement) {
     pause,
     seek,
     show(result: MixResult, channel: number) {
-      if (data !== result) timeline.show(result.artifact);
+      if (data !== result) {
+        const samples = result.mix[0]!.length;
+        if (samples !== duration * FS) {
+          pause();
+          duration = samples / FS;
+          scrub.value = '0';
+          if (Number(width.value) > duration) width.value = String(duration);
+        }
+        for (const option of width.options) option.hidden = option.disabled = Number(option.value) > duration;
+        timeline.show(result.artifact, samples);
+        showMarkers(result.markers ?? []);
+        get('rms-label').textContent = duration + ' s RMS · µV';
+        get('psd-label').textContent = 'Welch spectrum · dB re 1 µV²/Hz · ' + duration + ' s';
+      }
       data = result;
       lead = channel;
       draw();

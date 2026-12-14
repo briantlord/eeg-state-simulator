@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { buffer } from 'node:stream/consumers';
 
-const app = new URL('../../../prep/out/phase10/EEG-Simulator-0.20.0.html', import.meta.url);
-const browser = await chromium.launch({ channel: process.env.EEGSIM_BROWSER_CHANNEL || 'chrome' });
+const app = new URL(process.env.EEGSIM_RELEASE_URL || '../../../prep/out/phase10/EEG-Simulator-0.20.0.html', import.meta.url);
+const browser = await chromium.launch({ channel: process.env.EEGSIM_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 try {
   const context = await browser.newContext({ offline: true });
   const page = await context.newPage();
