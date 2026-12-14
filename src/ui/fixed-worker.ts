@@ -1,4 +1,4 @@
-import { validateReport, sameReport } from './fixed-validation.ts';
+import { replayIdentity, validateReport, sameReport } from './fixed-validation.ts';
 import { composeState, type ComposeResult } from '../core/generators/compose.ts';
 import { releasedOptions } from '../core/release.ts';
 import { enumValue, scalarValue } from '../core/registry.ts';
@@ -39,7 +39,7 @@ export function serveFixed(port: Pick<Worker, 'postMessage' | 'onmessage'>): voi
             validateReport(parsed);
             expected = parsed;
           } catch {
-            throw new Error('Choose a valid fixed-recording JSON report from this simulator version.');
+            throw new Error('Choose a valid fixed-recording JSON report from a compatible simulator version.');
           }
           recipe = expected.recording.recipe;
         } else recipe = request.recipe;
@@ -51,7 +51,8 @@ export function serveFixed(port: Pick<Worker, 'postMessage' | 'onmessage'>): voi
         identity = await recordingIdentity(record, recipe);
         if (expected && request.action === 'replay') {
           const data = compareFixed(record, expected.spec);
-          const report = await comparisonReport(identity, expected.spec, data);
+          const original = replayIdentity(identity, expected.recording.appVersion);
+          const report = await comparisonReport(original, expected.spec, data);
           if (!sameReport(report, expected)) {
             throw new Error('Exact replay failed. Check the report or use its original browser and simulator version. Your saved samples are unchanged.');
           }

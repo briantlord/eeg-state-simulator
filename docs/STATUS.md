@@ -1,6 +1,7 @@
-# Current status - Application 0.20.0 and generator 0.18.1
+# Current status - Application 0.21.0 and generator 0.18.1
 
-Updated 13 December 2026. See the [Phase 13 sigma analysis](validation/sigma-v1/README.md),
+Updated 13 December 2026. See the [Phase 14 source mixer](validation/mixer-v1/README.md),
+[Phase 13 sigma analysis](validation/sigma-v1/README.md),
 [offline component comparison](validation/sigma-v1/Sigma-Comparison.html),
 [Phase 12 participant model](validation/pooled-v9/README.md),
 [offline two-night comparison](validation/pooled-v9/Pooled-Comparison.html),
@@ -22,20 +23,21 @@ Updated 13 December 2026. See the [Phase 13 sigma analysis](validation/sigma-v1/
 [Phase 1 measurements](validation/0.12.0/README.md),
 [earlier corrections](validation/0.11.1/README.md) and [scoring contract](Scoring-Contract.md).
 
-**Keep Reference as the baseline.** Choose Adaptive v7 to study stable frontal
-sigma power. Use Individual v8 to vary the frontal and posterior contributions
-separately. It improves some estimates of spread but weakens frontal stability
-and regional correlation. All six experimental options give the same N1, N2 and REM signals.
+**Use Source mixer for direct control of the EEG.** Start with any Reference
+state and compare edited signals with the original at a shared seed, playhead
+and reference. The live preview and fixed recording remain separate. The
+mixer uses the existing Reference generator and synthetic source edits.
 
 | Area | Result | Scope |
 | --- | --- | --- |
+| Source mixer | Neutral output matched all 30 state and reference combinations | The offline alpha test halved O1 RMS at half gain and moved the measured peak from 9.93 to 12.40 Hz. The saved preset regenerated identical CSV bytes. |
 | Sigma source analysis | Slow spindles drove most of the simulated night changes | With 64 fresh profiles, frontal stability rose from 0.643 to 0.973 after removing slow spindles. The generator still includes them. |
 | Pooled v9 research model | Seven of eight simulation checks passed | Frontal night stability improved from 0.090 to 0.517 and missed the 0.550 target. Regional correlation rose from 0.510 to 0.843. No new human validation. |
 | Python research workflows | One verified signal read per epoch in six sampled workflows | The same eight archived rows and N2 comparison required 77 signal reads, down from 200. |
 | Two-night replay | 400 of 400 regenerated signals and 3,200 of 3,200 endpoint values matched | All eight synthetic summaries and both human selections reproduced. Human results used saved night-level measurements. |
 | Paired high-pass experiment | Same continuous recording and shared sample bounds | Fz phase-fit amplitude changed from 9.057 to 0.763 µV in the 300 s example. All 30,720 data rows in the crop agreed with the original. |
 | Replay | Local HTML, report, paired CSV and full EEG | Chrome replayed the production report offline. Keep original files because exact regeneration depends on runtime math. |
-| Browser | Independent preview, continuous and fixed-recording workers | Local median reference change fell from 2,044.6 to 33.6 ms on a 300 s N3 record. Initial generation still took about two seconds. |
+| Browser | Independent preview, continuous, fixed-recording and mixer workers | Local median reference change fell from 2,044.6 to 33.6 ms on a 300 s N3 record. Initial generation still took about two seconds. |
 | Signal reuse | One continuous record and up to four preview streams | Preview cache is limited to 96 MiB of typed arrays. Paused traces repaint on edits and resize. |
 | Phase 9 compatibility | All 15 paired numerical comparisons matched | All three records of a Phase 8 batch verified and resumed without regeneration. |
 | Phase 8 compatibility | 50 paired 0.18.0 cases matched | All six states, seven choices and eight N3 participant settings. |
@@ -51,7 +53,7 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 | Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
 | Export and batch | Schema 9 | Staged publication, SHA-256 receipts for all new exports and verified signal and physiology reads. See [batch usage](Batch-Generation.md). |
 | Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
-| Verification | 226 Node, 502 Python and 24 Chrome tests passed | Ten scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Verification | 248 Node, 502 Python and 28 Chrome tests passed | Ten previously checked scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
 | Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
 | Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
 | Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |
@@ -72,20 +74,15 @@ and regional correlation. All six experimental options give the same N1, N2 and 
 | Slow-wave scoring | Operational C3-A2 proxy | 16 of 36 N3 epochs qualify, compared with zero in N2 and one in attenuated N3. |
 | Respiratory readout | Sensitive to several mechanisms | G4 uses enlarged modulation. At released strength, N2 median exponent coupling remains higher with the mechanism off. |
 
-## Next engineering work
+## Next simulator work
 
-The first versioned measurement covers paired-night band power and stability.
-For future studies, extend the same separation of source, measurement and
-result identities to the spatial and timing endpoints. Preserve their archived
-definitions. Make the large reference downloads resumable and separate from
-analysis. See the [architecture review](Architecture-Review-0.18.0.md).
+Give recording artifacts their own controls in the mixer. Keep the underlying
+neural sources and their seed streams fixed while adding blinks, eye movements,
+muscle activity, cardiac pickup, contact changes, drift or mains hum.
+Expose the clean signal, the added component and the combined traces so users
+can test how processing affects each one.
 
-## Next modeling decision
-
-Keep Pooled v9 experimental and preserve its continuous gains. On new development
-seeds, test participant-level variation in slow spindle density, then amplitude
-and duration. Preserve plausible night variation and check event distributions,
-absolute power and cross-region association alongside rank stability. Obtain
-new paired recordings for confirmation. All remaining
-paired subjects in this Sleep Cassette selection have now been screened.
-N1 alpha, respiratory timing within trains and a clean Linux run remain open.
+Keep the experimental population models and their prior results available
+for replay. The current priority is direct control over simulated signals.
+The [architecture review](Architecture-Review-0.18.0.md) records earlier
+engineering work and remaining research workflow ideas.

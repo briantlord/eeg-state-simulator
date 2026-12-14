@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -11,8 +11,25 @@ import { releasedOptions } from '../src/core/release.ts';
 import {
   comparisonCsv, comparisonReport, rawLeadBytes, recordingIdentity, type FixedRecipe,
 } from '../src/ui/fixed-export.ts';
-import { sameReport, validateReport } from '../src/ui/fixed-validation.ts';
+import { replayIdentity, sameReport, validateReport } from '../src/ui/fixed-validation.ts';
 import { verifyFixed } from '../tools/replay/fixed.mts';
+import pkg from '../package.json' with { type: 'json' };
+
+test('reviewed fixed archives retain their original version for replay only', () => {
+  for (const name of ['report', 'crop']) {
+    const file = new URL(`../docs/validation/0.20.0/${name}.json`, import.meta.url);
+    const archived = JSON.parse(readFileSync(file, 'utf8'));
+    validateReport(archived);
+    const current = { ...archived.recording, appVersion: pkg.version };
+    assert.equal(sameReport({ ...archived, recording: current }, archived), false);
+    const original = replayIdentity(current, archived.recording.appVersion);
+    assert.equal(sameReport({ ...archived, recording: original }, archived), true);
+    assert.equal(current.appVersion, pkg.version);
+    for (const appVersion of ['0.19.0', '0.20.1', '99.0.0', '', null, ['0.20.0']]) {
+      assert.throws(() => validateReport({ ...archived, recording: { ...current, appVersion } }), /version/);
+    }
+  }
+});
 
 test('fixed replay verifies archived samples, rejects altered inputs and regenerates only on request', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'eegsim-fixed-replay-'));
@@ -60,6 +77,11 @@ test('fixed replay verifies archived samples, rejects altered inputs and regener
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /CSV samples.*raw recording.*exact regeneration/);
 
+  const archived = { ...r, recording: { ...r.recording, appVersion: '0.20.0' } };
+  save(archived);
+  assert.ok((await verifyFixed([json, '--regenerate'])).includes('exact regeneration'));
+  save({ ...archived, b: { ...r.b, recoveredUv: r.b.recoveredUv + 1e-12 } });
+  await assert.rejects(verifyFixed([json, '--regenerate']), /Regeneration mismatch/);
   save({ ...r, spec: { ...spec, channel: 'Pz' } });
   await assert.rejects(verifyFixed([json, raw]), /derivation/);
   save({ ...r, b: { ...r.b, recoveredUv: r.b.recoveredUv + 1 } });

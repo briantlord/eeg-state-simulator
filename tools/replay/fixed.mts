@@ -13,7 +13,7 @@ import { composeState } from '../../src/core/generators/compose.ts';
 import { ALL_CHANNELS } from '../../src/core/generators/projection.ts';
 import { releasedOptions } from '../../src/core/release.ts';
 import { modelFingerprint } from '../../src/io/provenance.ts';
-import { sameReport, validateReport } from '../../src/ui/fixed-validation.ts';
+import { replayIdentity, sameReport, validateReport } from '../../src/ui/fixed-validation.ts';
 import { comparisonReport, type ComparisonReport, csvHeader, recordingIdentity } from '../../src/ui/fixed-export.ts';
 
 const usage = 'node --experimental-strip-types --no-warnings tools/replay/fixed.mts REPORT.json [SAMPLES.csv] [RAW.f64] [--regenerate]';
@@ -112,7 +112,7 @@ export async function verifyFixed(args: string[]) {
   if (values.regenerate) {
     check(same(modelFingerprint(), r.recording.fingerprint), 'Local model inputs differ from the report');
     const record = composeState(recipe.seed, recipe.state, sampleCount, fs, releasedOptions(recipe.compose));
-    const id = await recordingIdentity(record, recipe);
+    const id = replayIdentity(await recordingIdentity(record, recipe), r.recording.appVersion);
     const replay = await comparisonReport(id, r.spec, compareFixed(record, r.spec));
     check(sameReport(replay, r),
       'Regeneration mismatch. Check the report, application version and JS runtime. Exact equality requires a matching build and engine.');

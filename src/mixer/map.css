@@ -1,0 +1,66 @@
+.mx-map {
+  width: min(100%, 268px);
+  margin-inline: auto;
+}
+.mx-map .mx-head {
+  position: relative;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  color: var(--ink-soft);
+}
+.mx-map .mx-head svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.mx-map .mx-head canvas {
+  position: absolute;
+  inset: 10%;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#mixer-mode .mx-map .mx-head button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(24px, 10.5cqw, 28px);
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid rgb(26 26 24 / 45%);
+  border-radius: 50%;
+  padding: 0;
+  color: var(--ink);
+  background: rgb(247 245 239 / 89%);
+  font: 600 clamp(10px, 4.4cqw, 11px)/1 var(--font-label);
+  cursor: pointer;
+}
+#mixer-mode .mx-map .mx-head button:hover {
+  background: var(--paper);
+  border-color: var(--ink);
+}
+#mixer-mode .mx-map .mx-head button[aria-pressed=true] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--paper);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+#mixer-mode .mx-map .mx-head button:focus-visible {
+  outline: 2px solid var(--pen-event);
+  outline-offset: 3px;
+}
+.mx-map .mx-scale {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding-inline: 8%;
+  font: var(--size-sm) var(--font-mono);
+  color: var(--ink-soft);
+}
+.mx-map .mx-ramp {
+  flex: 1;
+  height: 9px;
+  border: 1px solid rgb(26 26 24 / 28%);
+}

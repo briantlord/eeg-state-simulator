@@ -50,6 +50,8 @@ export interface TraceOptions {
   readonly fs: number;
   /** Microvolts per millimetre of screen. Fixed; never derived from the data. */
   readonly sensitivityUvPerMm: number;
+  /** Optional linked electrode in the source mixer. */
+  readonly highlight?: number;
   /** Assumed physical pixel density, for the µV/mm claim to mean anything. */
   readonly pxPerMm: number;
   readonly events?: readonly TraceEvent[];
@@ -89,6 +91,7 @@ export function drawTrace(canvas: HTMLCanvasElement, o: TraceOptions): void {
   const ruleMajor = CSS('--paper-rule-major') || '#cfc7b3';
   const ink = CSS('--pen-trace') || '#1a1a18';
   const inkFaint = CSS('--ink-faint') || '#8b877c';
+  const highlight = CSS('--pen-reference');
   const penEvent = CSS('--pen-event') || '#a8322a';
 
   ctx.fillStyle = paper;
@@ -171,12 +174,22 @@ export function drawTrace(canvas: HTMLCanvasElement, o: TraceOptions): void {
   ctx.strokeStyle = ink;
   for (let c = 0; c < n; c++) {
     const mid = laneH * (c + 0.5);
+    const selected = c === o.highlight;
+    if (selected) {
+      ctx.fillStyle = highlight;
+      ctx.globalAlpha = 0.09;
+      ctx.fillRect(0, c * laneH, right, laneH);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = highlight;
+      ctx.lineWidth = 1.5;
+    }
     // The filtered trace must use the SAME continuous decimator as the raw overlay. The old
     // loop drew each pixel column as an independent min/max bar. With a low-pass cutoff near
     // the slow edge, each bar collapses toward zero height and becomes an invisible point even
     // though the filtered samples form a perfectly continuous waveform.
     drawLane(ctx, o.channels[c]!, mid, left, plotW, plotH, start, count, pxPerUv);
 
+    ctx.lineWidth = 1;
     // Lane separator and montage label.
     ctx.strokeStyle = rule;
     ctx.beginPath();
@@ -185,8 +198,8 @@ export function drawTrace(canvas: HTMLCanvasElement, o: TraceOptions): void {
     ctx.stroke();
     ctx.strokeStyle = ink;
 
-    ctx.fillStyle = inkFaint;
-    ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = selected ? highlight : inkFaint;
+    ctx.font = (selected ? 'bold ' : '') + '11px ui-sans-serif, system-ui, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText(o.labels[c] ?? '', left - 8, mid);

@@ -30,6 +30,7 @@ import { LivePreview } from './live-preview.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { RELEASE_MECHANISMS } from '../core/profile.ts';
 import { RELEASE_PROFILE_ID, RELEASE_CALIBRATION } from '../core/release.ts';
+import { mountMixer } from '../mixer/panel.ts';
 import { mountFixedPanel } from './fixed-panel.ts';
 import { mountFullBandPanel } from './fullband-panel.ts';
 import { sleepModelLabel, type SleepModel } from './fullband.ts';
@@ -1185,20 +1186,24 @@ function mount(): void {
   const fixed = $('fixed-mode');
   const full = $<HTMLDetailsElement>('fullband');
   let reopen = false;
-  function switchMode(toFixed: boolean) {
-    if (live.hidden === toFixed) return;
-    $('mode-live').setAttribute('aria-pressed', String(!toFixed));
-    $('mode-fixed').setAttribute('aria-pressed', String(toFixed));
-    live.hidden = toFixed;
-    fixed.hidden = !toFixed;
-    $('version').hidden = toFixed;
-    if (toFixed) {
+  const mixer = mountMixer($('mixer-mode'), () => ui);
+  const modes = ['live', 'fixed', 'mixer'] as const;
+  function switchMode(mode: typeof modes[number]) {
+    if (!$(mode + '-mode').hidden) return;
+    if (!live.hidden) {
       stopAnimation();
       reopen = full.open;
       full.open = false;
       fullbandPanel?.invalidate();
-      openFixed();
-    } else {
+    }
+    for (const name of modes) {
+      $('mode-' + name).setAttribute('aria-pressed', String(mode === name));
+      $(name + '-mode').hidden = mode !== name;
+    }
+    $('version').hidden = mode !== 'live';
+    mixer.visible(mode === 'mixer');
+    if (!fixed.hidden) openFixed();
+    if (!live.hidden) {
       if (stream.ready) {
         measurementKey = '';
         repaint();
@@ -1208,10 +1213,10 @@ function mount(): void {
       fullbandPanel?.invalidate();
     }
   }
-  $('mode-live').addEventListener('click', () => switchMode(false));
-  $('mode-fixed').addEventListener('click', () => switchMode(true));
+  for (const name of modes) $('mode-' + name).addEventListener('click', () => switchMode(name));
   renderInvented();
   restart();
+  if (location.hash === '#mixer') switchMode('mixer');
 }
 
 mount();

@@ -3,13 +3,14 @@
  * Validate every generator input before synthesis, then compare the entire
  * regenerated report before displaying any result.
  */
+import pkg from '../../package.json' with { type: 'json' };
 import { comparisonInterval, FIXED_CHI_HOP_S } from '../analysis/fixed-comparison.ts';
 import { ALL_CHANNELS } from '../core/generators/projection.ts';
 import { bandEdges, enumValue, GENERATOR_VERSION, scalarValue } from '../core/registry.ts';
 import { releasedOptions, RELEASE_CALIBRATION, RELEASE_PROFILE_ID } from '../core/release.ts';
 import { isStateId } from '../core/types/state.ts';
 import { recordingKey } from './recording-key.ts';
-import { type ComparisonReport, csvHeader, layout } from './fixed-export.ts';
+import { type ComparisonReport, type RecordingIdentity, csvHeader, layout } from './fixed-export.ts';
 
 function check(ok: boolean, reason: string): asserts ok {
   if (!ok) throw new Error(reason);
@@ -39,6 +40,20 @@ export function sameReport(a: ComparisonReport, b: ComparisonReport): boolean {
   return same(a, b);
 }
 
+// Only this release pair shares a reviewed fixed generator, report and analysis.
+// A new release must explicitly opt into compatibility after rechecking the archives.
+function replayVersion(version: string): string {
+  if (version === pkg.version) return pkg.version;
+  if (pkg.version === '0.21.0' && version === '0.20.0') return '0.20.0';
+  throw new Error('Unsupported fixed recording application version');
+}
+
+/** Reconstruct the original release label for exact comparison. All other
+ * fields come from fresh synthesis. Keep the current identity for edits. */
+export function replayIdentity(current: RecordingIdentity, version: string): RecordingIdentity {
+  return { ...current, appVersion: replayVersion(version) };
+}
+
 function fields(value: object, allowed: string[]) {
   check(!!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype &&
     Object.keys(value).every(key => allowed.includes(key)), 'Invalid settings or unsupported option');
@@ -66,8 +81,8 @@ export function validateReport(r: ComparisonReport): void {
     (opts.spectralModel === undefined || !recipe.state.startsWith('wake')), 'Invalid recording options');
   recordingKey({ ...recipe, reference: 'as-generated' });
   const model = !opts.spectralModel ? 'reference' : recipe.state === 'n3' ? opts.spectralModel : 'hmc-v3';
-  check(typeof id.appVersion === 'string' && !!id.appVersion &&
-    id.generatorVersion === GENERATOR_VERSION && id.profile === RELEASE_PROFILE_ID &&
+  replayVersion(id.appVersion);
+  check(id.generatorVersion === GENERATOR_VERSION && id.profile === RELEASE_PROFILE_ID &&
     id.effectiveModel === model && id.activeParticipantSeed === (opts.participantSeed ?? null) &&
     same(id.fingerprint, RELEASE_CALIBRATION.fingerprint) && same(id.resolvedOptions, releasedOptions(opts)) &&
     same(id.channelOrder, ALL_CHANNELS) && same(id.layout, layout), 'Recording metadata mismatch');
