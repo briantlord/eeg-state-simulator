@@ -41,7 +41,7 @@ export function readLabFile(text: string): Imported {
   // Phase 16 reports predate timelines. Their unchanged 30 s recipes can be
   // replayed, subject to the same exact exclusion-map check used for new fits.
   const legacy = file.app === '0.23.0' && file.app !== pkg.version;
-  if ((!legacy && file.app !== pkg.version) || file.generator !== GENERATOR_VERSION) {
+  if ((!legacy && file.app !== '0.50.0' && file.app !== pkg.version) || file.generator !== GENERATOR_VERSION) {
     throw new Error('Open this lab report with its original simulator version.');
   }
   const experiment = parseExperiment(file.experiment);

@@ -1,6 +1,8 @@
-# Current status - Application 0.50.0 and generator 0.18.1
+# Current status - Application 1.0.0 and generator 0.18.1
 
-Updated 13 December 2026. See the [Phases 17–20 studio guide](validation/studio-v1/README.md),
+Updated 13 December 2026. See the [1.0 user and export guide](validation/release-v1/README.md),
+[scientific validation](validation/release-v1/SCIENCE.md),
+[Phases 17–20 studio guide](validation/studio-v1/README.md),
 [Phase 18 timeline](validation/studio-v1/timeline.md), [Phase 19 paired benchmarks](validation/studio-v1/comparison.md),
 [Phase 16 processing lab](validation/lab-v1/README.md),
 [Phase 15 artifact mixer](validation/artifacts-v1/README.md),
@@ -29,12 +31,17 @@ Updated 13 December 2026. See the [Phases 17–20 studio guide](validation/studi
 
 **Use Examples → Alpha fades into theta** for a one-minute tour. Edit
 the timeline in Compose, inspect the mixture, set up pipeline A in Process,
-and compare B at shared times. Save the project for editable branches and
-the Signals CSV for exact voltages. The preview is separate. Fixed can
+and compare B at shared times. Export an **Experiment ZIP** for all editable
+branches and the active recording's exact voltages, isolated tracks, settings
+and results. Open the original ZIP to check a replay or extract its files. The preview is separate. Fixed can
 transfer compatible 120 s Reference recordings to Compose.
 
 | Area | Result | Scope |
 | --- | --- | --- |
+| Interchange | 1,167,360 lead-samples per format and 31 annotations across four examples | SET doubles matched exactly in SciPy and MATLAB's native reader. MNE EDF+ error was below 0.002475 µV. MathWorks service error 5201 blocked the EEGLAB application test. |
+| Signal checks | 168 source controls, 144 insertions and 90 reference conditions passed | Disabled processing and fitting ICA without exclusions preserved every sample in 252 cases. |
+| ICA | Removing IC 1 improved 165 of 234 contaminated recordings | All 18 clean cases worsened. No ECG-only or mains-only case improved. 98 of 4,752 fitted directions missed convergence. |
+| Usability | An automated first-use walkthrough completed the example, comparison and ZIP replay | A rapid branch-switch bug was corrected and retested. Human usability testing remains open. |
 | Experiment identity | A round trip through Compose and Inspect returned exactly the original ICA report | Thirty-second blink example, IC 1 excluded. An independently reopened project gave the same report. |
 | Timeline | 30, 60 and 120 s editable Reference recordings | Duration changes regenerate the whole recording. A one-minute offline test matched all 291,840 mixed lead-samples. |
 | Paired processing | Shared sample masks for error, individual coverage and lost energy | A 50 µV rejection limit in the one-minute example kept 12,569 of 15,360 time points in common with no rejection. |
@@ -64,7 +71,7 @@ transfer compatible 120 s Reference recordings to Compose.
 | Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
 | Export and batch | Schema 9 | Staged publication, SHA-256 receipts for all new exports and verified signal and physiology reads. See [batch usage](Batch-Generation.md). |
 | Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
-| Verification | 302 Node, 502 Python and 47 Chrome tests passed | The six-seed release check executed 14 scientific arms. All ten with thresholds passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Verification | 317 Node, 502 Python and 50 Chrome tests passed | The six-seed release check executed 14 scientific arms. All ten with thresholds passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
 | Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
 | Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
 | Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |

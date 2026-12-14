@@ -64,9 +64,10 @@ export const help = `
     <p>Process configures A. Compare configures B and scores both over identical retained samples.
     Check time and neural energy lost before judging the error. Changing the recording clears both sets of ICA exclusions.</p>
     <h3>Keep your work</h3>
-    <p>Save project stores all branches and settings. Save before closing the page. Export the samples
-    for exact preservation. Open accepts a project, a source preset or a lab report.
-    Use the original browser for exact ICA map verification.</p>
+    <p>Save project stores all branches and settings. Save before closing the page. In Export, choose Experiment ZIP
+    to keep the active branch’s original samples, sources and reports. Open checks the ZIP and verifies
+    the replay before replacing your project. To read original data without replay, extract the ZIP.
+    Open also accepts a project, a source preset or a lab report.</p>
     <h3>Shortcuts</h3>
     <p><kbd>Alt + 1–7</kbd> Workspace · <kbd>Ctrl/⌘ + Z</kbd> Undo · <kbd>Ctrl/⌘ + Shift + Z</kbd> Redo
     · <kbd>Ctrl/⌘ + S</kbd> Save project · <kbd>?</kbd> Help</p>

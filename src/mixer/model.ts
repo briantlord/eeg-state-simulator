@@ -218,7 +218,7 @@ function parseTimeline(value: unknown): Timeline {
   }
   for (const raw of markers) {
     const { sample, label } = object(raw, ['sample', 'label']);
-    if (typeof label !== 'string' || !label.trim() || label.length > 64 || /[\x00-\x1f\x7f]/.test(label)) { // @lit-ok maximum label length
+    if (typeof label !== 'string' || !label.trim() || label.length > 64 || /[\x00-\x1f\x7f\ud800-\udfff]/u.test(label)) { // @lit-ok maximum label length
       throw new Error('Use 1 to 64 printable characters for each marker.');
     }
     if (result.markers.some(m => m.sample === sample && m.label === label)) {

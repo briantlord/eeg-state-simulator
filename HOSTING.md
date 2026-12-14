@@ -4,11 +4,13 @@ The simulator runs locally in a browser with JavaScript modules and Web Workers.
 
 ## Standalone file
 
-Run `npm run standalone` from the project with dependencies installed. Open `prep/out/phase20/EEG-Simulator-0.50.0.html` in Chrome. This version embeds its stylesheet and application scripts, including the worker script, and can run with the network disconnected. Keep the file with your saved experiment reports if you need to reproduce a comparison. Browser math can vary by version.
+Run `npm run standalone` from the project with dependencies installed. Open `prep/out/phase22/EEG-Simulator-1.0.0.html` in Chrome. This version embeds its stylesheet and application scripts, including the worker script, and can run with the network disconnected. Keep the file with your saved experiment reports if you need to reproduce a comparison. Browser math can vary by version.
 
-Select **Examples** for a guided experiment, **Compose** to edit a recording or **Compare** for shared-sample scoring. Direct links accept `#live`, `#fixed`, `#mixer`, `#inspect`, `#lab`, `#compare` and `#export`. The project file holds branches and settings. Download the Signals CSV for exact samples.
+Select **Examples** for a guided experiment, **Compose** to edit a recording or **Compare** for shared-sample scoring. Direct links accept `#live`, `#fixed`, `#mixer`, `#inspect`, `#lab`, `#compare` and `#export`. The project file holds branches and settings. Select **Export → Experiment ZIP** to preserve the exact active signals and reports. Reopen the original ZIP in the app. The [guide](docs/validation/release-v1/README.md) explains independent analysis.
 
-Run `node tools/build/check-release.mjs` to exercise the current standalone file offline, or supply a candidate HTML path as its argument. Verification checks the SHA-256 digest throughout all five workflows.
+The full `npm run verify` sequence also checks the exported recordings with MNE and SciPy, then builds `prep/out/phase22/EEG-Simulator-1.0.0-desktop.zip`. Extract this desktop package before opening the HTML file. It includes import examples, validation results, licenses and checksums.
+
+Run `node tools/build/check-release.mjs` to exercise the current standalone file offline, or supply a candidate HTML path as its argument. Verification checks the SHA-256 digest throughout all six workflows. The last one writes four sets of test recordings under `prep/out/phase22/verification/`.
 
 The standalone build uses an embedded worker data URL. Use the separate hosted build for deployments with a same-origin worker policy.
 
@@ -24,6 +26,8 @@ npx vite preview --host 127.0.0.1
 Open the local address printed by Vite. Confirm that the EEG scrolls, open the continuous view and change the reference. Opening the hosted build directly from disk can block module and worker loading. The standalone file is designed for that case.
 
 ## Deploy
+
+Use HTTPS or localhost. Experiment ZIP creation and verification require Web Crypto in the worker. Other downloads are available independently.
 
 Upload the contents of `dist/` together, including the directory structure. A subdirectory such as `/eeg/` works. Keep the HTML and its assets on the same origin. A typical production build contains these files.
 

@@ -76,7 +76,9 @@ export const layout = `
   <section id="lab-inspector" hidden>
     <div class="pl-line"><h2 tabindex="-1" id="lab-ic-title">Inspect independent components</h2>
       <button id="lab-return">Back to traces ↑</button></div>
-    <p>Inspect the mixing pattern, activation and spectrum. Exclude a component to see what changes. A new filter setting clears exclusions and fits ICA again.</p>
+    <p>Inspect the mixing pattern, activation and spectrum. Compare error and neural distortion after each exclusion.
+    In the simulator’s release tests, removing IC 1 alone made every clean control worse and helped none of the ECG or mains examples.
+    A filter change clears exclusions and fits ICA again.</p>
     <div id="lab-components"></div>
   </section>
   <details id="lab-scores"><summary>Scores for all 19 electrodes</summary>

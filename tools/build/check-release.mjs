@@ -8,10 +8,10 @@ import { resolve } from 'node:path';
 import pkg from '../../package.json' with { type: 'json' };
 
 const app = process.argv[2] ? pathToFileURL(resolve(process.argv[2])) :
-  new URL(`../../prep/out/phase20/EEG-Simulator-${pkg.version}.html`, import.meta.url);
+  new URL(`../../prep/out/phase22/EEG-Simulator-${pkg.version}.html`, import.meta.url);
 const checksum = () => createHash('sha256').update(readFileSync(app)).digest('hex');
 const initial = checksum();
-for (const id of ['0.20.0', 'mixer-v1', 'artifacts-v1', 'lab-v1', 'studio-v1']) {
+for (const id of ['0.20.0', 'mixer-v1', 'artifacts-v1', 'lab-v1', 'studio-v1', 'release-v1']) {
   const script = new URL(`../../docs/validation/${id}/check-offline.mjs`, import.meta.url);
   console.log('Checking', id);
   const child = spawnSync(process.execPath, [fileURLToPath(script)], {
@@ -21,4 +21,4 @@ for (const id of ['0.20.0', 'mixer-v1', 'artifacts-v1', 'lab-v1', 'studio-v1']) 
   if (child.status !== 0) process.exit(child.status || 1);
   if (initial !== checksum()) throw new Error('Release artifact changed during verification.');
 }
-console.log('Verified five offline workflows for', initial);
+console.log('Verified six offline workflows for', initial);

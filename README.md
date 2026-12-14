@@ -8,6 +8,20 @@ mechanisms, referencing, and filtering affect synthetic signals.
 mechanism settings so analysis can be compared with known inputs. Those inputs describe the
 model; they do not establish that its output reproduces human physiology.
 
+**Version 1.0.0** adds [portable experiments and EEG exports](docs/validation/release-v1/README.md).
+Open **Examples → Alpha fades into theta**, try **Compare → Jump to marker → Blink**
+and choose **Export → Experiment ZIP**. The ZIP contains all editable branches
+plus the active branch’s original samples, separate sources, artifacts and results.
+Open it in the app for verified replay or extract it to analyze the original values.
+Individual EDF+, EEGLAB SET, CSV and JSON downloads are also available.
+
+The [release measurements](docs/validation/release-v1/SCIENCE.md) cover 168
+source controls, 144 insertions, 90 reference conditions and 252 ICA fits.
+Removing the first component blindly worsened every clean control. Compare
+error and neural change before keeping an exclusion.
+
+### Earlier releases
+
 **Phases 17–20** bring the recording, timeline, processing and benchmarks
 into a [shared experiment](docs/validation/studio-v1/README.md) in 0.50.0.
 Open **Examples → Alpha fades into theta** to inspect a one-minute sequence
@@ -15,8 +29,6 @@ of source changes and precisely timed artifacts. Duplicate the branch,
 edit a clip in **Compose**, then use **Process** and **Compare** to measure
 two pipelines on the same retained samples. Use **Save project** for all
 branches and **Export** for the voltages and results.
-
-### Earlier releases
 
 **Phase 16** adds the [Processing lab](docs/validation/lab-v1/README.md)
 in application 0.23.0. Open **Processing lab** for a blink and mains hum
@@ -130,10 +142,10 @@ subdirectory, including a GitHub Pages project path. The GitHub workflow runs ve
 publishing a site is a separate step.
 
 For a single local HTML file, run `npm run standalone` after installing dependencies.
-Open `prep/out/phase20/EEG-Simulator-0.50.0.html` directly in Chrome.
+Open `prep/out/phase22/EEG-Simulator-1.0.0.html` directly in Chrome.
 The standalone file embeds the application and its background workers.
 Run `node tools/build/check-release.mjs` to check the same file against
-five offline workflows. Use `#mixer`, `#inspect`, `#lab` or `#compare`
+six offline workflows. Use `#mixer`, `#inspect`, `#lab` or `#compare`
 to open a specific workspace directly.
 
 Include the hashed worker script when deploying the hosted build. All workers must be able to load
@@ -293,7 +305,7 @@ See the [artifact checks](docs/validation/artifacts-v1/README.md), [mixer checks
 | Evaluation | Result and scope |
 | --- | --- |
 | Individual v8 | Across 40 simulated pairs, frontal sigma rank stability fell from 0.802 to 0.125. On three human scalp recordings the sigma covariance distance increased 72.6% for simulated profiles. The multichannel reversal score changed in the expected direction in all ten simulations. |
-| Software verification | Application 0.50.0 passed 302 Node, 502 Python and 47 Chrome tests on Windows. All 94 projection entries and five offline workflows passed. |
+| Software verification | Application 1.0.0 passed 317 Node, 502 Python and 50 Chrome tests on Windows. All 94 projection entries and six offline workflows passed. |
 | Traveling N3 | On six new ANPHY-Sleep nights, spatial summary error decreased by 13.2% versus v5 but sigma covariance error increased by 31.1%. In the paired-night study, neither model reproduced the stability of frontal sigma power. |
 | Regional N3 | Delta log-power correlation dropped from 0.750 in v4 to 0.651 in v5. The median for three new people was 0.488. Across ten other nights, median detected waves per minute were 3.63, compared with 3.80 for v4 and 4.40 for v5. |
 | Calibration and scoring | The saved full-precision SNR replays its fixture. TypeScript and SciPy agree on filtered samples within numerical tolerances and on occupancy for shared fixtures. This is an operational central-derivation slow-wave proxy, not expert sleep staging. |
@@ -374,6 +386,8 @@ dependency is not counted as a pass.
 | Core tests | Check generators, determinism, mechanism isolation, streaming, and release/calibration contracts. |
 | Harness tests | Check exported data, scoring agreement, and scientific-analysis boundaries in Python. |
 | Browser integration | Exercise controls, spectrum refresh, continuous overview, polarity, fixed recordings, downloads and replay. |
+| Interoperability | Compare EDF+ and SET downloads against CSV, discrete events, source truth, pipeline reports and paired scores using MNE, SciPy and NumPy. |
+| Scientific controls | Check source gains, insert timing and level, references and pass-through. Characterize ICA across states and seeds. |
 | Gate ledger | Run seven positive arms and seven matched nulls; a missing arm prevents evaluation. |
 
 Each validation invocation writes a separate report under `prep/out/report/runs/`.
@@ -452,6 +466,7 @@ record-only, without a general physiological-realism acceptance threshold.
 | `docs/validation/0.20.0/` | Phase 10 high-pass experiment, replayable reports, independent SciPy check and validation. |
 | `src/mixer/` | Source presets, track separation and editing, mixer worker, trace controls and scalp map. |
 | `src/mixer/artifacts/` | Artifact controls, recording-layer generators, deterministic timing and event export. |
+| `docs/validation/release-v1/` | Phases 21–22 guide, interchange scripts, independent checks and scientific results. |
 | `docs/validation/studio-v1/` | Phases 17–20 experiment, timeline, benchmark and release checks. |
 | `docs/validation/lab-v1/` | Phase 16 processing guide and independent offline score checks. |
 | `docs/validation/artifacts-v1/` | Phase 15 guide and checks of standalone CSV exports. |

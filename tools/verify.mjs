@@ -131,9 +131,25 @@ const STEPS = [
   },
   {
     name: 'standalone regression and replay',
-    why: 'exercise the same network-disabled artifact across the recording, mixer, artifact, lab and studio workflows',
+    why: 'exercise the same network-disabled artifact across the recording, mixer, artifact, lab, studio and export workflows',
     cmd: process.execPath,
     args: [join(ROOT, 'tools', 'build', 'check-release.mjs')],
+  },
+  {
+    name: 'scientific controls and ICA characterization',
+    why: 'check sources, artifact timing and amplitudes, referencing, processing and fit stability',
+    cmd: process.execPath,
+    args: ['--experimental-strip-types', '--no-warnings', 'docs/validation/release-v1/verify-science.mts',
+      '--out', 'prep/out/phase22/verification/science.json'],
+  },
+  {
+    name: 'independent recording readers',
+    why: 'compare standalone downloads to the archived samples and annotations with MNE and SciPy',
+    cmd: PY,
+    args: ['docs/validation/release-v1/check-export.py', '--standalone',
+      ...['score', 'blink', 'spindle', 'control'].map(id => 'prep/out/phase22/verification/' + id + '.zip'),
+      '--out', 'prep/out/phase22/verification/readers.json'],
+    skipIf: () => (PY ? null : 'no Python found'),
   },
   {
     name: 'gate runner (all tiers)',
@@ -148,6 +164,13 @@ const STEPS = [
     // would leave the one class-V morphology check out of every commit.
     args: ['-m', 'prep.runner', '--tier', 'all', '--seeds', '6'],
     skipIf: () => (PY ? null : 'no .venv found — run: python -m venv .venv'),
+  },
+  {
+    name: 'desktop distribution',
+    why: 'ship the checked offline app with its import scripts, guide and evidence',
+    cmd: PY,
+    args: ['tools/build/distribute.py'],
+    skipIf: () => (PY ? null : 'no Python found'),
   },
 ];
 
@@ -170,6 +193,7 @@ for (const step of STEPS) {
     env: {
       ...process.env,
       _MNE_FAKE_HOME_DIR: ROOT,
+      EEGSIM_EVIDENCE_DIR: join(ROOT, 'prep', 'out', 'phase22', 'verification'),
       // The repository keeps a local link to the already fetched fsaverage data. Supplying it
       // explicitly prevents a fixed-point check from attempting a network download.
       SUBJECTS_DIR: process.env.SUBJECTS_DIR || join(ROOT, 'mne_data', 'MNE-fsaverage-data'),

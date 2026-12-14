@@ -13,21 +13,11 @@ function labelCsv(label: string) {
  * R peaks. End indices are always exclusive. Preserve the legacy layout
  * for plain mixes. Timeline recordings also describe active source clips,
  * multipliers relative to strip gain, carrier ramps and user annotations. */
-export function eventCsv(recipe: Recipe, result: MixResult) {
-  const timeline = recipe.timeline;
-  const lines = [[
-    timeline ? 'track' : 'artifact', 'kind', 'raw_electrode', 'start_sample', 'end_sample_exclusive',
-    'start_s', 'end_s_exclusive', 'fs_hz', 'state', 'seed', 'artifact_seed', 'reference', 'gain',
-    ...(timeline ? ['gain_from', 'gain_to', 'fade_samples', 'hz_from', 'hz_to', 'marker'] : []),
-  ].join(',')];
-  const rows: { start: number; line: string }[] = [];
-  function add(id: SourceId | '', kind: string, start: number, end: number, c?: Clip, marker = '') {
-    const strip = id ? recipe.strips[id] : undefined;
-    const lead = strip?.params.lead;
-    const electrode = lead !== undefined ? ALL_CHANNELS[lead] : id ? 'field' : '';
-    rows.push({ start, line: [id, kind, electrode, start, end, start / FS, end / FS, FS,
-      recipe.state, recipe.seed, recipe.artifactSeed, recipe.reference, strip?.gain,
-      ...(timeline ? [c?.from, c?.to, c?.fade, c?.hzFrom, c?.hzTo, marker] : [])].join(',') });
+export function eventRows(recipe: Recipe, result: MixResult) {
+  const { timeline } = recipe;
+  const rows: { id: SourceId | ''; kind: string; start: number; end: number; clip: Clip | undefined; marker: string }[] = [];
+  function add(id: SourceId | '', kind: string, start: number, end: number, clip?: Clip, marker = '') {
+    rows.push({ id, kind, start, end, clip, marker });
   }
   for (const { id, spans, coverage } of result.annotations) {
     const continuous = id === 'ecg' || id === 'drift' || id === 'mains';
@@ -44,8 +34,25 @@ export function eventCsv(recipe: Recipe, result: MixResult) {
         : id === 'ecg' || id === 'drift' || id === 'mains' ? 'continuous' : 'event';
       add(id, kind, clip.start, clip.end, clip);
     }
-    for (const m of timeline.markers) add('', 'marker', m.sample, m.sample + 1, undefined, labelCsv(m.label));
+    for (const m of timeline.markers) add('', 'marker', m.sample, m.sample + 1, undefined, m.label);
   }
-  for (const { line } of rows.sort((a, b) => a.start - b.start)) lines.push(line);
+  return rows.sort((a, b) => a.start - b.start);
+}
+
+export function eventCsv(recipe: Recipe, result: MixResult) {
+  const { timeline } = recipe;
+  const lines = [[
+    timeline ? 'track' : 'artifact', 'kind', 'raw_electrode', 'start_sample', 'end_sample_exclusive',
+    'start_s', 'end_s_exclusive', 'fs_hz', 'state', 'seed', 'artifact_seed', 'reference', 'gain',
+    ...(timeline ? ['gain_from', 'gain_to', 'fade_samples', 'hz_from', 'hz_to', 'marker'] : []),
+  ].join(',')];
+  for (const { id, kind, start, end, clip: c, marker } of eventRows(recipe, result)) {
+    const strip = id ? recipe.strips[id] : undefined;
+    const lead = strip?.params.lead;
+    const electrode = lead !== undefined ? ALL_CHANNELS[lead] : id ? 'field' : '';
+    lines.push([id, kind, electrode, start, end, start / FS, end / FS, FS,
+      recipe.state, recipe.seed, recipe.artifactSeed, recipe.reference, strip?.gain,
+      ...(timeline ? [c?.from, c?.to, c?.fade, c?.hzFrom, c?.hzTo, marker && labelCsv(marker)] : [])].join(','));
+  }
   return lines.join('\n') + '\n';
 }

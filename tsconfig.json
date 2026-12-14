@@ -17,5 +17,5 @@
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*.ts", "bin/**/*.mts", "test/**/*.ts", "prep/reference/**/*.mts", "gen/**/*.d.ts", "playwright.config.ts"]
+  "include": ["src/**/*.ts", "bin/**/*.mts", "test/**/*.ts", "prep/reference/**/*.mts", "docs/validation/release-v1/*.mts", "gen/**/*.d.ts", "playwright.config.ts"]
 }

@@ -89,7 +89,7 @@ export function mountCompare(host: HTMLElement, changed: (a: Settings, b: Settin
     sync(plan);
     get('result').hidden = false;
     showMetrics(host, plan, row);
-    draw(trace);
+    draw(trace, plan.recipe.timeline?.markers);
     const box = get('components');
     const focus = box.contains(document.activeElement) ? document.activeElement?.id : undefined;
     box.replaceChildren();

@@ -40,7 +40,7 @@ export const layout = `
       <button id="cmp-reset-b" title="Turn off all processing in B">Reset B</button>
     </div>
     <div id="cmp-ica-box" hidden>
-      <span>Exclude components in B</span>
+      <span>Exclude components in B · Check neural distortion after each exclusion.</span>
       <div id="cmp-components" class="cp-row"></div>
       <p>Ranks use absolute excess kurtosis. Filter changes clear exclusions. Use the lab to inspect component maps.</p>
     </div>
@@ -56,6 +56,7 @@ export const layout = `
             </select></label>
             <label>Window <select id="cmp-window"></select></label>
             <label>Scale <select id="cmp-scale"></select></label>
+            <select id="cmp-marker" aria-label="Jump to annotation" hidden></select>
           </div>
           <output id="cmp-time"></output>
         </div>

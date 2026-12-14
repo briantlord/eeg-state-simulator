@@ -1,6 +1,7 @@
 /** @lit-ok-file: Canvas geometry, ink palette, voltage and time scale options,
  * pointer and keyboard increments and display precision only. */
-import { FS } from '../mixer/model.ts';
+import { FS, type Marker } from '../mixer/model.ts';
+import { markerMenu } from '../mixer/marker-menu.ts';
 import type { Row, Trace } from './types.ts';
 import { pct, uv, type Benchmark } from './report.ts';
 
@@ -146,7 +147,13 @@ export function mountWaves(host: HTMLElement) {
     draw();
   };
   new ResizeObserver(draw).observe(wave);
-  return (data: Trace) => {
+  const showMarkers = markerMenu(get<HTMLSelectElement>('marker'), sample => {
+    cursor = sample;
+    start = sample - Number(window.value) * FS / 2;
+    draw();
+  });
+  return (data: Trace, markers: readonly Marker[] = []) => {
+    showMarkers(markers);
     if (trace?.target.length !== data.target.length) {
       window.replaceChildren();
       for (const t of [1, 2, 5, 10, 15, 30, 60, 120]) {

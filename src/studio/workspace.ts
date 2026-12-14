@@ -109,17 +109,26 @@ export function mountWorkspace(live: () => Pick<Recipe, 'state' | 'seed' | 'refe
   }, () => el(mode + '-mode').getAttribute('aria-busy') !== 'true');
 
   let queued: number | undefined;
-  function show(next: Mode, force = false) {
+  // A and B edits commit on worker success. Switching branches or cloning
+  // the old snapshot before that reply silently discarded the last edit.
+  function afterEdit(action: () => void) {
     if (queued !== undefined) cancelAnimationFrame(queued);
     queued = undefined;
-    if (mode === next && !force) return;
-    // A change submitted immediately before a tab click must finish committing.
-    // Undo, branch selection and example loads explicitly supersede the draft.
-    if (!force && ((mode === 'lab' && el('lab-mode').getAttribute('aria-busy') === 'true') ||
-        (mode === 'compare' && !compare.settled()))) {
-      queued = requestAnimationFrame(() => show(next));
+    if ((mode === 'lab' && el('lab-mode').getAttribute('aria-busy') === 'true') ||
+        (mode === 'compare' && !compare.settled())) {
+      queued = requestAnimationFrame(() => afterEdit(action));
       return;
     }
+    action();
+  }
+  function show(next: Mode, force = false) {
+    if (!force) {
+      afterEdit(() => { if (mode !== next) show(next, true); });
+      return;
+    }
+    // Explicit undo, file loads and examples supersede the draft.
+    if (queued !== undefined) cancelAnimationFrame(queued);
+    queued = undefined;
     // Initialize only once. A tab visit may never replace an existing recording.
     if (!started && next !== 'live' && next !== 'fixed') {
       if (next === 'lab' || next === 'compare') book.commit({ active: 0, branches: [demo('blink')] });
@@ -164,19 +173,23 @@ export function mountWorkspace(live: () => Pick<Recipe, 'state' | 'seed' | 'refe
     if (destination === 'mixer') el<HTMLDetailsElement>('mx-arrange').open = !!next.experiment.recipe.timeline;
   }
   name.onchange = () => {
-    const value = name.value.trim();
+    const value = name.value.replace(/[\x00-\x1f]/g, ' ').trim();
     if (value) edited(row => { row.name = value; });
     header();
   };
   name.onkeydown = e => { if (e.key === 'Enter') name.blur(); };
-  branches.onchange = () => restore(() => book.select(Number(branches.value)), 'Branch selected');
-  button('fork').onclick = () => {
+  branches.onchange = () => {
+    const index = Number(branches.value);
+    branches.value = String(book.snapshot().active);
+    afterEdit(() => restore(() => book.select(index), 'Branch selected'));
+  };
+  button('fork').onclick = () => afterEdit(() => {
     const next = book.snapshot();
     duplicate(next);
     restore(() => book.commit(next), 'Working on a duplicate');
     name.focus();
     name.select();
-  };
+  });
   button('undo').onclick = () => restore(book.undo, 'Undone');
   button('redo').onclick = () => restore(book.redo, 'Redone');
   button('use-live').onclick = () => {
