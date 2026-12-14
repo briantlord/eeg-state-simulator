@@ -1,6 +1,7 @@
-# Current status - Application 0.22.0 and generator 0.18.1
+# Current status - Application 0.23.0 and generator 0.18.1
 
-Updated 13 December 2026. See the [Phase 15 artifact mixer](validation/artifacts-v1/README.md),
+Updated 13 December 2026. See the [Phase 16 processing lab](validation/lab-v1/README.md),
+[Phase 15 artifact mixer](validation/artifacts-v1/README.md),
 [Phase 14 source mixer](validation/mixer-v1/README.md),
 [Phase 13 sigma analysis](validation/sigma-v1/README.md),
 [offline component comparison](validation/sigma-v1/Sigma-Comparison.html),
@@ -24,6 +25,11 @@ Updated 13 December 2026. See the [Phase 15 artifact mixer](validation/artifacts
 [Phase 1 measurements](validation/0.12.0/README.md),
 [earlier corrections](validation/0.11.1/README.md) and [scoring contract](Scoring-Contract.md).
 
+**Use Processing lab to measure recovery.** Start with the blink example or
+choose **Process mix** in the Source mixer. Compare the target, contaminated
+EEG, processed EEG and error. Neural distortion, residual contamination and
+discarded neural energy report different costs of processing.
+
 **Use Source mixer for direct control of the EEG.** Start with any Reference
 state and compare edited signals with the original at a shared seed, playhead
 and reference. The live preview and fixed recording remain separate. The
@@ -33,6 +39,7 @@ eight additions to recover the same underlying EEG with your source edits.
 
 | Area | Result | Scope |
 | --- | --- | --- |
+| Processing lab | Checked 437,760 exported lead-samples across three conditions | In the blink example, excluding IC 1 after the 60 Hz notch reduced error from 5.14 to 2.75 µV RMS and increased neural distortion from 0.83 to 2.15 µV RMS. |
 | Artifact mixer | Eight independently controlled additions | In the offline check, bypass restored the edited recording exactly. A saved preset reproduced both the mixed EEG and its event intervals. An older custom N2 preset yielded identical samples. |
 | Source mixer | Neutral output matched all 30 state and reference combinations | The offline alpha test halved O1 RMS at half gain and moved the measured peak from 9.93 to 12.40 Hz. The saved preset regenerated identical CSV bytes. |
 | Sigma source analysis | Slow spindles drove most of the simulated night changes | With 64 fresh profiles, frontal stability rose from 0.643 to 0.973 after removing slow spindles. The generator still includes them. |
@@ -57,7 +64,7 @@ eight additions to recover the same underlying EEG with your source edits.
 | Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
 | Export and batch | Schema 9 | Staged publication, SHA-256 receipts for all new exports and verified signal and physiology reads. See [batch usage](Batch-Generation.md). |
 | Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
-| Verification | 262 Node, 502 Python and 31 Chrome tests passed | Ten previously checked scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Verification | 278 Node, 502 Python and 36 Chrome tests passed | Ten previously checked scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
 | Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
 | Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
 | Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |

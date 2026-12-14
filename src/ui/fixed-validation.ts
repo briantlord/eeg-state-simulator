@@ -44,7 +44,7 @@ export function sameReport(a: ComparisonReport, b: ComparisonReport): boolean {
 // A new release must explicitly opt into compatibility after rechecking the archives.
 function replayVersion(version: string): string {
   if (version === pkg.version) return pkg.version;
-  if (pkg.version === '0.22.0' && (version === '0.20.0' || version === '0.21.0')) return version;
+  if (pkg.version === '0.23.0' && ['0.20.0', '0.21.0', '0.22.0'].includes(version)) return version;
   throw new Error('Unsupported fixed recording application version');
 }
 

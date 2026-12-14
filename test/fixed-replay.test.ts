@@ -25,7 +25,7 @@ test('reviewed fixed archives retain their original version for replay only', ()
     const original = replayIdentity(current, archived.recording.appVersion);
     assert.equal(sameReport({ ...archived, recording: original }, archived), true);
     assert.equal(current.appVersion, pkg.version);
-    for (const appVersion of ['0.19.0', '0.20.1', '0.21.1', '0.22.1', '99.0.0', '', null, ['0.20.0']]) {
+    for (const appVersion of ['0.19.0', '0.20.1', '0.21.1', '0.22.1', '0.23.1', '99.0.0', '', null, ['0.20.0']]) {
       assert.throws(() => validateReport({ ...archived, recording: { ...current, appVersion } }), /version/);
     }
   }
@@ -77,7 +77,7 @@ test('fixed replay verifies archived samples, rejects altered inputs and regener
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /CSV samples.*raw recording.*exact regeneration/);
 
-  for (const appVersion of ['0.20.0', '0.21.0']) {
+  for (const appVersion of ['0.20.0', '0.21.0', '0.22.0']) {
     const archived = { ...r, recording: { ...r.recording, appVersion } };
     save(archived);
     assert.ok((await verifyFixed([json, csv, raw, '--regenerate'])).includes('exact regeneration'));

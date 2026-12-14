@@ -8,6 +8,13 @@ mechanisms, referencing, and filtering affect synthetic signals.
 mechanism settings so analysis can be compared with known inputs. Those inputs describe the
 model; they do not establish that its output reproduces human physiology.
 
+**Phase 16** adds the [Processing lab](docs/validation/lab-v1/README.md)
+in application 0.23.0. Open **Processing lab** for a blink and mains hum
+example, or choose **Process mix** in the Source mixer. Compare the target,
+contaminated signal, processed signal and error on one time axis. Try filters,
+exclude ICA components or reject time intervals. Check how much neural activity
+changed and how much interference remains.
+
 **Phase 15** adds [eight artifact tracks](docs/validation/artifacts-v1/README.md)
 in application 0.22.0. Open **Source mixer**, choose **Artifacts** and select
 **Add to mix**. Inspect blinks, saccades, muscle bursts, ECG pickup, electrode
@@ -113,9 +120,10 @@ subdirectory, including a GitHub Pages project path. The GitHub workflow runs ve
 publishing a site is a separate step.
 
 For a single local HTML file, run `npm run standalone` after installing dependencies.
-Open `prep/out/phase15/EEG-Simulator-0.22.0.html` directly in Chrome. This offline
-build embeds the application and all four workers. Select **Source mixer** to
-edit the Reference sources or add artifacts. The hosted app also accepts the `#mixer` fragment.
+Open `prep/out/phase16/EEG-Simulator-0.23.0.html` directly in Chrome. This offline
+build embeds the application and all five worker roles. Use **Source mixer** to
+edit the Reference sources or add artifacts. Use **Processing lab** to evaluate
+recovery. Direct links can use the `#mixer` or `#lab` fragment.
 
 Include the hashed worker script when deploying the hosted build. All workers must be able to load
 from the page's origin. See [Hosting](HOSTING.md) for the complete file list.
@@ -128,6 +136,7 @@ provides development assets and live reload.
 
 | Area | Current behavior |
 | --- | --- |
+| Processing lab | Compare matched 30 s traces. Score filtering, ICA and rejection across 19 leads. Export a per-lead trace CSV or a replayable JSON report. |
 | Artifacts | Control eight additive signals before referencing. Shuffle the artifact seed independently, bypass the additions, inspect the 125 Hz spectrum and export an event CSV. |
 | Source mixer | Edit projected sources, play a 30 s epoch, compare the original and edited signals, and export 19 referenced channels. |
 | Fixed recording | Generate 120, 300 or 600 s. Pick a lead, reference, two cutoffs and a common crop. The traces, belt, spectra and measurements use the same recording. Replay a saved JSON report in the original browser to verify exact reproduction. |
@@ -269,7 +278,7 @@ See the [artifact checks](docs/validation/artifacts-v1/README.md), [mixer checks
 | Evaluation | Result and scope |
 | --- | --- |
 | Individual v8 | Across 40 simulated pairs, frontal sigma rank stability fell from 0.802 to 0.125. On three human scalp recordings the sigma covariance distance increased 72.6% for simulated profiles. The multichannel reversal score changed in the expected direction in all ten simulations. |
-| Software verification | Phase 15 passed 262 Node, 502 Python and 31 Chrome tests on Windows. All 94 projection entries matched. |
+| Software verification | Phase 16 passed 278 Node, 502 Python and 36 Chrome tests on Windows. All 94 projection entries matched. |
 | Traveling N3 | On six new ANPHY-Sleep nights, spatial summary error decreased by 13.2% versus v5 but sigma covariance error increased by 31.1%. In the paired-night study, neither model reproduced the stability of frontal sigma power. |
 | Regional N3 | Delta log-power correlation dropped from 0.750 in v4 to 0.651 in v5. The median for three new people was 0.488. Across ten other nights, median detected waves per minute were 3.63, compared with 3.80 for v4 and 4.40 for v5. |
 | Calibration and scoring | The saved full-precision SNR replays its fixture. TypeScript and SciPy agree on filtered samples within numerical tolerances and on occupancy for shared fixtures. This is an operational central-derivation slow-wave proxy, not expert sleep staging. |
@@ -428,6 +437,7 @@ record-only, without a general physiological-realism acceptance threshold.
 | `docs/validation/0.20.0/` | Phase 10 high-pass experiment, replayable reports, independent SciPy check and validation. |
 | `src/mixer/` | Source presets, track separation and editing, mixer worker, trace controls and scalp map. |
 | `src/mixer/artifacts/` | Artifact controls, recording-layer generators, deterministic timing and event export. |
+| `docs/validation/lab-v1/` | Phase 16 processing guide and independent offline score checks. |
 | `docs/validation/artifacts-v1/` | Phase 15 guide and checks of standalone CSV exports. |
 | `docs/validation/mixer-v1/` | Phase 14 guide and independent offline checks on exported EEG. |
 | `docs/validation/sigma-v1/` | Phase 13 component removal, power accounting and interactive paired comparisons. |

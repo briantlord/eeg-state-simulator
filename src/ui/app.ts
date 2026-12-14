@@ -30,6 +30,7 @@ import { LivePreview } from './live-preview.ts';
 import pkg from '../../package.json' with { type: 'json' };
 import { RELEASE_MECHANISMS } from '../core/profile.ts';
 import { RELEASE_PROFILE_ID, RELEASE_CALIBRATION } from '../core/release.ts';
+import { mountLab } from '../lab/panel.ts';
 import { mountMixer } from '../mixer/panel.ts';
 import { mountFixedPanel } from './fixed-panel.ts';
 import { mountFullBandPanel } from './fullband-panel.ts';
@@ -1187,9 +1188,11 @@ function mount(): void {
   const full = $<HTMLDetailsElement>('fullband');
   let reopen = false;
   const mixer = mountMixer($('mixer-mode'), () => ui);
-  const modes = ['live', 'fixed', 'mixer'] as const;
+  const lab = mountLab($('lab-mode'), mixer.snapshot, () => switchMode('mixer'));
+  const modes = ['live', 'fixed', 'mixer', 'lab'] as const;
   function switchMode(mode: typeof modes[number]) {
     if (!$(mode + '-mode').hidden) return;
+    const fromMixer = !$('mixer-mode').hidden;
     if (!live.hidden) {
       stopAnimation();
       reopen = full.open;
@@ -1202,6 +1205,7 @@ function mount(): void {
     }
     $('version').hidden = mode !== 'live';
     mixer.visible(mode === 'mixer');
+    lab.visible(mode === 'lab', fromMixer);
     if (!fixed.hidden) openFixed();
     if (!live.hidden) {
       if (stream.ready) {
@@ -1216,7 +1220,9 @@ function mount(): void {
   for (const name of modes) $('mode-' + name).addEventListener('click', () => switchMode(name));
   renderInvented();
   restart();
+  $('mx-process').addEventListener('click', () => switchMode('lab'));
   if (location.hash === '#mixer') switchMode('mixer');
+  if (location.hash === '#lab') switchMode('lab');
 }
 
 mount();

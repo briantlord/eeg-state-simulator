@@ -68,6 +68,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
         <input id="mx-file" type="file" accept=".json,application/json" hidden>
         <button id="mx-save">Save preset</button>
         <button id="mx-csv" disabled>Mix CSV ↓</button>
+        <button id="mx-process" title="Compare this mix in the processing lab">Process mix →</button>
       </div>
     </div>
     <div class="mx-line mx-notice">
@@ -444,6 +445,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     }
   };
   return {
+    snapshot(): Recipe | undefined { return recipe && structuredClone(recipe); },
     visible(enabled: boolean) {
       visible = enabled;
       if (!enabled) {
