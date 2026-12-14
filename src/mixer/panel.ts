@@ -8,10 +8,13 @@ import { MAX_SEED } from '../core/validation.ts';
 import type { Command, MixResult, Reply } from './engine.ts';
 import { mountMap } from './map.ts';
 import { mountScope } from './scope.ts';
-import { audible, DIALS, FS, GAIN_STEP, IDS, LEAD, MAX_GAIN, N, NAMES, parseRecipe, preset,
+import { HELP, options } from './artifacts/catalog.ts';
+import { eventCsv } from './artifacts/events.ts';
+import { ARTIFACTS, TRACKS, isArtifact, audible, DIALS, FS, GAIN_STEP, IDS, LEAD, MAX_GAIN, N, NAMES, parseRecipe, preset,
   type Recipe, type SourceId, type Signals } from './model.ts';
 
 const NOTES: Record<SourceId, string> = {
+  ...HELP,
   alpha: 'Bandwidth shapes the sharp resonance. Burstiness adds contrast to the natural envelope.',
   beta: 'Positive emphasis shifts power toward frontal leads. Negative values favor posterior leads.',
   theta: 'Raise frontal emphasis to move power forward while keeping overall energy fixed.',
@@ -73,11 +76,33 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     </div>
     <div class="mx-grid">
       <div class="mx-console">
-        <div class="mx-line mx-title"><h2>Neural sources</h2><button id="mx-clear">Clear solos</button></div>
+        <div class="mx-banks mx-seg" role="group" aria-label="Mixer controls">
+          <button id="mx-neural" aria-controls="mx-neural-tracks">Sources</button>
+          <button id="mx-artifacts" aria-controls="mx-artifact-tracks">Artifacts <span id="mx-count"></span></button>
+        </div>
+        <div class="mx-line mx-switches">
+          <button id="mx-clear">Clear solos</button>
+          <button id="mx-bypass" title="Temporarily exclude added artifacts, including their solo switches">Bypass artifacts</button>
+        </div>
+        <div id="mx-neural-tracks">
         ${IDS.filter(id => id !== 'recording').map(strip).join('')}
         <h3>Recording layer</h3>
         ${strip('recording')}
         <p>Choose a source to edit it. <b>M</b> mutes and <b>S</b> solos. Unmute to add a source.</p>
+        </div>
+        <div id="mx-artifact-tracks" hidden>
+          <div class="mx-line mx-seed-row">
+            <label for="mx-artifact-seed">Artifact seed</label>
+            <input type="text" inputmode="numeric" autocomplete="off" id="mx-artifact-seed">
+            <button id="mx-artifact-roll" aria-label="Shuffle artifacts" title="New artifact seed, same EEG and heartbeat">⚄</button>
+          </div>
+          ${ARTIFACTS.map(strip).join('')}
+          <p>Choose an artifact to preview it. Click <b>M</b> to add it or <b>S</b> to isolate it.</p>
+          <div class="mx-line mx-artifact-actions">
+            <button id="mx-reset-artifacts">Reset artifacts</button>
+            <button id="mx-events-csv" title="Sample ranges of all active artifact tracks before referencing" disabled>Events CSV ↓</button>
+          </div>
+        </div>
       </div>
       <div class="mx-screen" id="mx-scope"></div>
       <div class="mx-detail" id="mx-detail">
@@ -85,6 +110,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
         <div id="mx-dials"></div>
         <div id="mx-bursts" hidden><button id="mx-next"></button></div>
         <p id="mx-note"></p>
+        <div id="mx-field-note" hidden></div>
         <div class="mx-line mx-map-label"><h3>Scalp RMS</h3><span id="mx-at"></span></div>
         <div class="mx-line mx-map-options">
           <select id="mx-field" aria-label="Scalp map signal">
@@ -99,6 +125,9 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     <details class="mx-help"><summary>How the mixer works</summary>
       <p>Each state loads a 30 s Reference recording. Changing state resets the faders. Changing the seed keeps your edits and draws a new recording. Reset mix restores the original for this seed.</p>
       <p>The Mix trace and CSV use all audible sources with the chosen reference, without display filtering. Original uses the same reference. All 19 leads are exported in µV. Save preset keeps the source settings, state, seed and reference for replay.</p>
+      <p>Artifact levels describe raw electrodes at unity gain. Electrode faults occur before referencing. A mastoid fault can spread to many scalp leads or disappear with a different reference. Use Source to inspect the selected track even if it is muted.</p>
+      <p>Shuffle the artifact seed to change the added signals while keeping the EEG fixed. ECG pickup follows the recording heartbeat. Bypass artifacts temporarily excludes all eight additions and their solo switches. The separate Recording fader still controls the original sensor noise and breathing movement.</p>
+      <p>Events CSV lists pre-reference intervals for active artifacts, with the final sample excluded. ECG has a continuous row and one-sample R markers. The event strip follows the selected artifact. Choose a marker to jump to it.</p>
       <p>Scalp shading interpolates the 30 s electrode RMS. Lock scale holds the current maximum for comparisons. Darkest blue includes stronger values. Use the numeric readout for comparisons. Short epochs can contain no spindles and can show only part of an infra-slow cycle. The frequency control adds a tone in place of the broadband infra-slow voltage. Set modulation depth to zero to remove the separate gain modulation.</p>
       <p>These controls are for synthetic experiments. Their ranges and added sources are illustrative. Connectivity settings describe the injected pair, and the measured scalp signals also reflect projection and referencing.</p>
     </details>`;
@@ -111,6 +140,8 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
 
   let recipe: Recipe;
   let selected: SourceId;
+  let neural: SourceId, insert: SourceId = 'blink';
+  let savedLead = CHANNELS.indexOf('O1');
   let lead = CHANNELS.indexOf('O1');
   let result: MixResult | undefined, worker: Worker | undefined;
   let revision = 0, pending = false, visible = false, burst = 0;
@@ -143,7 +174,8 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
   function busy(value: boolean) {
     host.setAttribute('aria-busy', String(value));
     button('csv').disabled = value || !result;
-    button('next').disabled = value;
+    button('next').disabled = value || !result;
+    button('events-csv').disabled = value || !result?.added.length;
   }
   function fail(msg: string) {
     worker?.terminate();
@@ -172,13 +204,21 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
           result = data.result;
           host.classList.remove('mx-empty');
           busy(false);
-          const count = result.starts.length;
-          button('next').textContent = count ? `Next spindle → (${count} in 30 s)` : 'No spindles · Add two';
+          const selectedInsert = result.artifact;
+          const count = selectedInsert ? selectedInsert.spans.length : result.starts.length;
+          if (selectedInsert) {
+            el('bursts').hidden = !count;
+            button('next').textContent = `Next ${selected === 'ecg' ? 'R peak' : 'event'} → (${count} in 30 s)`;
+          } else {
+            button('next').textContent = count ? `Next spindle → (${count} in 30 s)` : 'No spindles · Add two';
+          }
           const muted = !audible(recipe, selected);
-          const mutedAll = !IDS.some(id => audible(recipe, id));
+          const mutedAll = !TRACKS.some(id => audible(recipe, id));
+          const silent = result.source.every(row => !row.some(Boolean));
           const hint = mutedAll ? 'All sources silent' : muted ? 'Previewing outside the mix' :
-            result.source.every(row => !row.some(Boolean)) ? 'No activity in this epoch' : 'In mix';
-          status(`${result.neutral ? 'Original mix' : 'Edited mix'}  ·  ${NAMES[selected]}  ·  ${hint}`);
+            silent ? 'No visible signal' : 'In mix';
+          const mode = recipe.bypass ? 'Artifacts bypassed' : result.neutral ? 'Original mix' : 'Edited mix';
+          status(`${mode}  ·  ${NAMES[selected]}  ·  ${hint}`);
           paint();
         };
       }
@@ -190,9 +230,14 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
   }
 
   function refresh() {
-    const solos = IDS.some(id => recipe.strips[id].solo);
+    const solos = TRACKS.some(id => recipe.strips[id].solo);
+    const added = ARTIFACTS.filter(id => !recipe.strips[id].mute && recipe.strips[id].gain > 0);
+    el('count').textContent = String(added.length);
+    button('bypass').setAttribute('aria-pressed', String(recipe.bypass));
+    button('bypass').textContent = recipe.bypass ? 'Resume artifacts' : 'Bypass artifacts';
+    input('artifact-seed').value = String(recipe.artifactSeed);
     button('clear').disabled = !solos;
-    for (const id of IDS) {
+    for (const id of TRACKS) {
       const row = recipe.strips[id];
       el('row-' + id).hidden = id === 'events' && recipe.state !== 'n2' && recipe.state !== 'n3';
       el('row-' + id).classList.toggle('mx-picked', selected === id);
@@ -204,10 +249,22 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
       el('value-' + id).textContent = row.gain.toFixed(2) + '×';
     }
     const strip = recipe.strips[selected];
-    button('enable').textContent = strip.mute ? 'Unmute' : solos && !strip.solo ? 'Join solo' : 'Mute';
+    const artifact = isArtifact(selected);
+    const joining = (recipe.bypass ? IDS : TRACKS).some(id => recipe.strips[id].solo);
+    button('enable').textContent = strip.mute ? (artifact ? 'Add to mix' : 'Unmute') :
+      joining && !strip.solo ? 'Join solo' : 'Mute';
+    const mastoid = (strip.params.lead ?? -1) >= CHANNELS.length;
+    const hidden = mastoid && !['linked-mastoid', 'contralateral'].includes(recipe.reference);
+    const warning = el('field-note');
+    warning.hidden = !artifact;
+    warning.textContent = recipe.bypass && artifact ? 'Bypass is on. Resume artifacts to include these settings in the mix.' :
+      hidden ? 'This reference excludes the selected mastoid. Try linked or contralateral mastoid.' :
+      'Levels apply before gain and referencing.';
     for (const [key, , unit] of DIALS[selected]) {
       const v = strip.params[key]!;
-      input('dial-' + key).value = String(v);
+      const control = el<HTMLInputElement | HTMLSelectElement>('dial-' + key);
+      control.value = String(v);
+      if (control instanceof HTMLSelectElement) continue;
       const shown = key === 'density' && !v ? 'Auto' : selected === 'infra' && key === 'hz' && !v
         ? 'Broadband' : `${Number(v.toFixed(2))} ${unit}`.trim();
       input('dial-' + key).setAttribute('aria-valuetext', shown);
@@ -220,6 +277,23 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     submit();
   }
   function pick(id: SourceId) {
+    const artifact = isArtifact(id);
+    if (artifact) {
+      if (!isArtifact(selected)) savedLead = lead;
+      insert = id;
+      if (id !== selected || recipe.strips[id].params.lead !== undefined) {
+        const index = recipe.strips[id].params.lead;
+        lead = index !== undefined && index < CHANNELS.length ? index :
+          CHANNELS.indexOf(id === 'blink' ? 'Fp1' : id === 'saccade' ? 'F8' : id === 'emg' ? 'T3' : 'Fz');
+      }
+    } else {
+      if (isArtifact(selected)) lead = savedLead;
+      neural = id;
+    }
+    button('neural').setAttribute('aria-pressed', String(!artifact));
+    button('artifacts').setAttribute('aria-pressed', String(artifact));
+    el('neural-tracks').hidden = artifact;
+    el('artifact-tracks').hidden = !artifact;
     selected = id;
     burst = 0;
     el('name').textContent = NAMES[id];
@@ -228,13 +302,28 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     el('dials').replaceChildren();
     for (const [key, label, , min, max, step] of DIALS[id]) {
       const dial = document.createElement('div');
+      const choices = isArtifact(id) && options(id, key);
+      if (choices) {
+        dial.className = 'mx-line mx-select-row';
+        dial.innerHTML = `<label for="mx-dial-${key}">${label}</label><select id="mx-dial-${key}"></select>`;
+        const select = dial.querySelector('select')!;
+        for (const [value, text] of choices) select.add(new Option(text, String(value)));
+        select.onchange = () => {
+          const value = Number(select.value);
+          recipe.strips[id].params[key] = value;
+          if (key === 'lead' && value < CHANNELS.length) lead = value;
+          refresh();
+        };
+        el('dials').append(dial);
+        continue;
+      }
       dial.innerHTML = `<div class="mx-line"><label for="mx-dial-${key}">${label}</label>
         <output id="mx-out-${key}" for="mx-dial-${key}"></output></div>
         <input type="range" id="mx-dial-${key}" min="${min}" max="${max}" step="${step}">`;
       el('dials').append(dial);
       input('dial-' + key).oninput = e => {
         recipe.strips[id].params[key] = Number((e.target as HTMLInputElement).value);
-        if (key === 'density') burst = 0;
+        if (key === 'density' || key === 'rate') burst = 0;
         refresh();
       };
     }
@@ -242,6 +331,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
   }
   function load(next: Recipe, track = LEAD[next.state]) {
     recipe = next;
+    neural = LEAD[next.state];
     state.value = next.state;
     reference.value = next.reference;
     input('seed').value = String(next.seed);
@@ -255,7 +345,7 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     if (id === selected) refresh();
     else pick(id);
   }
-  for (const id of IDS) {
+  for (const id of TRACKS) {
     button('pick-' + id).onclick = () => pick(id);
     button('mute-' + id).onclick = () => toggle(id, 'mute');
     button('solo-' + id).onclick = () => toggle(id, 'solo');
@@ -271,12 +361,28 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
   }
   button('enable').onclick = () => {
     const row = recipe.strips[selected];
-    if (!row.mute && !row.solo && IDS.some(id => recipe.strips[id].solo)) toggle(selected, 'solo');
+    if (!row.solo && (recipe.bypass ? IDS : TRACKS).some(id => recipe.strips[id].solo) &&
+        (!row.mute || isArtifact(selected))) toggle(selected, 'solo');
     else toggle(selected, 'mute');
   };
-  button('clear').onclick = () => { for (const id of IDS) recipe.strips[id].solo = false; refresh(); };
+  button('clear').onclick = () => { for (const id of TRACKS) recipe.strips[id].solo = false; refresh(); };
+  button('neural').onclick = () => pick(neural);
+  button('artifacts').onclick = () => pick(insert);
+  button('bypass').onclick = () => { recipe.bypass = !recipe.bypass; refresh(); };
+  button('reset-artifacts').onclick = () => {
+    const initial = preset(recipe.state, recipe.seed, recipe.reference);
+    for (const id of ARTIFACTS) recipe.strips[id] = initial.strips[id];
+    recipe.artifactSeed = initial.artifactSeed;
+    recipe.bypass = false;
+    pick(selected);
+  };
   button('next').onclick = () => {
     if (!result) return;
+    if (result.artifact) {
+      const spans = result.artifact.spans;
+      if (spans.length) scope.seek(spans[burst++ % spans.length]!.start / FS);
+      return;
+    }
     if (result.starts.length) return scope.seek(result.starts[burst++ % result.starts.length]!);
     recipe.strips.spindles.params.density = 4; // @lit-ok two events in the mixer window
     recipe.strips.spindles.mute = false;
@@ -294,6 +400,26 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
   };
   input('seed').onkeydown = event => { if (event.key === 'Enter') input('seed').blur(); };
   button('roll').onclick = () => load({ ...recipe, seed: crypto.getRandomValues(new Uint32Array(1))[0]! }, selected);
+  input('artifact-seed').onchange = () => {
+    const value = input('artifact-seed').value.trim();
+    if (!/^\d+$/.test(value) || Number(value) > MAX_SEED) {
+      input('artifact-seed').value = String(recipe.artifactSeed);
+      return status('Use a whole artifact seed from 0 to ' + MAX_SEED + '.', true);
+    }
+    recipe.artifactSeed = Number(value);
+    burst = 0;
+    refresh();
+  };
+  input('artifact-seed').onkeydown = event => { if (event.key === 'Enter') input('artifact-seed').blur(); };
+  button('artifact-roll').onclick = () => {
+    recipe.artifactSeed = crypto.getRandomValues(new Uint32Array(1))[0]!;
+    burst = 0;
+    refresh();
+  };
+  button('events-csv').onclick = () => {
+    if (result && !button('events-csv').disabled) download(
+      `events-${recipe.state}-${recipe.seed}-${recipe.artifactSeed}.csv`, 'text/csv', eventCsv(recipe, result));
+  };
   button('reset').onclick = () => load(preset(recipe.state, recipe.seed, recipe.reference));
   button('save').onclick = () => download(`mixer-${recipe.state}-${recipe.seed}.json`, 'application/json', JSON.stringify(recipe, null, 2));
   button('csv').onclick = () => {
@@ -308,7 +434,10 @@ export function mountMixer(host: HTMLElement, readLive: () => Pick<Recipe, 'stat
     try {
       if (file.size > 65536) throw new Error('Preset file too large.'); // @lit-ok local JSON input limit in bytes
       const next = parseRecipe(JSON.parse(await file.text()));
-      if (old === revision) load(next);
+      if (old === revision) {
+        insert = ARTIFACTS.find(id => !next.strips[id].mute) ?? 'blink';
+        load(next, next.strips[insert].mute ? LEAD[next.state] : insert);
+      }
     } catch (e) {
       if (old === revision) status(e instanceof SyntaxError ? 'Invalid JSON preset.' :
         e instanceof Error ? e.message : 'Could not open preset.', true);

@@ -16,7 +16,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const args = process.argv.slice(2);
 const destination = args.length
   ? resolve(args[0])
-  : resolve(root, 'prep/out/phase14', `EEG-Simulator-${pkg.version}.html`);
+  : resolve(root, 'prep/out/phase15', `EEG-Simulator-${pkg.version}.html`);
 if (args.length > 1 || !/\.html$/i.test(destination)) {
   throw new Error('Usage: node tools/build/standalone.mjs [output.html]');
 }

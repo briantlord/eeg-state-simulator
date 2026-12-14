@@ -25,7 +25,7 @@ test('reviewed fixed archives retain their original version for replay only', ()
     const original = replayIdentity(current, archived.recording.appVersion);
     assert.equal(sameReport({ ...archived, recording: original }, archived), true);
     assert.equal(current.appVersion, pkg.version);
-    for (const appVersion of ['0.19.0', '0.20.1', '99.0.0', '', null, ['0.20.0']]) {
+    for (const appVersion of ['0.19.0', '0.20.1', '0.21.1', '0.22.1', '99.0.0', '', null, ['0.20.0']]) {
       assert.throws(() => validateReport({ ...archived, recording: { ...current, appVersion } }), /version/);
     }
   }
@@ -77,11 +77,13 @@ test('fixed replay verifies archived samples, rejects altered inputs and regener
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /CSV samples.*raw recording.*exact regeneration/);
 
-  const archived = { ...r, recording: { ...r.recording, appVersion: '0.20.0' } };
-  save(archived);
-  assert.ok((await verifyFixed([json, '--regenerate'])).includes('exact regeneration'));
-  save({ ...archived, b: { ...r.b, recoveredUv: r.b.recoveredUv + 1e-12 } });
-  await assert.rejects(verifyFixed([json, '--regenerate']), /Regeneration mismatch/);
+  for (const appVersion of ['0.20.0', '0.21.0']) {
+    const archived = { ...r, recording: { ...r.recording, appVersion } };
+    save(archived);
+    assert.ok((await verifyFixed([json, csv, raw, '--regenerate'])).includes('exact regeneration'));
+    save({ ...archived, b: { ...r.b, recoveredUv: r.b.recoveredUv + 1e-12 } });
+    await assert.rejects(verifyFixed([json, '--regenerate']), /Regeneration mismatch/);
+  }
   save({ ...r, spec: { ...spec, channel: 'Pz' } });
   await assert.rejects(verifyFixed([json, raw]), /derivation/);
   save({ ...r, b: { ...r.b, recoveredUv: r.b.recoveredUv + 1 } });

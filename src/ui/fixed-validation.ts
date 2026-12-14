@@ -40,11 +40,11 @@ export function sameReport(a: ComparisonReport, b: ComparisonReport): boolean {
   return same(a, b);
 }
 
-// Only this release pair shares a reviewed fixed generator, report and analysis.
+// These releases share the same reviewed fixed generator, report and analysis.
 // A new release must explicitly opt into compatibility after rechecking the archives.
 function replayVersion(version: string): string {
   if (version === pkg.version) return pkg.version;
-  if (pkg.version === '0.21.0' && version === '0.20.0') return '0.20.0';
+  if (pkg.version === '0.22.0' && (version === '0.20.0' || version === '0.21.0')) return version;
   throw new Error('Unsupported fixed recording application version');
 }
 

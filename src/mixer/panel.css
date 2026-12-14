@@ -11,7 +11,7 @@
 #mixer-mode h3 { font: 600 11px var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 #mixer-mode p { color: var(--ink-soft); font-size: 12px; margin: 10px 0; }
 #mixer-mode :focus-visible { outline: 2px solid var(--pen-reference); outline-offset: 1px; }
-#mixer-mode button, #mixer-mode select, #mx-seed {
+#mixer-mode button, #mixer-mode select, #mx-seed, #mx-artifact-seed {
   min-height: 30px; margin: 0; padding: 4px 8px;
   font: 500 13px var(--font-label); border: var(--border);
   background: transparent; color: var(--ink); border-radius: 2px; width: auto;
@@ -26,7 +26,7 @@
 .mx-recipe, .mx-actions { justify-content: flex-start; }
 .mx-recipe { gap: 12px; }
 .mx-recipe label { display: flex; gap: 6px; align-items: center; }
-#mx-seed { font-family: var(--font-mono); width: 12ch; }
+#mx-seed, #mx-artifact-seed { font-family: var(--font-mono); width: 12ch; }
 #mixer-mode #mx-roll { font-size: 20px; padding: 0 6px; margin-left: -8px; }
 #mixer-mode #mx-csv, #mixer-mode .mx-seg button[aria-pressed=true] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 #mixer-mode #mx-csv:hover { background: var(--ink-soft); }
@@ -38,6 +38,20 @@
 .mx-screen { grid-column: 2; grid-row: 1; }
 .mx-title { padding: 10px 12px; border-bottom: var(--border); background: #efede4; }
 #mixer-mode .mx-title button, #mixer-mode #mx-next { font-size: 12px; min-height: 26px; }
+.mx-banks { padding: 9px 10px; background: #efede4; }
+#mixer-mode .mx-banks button { flex: 1; font-weight: 600; font-size: 14px; min-width: 0; }
+#mx-count { font: 12px var(--font-mono); padding: 1px 4px; border: 1px solid currentColor; border-radius: 50%; }
+.mx-switches, .mx-artifact-actions, .mx-seed-row { padding: 7px 10px; border-bottom: var(--border); }
+.mx-switches { padding-top: 0; background: #efede4; }
+#mixer-mode :is(.mx-switches, .mx-artifact-actions) button { font-size: 12px; padding: 4px 6px; min-height: 26px; }
+#mixer-mode #mx-bypass[aria-pressed=true] { color: white; background: var(--pen-event); }
+.mx-artifact-actions { border: 0; border-top: var(--fine); }
+.mx-seed-row { gap: 4px; }
+#mixer-mode #mx-artifact-roll { font-size: 19px; padding: 0 6px; }
+#mx-artifact-seed { min-width: 0; padding: 3px; text-align: center; }
+#mx-field-note { font-size: 12px; color: var(--pen-derived); padding-block: 4px; }
+.mx-select-row { padding-bottom: 4px; }
+#mx-dials .mx-select-row select { min-width: 90px; }
 .mx-strip {
   display: grid; grid-template-columns: 1fr 29px 29px 29px;
   gap: 2px 5px; padding: 6px 10px; align-items: center; border-bottom: var(--fine);
@@ -87,6 +101,8 @@
 #mixer-mode[aria-busy=true] :is(#mx-scope, #mx-map, #mx-at) { opacity: .58; }
 @media (max-width: 1100px) {
   .mx-grid { grid-template-columns: 228px minmax(0, 1fr) 245px; gap: 8px; }
+  #mixer-mode :is(.mx-switches, .mx-artifact-actions) button { padding-inline: 4px; }
+  .mx-switches, .mx-artifact-actions, .mx-seed-row { padding-inline: 5px; }
   .mx-strip { gap: 2px 3px; padding-inline: 7px; }
   #mixer-mode .mx-tools :is(button,select) { font-size: 12px; padding-inline: 5px; }
 }

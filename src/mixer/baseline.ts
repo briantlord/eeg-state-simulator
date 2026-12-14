@@ -107,6 +107,7 @@ export function renderNativeRhythm(
 
 export function baseline(state: StateId, seed: number, depth?: number): {
   original: Signals; bank: Bank; events: ComposeResult['events']; eventGain: number;
+  ecg: Float64Array; rPeaks: readonly number[];
 } {
   // Share the exact controllers with the composer. Its per-driver substreams
   // ensure unused families in NREM cannot change the active family.
@@ -157,5 +158,6 @@ export function baseline(state: StateId, seed: number, depth?: number): {
       for (let i = 0; i < N; i++) row[i] = row[i]! - contribution[i]!;
     }
   }
-  return { original, bank, events: epoch.events, eventGain: truth.graphoelementGain };
+  return { original, bank, events: epoch.events, eventGain: truth.graphoelementGain,
+    ecg: epoch.ecg, rPeaks: epoch.rPeaks };
 }

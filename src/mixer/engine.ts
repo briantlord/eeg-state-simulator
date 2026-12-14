@@ -3,7 +3,16 @@ import { baseline } from './baseline.ts';
 import { background, infra } from './bed.ts';
 import { connectivity, rhythm } from './rhythms.ts';
 import { spindleTrack } from './spindles.ts';
-import { audible, blank, IDS, N, preset, type Recipe, type Signals, type SourceId } from './model.ts';
+import { generateArtifact } from './artifacts/render.ts';
+import type { ArtifactTrack, Span } from './artifacts/types.ts';
+import { ARTIFACTS, audible, blank, IDS, isArtifact, N, preset,
+  type ArtifactId, type BaseId, type Recipe, type Signals, type SourceId } from './model.ts';
+
+export interface ArtifactInfo {
+  id: ArtifactId;
+  spans: Span[];
+  active: boolean;
+}
 
 export interface MixResult {
   mix: Signals;
@@ -11,6 +20,9 @@ export interface MixResult {
   original: Signals;
   starts: number[];
   neutral: boolean;
+  added: ArtifactId[];
+  artifact?: ArtifactInfo;
+  annotations: ArtifactInfo[];
 }
 
 type Entry = { key: string; data: Signals };
@@ -23,7 +35,8 @@ export function createMixer() {
   let base: typeof reference;
   let depth: number;
   let starts: number[] = [];
-  const cache = new Map<SourceId, Entry>();
+  const cache = new Map<BaseId, Entry>();
+  const inserts = new Map<ArtifactId, { key: string; data: ArtifactTrack }>();
 
   return function render(recipe: Recipe, selected: SourceId): MixResult {
     const { seed, state, strips } = recipe;
@@ -34,6 +47,7 @@ export function createMixer() {
       base = reference;
       depth = defaults.strips.infra.params.depth!;
       identity = id;
+      inserts.delete('ecg');
       starts = [];
       cache.clear();
     }
@@ -44,7 +58,19 @@ export function createMixer() {
       cache.clear();
     }
 
-    function track(id: SourceId): Signals {
+    function artifact(id: ArtifactId): ArtifactTrack {
+      const p = strips[id].params;
+      // ECG follows the recording's actual heart. Other inserts depend on
+      // the independent artifact seed and can be reused across state changes.
+      const key = JSON.stringify([id === 'ecg' ? identity : recipe.artifactSeed, p]);
+      const previous = inserts.get(id);
+      if (previous?.key === key) return previous.data;
+      const data = generateArtifact(id, recipe.artifactSeed, p, reference);
+      inserts.set(id, { key, data });
+      return data;
+    }
+
+    function track(id: BaseId): Signals {
       const p = strips[id].params;
       const key = JSON.stringify(p);
       const cached = cache.get(id);
@@ -71,29 +97,44 @@ export function createMixer() {
 
     // A preview edit on a muted insert must leave the raw mix bit-for-bit intact.
     // Depth is a carrier control, independent of the infra-slow voltage fader.
-    const neutral = base === reference && IDS.every(key => {
+    const untouched = base === reference && IDS.every(key => {
       const standard = defaults.strips[key];
       if (standard.mute) return !audible(recipe, key);
       const strip = strips[key];
       return audible(recipe, key) && strip.gain === standard.gain &&
         Object.keys(standard.params).every(name => standard.params[name] === strip.params[name]);
     });
-    const sum = neutral ? reference.original : blank();
-    // Rebuild from active strips to avoid drift, and get exact silence when all are muted.
-    if (!neutral) for (const id of IDS) {
-      if (!audible(recipe, id)) continue;
-      const gain = strips[id].gain;
-      for (const [c, row] of track(id).entries()) {
+    const added = ARTIFACTS.filter(id => audible(recipe, id));
+    const neutral = untouched && added.length === 0;
+    const sum = untouched
+      ? (neutral ? reference.original : reference.original.map(row => row.slice()))
+      : blank();
+
+    function add(signals: Signals, gain: number) {
+      for (const [c, row] of signals.entries()) {
         const dest = sum[c]!;
         for (let i = 0; i < N; i++) dest[i] = dest[i]! + gain * row[i]!;
       }
     }
+    if (!untouched) for (const id of IDS) {
+      if (audible(recipe, id)) add(track(id), strips[id].gain);
+    }
+    // Apply contamination to raw sensor voltages, including the mastoids.
+    // A reference electrode fault can therefore spread or disappear naturally.
+    const annotations = added.map(id => {
+      const { signals, spans } = artifact(id);
+      add(signals, strips[id].gain);
+      return { id, spans, active: true };
+    });
     const refer = (buffer: Signals) => applyReference(buffer, recipe.reference).channels;
-    const source = refer(track(selected));
+    const source = refer(isArtifact(selected) ? artifact(selected).signals : track(selected));
     const gain = strips[selected].gain;
     for (const row of source) for (let i = 0; i < N; i++) row[i] = row[i]! * gain;
     return {
-      mix: refer(sum), source, original: refer(reference.original), neutral,
+      mix: refer(sum), source, original: refer(reference.original), neutral, added, annotations,
+      ...(isArtifact(selected) ? { artifact: {
+        id: selected, spans: artifact(selected).spans, active: added.includes(selected),
+      } } : {}),
       starts: selected === 'spindles' ? starts : [],
     };
   };

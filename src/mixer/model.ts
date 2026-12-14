@@ -1,5 +1,7 @@
 /** Versioned controls for the interactive sandbox. Slider limits are editing
  * ranges, never parameter estimates or inputs to the Reference release. */
+import { ARTIFACTS, CONTROLS, DEFAULTS, LABELS, type ArtifactId } from './artifacts/catalog.ts';
+export { ARTIFACTS, type ArtifactId };
 import { ALL_CHANNELS } from '../core/generators/projection.ts';
 import { bandEdges, provisionalValue, scalarValue } from '../core/registry.ts';
 import { STATE_IDS, type StateId } from '../core/types/state.ts';
@@ -10,17 +12,26 @@ import { kneeFrequencyOf } from '../core/generators/aperiodic.ts';
 export const FS = scalarValue('fs');
 export const SECONDS = 30; // @lit-ok one mixer editing window in seconds
 export const N = SECONDS * FS;
-export const SCHEMA = 'eeg-source-mixer-v1';
+const V1 = 'eeg-source-mixer-v1';
+export const SCHEMA = 'eeg-source-mixer-v2';
 export const IDS = ['alpha', 'beta', 'theta', 'delta', 'spindles', 'events', 'background', 'infra', 'connectivity', 'recording'] as const;
-export type SourceId = typeof IDS[number];
+export const TRACKS = [...IDS, ...ARTIFACTS] as const;
+export type BaseId = typeof IDS[number];
+export type SourceId = typeof TRACKS[number];
+
+export function isArtifact(id: SourceId): id is ArtifactId {
+  return ARTIFACTS.some(key => key === id);
+}
 export type Signals = Float64Array[];
-export type Bank = Record<SourceId, Signals>;
+export type Bank = Record<BaseId, Signals>;
 export type Params = Record<string, number>;
 export interface Strip { gain: number; mute: boolean; solo: boolean; params: Params }
 export interface Recipe {
   schema: typeof SCHEMA;
   state: StateId;
   seed: number;
+  artifactSeed: number;
+  bypass: boolean;
   reference: ReferenceMode;
   strips: Record<SourceId, Strip>;
 }
@@ -32,7 +43,7 @@ export function blank(): Signals {
 export const NAMES: Record<SourceId, string> = {
   alpha: 'Alpha', beta: 'Beta', theta: 'Theta', delta: 'Delta', background: 'Aperiodic',
   infra: 'Infra-slow', spindles: 'Spindles', events: 'Sleep events', connectivity: 'Connectivity',
-  recording: 'Recording',
+  recording: 'Recording', ...LABELS,
 };
 
 export const LEAD: Record<StateId, SourceId> = {
@@ -41,7 +52,7 @@ export const LEAD: Record<StateId, SourceId> = {
 
 export const MAX_GAIN = 3; // @lit-ok mixer fader extent
 export const GAIN_STEP = 0.05; // @lit-ok fader precision
-type Dial = [key: string, label: string, unit: string, min: number, max: number, step: number];
+export type Dial = [key: string, label: string, unit: string, min: number, max: number, step: number];
 const focus: Dial = ['focus', 'Frontal emphasis', '%', -100, 100, 5]; // @lit-ok signed balance control in percent
 export const DIALS: Record<SourceId, Dial[]> = {
   alpha: [
@@ -75,7 +86,7 @@ export const DIALS: Record<SourceId, Dial[]> = {
     ['lag', 'Target lag', '°', -180, 180, 5], // @lit-ok signed phase slider
     ['strength', 'Coupling', '%', 0, 100, 5], // @lit-ok percent slider
   ],
-  events: [], recording: [],
+  events: [], recording: [], ...CONTROLS,
 };
 
 export function backgroundDefaults(state: StateId): Params {
@@ -96,7 +107,9 @@ export function preset(state: StateId, seed: number, reference: ReferenceMode): 
   const depth = provisionalValue(nrem ? 'isf_pac_depth_nrem' :
     state === 'rem' ? 'isf_pac_depth_rem' : 'isf_pac_depth_wake');
   const strip = (on: boolean, params: Params = {}): Strip => ({ gain: 1, mute: !on, solo: false, params });
-  return { schema: SCHEMA, state, seed, reference, strips: {
+  const artifacts = Object.fromEntries(ARTIFACTS.map(key =>
+    [key, strip(false, { ...DEFAULTS[key] })])) as Record<ArtifactId, Strip>;
+  return { schema: SCHEMA, state, seed, artifactSeed: seed, bypass: false, reference, strips: {
     alpha: strip(state === 'wake_ec' || state === 'rem', {
       hz: scalarValue('alpha_peak'), bandwidth: provisionalValue('alpha_bandwidth_sharp'), burst: 0,
     }),
@@ -108,13 +121,16 @@ export function preset(state: StateId, seed: number, reference: ReferenceMode): 
     background: strip(true, backgroundDefaults(state)),
     infra: strip(true, { hz: 0, depth }),
     connectivity: strip(false, { hz: scalarValue('alpha_peak'), sync: 80, lag: 45, strength: 60 }), // @lit-ok illustrative initial dial positions for optional pair
-    recording: strip(true),
+    recording: strip(true), ...artifacts,
   } };
 }
 
 export function audible(recipe: Recipe, id: SourceId) {
+  // Bypassing also suspends artifact solos so the underlying EEG is audible.
+  if (recipe.bypass && isArtifact(id)) return false;
   const s = recipe.strips[id];
-  return !s.mute && s.gain > 0 && (s.solo || !IDS.some(key => recipe.strips[key].solo));
+  const candidates = recipe.bypass ? IDS : TRACKS;
+  return !s.mute && s.gain > 0 && (s.solo || !candidates.some(key => recipe.strips[key].solo));
 }
 
 function object(value: unknown, keys: readonly string[]): Record<string, unknown> {
@@ -131,19 +147,31 @@ function number(v: unknown, min: number, max: number, step: number, initial: num
       Math.abs((v - min) / step - Math.round((v - min) / step)) > 1e-8) { // @lit-ok slider rounding tolerance
     throw new Error('Invalid mixer control value.');
   }
-  return v;
+  return Number((min + step * Math.round((v - min) / step)).toFixed(8)); // @lit-ok canonical slider precision
 }
 
 /** Rebuild from a known schema. Never copy arbitrary properties into UI state. */
 export function parseRecipe(value: unknown): Recipe {
-  const { schema, state, seed, reference, strips } = object(value, ['schema', 'state', 'seed', 'reference', 'strips']);
-  if (schema !== SCHEMA || typeof state !== 'string' || !STATE_IDS.includes(state as StateId) ||
+  const legacy = !!value && typeof value === 'object' && 'schema' in value && value.schema === V1;
+  const keys = ['schema', 'state', 'seed', 'reference', 'strips'];
+  const { schema, state, seed, reference, strips, bypass, artifactSeed } =
+    object(value, legacy ? keys : [...keys, 'artifactSeed', 'bypass']);
+  if ((!legacy && schema !== SCHEMA) || typeof state !== 'string' || !STATE_IDS.includes(state as StateId) ||
       typeof seed !== 'number' || typeof reference !== 'string' || !Object.hasOwn(REFERENCE_LABEL, reference)) {
-    throw new Error('Choose a valid source mixer v1 preset.');
+    throw new Error('Choose a valid source mixer v1 or v2 preset.');
   }
   const result = preset(state as StateId, seed, reference as ReferenceMode);
-  const rows = object(strips, IDS);
-  for (const id of IDS) {
+  if (!legacy) {
+    if (typeof bypass !== 'boolean' || typeof artifactSeed !== 'number') {
+      throw new Error('Invalid artifact settings.');
+    }
+    assertSeed(artifactSeed);
+    result.bypass = bypass;
+    result.artifactSeed = artifactSeed;
+  }
+  const ids = legacy ? IDS : TRACKS;
+  const rows = object(strips, ids);
+  for (const id of ids) {
     const row = object(rows[id], ['mute', 'solo', 'gain', 'params']);
     const target = result.strips[id];
     if (typeof row.mute !== 'boolean' || typeof row.solo !== 'boolean' || (row.mute && row.solo)) {

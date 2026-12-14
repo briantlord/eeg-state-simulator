@@ -1,0 +1,64 @@
+#mx-timeline {
+  margin: 0 10px 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+#mx-timeline-label {
+  margin-bottom: 4px;
+}
+#mx-timeline-label strong {
+  color: var(--pen-event);
+  font-weight: 600;
+}
+#mx-ruler {
+  position: relative;
+  height: 26px;
+  cursor: crosshair;
+  background: repeating-linear-gradient(to right, var(--paper-rule) 0 1px, transparent 1px calc(100% / 6));
+  box-shadow: inset 0 0 0 1px var(--paper-rule-major);
+}
+#mx-viewport, #mx-markers {
+  position: absolute;
+  inset: 0;
+}
+#mx-viewport {
+  background: rgb(44 90 160 / 12%);
+  border: 1px solid var(--pen-reference);
+  border-inline-width: 2px;
+}
+#mx-markers.mx-continuous {
+  margin-block: 10px;
+  background: var(--pen-event);
+}
+#mixer-mode #mx-markers button {
+  position: absolute;
+  min-width: 2px;
+  height: 100%;
+  padding: 0;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  background: linear-gradient(transparent 23%, var(--pen-event) 23% 77%, transparent 77%);
+}
+#mixer-mode #mx-markers button::after {
+  content: '';
+  position: absolute;
+  inset: 0 -3px;
+}
+#mixer-mode #mx-markers button:is(:hover,:focus-visible) {
+  background: var(--pen-event);
+  z-index: 1;
+}
+#mx-timeline .mx-ticks {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr) 0;
+  padding-top: 2px;
+  font: 11px var(--font-mono);
+  white-space: nowrap;
+}
+#mx-timeline .mx-ticks span {
+  width: max-content;
+  transform: translateX(-50%);
+}
+#mx-timeline .mx-ticks span:first-child { transform: none; }
+#mx-timeline .mx-ticks span:last-child { transform: translateX(-100%); }

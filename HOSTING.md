@@ -4,7 +4,7 @@ The simulator runs locally in a browser with JavaScript modules and Web Workers.
 
 ## Standalone file
 
-Run `npm run standalone` from the project with dependencies installed. Open `prep/out/phase14/EEG-Simulator-0.21.0.html` in Chrome. This version embeds its stylesheet and application scripts, including the worker script, and can run with the network disconnected. Keep the file with your saved experiment reports if you need to reproduce a comparison. Browser math can vary by version.
+Run `npm run standalone` from the project with dependencies installed. Open `prep/out/phase15/EEG-Simulator-0.22.0.html` in Chrome. This version embeds its stylesheet and application scripts, including the worker script, and can run with the network disconnected. Keep the file with your saved experiment reports if you need to reproduce a comparison. Browser math can vary by version.
 
 The standalone build uses an embedded worker data URL. Use the separate hosted build for deployments with a same-origin worker policy.
 

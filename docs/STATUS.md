@@ -1,6 +1,7 @@
-# Current status - Application 0.21.0 and generator 0.18.1
+# Current status - Application 0.22.0 and generator 0.18.1
 
-Updated 13 December 2026. See the [Phase 14 source mixer](validation/mixer-v1/README.md),
+Updated 13 December 2026. See the [Phase 15 artifact mixer](validation/artifacts-v1/README.md),
+[Phase 14 source mixer](validation/mixer-v1/README.md),
 [Phase 13 sigma analysis](validation/sigma-v1/README.md),
 [offline component comparison](validation/sigma-v1/Sigma-Comparison.html),
 [Phase 12 participant model](validation/pooled-v9/README.md),
@@ -27,9 +28,12 @@ Updated 13 December 2026. See the [Phase 14 source mixer](validation/mixer-v1/RE
 state and compare edited signals with the original at a shared seed, playhead
 and reference. The live preview and fixed recording remain separate. The
 mixer uses the existing Reference generator and synthetic source edits.
+Choose **Artifacts** to add contamination before referencing. Bypass the
+eight additions to recover the same underlying EEG with your source edits.
 
 | Area | Result | Scope |
 | --- | --- | --- |
+| Artifact mixer | Eight independently controlled additions | In the offline check, bypass restored the edited recording exactly. A saved preset reproduced both the mixed EEG and its event intervals. An older custom N2 preset yielded identical samples. |
 | Source mixer | Neutral output matched all 30 state and reference combinations | The offline alpha test halved O1 RMS at half gain and moved the measured peak from 9.93 to 12.40 Hz. The saved preset regenerated identical CSV bytes. |
 | Sigma source analysis | Slow spindles drove most of the simulated night changes | With 64 fresh profiles, frontal stability rose from 0.643 to 0.973 after removing slow spindles. The generator still includes them. |
 | Pooled v9 research model | Seven of eight simulation checks passed | Frontal night stability improved from 0.090 to 0.517 and missed the 0.550 target. Regional correlation rose from 0.510 to 0.843. No new human validation. |
@@ -53,7 +57,7 @@ mixer uses the existing Reference generator and synthetic source edits.
 | Events | Schema 3 | Signed projections, sampled bounds, applied gain and suppression. Median all-event spindle F1 at Cz is 0.549. |
 | Export and batch | Schema 9 | Staged publication, SHA-256 receipts for all new exports and verified signal and physiology reads. See [batch usage](Batch-Generation.md). |
 | Projection | 94 entries, 21 channels | The local forward-model rebuild matches the committed weights. Changes to derivation inputs invalidate the cache. |
-| Verification | 248 Node, 502 Python and 28 Chrome tests passed | Ten previously checked scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
+| Verification | 262 Node, 502 Python and 31 Chrome tests passed | Ten previously checked scientific arms passed on Reference. Positive G1a, G1b, G3 and G5 remain descriptive. |
 | Individual N3 | Six human and 40 simulated pairs per model | Posterior sigma IQR moved from 2.56 to 1.02 µV² against 0.96 in humans. Frontal rank stability fell from 0.802 to 0.125 against 0.886. |
 | Phase 7 scalp | Three additional ANPHY-Sleep recordings | Sigma covariance distance rose from 0.116 to 0.201 across matched profiles. The direction persisted when omitting each participant in turn. |
 | Phase 7 direction | Ten matched simulated profiles | Primary and lateral scores responded in all ten reversals. Only the primary mean changed sign. |
@@ -76,11 +80,10 @@ mixer uses the existing Reference generator and synthetic source edits.
 
 ## Next simulator work
 
-Give recording artifacts their own controls in the mixer. Keep the underlying
-neural sources and their seed streams fixed while adding blinks, eye movements,
-muscle activity, cardiac pickup, contact changes, drift or mains hum.
-Expose the clean signal, the added component and the combined traces so users
-can test how processing affects each one.
+Compare processing against the known inputs. Display the underlying EEG,
+added artifacts, combined signal and processed output on the same sample
+interval. Measure both residual contamination and distortion of the neural
+signal. Keep the existing recording layer explicit when defining the target.
 
 Keep the experimental population models and their prior results available
 for replay. The current priority is direct control over simulated signals.
