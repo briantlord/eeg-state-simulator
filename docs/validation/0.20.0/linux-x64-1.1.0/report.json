@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "experiment": "fixed-highpass-v1",
+  "recording": {
+    "appVersion": "1.1.0",
+    "generatorVersion": "0.18.1",
+    "profile": "physiology-v1",
+    "fingerprint": {
+      "registrySha256": "7f08f2e3404109a5a9c987e561e6c76c07b5262c77849e458a9fd7d3ce25c86f",
+      "projectionSha256": "0454a32c37f49967036111aaea4650092356796473043736a292f0587f5e3167",
+      "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+      "implementationSha256": "04875b79ef806834904ebcb67bff2f8b457905512879733291596f87ae7f8980"
+    },
+    "recipe": {
+      "state": "wake_ec",
+      "seed": 20260728,
+      "durationS": 300,
+      "compose": {
+        "respirationMode": "natural",
+        "movementArtifact": true,
+        "infraSlowCortical": true,
+        "infraSlowModulation": true,
+        "lineNoise": false,
+        "lineFreqHz": 60
+      }
+    },
+    "resolvedOptions": {
+      "respirationMode": "natural",
+      "movementArtifact": true,
+      "amplitudeModulation": true,
+      "chiModulation": true,
+      "eventRespirationCoupling": true,
+      "infraSlowCortical": true,
+      "infraSlowModulation": true,
+      "lineNoise": false,
+      "lineFreqHz": 60,
+      "suppressGraphoelements": false,
+      "snrDb": 3.4836158752441406
+    },
+    "effectiveModel": "reference",
+    "activeParticipantSeed": null,
+    "fs": 256,
+    "sampleCount": 76800,
+    "durationS": 300,
+    "channelOrder": [
+      "Fp1",
+      "Fp2",
+      "F7",
+      "F3",
+      "Fz",
+      "F4",
+      "F8",
+      "T3",
+      "C3",
+      "Cz",
+      "C4",
+      "T4",
+      "T5",
+      "P3",
+      "Pz",
+      "P4",
+      "T6",
+      "O1",
+      "O2",
+      "A1",
+      "A2"
+    ],
+    "layout": {
+      "id": "eeg-f64le-channel-sample-v1",
+      "dtype": "float64",
+      "byteOrder": "little-endian",
+      "axes": [
+        "channel",
+        "sample"
+      ],
+      "unit": "µV"
+    },
+    "rawSha256": "0e3ef8dd487dccb47020d030481d5cb15faecfa9da2bdc044a2e978820a00af2"
+  },
+  "spec": {
+    "reference": "linked-mastoid",
+    "channel": "Fz",
+    "highpassA": null,
+    "highpassB": 0.5,
+    "start": 0,
+    "end": 76800
+  },
+  "interval": {
+    "start": 1471,
+    "end": 75329,
+    "sampleCount": 73858,
+    "startS": 5.74609375,
+    "endS": 294.25390625
+  },
+  "indexing": "Zero-based absolute samples, end exclusive. Arm margins are samples at each edge.",
+  "order": 4,
+  "filtering": "Reference the full record, then apply zero-phase Butterworth high-pass with stated order per pass. Null cutoff bypasses filtering.",
+  "csv": {
+    "header": "sample,time_s,raw_uv,a_uv,b_uv,belt_au,phase_rad",
+    "hashes": "SHA-256 per retained column as little-endian float64 in sample order"
+  },
+  "rawSha256": "f7b58d04ee6edb77adc47697b132fbdee6bd5e33a6434f7d219598bc5ea71aa9",
+  "beltSha256": "1d636f8b8c01b4ab2b8aa3212bde3952bbd89141fb9e69a920c54d1bc5dedfa7",
+  "phaseSha256": "4bdd21ffca041374945ece94e5a63bc27e1d1cc44ef277f4da65417a43ec0b1b",
+  "injectedUv": 8.998299532003125,
+  "chiDepth": 0.15,
+  "a": {
+    "highpassHz": null,
+    "margin": 0,
+    "recoveredUv": 9.056554958490691,
+    "isolatedUv": 8.998299532003125,
+    "chi": 0.011214375205833932,
+    "sha256": "f7b58d04ee6edb77adc47697b132fbdee6bd5e33a6434f7d219598bc5ea71aa9"
+  },
+  "b": {
+    "highpassHz": 0.5,
+    "margin": 1471,
+    "recoveredUv": 0.7633633149643694,
+    "isolatedUv": 0.7548720772831927,
+    "chi": 0.011310341247209702,
+    "sha256": "e6221919d4c83d6379dafb57af6baef2c33c8265a7d520c5bb5b12c78bdb0161"
+  },
+  "estimators": {
+    "respiration": "Amplitude from regression on cosine and sine of known respiratory phase with an intercept.",
+    "chi": {
+      "method": "Phase harmonic of the sliding log-power slope exponent at window centers.",
+      "windowS": 2,
+      "hopS": 0.25,
+      "bandHz": {
+        "lo": 2,
+        "hi": 40
+      }
+    },
+    "spectrum": {
+      "method": "One-sided mean-removed Hann periodogram over the retained interval, padded to the next power of two.",
+      "unit": "µV²/Hz",
+      "resolutionHz": 0.0034661106447507377,
+      "binSpacingHz": 0.001953125
+    }
+  },
+  "interpretation": {
+    "raw": "Unfiltered voltage in µV at the selected scalp derivation. The recording digest covers all original leads.",
+    "injectedUv": "Pre-filter, isolated movement harmonic at this derivation on the retained interval.",
+    "isolatedUv": "Movement harmonic after applying this arm to the isolated contribution.",
+    "recoveredUv": "Harmonic of the whole EEG mixture. It may include unrelated activity.",
+    "chiDepth": "Injected exponent modulation depth at the source, dimensionless.",
+    "chi": "Estimated scalp exponent modulation, dimensionless. Null indicates insufficient support."
+  }
+}
