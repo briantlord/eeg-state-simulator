@@ -1,6 +1,6 @@
-# EEG Simulator 1.0.0
+# EEG Simulator 1.1.0
 
-**Start here.** Extract the desktop ZIP, then open `EEG-Simulator-1.0.0.html`
+**Start here.** Extract the desktop ZIP, then open `EEG-Simulator-1.1.0.html`
 in desktop Chrome. It runs offline. The simulator generates 19 channels at
 256 Hz so you can measure how processing changes EEG with known sources
 and artifacts. It does not model an individual or establish clinical accuracy.
@@ -20,15 +20,17 @@ and artifacts. It does not model an individual or establish clinical accuracy.
 4. Download **Export → Experiment ZIP**. In a fresh session, use **Open**
    to select that file. After a verified replay, both editable branches,
    the active selection, timeline and pipeline settings return.
-5. Try **Examples → Blinks + 60 Hz hum**. Compare the notch with unprocessed
-   B. Fit ICA in Process and inspect a component before excluding it.
-   Check neural change along with remaining error. Blindly removing IC 1
-   damaged every clean control in the release checks.
+5. Try **Examples → Blinks + 60 Hz hum**. In **Compare**, choose **Copy A to B**
+   to give both pipelines the 60 Hz notch. Fit ICA in **Process** and inspect
+   IC 1 before excluding it from A. In **Compare**, the output error drops
+   from 5.14 to 2.74 µV RMS, while neural distortion rises from 0.83 to
+   2.15 µV RMS. This tradeoff varies with the recording.
 
 **Save before closing.** There is no autosave. Generate is a rolling preview.
 Fixed has its own recording. Use the transfer controls to start a mix in
-Compose. Changing duration regenerates the entire recording. A new mix
-clears ICA exclusions.
+Compose. The editor supports 30, 60 and 120 s Reference recordings. Changing
+duration regenerates the entire recording. A new mix clears ICA exclusions.
+Adding a marker alone preserves them.
 
 ## Choose a file
 
@@ -45,8 +47,26 @@ clears ICA exclusions.
 
 Open accepts an original experiment ZIP, a project, mixer preset or lab
 report. The desktop ZIP contains the application. EDF and SET are exports
-for other programs. The 1.0 editor accepts 0.50.0 projects and reports with
-the same generator and matching ICA maps.
+for other programs.
+
+## Replay compatibility
+
+Save the standalone HTML alongside important experiments. Version 1.1.0
+uses symmetric FastICA. A given IC number can refer to a different component
+after a solver change, even when the input and filters are identical.
+
+| File | What opens in 1.1.0 |
+| --- | --- |
+| Experiment ZIP | The 1.1.x series with replay version 2 and the matching generator. Patch versions may differ. The app uses the saved version label when comparing regenerated reports. |
+| Project JSON | Current projects and legacy 1.0.0 or 0.50.0 projects with a matching generator, sampling rate and exact excluded ICA maps. |
+| Lab report | The same versions and checks as Project JSON, plus 0.23.0 reports without a timeline. The editor recomputes the scores. |
+| Fixed comparison | Open in **Fixed**. Its separate replay checks cover 1.1.x and the reviewed 0.20.0, 0.21.0, 0.22.0, 0.23.0, 0.50.0 and 1.0.0 reports. The recording fingerprint, sample hashes and analysis must match. |
+
+For a **1.0.0 experiment ZIP**, replay in the original app. To try the settings
+in 1.1.0, extract a copy and open its `project.json`. If the excluded maps
+differ, keep the original experiment, clear exclusions in a copy using the
+original app, then save and open that project in 1.1.0. Inspect the new
+components before choosing exclusions again.
 
 ## Recover the original numbers
 
@@ -55,7 +75,7 @@ utility to read the files without replaying them. The examples take about
 23–100 MB each. The editor reads the original uncompressed simulator ZIP
 format up to 192 MiB. Hosted sites need HTTPS or localhost for checksums.
 
-- `manifest.json` identifies the app, generator, recording length, reference,
+- `manifest.json` identifies the app, replay version, generator, recording length, reference,
   channel order, active tracks and SHA-256 hashes. Checks detect accidental
   changes. They cannot authenticate the author.
 - `signals.csv` stores round-trip decimals. Neural excludes the Recording
@@ -116,21 +136,23 @@ mix_uV = original.EEG.data;
 ## Release checks and limits
 
 The [scientific checks](SCIENCE.md) cover six states, five references,
-eight artifact types and 252 ICA fits. Reference generator 0.18.1 is unchanged.
+eight artifact types and 252 ICA fits. The generator version remains 0.18.1.
+The mixer now captures the Reference source layers during synthesis and
+shares them across Compose, Inspect and Process.
 The desktop ZIP includes results under `verification/` and checksums in
 `SHA256SUMS.txt`.
 
-- Chrome ran six offline workflows. Four release experiments covered 30,
+- Chrome replayed four experiment ZIPs offline. The experiments covered 30,
   60 and 120 seconds, including a control without events, fitted ICA,
   paired thresholds, a two-seed benchmark and spindle onsets.
 - Across 1,167,360 lead-samples per format, MNE read EDF+ within every
-  lead's half-step limit. Maximum error was below 0.002475 µV. SciPy and
-  MATLAB R2024a's native MAT reader recovered every SET double exactly.
+  lead's half-step limit. Maximum error was below 0.002475 µV. SciPy
+  recovered every SET double exactly.
   Both formats preserved the 31 tested annotations at sample precision.
-- MATLAB startup returned MathWorks error 5201 before EEGLAB's
-  `pop_loadset` could run. The EEGLAB application workflow remains unverified.
-- A fresh automated evaluator completed branch, rejection, export and restore
-  tasks offline. No independent human usability study was conducted.
+- In the earlier 1.0.0 checks, MATLAB R2024a's native MAT reader recovered
+  the SET doubles exactly. MathWorks error 5201 blocked the EEGLAB
+  `pop_loadset` test. The EEGLAB application workflow remains unverified.
+- The checks are automated. Independent human usability testing remains open.
 
 From the source checkout, run `npm run verify` with the development dependencies
 and head model available. The final step builds the desktop ZIP under

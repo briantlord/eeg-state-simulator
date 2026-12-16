@@ -106,6 +106,20 @@ test('parallel batch preserves exporter bytes; resume regenerates only missing r
   } finally { cleanup(root); }
 });
 
+test('batch publishes and verifies a record under a long output path', async () => {
+  const root = tempRoot();
+  // Leave room for the final record, but push the worker's temporary path past MAX_PATH.
+  const out = join(root, 'd'.repeat(Math.max(1, 225 - root.length - 1)));
+  const single = { ...config, records: 1, epochs: 1 };
+  try {
+    const generated = await runBatch(out, single, limits);
+    assert.equal(generated.generatedThisRun, 1);
+    const verified = await runBatch(out, single, limits, 'verify');
+    assert.equal(verified.completed, 1);
+    assert.equal(verified.partialDirectories, 0);
+  } finally { cleanup(root); }
+});
+
 test('budget and disk admission stop generation without losing existing files', async () => {
   const root = tempRoot();
   try {

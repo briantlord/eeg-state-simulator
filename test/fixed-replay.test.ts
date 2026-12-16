@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { compareFixed, type ComparisonSpec } from '../src/analysis/fixed-comparison.ts';
 import { composeState } from '../src/core/generators/compose.ts';
 import { scalarValue } from '../src/core/registry.ts';
-import { releasedOptions } from '../src/core/release.ts';
+import { RELEASE_CALIBRATION, releasedOptions } from '../src/core/release.ts';
 import {
   comparisonCsv, comparisonReport, rawLeadBytes, recordingIdentity, type FixedRecipe,
 } from '../src/ui/fixed-export.ts';
@@ -20,11 +20,14 @@ test('reviewed fixed archives retain their original version for replay only', ()
     const file = new URL(`../docs/validation/0.20.0/${name}.json`, import.meta.url);
     const archived = JSON.parse(readFileSync(file, 'utf8'));
     validateReport(archived);
-    const current = { ...archived.recording, appVersion: pkg.version };
+    const current = { ...archived.recording, appVersion: pkg.version, fingerprint: RELEASE_CALIBRATION.fingerprint };
     assert.equal(sameReport({ ...archived, recording: current }, archived), false);
-    const original = replayIdentity(current, archived.recording.appVersion);
+    const original = replayIdentity(current, archived.recording.appVersion, archived.recording.fingerprint);
     assert.equal(sameReport({ ...archived, recording: original }, archived), true);
     assert.equal(current.appVersion, pkg.version);
+    const hybrid = { ...archived.recording.fingerprint, registrySha256: current.fingerprint.registrySha256 };
+    assert.throws(() => replayIdentity(current, archived.recording.appVersion, hybrid), /metadata/);
+    assert.throws(() => validateReport({ ...archived, recording: { ...archived.recording, fingerprint: hybrid } }), /metadata/);
     for (const appVersion of ['0.19.0', '0.20.1', '0.21.1', '0.22.1', '0.23.1', '99.0.0', '', null, ['0.20.0']]) {
       assert.throws(() => validateReport({ ...archived, recording: { ...current, appVersion } }), /version/);
     }
@@ -77,8 +80,13 @@ test('fixed replay verifies archived samples, rejects altered inputs and regener
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /CSV samples.*raw recording.*exact regeneration/);
 
-  for (const appVersion of ['0.20.0', '0.21.0', '0.22.0', '0.23.0']) {
-    const archived = { ...r, recording: { ...r.recording, appVersion } };
+  const legacy = JSON.parse(readFileSync('docs/validation/0.20.0/report.json', 'utf8')).recording.fingerprint;
+  for (const appVersion of ['0.20.0', '0.21.0', '0.22.0', '0.23.0', '1.1.0']) {
+    const fingerprint = appVersion === '1.1.0' ? {
+      ...r.recording.fingerprint,
+      implementationSha256: 'ee95ad439290a5df4bc71196cf453cc01bee1c1b6379c1934fb44c99977fd3bc',
+    } : legacy;
+    const archived = { ...r, recording: { ...r.recording, appVersion, fingerprint } };
     save(archived);
     assert.ok((await verifyFixed([json, csv, raw, '--regenerate'])).includes('exact regeneration'));
     save({ ...archived, b: { ...r.b, recoveredUv: r.b.recoveredUv + 1e-12 } });

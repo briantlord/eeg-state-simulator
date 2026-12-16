@@ -27,7 +27,7 @@ from .spectral_fit import ROOT, read, sha
 from .t1m1_state_realism import DERIVATIONS, preprocess
 
 PLAN = ROOT / "prep/fixtures/regional_fit_v5.json"
-MODEL = ROOT / "prep/fixtures/regional_model_v5.json"
+MODEL = ROOT / "data/models/regional_model_v5.json"
 OUT = ROOT / "prep/out/phase4/paired.json"
 REGIONAL = "regional-v5"
 ARMS = (*v4.ARMS, REGIONAL)

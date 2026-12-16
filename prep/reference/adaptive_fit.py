@@ -23,7 +23,7 @@ KEYS = ("deltaBlend", "sigmaBlend", "waveUv")
 
 
 def inputs(folder):
-    return {p.name: sha(p) for p in [PLAN_PATH, v6.MODEL, v5.MODEL, am.FIX/"n3_model_v4.json", am.PROJECTION,
+    return {p.name: sha(p) for p in [PLAN_PATH, v6.MODEL, v5.MODEL, ROOT / "data/models/n3_model_v4.json", am.PROJECTION,
                                      am.FIX/"adaptive_nights_v1.json", folder/"development.json",
                                      folder/"night-development.json"]}
 

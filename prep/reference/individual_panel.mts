@@ -14,8 +14,8 @@ import {releasedOptions} from '../../src/core/release.ts';
 import {scalarValue} from '../../src/core/registry.ts';
 import {ALL_CHANNELS} from '../../src/core/generators/projection.ts';
 import plan from '../fixtures/individual_fit_v8.json' with {type:'json'};
-import base from '../fixtures/adaptive_model_v7.json' with {type:'json'};
-import frozen from '../fixtures/individual_model_v8.json' with {type:'json'};
+import base from '../../data/models/adaptive_model_v7.json' with {type:'json'};
+import frozen from '../../data/models/individual_model_v8.json' with {type:'json'};
 
 const seed=Number(process.argv[2]), folder=process.argv[3]!;
 const {partition, variants}=JSON.parse(readFileSync(process.argv[4]!,'utf8'));

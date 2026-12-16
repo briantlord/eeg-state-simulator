@@ -116,24 +116,44 @@ test('standalone staging rejects stale output, failed writes and malformed epoch
   });
 });
 
-test('all frozen sleep models and the montage participate in calibration and batch identity', () => {
+test('runtime registry, frozen sleep models and montage participate in calibration and batch identity', () => {
   inTempDir(root => {
     // Exercise real CLIs in an isolated fixture so the calibration and inputs under test
     // never touch the developer's checkout or any concurrent test.
-    const modelFile = 'prep/fixtures/spectral_model_v3.json';
-    const slowWaveFile = 'prep/fixtures/n3_model_v4.json';
-    const regionalFile = 'prep/fixtures/regional_model_v5.json';
-    const travelingFile = 'prep/fixtures/traveling_model_v6.json';
-    const individualFile = 'prep/fixtures/individual_model_v8.json';
-    const adaptiveFile = 'prep/fixtures/adaptive_model_v7.json';
-    for (const path of ['src', 'bin', 'gen', 'data', 'package.json', 'prep/fixtures/snr_calibration.json',
-                        modelFile, slowWaveFile, regionalFile, travelingFile, adaptiveFile, individualFile]) {
+    const modelFile = 'data/models/spectral_model_v3.json';
+    const slowWaveFile = 'data/models/n3_model_v4.json';
+    const regionalFile = 'data/models/regional_model_v5.json';
+    const travelingFile = 'data/models/traveling_model_v6.json';
+    const individualFile = 'data/models/individual_model_v8.json';
+    const adaptiveFile = 'data/models/adaptive_model_v7.json';
+    for (const path of ['src', 'bin', 'gen', 'data', 'package.json', 'tools/replay']) {
       cpSync(path, join(root, path), { recursive: true });
     }
     const batch = ['--out', join(root, 'data-set'), '--records', '1', '--epochs', '1',
       '--seed', '0', '--min-free-gib', '0', '--profile', 'isolated'];
     const first = cli('batch', batch, root);
     assert.equal(first.status, 0, first.stderr);
+    // The N3 calibration replay cannot detect a changed wake alpha peak by
+    // occupancy. The runtime file must independently affect model identity.
+    const runtime = join(root, 'gen/registry-runtime.json');
+    const savedRuntime = readFileSync(runtime, 'utf8');
+    const registry = JSON.parse(savedRuntime);
+    registry.params.alpha_peak.value.v += 1;
+    writeFileSync(runtime, JSON.stringify(registry) + '\n');
+    assert.match(cli('calibrate', ['--check'], root).stderr, /Calibration contract or inputs changed/);
+    assert.match(cli('export', ['--out', join(root, 'wake'), '--state', 'wake_ec'], root).stderr,
+      /Calibration inputs changed/);
+    assert.match(cli('batch', [...batch, '--verify'], root).stderr, /Calibration is stale/);
+    // A valid archive remains readable. Regeneration must also verify the
+    // local build, even when the archive has a reviewed historical digest.
+    const verify = (...args: string[]) => spawnSync(process.execPath, [
+      '--experimental-strip-types', '--no-warnings', 'tools/replay/fixed.mts',
+      resolve('docs/validation/0.20.0/report.json'), ...args,
+    ], { cwd: root, windowsHide: true, encoding: 'utf8' });
+    const metadata = verify();
+    assert.equal(metadata.status, 0, metadata.stderr);
+    assert.match(verify('--regenerate').stderr, /Local model inputs differ/);
+    writeFileSync(runtime, savedRuntime);
     const frozenPath = join(root, modelFile);
     const original = readFileSync(frozenPath, 'utf8');
     const model = JSON.parse(original);
@@ -355,7 +375,7 @@ test('v4 N3 truth survives publication and rejects inconsistent recipe fields', 
     const manifest = JSON.parse(readFileSync(join(dest, 'manifest.json'), 'utf8')) as RunManifest;
     const path = join(dest, 'epoch_00001', 'sidecar.json');
     const meta = JSON.parse(readFileSync(path, 'utf8'));
-    const recipe = JSON.parse(readFileSync('prep/fixtures/n3_model_v4.json', 'utf8')).recipe;
+    const recipe = JSON.parse(readFileSync('data/models/n3_model_v4.json', 'utf8')).recipe;
     assert.deepEqual(meta.truth.slowWaveModel, recipe);
     for (const invalid of [undefined, null, { ...recipe, envelopeDepth: -1 }, { ...recipe, trainProbability: 1 },
       { ...recipe, deltaScale: 0 }, { ...recipe, amplitudeScale: recipe.amplitudeScale + 0.1 }]) {

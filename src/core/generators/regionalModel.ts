@@ -2,7 +2,7 @@
  * The regional templates are existing, signed fsaverage modes. Their slow
  * carriers are independent of the additive infra-slow sources using the same anatomy.
  */
-import frozen from '../../../prep/fixtures/regional_model_v5.json' with { type: 'json' };
+import frozen from '../../../data/models/regional_model_v5.json' with { type: 'json' };
 import { Rng } from '../rng/xoshiro128pp.ts';
 import { assertSeed } from '../validation.ts';
 import { synthesizeStochasticEnvelope } from './oscillations.ts';

@@ -9,6 +9,7 @@ from . import traveling_metrics as timing
 from . import traveling_reserve as hmc
 from . import repeat_nights as nights
 from . import scalp_v6 as source
+from .anphy_identity import matches_measurement
 from .traveling_fit import (ARCHIVE, OUT, PLAN, MODEL, NAMES, v5, lock, grid, score,
                             read, write, sha)
 
@@ -23,7 +24,8 @@ def check_inputs(fit,paired,controls,scalp,reserve,human,sim):
     for item in [paired,scalp,reserve,human,sim]:
         if item["frozen_model_sha256"] != digest:
             raise ValueError("Model mismatch across comparisons")
-    if any(item["identity"] != panel.signature() for item in [paired,scalp,sim]):
+    if (not matches_measurement(paired["identity"], panel.signature())
+            or any(item["identity"] != paired["identity"] for item in [scalp, sim])):
         raise ValueError("Measurement definitions differ")
     if (fit["candidate"] != read(MODEL) or fit["protocol"] != PLAN
             or [r["recipe"] for r in fit["results"]] != grid()

@@ -2,7 +2,7 @@
  * Both log-amplitudes carry the same shared draw and opposite regional effects.
  * The v7 scalar is held at unity. No participant means the calibrated intercepts.
  */
-import frozen from '../../../prep/fixtures/individual_model_v8.json' with { type: 'json' };
+import frozen from '../../../data/models/individual_model_v8.json' with { type: 'json' };
 import { Rng } from '../rng/xoshiro128pp.ts';
 import { assertSeed } from '../validation.ts';
 import { ALL_CHANNELS, CHANNELS, apPosition } from './projection.ts';

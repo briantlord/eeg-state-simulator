@@ -14,7 +14,7 @@ from .n3_fit import PLAN, OUT, SPECTRAL_PLAN, ROOT, read, write, sha, obs
 
 ARCHIVE = ROOT / "docs/validation/0.14.0"
 FIXTURES = ROOT / "prep/fixtures"
-MODEL = FIXTURES / "n3_model_v4.json"
+MODEL = ROOT / "data/models/n3_model_v4.json"
 RESERVE = FIXTURES / "n3_reserve_v1.json"
 ARMS = ("reference", "hmc-v3", "hmc-v4")
 SCORES = ("spectral", "proxy", "detector", "joint")
@@ -34,7 +34,7 @@ def check(paired, reserve, plan):
             or any(r["frozen_model_sha256"] != sha(MODEL) or
                    r["wave_protocol_sha256"] != sha(obs.PLAN_PATH) for r in (paired, reserve))
             or paired["protocol_sha256"] != sha(PLAN) or paired["spectral_protocol_sha256"] != sha(SPECTRAL_PLAN)
-            or paired["base_model_sha256"] != sha(FIXTURES / "spectral_model_v3.json")
+            or paired["base_model_sha256"] != sha(ROOT / "data/models/spectral_model_v3.json")
             or paired["yasa_version"] != reserve["yasa_version"]):
         raise ValueError("Different model or scoring method")
     expected = {(s, g["seconds"], a) for g in plan["pairs"] for s in g["seeds"] for a in ARMS}

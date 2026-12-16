@@ -18,11 +18,12 @@ from urllib.request import urlopen
 
 from . import n3_reserve as prior, regional_reserve as regional, traveling_reserve as traveling
 from .fetch_hmc_holdout import BASE, ROOT, digest
+from .frozen_models import MODELS
 
 FIXTURES = ROOT / "prep/fixtures"
 PLAN_PATH = FIXTURES / "adaptive_reserve_v1.json"
 PLAN = json.loads(PLAN_PATH.read_text(encoding="utf8"))
-MODEL = FIXTURES / PLAN["model"]
+MODEL = MODELS / PLAN["model"]
 CACHE = ROOT / "prep/realdata/hmc_adaptive_reserve"
 OUT = ROOT / "prep/out/phase6/reserve.json"
 # SHA-256 of the JSON mapping of the selected basenames to the hashes

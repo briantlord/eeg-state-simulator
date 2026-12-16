@@ -19,6 +19,7 @@ import numpy as np
 from . import fetch_anphy_v2 as sources
 from . import regional_human as rh
 from . import traveling_metrics as timing
+from .anphy_identity import matches_measurement
 from .spectral_fit import ROOT, write
 
 BASELINE = ROOT / "docs/validation/0.15.0/development.json"
@@ -34,7 +35,7 @@ def _baseline():
         raise ValueError("Published development report changed")
     old = json.loads(text)
     if (tuple(rh._roster(sources.PLAN, "development")) != SUBJECTS
-            or old["cohort"] != "development" or old["identity"] != rh.identity()
+            or old["cohort"] != "development" or not matches_measurement(old["identity"], rh.identity())
             or old["source_plan_sha256"] != rh.pilot._text_digest(sources.PLAN_PATH)
             or tuple(r["subject"] for r in old["records"]) != SUBJECTS):
         raise ValueError("Unexpected development roster or preprocessing")
@@ -82,7 +83,8 @@ def _record(cache, masks, original):
 def validate(data):
     """Check input identity, exact agreement with Phase 4, and complete timing pairs."""
     baseline = _baseline()
-    if any(data.get(key) != value for key, value in _header().items()):
+    header = _header()
+    if not matches_measurement({key: data.get(key) for key in header}, header):
         raise ValueError("Unexpected development provenance")
     rows = data.get("records", [])
     if len(rows) != len(baseline):

@@ -51,7 +51,7 @@ export function serveFixed(port: Pick<Worker, 'postMessage' | 'onmessage'>): voi
         identity = await recordingIdentity(record, recipe);
         if (expected && request.action === 'replay') {
           const data = compareFixed(record, expected.spec);
-          const original = replayIdentity(identity, expected.recording.appVersion);
+          const original = replayIdentity(identity, expected.recording.appVersion, expected.recording.fingerprint);
           const report = await comparisonReport(original, expected.spec, data);
           if (!sameReport(report, expected)) {
             throw new Error('Exact replay failed. Check the report or use its original browser and simulator version. Your saved samples are unchanged.');

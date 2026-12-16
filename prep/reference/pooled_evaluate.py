@@ -24,7 +24,7 @@ from .spectral_fit import ROOT, read, sha, write
 
 PLAN = fit.PLAN["evaluation"]
 PANEL = Path(__file__).with_name("pooled_panel.mts")
-CALIBRATION = fit.v8.FIX/"snr_calibration.json"
+CALIBRATION = ROOT / "data/snr_calibration.json"
 LEADS = fit.v8.LEADS
 FS = 256
 N = FS*PLAN["seconds"]
@@ -109,9 +109,24 @@ def measure(folder, job, model_sha, recipe):
     return row
 
 
+_HISTORICAL_HEADER = {
+    "panelSha256": "5abcb7c625122a69d83ddfdce896fd61ba5bdc51b5cfed32c3bb7a59b480a0ec",
+    "calibrationSha256": "af57ed3b98b037d34cd39936dd8d304f71e9fc5b5a78c9268302c37240ed3587",
+    "fingerprint": {
+        "registrySha256": "0fa71e709aa995ec2bafd554b23eadc4ba4707f69e47e7f9b2a15c5fbc187621",
+        "projectionSha256": "0454a32c37f49967036111aaea4650092356796473043736a292f0587f5e3167",
+        "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+        "implementationSha256": "aab26192f4ce175d32e16ce8993d3534c1da1c5a115194b53308791e3694cd32",
+    },
+}
+
+
 def validate(data, model_sha):
     model = fit.lock(model_sha)
-    if digest({k: v for k, v in data.items() if k != "records"}) != digest(header(model_sha)):
+    live = header(model_sha)
+    archived = {**live, **_HISTORICAL_HEADER}
+    actual = digest({k: v for k, v in data.items() if k != "records"})
+    if actual not in (digest(live), digest(archived)):
         raise ValueError("Recording metadata changed")
     recordings = set()
     for job, row in zip(jobs(), data["records"], strict=True):

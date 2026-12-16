@@ -9,6 +9,7 @@ from . import regional_evaluate as paired
 from . import regional_reserve as hmc
 from . import fetch_anphy_v2 as sources
 from . import n3_report as v4
+from .anphy_identity import matches_measurement
 from .spectral_fit import ROOT, read, write, sha
 
 ARCHIVE = ROOT / "docs/validation/0.15.0"
@@ -34,7 +35,7 @@ def validate(folder, data, development, confirmation, reserve, controls):
         raise ValueError("Unexpected repeat profiles or seeds")
     fit.check_development(development)
     if (confirmation["cohort"] != "confirmation" or confirmation["identity"] != data["spatial_identity"]
-            or confirmation["identity"] != fit.scalp.identity()
+            or not matches_measurement(confirmation["identity"], fit.scalp.identity())
             or [r["subject"] for r in confirmation["records"]] != fit.scalp.PLAN["cohorts"]["confirmation"]
             or confirmation["median"] != fit.scalp.aggregate(confirmation["records"])["median"]
             or confirmation["source_plan_sha256"] != development["source_plan_sha256"]):

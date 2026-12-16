@@ -20,7 +20,7 @@ import { RELEASE_CALIBRATION, releasedOptions } from '../../src/core/release.ts'
 import { resolveSpectrum } from '../../src/core/spectrum.ts';
 import { assertSeed } from '../../src/core/validation.ts';
 import { modelFingerprint } from '../../src/io/provenance.ts';
-import adaptive from '../fixtures/adaptive_model_v7.json' with { type: 'json' };
+import adaptive from '../../data/models/adaptive_model_v7.json' with { type: 'json' };
 
 const usage = 'Usage: pooled_panel.mts SEED PARTICIPANT OUTDIR MODELJSON';
 const digest = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');

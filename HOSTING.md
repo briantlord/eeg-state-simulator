@@ -4,11 +4,13 @@ The simulator runs locally in a browser with JavaScript modules and Web Workers.
 
 ## Standalone file
 
-Run `npm run standalone` from the project with dependencies installed. Open `prep/out/phase22/EEG-Simulator-1.0.0.html` in Chrome. This version embeds its stylesheet and application scripts, including the worker script, and can run with the network disconnected. Keep the file with your saved experiment reports if you need to reproduce a comparison. Browser math can vary by version.
+Run `npm run standalone` from the project with dependencies installed. Open `prep/out/phase22/EEG-Simulator-1.1.0.html` in Chrome. This version embeds its stylesheet and application scripts, including the worker script, and can run with the network disconnected. Keep the file with your saved experiment reports if you need to reproduce a comparison. Browser math can vary by version.
 
 Select **Examples** for a guided experiment, **Compose** to edit a recording or **Compare** for shared-sample scoring. Direct links accept `#live`, `#fixed`, `#mixer`, `#inspect`, `#lab`, `#compare` and `#export`. The project file holds branches and settings. Select **Export → Experiment ZIP** to preserve the exact active signals and reports. Reopen the original ZIP in the app. The [guide](docs/validation/release-v1/README.md) explains independent analysis.
 
-The full `npm run verify` sequence also checks the exported recordings with MNE and SciPy, then builds `prep/out/phase22/EEG-Simulator-1.0.0-desktop.zip`. Extract this desktop package before opening the HTML file. It includes import examples, validation results, licenses and checksums.
+The full `npm run verify` sequence also checks the exported recordings with MNE and SciPy, then builds `prep/out/phase22/EEG-Simulator-1.1.0-desktop.zip`. Extract this desktop package before opening the HTML file. It includes import examples, validation results, licenses and checksums.
+
+Keep prior standalone versions available when upgrading a hosted installation. Version 1.1 uses a new ICA solver and replay version 2. A 1.0 experiment ZIP requires its original app for exact replay. See [replay compatibility](docs/validation/release-v1/README.md#replay-compatibility) for settings and reports.
 
 Run `node tools/build/check-release.mjs` to exercise the current standalone file offline, or supply a candidate HTML path as its argument. Verification checks the SHA-256 digest throughout all six workflows. The last one writes four sets of test recordings under `prep/out/phase22/verification/`.
 
@@ -36,7 +38,7 @@ Upload the contents of `dist/` together, including the directory structure. A su
 | `index.html` | Application entry page |
 | `assets/index-<hash>.css` | Styling |
 | `assets/index-<hash>.js` | Controls, measurements and rendering |
-| `assets/signal-worker-<hash>.js` | One script used by three independent workers |
+| `assets/signal-worker-<hash>.js` | One script for all worker roles. Compose, Inspect and Process share a worker and source cache. Preview, continuous view, Fixed, comparison and project jobs run separately. |
 | `assets/*.map` | Optional debugging information |
 
 Serve JavaScript with its correct MIME type. If you use a content security policy, allow same-origin workers (`worker-src 'self'`). Route requests for worker scripts to the actual assets. A fallback that returns HTML will prevent the simulator from starting.
@@ -47,4 +49,4 @@ Upload new hashed assets before updating the HTML. Keep old assets available whi
 
 Generation, filtering and measurement run locally. The simulator requires no account or application backend. It never uploads simulated EEG or asks for human recordings. The web host can log requests for static assets. Check the Network panel while starting, opening the continuous view and changing settings to inspect requests.
 
-The project repository contains code, documentation and verification workflows. Publishing the site is a separate step.
+The project repository contains code, documentation and verification workflows. See [Publishing](docs/Publishing.md) for release assets and checksums.

@@ -191,7 +191,7 @@ function main(): void {
   const manifest = makeRunManifest({
     seed, state: stateArg, csv, nEpochs,
     configuration: { profile: profile === 'released' ? RELEASE_PROFILE_ID : 'isolated-fixture', options: resolvedOptions },
-    provenance: { ...fingerprint, calibrationSha256: fileDigest('prep/fixtures/snr_calibration.json') },
+    provenance: { ...fingerprint, calibrationSha256: fileDigest('data/snr_calibration.json') },
   });
   const composed = composeState(seed, stateArg, totalSamples, fs, resolvedOptions);
 

@@ -3,11 +3,12 @@ import { CHANNELS } from '../core/generators/projection.ts';
 import { GENERATOR_VERSION } from '../core/registry.ts';
 import { FS, samplesOf } from '../mixer/model.ts';
 import { parseExperiment, type Experiment, type Result } from './model.ts';
+import { compatibleLabReport, REPLAY_VERSION } from '../studio/compat.ts';
 
 const REPORT = 'eeg-lab-report-v1';
 export function report(experiment: Experiment, result: Result, channel: number) {
   return {
-    schema: REPORT, app: pkg.version, generator: GENERATOR_VERSION, experiment,
+    schema: REPORT, app: pkg.version, replayVersion: REPLAY_VERSION, generator: GENERATOR_VERSION, experiment,
     lead: CHANNELS[channel], fsHz: FS, sampleCount: result.rejected.length, retained: result.retained,
     scoring: 'RMS in microvolts on retained samples. relativeChange and lostEnergy are fractions.',
     overall: result.overall,
@@ -40,12 +41,12 @@ export function readLabFile(text: string): Imported {
   const file = value as Record<string, unknown>;
   // Phase 16 reports predate timelines. Their unchanged 30 s recipes can be
   // replayed, subject to the same exact exclusion-map check used for new fits.
-  const legacy = file.app === '0.23.0' && file.app !== pkg.version;
-  if ((!legacy && file.app !== '0.50.0' && file.app !== pkg.version) || file.generator !== GENERATOR_VERSION) {
+  const compat = compatibleLabReport(file.app, file.replayVersion);
+  if (!compat.ok || file.generator !== GENERATOR_VERSION) {
     throw new Error('Open this lab report with its original simulator version.');
   }
   const experiment = parseExperiment(file.experiment);
-  if ((legacy && experiment.recipe.timeline) || file.fsHz !== FS ||
+  if ((compat.legacyNoTimeline && experiment.recipe.timeline) || file.fsHz !== FS ||
       file.sampleCount !== samplesOf(experiment.recipe)) {
     throw new Error('The saved recording length or sampling rate does not match the experiment.');
   }

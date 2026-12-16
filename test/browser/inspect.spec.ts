@@ -11,6 +11,30 @@ async function rendered(page: Page) {
   await expect(page.locator('#inspect-plots')).toBeVisible();
 }
 
+test('spindle navigation follows the audible mix across source changes and mute', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#studio-gallery').click();
+  await page.locator('#example-spindle').click();
+  await rendered(page);
+  const options = page.locator('#inspect-event option').filter({ hasText: 'Spindle onset' });
+  const onsets = () => options.evaluateAll(items => items.map(item => (item as HTMLOptionElement).value));
+  const expected = await onsets();
+  expect(expected).toHaveLength(12);
+  for (const track of ['theta', 'blink']) {
+    await page.locator('#inspect-track').selectOption(track);
+    await rendered(page);
+    expect(await onsets()).toEqual(expected);
+    await page.locator('#inspect-event').selectOption(expected[1]!);
+    await expect(page.locator('#inspect-trace')).toHaveAttribute('aria-valuenow', expected[1]!);
+    await expect(page.locator('#inspect-at')).toContainText('Spindle onset');
+  }
+  await page.locator('#mode-mixer').click();
+  await page.locator('#mx-mute-spindles').click();
+  await page.locator('#mode-inspect').click();
+  await rendered(page);
+  await expect(options).toHaveCount(0);
+});
+
 test('Inspect links waveform, scalp lead, numerical samples and spectra without editing the recipe', async ({ page }) => {
   await page.goto('/#mixer');
   await expect(page.locator('#mx-csv')).toBeEnabled({ timeout: 20_000 });

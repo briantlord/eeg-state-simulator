@@ -13,10 +13,13 @@ export function fileDigest(path: string): string {
 export function modelFingerprint() {
   const textDigest = (path: string): string => createHash('sha256')
     .update(readFileSync(join(ROOT, path), 'utf8').replaceAll('\r\n', '\n')).digest('hex');
-  const files: string[] = ['src/analysis/aasm.ts', 'prep/fixtures/spectral_model_v3.json',
-    'prep/fixtures/n3_model_v4.json', 'prep/fixtures/regional_model_v5.json',
-    'prep/fixtures/traveling_model_v6.json', 'prep/fixtures/adaptive_model_v7.json',
-    'prep/fixtures/individual_model_v8.json'];
+  // Keep the full registry digest for the research readers. Also bind the slim
+  // projection actually loaded by the generator, even for standalone CLI calls
+  // that do not run registry:check or exercise every state during calibration.
+  const files: string[] = ['gen/registry-runtime.json', 'src/analysis/aasm.ts', 'data/models/spectral_model_v3.json',
+    'data/models/n3_model_v4.json', 'data/models/regional_model_v5.json',
+    'data/models/traveling_model_v6.json', 'data/models/adaptive_model_v7.json',
+    'data/models/individual_model_v8.json'];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
       const path = join(dir, entry.name);

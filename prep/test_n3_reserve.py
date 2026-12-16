@@ -42,9 +42,9 @@ def test_fetch_verifies_content_before_publishing(monkeypatch, tmp_path):
 
 
 def test_evaluation_fails_before_any_data_access_on_missing_or_changed_model(monkeypatch, tmp_path):
-    monkeypatch.setattr(reserve, "FIXTURES", tmp_path)
     monkeypatch.setattr(reserve, "_verify_manifest", lambda: pytest.fail("Access before freeze"))
     model = tmp_path / reserve.PLAN["model"]
+    monkeypatch.setattr(reserve, "MODEL", model)
     model.write_text(json.dumps({"candidate": "example"}))
     with pytest.raises(ValueError, match="frozen hmc-v4"):
         reserve.evaluate(model, reserve.digest(model))

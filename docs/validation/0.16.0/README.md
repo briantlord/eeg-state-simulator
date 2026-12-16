@@ -213,7 +213,7 @@ combination won both the unrestricted search and the search requiring all three
 mechanisms. All three parameters reached their grid maxima. This is a boundary
 solution. A second isolated run reproduced both fit and candidate files byte for byte.
 
-The [frozen recipe](../../../prep/fixtures/traveling_model_v6.json) has SHA-256
+The [frozen recipe](../../../data/models/traveling_model_v6.json) has SHA-256
 `f22fc5e0d961864581502cf558c024c060b5944d99a4bdc782f5f2c31a63ad7d`.
 The evaluation used 50 matched CLI exports across five variants, 120 paired-night
 exports and 80 matched factorial runs. All 20 v5/v6 endpoint hashes agreed between

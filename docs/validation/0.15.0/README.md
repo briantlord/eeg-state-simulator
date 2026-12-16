@@ -2,7 +2,7 @@
 
 **EEG State Simulator 0.15.0 · 13 December 2026**
 
-[Open the interactive comparison](Regional-Comparison.html) · [Scoring results](comparison.json) · [Frozen model](../../../prep/fixtures/regional_model_v5.json)
+[Open the interactive comparison](Regional-Comparison.html) · [Scoring results](comparison.json) · [Frozen model](../../../data/models/regional_model_v5.json)
 
 **Use Regional v5 to study spatial variation or to repeat recordings from the same simulated participant.**
 It reduced spatial error by 27.3% relative to HMC v4 on three new ANPHY-Sleep nights.

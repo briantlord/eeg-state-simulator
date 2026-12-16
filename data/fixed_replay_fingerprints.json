@@ -1,0 +1,14 @@
+[
+  {
+    "generatorVersion": "0.18.1",
+    "appVersions": ["0.20.0", "0.21.0", "0.22.0", "0.23.0", "0.50.0", "1.0.0"],
+    "registrySha256": "0fa71e709aa995ec2bafd554b23eadc4ba4707f69e47e7f9b2a15c5fbc187621",
+    "implementationSha256": "aab26192f4ce175d32e16ce8993d3534c1da1c5a115194b53308791e3694cd32"
+  },
+  {
+    "generatorVersion": "0.18.1",
+    "appVersions": ["1.1.0"],
+    "registrySha256": "7f08f2e3404109a5a9c987e561e6c76c07b5262c77849e458a9fd7d3ce25c86f",
+    "implementationSha256": "ee95ad439290a5df4bc71196cf453cc01bee1c1b6379c1934fb44c99977fd3bc"
+  }
+]

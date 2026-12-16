@@ -79,7 +79,7 @@ demonstration. See [the paired checks](validation/0.13.0/README.md).
 
 Version 0.14.0 adds `hmc-v4`. Its only difference from HMC v3 outside N3 sleep is model
 identity. Both requests yield Reference during wake. In N3 the epoch sidecar also contains
-`truth.slowWaveModel`, the seven parameters in the [locked model](../prep/fixtures/n3_model_v4.json).
+`truth.slowWaveModel`, the seven parameters in the [locked model](../data/models/n3_model_v4.json).
 The slow background and continuous delta receive a shared, bounded, time-varying gain.
 Reported RMS and variance shares describe nominal sources before this gain. Observed
 signal power also depends on the gain history, source mixing and reference.
@@ -93,7 +93,7 @@ projection weights identify templates. The recipe specifies the relative power a
 to each template. See [the regional comparison](validation/0.15.0/README.md).
 
 Version 0.16.0 adds `traveling-v6`. In N3, `truth.travelingModel` gives the
-[frozen recipe](../prep/fixtures/traveling_model_v6.json). The effective delay per step in samples
+[frozen recipe](../data/models/traveling_model_v6.json). The effective delay per step in samples
 is `round(stepSeconds × fs)`. The anterior-to-posterior path has two steps. Forward and
 reverse components affect continuous delta carriers before projection. The mode exponent
 acts within each spatial family. The sigma correction acts only on the background.
@@ -104,7 +104,7 @@ Version 0.17.0 adds `adaptive-v7`. Only N3 carries `truth.adaptiveModel`. Its
 `recipe` gives the scalar coefficients and `sigmaGain` the realized multiplier.
 The reader checks both against the fixed model and participant seed. The two
 19 × 19 residual maps and three signed 21-channel fields live in the
-[frozen fixture](../prep/fixtures/adaptive_model_v7.json) covered by the source fingerprint.
+[frozen fixture](../data/models/adaptive_model_v7.json) covered by the source fingerprint.
 The inherited v6 recipe describes the base. Use `adaptiveModel.recipe.flatten`,
 `baseWaveShare` and `forwardShare` for the effective settings. The v7 slow field
 uses the v6 delay step. The two spatial maps operate on continuous neural activity
@@ -113,7 +113,7 @@ See the [direction controls](validation/0.17.0/README.md).
 
 Version 0.18.0 adds `individual-v8`. Only its N3 records carry
 `truth.individualModel`. It contains `recipe`, `frontalGain` and `posteriorGain`.
-The [frozen coefficients](../prep/fixtures/individual_model_v8.json) and
+The [frozen coefficients](../data/models/individual_model_v8.json) and
 participant seed determine both amplitude gains. The reader checks the
 inherited adaptive model with `sigmaGain` equal to one. The earlier
 `regionalModel` still uses the actual participant seed. A blank participant

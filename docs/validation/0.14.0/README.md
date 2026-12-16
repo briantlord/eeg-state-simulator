@@ -2,7 +2,7 @@
 
 **EEG State Simulator 0.14.0 · 13 December 2026 · Phase 3**
 
-[Explore the measurements offline](N3-Comparison.html) · [Model parameters](../../../prep/fixtures/n3_model_v4.json) · [Paired estimates](comparison.json) · [Spatial pilot](spatial.json)
+[Explore the measurements offline](N3-Comparison.html) · [Model parameters](../../../data/models/n3_model_v4.json) · [Paired estimates](comparison.json) · [Spatial pilot](spatial.json)
 
 **Keep Reference as the default.** Choose HMC v4 to study how variable slow-wave amplitudes
 and trains affect an analysis. Choose HMC v3 for the closer overall match to spectral power
@@ -207,9 +207,9 @@ platforms can change file hashes.
 python -m prep.reference.spectral_cohort
 python -m prep.reference.n3_observed
 python -m prep.reference.n3_fit --workers 4
-python -c "from pathlib import Path; assert Path('prep/out/phase3/candidate.json').read_bytes() == Path('prep/fixtures/n3_model_v4.json').read_bytes()"
+python -c "from pathlib import Path; assert Path('prep/out/phase3/candidate.json').read_bytes() == Path('data/models/n3_model_v4.json').read_bytes()"
 python -m prep.reference.n3_reserve
-python -m prep.reference.n3_reserve --evaluate --frozen-model prep/fixtures/n3_model_v4.json --model-sha256 99e1ec590e0741cd021bbfdd64d68c38a310c9f9efc6ec21ab33e10a97f90c9c
+python -m prep.reference.n3_reserve --evaluate --frozen-model data/models/n3_model_v4.json --model-sha256 99e1ec590e0741cd021bbfdd64d68c38a310c9f9efc6ec21ab33e10a97f90c9c
 python -m prep.reference.n3_evaluate --workers 5 --model-sha256 99e1ec590e0741cd021bbfdd64d68c38a310c9f9efc6ec21ab33e10a97f90c9c
 node --experimental-strip-types --no-warnings prep/reference/n3_schedule.mts
 python -m prep.reference.n3_report

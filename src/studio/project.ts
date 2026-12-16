@@ -49,6 +49,11 @@ export function duplicate(p: Project) {
   copy.name = copy.name.slice(0, NAME_LENGTH - suffix.length) + suffix;
   p.active = p.branches.push(copy) - 1;
 }
+export function removeBranch(p: Project) {
+  if (p.branches.length <= 1) throw new Error('Cannot delete the only branch.');
+  p.branches.splice(p.active, 1);
+  p.active = Math.min(p.active, p.branches.length - 1);
+}
 
 export function history(initial: Project) {
   let data = structuredClone(initial);

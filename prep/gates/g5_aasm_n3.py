@@ -44,7 +44,7 @@ SPEC = GateSpec(
     "weight.",
 )
 
-CAL = Path(__file__).resolve().parent.parent / "fixtures" / "snr_calibration.json"
+CAL = Path(__file__).resolve().parents[2] / "data" / "snr_calibration.json"
 EPOCHS = 6
 
 

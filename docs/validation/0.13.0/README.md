@@ -17,7 +17,7 @@ the reference signal. The same choice is available to the exporter and batch CLI
 `--spectral-model hmc-v3` and to the Python generator through `spectral_model="hmc-v3"`.
 The first switch during a long session can take time while controller history is replayed.
 
-The [frozen coefficients](../../../prep/fixtures/spectral_model_v3.json) change the aperiodic
+The [frozen coefficients](../../../data/models/spectral_model_v3.json) change the aperiodic
 spectrum and continuous rhythm amplitudes. The calibrated gain, event schedule, injected
 event amplitudes, respiratory and cardiac controllers, head model and observation noise stay
 fixed. Controller signals and event lists were checked in paired runs. Both candidates use
@@ -140,9 +140,9 @@ writes a candidate to `prep/out/phase2` and leaves the frozen model in place.
 ```sh
 python -m prep.reference.spectral_cohort
 python -m prep.reference.spectral_fit --workers 4
-python -c "from pathlib import Path; assert Path('prep/out/phase2/candidate.json').read_bytes() == Path('prep/fixtures/spectral_model_v3.json').read_bytes()"
+python -c "from pathlib import Path; assert Path('prep/out/phase2/candidate.json').read_bytes() == Path('data/models/spectral_model_v3.json').read_bytes()"
 python -m prep.reference.spectral_pairs --workers 4
-python -m prep.reference.spectral_cohort --cohort holdout --frozen-model prep/fixtures/spectral_model_v3.json
+python -m prep.reference.spectral_cohort --cohort holdout --frozen-model data/models/spectral_model_v3.json
 python -m prep.reference.spectral_report --human prep/out/phase2/development.json --synthetic prep/out/phase2/paired.json --out prep/out/phase2/development-report.json
 python -m prep.reference.spectral_report --human prep/out/phase2/holdout.json --synthetic prep/out/phase2/paired.json --out prep/out/phase2/holdout-report.json
 python -m prep.reference.spectral_guardrails

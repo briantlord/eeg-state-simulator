@@ -7,7 +7,7 @@ import { createMixer } from '../src/mixer/engine.ts';
 import { FS } from '../src/mixer/model.ts';
 import { openProject, saveProject, signalsCsv } from '../src/studio/files.ts';
 import { demo } from '../src/studio/gallery.ts';
-import { active, compose, duplicate, history, MAX_BRANCHES, NAME_LENGTH, start } from '../src/studio/project.ts';
+import { active, compose, duplicate, history, MAX_BRANCHES, NAME_LENGTH, removeBranch, start } from '../src/studio/project.ts';
 
 test('studio history groups slider gestures, isolates snapshots and discards redo after an edit', () => {
   const p = start(demo('score').experiment.recipe);
@@ -68,6 +68,24 @@ test('duplicate creates an independent branch whose changes and creation can bot
   while (next.branches.length < MAX_BRANCHES) duplicate(next);
   assert.throws(() => duplicate(next));
   assert.equal(next.branches.length, MAX_BRANCHES);
+});
+
+test('removeBranch deletes the active branch, clamps index, refuses the last branch, and supports undo', () => {
+  const first = demo('score');
+  const second = demo('blink');
+  const h = history({ active: 1, branches: [first, second] });
+  const next = h.snapshot();
+  removeBranch(next);
+  assert.equal(next.branches.length, 1);
+  assert.equal(next.active, 0);
+  assert.deepEqual(active(next), first);
+  assert.throws(() => removeBranch(next), /only branch/);
+  h.commit(next);
+  assert.equal(h.snapshot().branches.length, 1);
+  h.undo();
+  assert.equal(h.snapshot().branches.length, 2);
+  assert.equal(h.snapshot().active, 1);
+  assert.deepEqual(h.current(), second);
 });
 
 test('composer preserves both ICA selections for markers alone and clears them on any signal edit', () => {
@@ -132,13 +150,16 @@ test('project import rejects incompatible versions, invalid branches and mismatc
   const saved = JSON.parse(saveProject({ active: 0, branches: [demo('control')] }));
   const branch = saved.branches[0];
   for (const changes of [
-    { app: '99.99.99' }, { generator: 'other' }, { fsHz: 125 }, { active: 0.5 },
+    { app: '99.99.99' }, { replayVersion: 999 }, { generator: 'other' }, { fsHz: 125 }, { active: 0.5 },
     { active: -1 }, { active: 1 }, { branches: [] }, { branches: Array(MAX_BRANCHES + 1).fill(branch) },
     { branches: [{ ...branch, name: '  ' }] }, { branches: [{ ...branch, name: 'x'.repeat(NAME_LENGTH + 1) }] },
     { branches: [{ ...branch, b: { ...branch.b, target: 'neural' } }] },
     { branches: [{ ...branch, b: { ...branch.b, threshold: -1 } }] },
     { branches: [{ ...branch, mapsB: [[1]] }] },
   ]) assert.throws(() => openProject(JSON.stringify({ ...saved, ...changes })));
+  // Patch bumps within the same minor series and replayVersion open cleanly.
+  const patchSibling = openProject(JSON.stringify({ ...saved, app: '1.1.9' }));
+  assert.equal(patchSibling.branches.length, 1);
 });
 
 test('preset and 0.23 lab imports preserve input and reject a mismatched ICA direction', () => {

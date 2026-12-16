@@ -9,7 +9,7 @@ from .spatial_metrics import SCALP
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "prep/fixtures"
 PLAN = json.loads((FIX / "adaptive_fit_v7.json").read_bytes())
-MODEL = FIX / "adaptive_model_v7.json"
+MODEL = ROOT / "data/models/adaptive_model_v7.json"
 PROJECTION = ROOT / "data/projection_10_20.json"
 N = len(SCALP)
 P = np.eye(N) - np.ones((N, N)) / N

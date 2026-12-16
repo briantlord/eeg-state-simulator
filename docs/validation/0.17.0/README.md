@@ -1,6 +1,6 @@
 # Phase 6 · Adaptive v7 for N3
 
-[Interactive comparison](Adaptive-Comparison.html) · [Model](../../../prep/fixtures/adaptive_model_v7.json) · [Results](comparison.json) · [Reference checks](gates.json)
+[Interactive comparison](Adaptive-Comparison.html) · [Model](../../../data/models/adaptive_model_v7.json) · [Results](comparison.json) · [Reference checks](gates.json)
 
 **Use Adaptive v7 for experiments on how N3 voltages covary across the scalp.**
 It gave the closest covariance matrices among the six models on four new
@@ -98,7 +98,7 @@ out of future tuning.
 
 ## How the fit works
 
-[Adaptive v7](../../../prep/fixtures/adaptive_model_v7.json) is a fixed population
+[Adaptive v7](../../../data/models/adaptive_model_v7.json) is a fixed population
 model. The name refers to the development fit. It does not learn from the user,
 the evaluation recordings or a generated epoch. Outside N3 the experimental
 models generate the same signals. The timing of injected N3 events still comes

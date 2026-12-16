@@ -1,5 +1,5 @@
 /** N3 candidate and independent fitting controls, registered as n3_joint_v4. */
-import frozen from '../../../prep/fixtures/n3_model_v4.json' with { type: 'json' };
+import frozen from '../../../data/models/n3_model_v4.json' with { type: 'json' };
 import { Rng } from '../rng/xoshiro128pp.ts';
 
 export interface SlowWaveModel {

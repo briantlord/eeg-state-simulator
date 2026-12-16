@@ -188,7 +188,7 @@ separates training, two-night evaluation and the ten direction profiles.
 
 For a fixed participant seed, take independent standard normal draws from the
 sigma and sigma-contrast streams and transform each with `2 tanh(z / 2)`.
-Call the results *u* and *v*. The [frozen model](../../../prep/fixtures/individual_model_v8.json)
+Call the results *u* and *v*. The [frozen model](../../../data/models/individual_model_v8.json)
 uses the following amplitude multipliers.
 
 - Frontal gain = exp(−0.6 + 0.2 u + 0.2 v).

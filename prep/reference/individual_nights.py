@@ -21,7 +21,7 @@ from . import repeat_nights as measure
 
 PLAN_PATH = source.PLAN_PATH.with_name("individual_nights_v1.json")
 PLAN = json.loads(PLAN_PATH.read_bytes())
-MODEL = PLAN_PATH.with_name("individual_model_v8.json")
+MODEL = source.ROOT / "data/models/individual_model_v8.json"
 OUT = source.ROOT / "prep/out/phase7/night-test.json"
 
 

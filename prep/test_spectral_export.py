@@ -269,7 +269,7 @@ def test_v6_integrity_for_standard_prototype_and_mislabeled_v5(tmp_path):
     assert truth["regionalModel"] == previous.epoch(0).truth["regionalModel"]
     assert truth["regionalModel"]["participantSeed"] is None
     assert truth["slowWaveModel"] == previous.epoch(0).truth["slowWaveModel"]
-    fixture = Path(__file__).parent / "fixtures" / "traveling_model_v6.json"
+    fixture = Path(__file__).resolve().parent.parent / "data" / "models" / "traveling_model_v6.json"
     recipe = json.loads(fixture.read_text(encoding="utf8"))["recipe"]
     assert truth["travelingModel"] == run.epoch(1).truth["travelingModel"] == recipe
     assert "travelingModel" not in previous.epoch(0).truth
@@ -318,7 +318,7 @@ def test_v7_checks_frozen_recipe_and_independent_sigma_gain_across_all_epochs(tm
     for key in ("slowWaveModel", "regionalModel", "travelingModel"):
         assert truth[key] == prior.epoch(0).truth[key]
     assert "adaptiveModel" not in prior.epoch(0).truth
-    fixture = Path(__file__).parent / "fixtures" / "adaptive_model_v7.json"
+    fixture = Path(__file__).resolve().parent.parent / "data" / "models" / "adaptive_model_v7.json"
     recipe = json.loads(fixture.read_text(encoding="utf8"))["recipe"]
     expected = {"recipe": recipe, "sigmaGain": 1}
     assert prototype.epoch(0).truth["adaptiveModel"] == expected
@@ -372,7 +372,7 @@ def test_v8_checks_independent_sigma_gains_and_neutral_v7_base(tmp_path):
         assert truth[key] == prior.epoch(0).truth[key]
     assert "individualModel" not in prior.epoch(0).truth
     assert truth["adaptiveModel"] == {**prior.epoch(0).truth["adaptiveModel"], "sigmaGain": 1}
-    fixture = Path(__file__).parent / "fixtures" / "individual_model_v8.json"
+    fixture = Path(__file__).resolve().parent.parent / "data" / "models" / "individual_model_v8.json"
     recipe = json.loads(fixture.read_text(encoding="utf8"))["recipe"]
     neutral = prototype.epoch(0).truth["individualModel"]
     assert neutral["recipe"] == recipe

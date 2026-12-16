@@ -9,6 +9,7 @@ from . import individual_evaluate as panel
 from . import individual_nights as nights
 from . import individual_reserve as hmc
 from . import propagation_v8 as probe
+from .anphy_identity import matches_measurement
 from .individual_fit import ARCHIVE, OUT, ROOT, MODEL, PLAN, KEYS, NAMES, repeat, read, write, sha
 from .individual_evaluate import ARMS, REPEATS
 
@@ -43,7 +44,8 @@ def validate(folder, data):
             or data["basis"]["inputs"]!=fit.inputs()):
         raise ValueError("Wrong training data or selected candidate")
     runs, sim = data["paired"], data["repeat-synthetic"]
-    if (any(x["identity"]!=panel.signature() for x in (runs,sim)) or runs["version"]!="0.18.0"
+    if (runs["identity"] != sim["identity"] or not matches_measurement(runs["identity"], panel.signature())
+            or runs["version"]!="0.18.0"
             or runs["provenance"]!=sim["provenance"] or sim["version"]!=runs["version"]):
         raise ValueError("Different measurement or generator versions")
     panel.check_jobs(runs["records"],False)
@@ -58,7 +60,9 @@ def validate(folder, data):
         if not same(nights.cohort(humans["records"],k),humans[k]):
             raise ValueError("Human repeated observations changed")
     check = data["scalp"]
-    if check["source_plan_sha256"]!=sha(scalp.PLAN_PATH) or check["identity"]!=scalp.identity():
+    if (check["source_plan_sha256"]!=sha(scalp.PLAN_PATH)
+            or not matches_measurement(check["identity"], scalp.identity())
+            or check["identity"]["spatial"] != runs["identity"]["spatial"]):
         raise ValueError("Wrong scalp plan")
     if len(check["records"]) != len(scalp.SUBJECTS):
         raise ValueError("Incomplete scalp cohort")

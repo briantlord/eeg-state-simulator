@@ -12,6 +12,7 @@ import type { FixedRecipe, RecordingIdentity, ComparisonReport } from './fixed-e
 import type { FixedCommand, FixedReply } from './fixed-worker.ts';
 import type { Recipe } from '../mixer/model.ts';
 import { editableFixed } from './fixed-bridge.ts';
+import { spawnWorker } from './worker-client.ts';
 
 function choices(name: string, values: readonly (string | number)[], selected: string | number) {
   const control = select(name);
@@ -271,7 +272,7 @@ export function mountFixedPanel(readLive: () => FullBandOptions, onCompose?: (re
         ? { action: 'replay', file, id: ++serial }
         : { action: 'generate', recipe: recipeFromForm() };
       if (!globalThis.crypto?.subtle) throw new Error('Use HTTPS or localhost to create a recording with checksums.');
-      const worker = new Worker(new URL('./signal-worker.ts', import.meta.url), { type: 'module', name: 'fixed' });
+      const worker = spawnWorker('fixed');
       building = worker;
       showSetup(true);
       message('Generating one continuous recording and checking its samples…', true);

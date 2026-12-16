@@ -7,6 +7,9 @@ name: verify
 
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   privacy:
     runs-on: ubuntu-latest
@@ -47,6 +50,25 @@ jobs:
         run: python -c "import mne; mne.datasets.fetch_fsaverage(verbose=True)"
 
       - run: npm run verify
+      - name: Check package integrity and prepare downloads
+        run: python tools/build/release.py
+      - name: Save verified release files
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          test "$TAG" = "v$(node -p 'require("./package.json").version')"
+          cd prep/out/phase22
+          sha256sum --check --strict SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: verified-downloads
+          if-no-files-found: error
+          path: |
+            prep/out/phase22/EEG-Simulator-*.html
+            prep/out/phase22/EEG-Simulator-*.zip
+            prep/out/phase22/SHA256SUMS.txt
       - name: Preserve validation evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -60,3 +82,28 @@ jobs:
             prep/out/phase22/EEG-Simulator-*.html
             prep/out/phase22/verification/*.json
             prep/out/phase22/*-desktop.zip
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-downloads
+      - name: Publish the signed-off files for this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${TAG#v}"
+          prefix="EEG-Simulator-$version"
+          sha256sum --check --strict SHA256SUMS.txt
+          gh release create "$TAG" --verify-tag --title "EEG State Simulator $version" \
+            --notes "Open the HTML file offline or extract the desktop ZIP for the user guide and analysis scripts. The validation ZIP contains the tests of signal recovery, export checks and gate results. See [the versioned guide](https://github.com/$GH_REPO/blob/$TAG/docs/validation/release-v1/README.md) for replay compatibility." \
+            "$prefix.html" "$prefix-desktop.zip" "$prefix-web.zip" "$prefix-validation.zip" SHA256SUMS.txt

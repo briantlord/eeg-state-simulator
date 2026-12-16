@@ -7,6 +7,7 @@ import { report } from '../lab/export.ts';
 import { eventCsv } from '../mixer/artifacts/events.ts';
 import { FS, TRACKS, audible, samplesOf } from '../mixer/model.ts';
 import { active, same, type Project } from '../studio/project.ts';
+import { compatiblePackage, REPLAY_VERSION } from '../studio/compat.ts';
 import { FILE_LIMIT, openProject, saveProject } from '../studio/serialization.ts';
 import { makeZip, readZip, sha256, type Entries } from './archive.ts';
 import { edf } from './edf.ts';
@@ -66,17 +67,17 @@ const json = (data: unknown) => encode(JSON.stringify(data, null, 2));
 const decode = (bytes: Uint8Array) => new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 const schema = 'eeg-package-v1';
 
-function metadata(project: Project) {
+function metadata(project: Project, app = pkg.version) {
   const row = active(project);
   const { recipe } = row.experiment;
-  return { schema, app: pkg.version, generator: GENERATOR_VERSION, active: project.active, name: row.name,
-    fsHz: FS, samples: samplesOf(recipe), channels: CHANNELS, unit: 'uV', reference: recipe.reference,
-    sourceTracks: TRACKS.filter(track => audible(recipe, track)) };
+  return { schema, app, replayVersion: REPLAY_VERSION, generator: GENERATOR_VERSION,
+    active: project.active, name: row.name, fsHz: FS, samples: samplesOf(recipe), channels: CHANNELS,
+    unit: 'uV', reference: recipe.reference, sourceTracks: TRACKS.filter(track => audible(recipe, track)) };
 }
 
 // Produce one snapshot. Avoid retaining a second copy of the entire archive
 // while replaying it. No signal arrays enter the editable history.
-function* payload(project: Project): Generator<[string, Uint8Array<ArrayBuffer>]> {
+function* payload(project: Project, app = pkg.version): Generator<[string, Uint8Array<ArrayBuffer>]> {
   const row = active(project);
   const { experiment, b } = row;
   const { recipe } = experiment;
@@ -86,8 +87,10 @@ function* payload(project: Project): Generator<[string, Uint8Array<ArrayBuffer>]
   yield ['recording.set', eeglab(input)];
   yield ['events.json', json({ fsHz: FS, events: input.events })];
   yield ['events.csv', encode(eventCsv(recipe, result.render(recipe, 'recording')))];
-  yield ['report-a.json', json(report(experiment, result.a, 0))];
-  yield ['report-b.json', json(report({ ...experiment, settings: b }, result.b, 0))];
+  // Rebuild every measurement. Only the exporting patch label comes from the
+  // verified archive so that both reports can still be compared byte for byte.
+  yield ['report-a.json', json({ ...report(experiment, result.a, 0), app })];
+  yield ['report-b.json', json({ ...report({ ...experiment, settings: b }, result.b, 0), app })];
   yield ['outputs/a.f64', doubles(result.a.processed)];
   yield ['outputs/b.f64', doubles(result.b.processed)];
   for (const track of metadata(project).sourceTracks) {
@@ -138,13 +141,16 @@ export async function unpack(bytes: Uint8Array<ArrayBuffer>): Promise<Project> {
     }
     checked.add(file.path);
   }
-  if (details.app !== pkg.version || details.generator !== GENERATOR_VERSION) {
+  if (!compatiblePackage(details.app, details.replayVersion) || details.generator !== GENERATOR_VERSION) {
     throw new Error('Reopen in the original version or extract the ZIP to use the archived samples and results.');
   }
-  const project = openProject(decode(settings));
-  if (!same(details, metadata(project))) throw invalid();
+  const projectText = decode(settings);
+  const header = JSON.parse(projectText);
+  if (header?.app !== details.app || header.replayVersion !== details.replayVersion) throw invalid();
+  const project = openProject(projectText);
+  if (!same(details, metadata(project, details.app))) throw invalid();
   for (const key of ['README.txt', 'project.json', 'comparison.json']) checked.delete(key);
-  for (const [path, regenerated] of payload(project)) {
+  for (const [path, regenerated] of payload(project, details.app)) {
     if (!checked.delete(path)) throw invalid();
     const stored = entries.get(path)!;
     if (regenerated.length !== stored.length || !regenerated.every((v, i) => v === stored[i])) {

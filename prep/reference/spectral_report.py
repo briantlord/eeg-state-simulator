@@ -21,7 +21,7 @@ from . import spectral_cohort as cohort
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 FIT_PATH = FIXTURES / "spectral_fit_v3.json"
-MODEL_PATH = FIXTURES / "spectral_model_v3.json"
+MODEL_PATH = Path(__file__).resolve().parents[2] / "data/models/spectral_model_v3.json"
 ARMS = ("reference", "hmc-v3")
 BOOTSTRAP_DRAWS = 4000
 BOOTSTRAP_SEED = 20261213

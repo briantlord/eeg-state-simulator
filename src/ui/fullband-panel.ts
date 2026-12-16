@@ -2,6 +2,7 @@
 import { sleepModelLabel, type FullBandOptions } from './fullband.ts';
 import type { FullBandReply, FullBandRequest, FullBandView } from './fullband-compute.ts';
 import { recordingKey } from './recording-key.ts';
+import { spawnWorker } from './worker-client.ts';
 import { drawTrace } from '../render/trace.ts';
 import { drawPreparedSpectrum } from '../render/spectrum.ts';
 import { scalarValue } from '../core/registry.ts';
@@ -64,7 +65,7 @@ export function mountFullBandPanel(
   }
 
   function startWorker(): Worker {
-    const instance = new Worker(new URL('./signal-worker.ts', import.meta.url), { type: 'module', name: 'continuous' });
+    const instance = spawnWorker('continuous');
     instance.onerror = event => {
       event.preventDefault();
       if (worker === instance) fail(event.message || 'Unable to load the continuous record worker');

@@ -19,7 +19,7 @@ from . import repeat_nights as measure
 
 PLAN_PATH = source.PLAN_PATH.with_name("adaptive_nights_v1.json")
 PLAN = json.loads(PLAN_PATH.read_text(encoding="utf8"))
-MODEL = PLAN_PATH.with_name("adaptive_model_v7.json")
+MODEL = source.ROOT / "data/models/adaptive_model_v7.json"
 OUT = source.ROOT / "prep/out/phase6"
 GROUPS = ("development", "test")
 

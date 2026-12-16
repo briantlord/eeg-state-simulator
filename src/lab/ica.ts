@@ -1,6 +1,7 @@
-/** Deflationary FastICA on a channel-by-sample matrix. The fit sees only the
- * observed recording. The same fixed linear projection can then be evaluated
- * separately on the simulated neural signal and on each contaminant. */
+/** Symmetric FastICA (logcosh / tanh contrast) on a channel-by-sample matrix.
+ * The fit sees only the observed recording. The same fixed linear projection
+ * can then be evaluated separately on the simulated neural signal and on each
+ * contaminant. */
 import type { Signals } from '../mixer/model.ts';
 
 export interface IcaComponent {
@@ -21,8 +22,8 @@ export interface IcaFit {
 const RANK_TOL = 1e-10; // @lit-ok relative eigenvalue floor for numerical whitening
 const JACOBI_TOL = 1e-14; // @lit-ok eigensolver relative tolerance
 const MAX_SWEEPS = 50; // @lit-ok cyclic Jacobi iteration budget
-const MAX_ITER = 150; // @lit-ok iterations per independent direction
-const ALIGN_TOL = 1e-6; // @lit-ok fixed point cosine tolerance
+const MAX_ITER = 200; // @lit-ok symmetric FastICA iteration budget
+const ALIGN_TOL = 1e-4; // @lit-ok fixed point cosine tolerance (standard symmetric logcosh FastICA)
 
 function centered(data: Signals): Signals {
   const n = data[0]?.length;
@@ -66,24 +67,21 @@ function axis(n: number, i: number) {
   return vector;
 }
 
-/** Cyclic Jacobi rotations on the small, symmetric channel covariance.
- * Eigenvectors are stored as rows. An average reference loses one dimension,
- * and a soloed artifact may have only one spatial degree of freedom. */
-function principalAxes(x: Signals) {
-  const n = x[0]!.length;
-  const cov = x.map((row, i) => Float64Array.from(x, (other, j) =>
-    j <= i ? dot(row, other) / n : 0));
-  const vectors = x.map((_, i) => axis(x.length, i));
+/** Cyclic Jacobi eigendecomposition of a small symmetric matrix (mutates `sym` in place).
+ * Eigenvectors are returned as rows sorted by descending eigenvalue. */
+function jacobiSymmetric(sym: Float64Array[], label: string): { vector: Float64Array; value: number }[] {
+  const m = sym.length;
+  const vectors = Array.from({ length: m }, (_, i) => axis(m, i));
   let scale = 0;
-  for (const [i, row] of cov.entries()) {
-    scale = Math.max(scale, row[i]!);
-    for (let j = 0; j < i; j++) cov[j]![i] = row[j]!;
+  for (let i = 0; i < m; i++) {
+    scale = Math.max(scale, Math.abs(sym[i]![i]!));
+    for (let j = 0; j < i; j++) sym[j]![i] = sym[i]![j]!;
   }
-  if (!Number.isFinite(scale)) throw new Error('ICA covariance overflow.');
+  if (!Number.isFinite(scale)) throw new Error(`ICA ${label} overflow.`);
   for (let sweep = 0; sweep < MAX_SWEEPS; sweep++) {
     let changed = false;
-    for (let p = 0; p < x.length; p++) for (let q = p + 1; q < x.length; q++) {
-      const a = cov[p]!, b = cov[q]!, cross = a[q]!;
+    for (let p = 0; p < m; p++) for (let q = p + 1; q < m; q++) {
+      const a = sym[p]!, b = sym[q]!, cross = a[q]!;
       if (Math.abs(cross) <= scale * JACOBI_TOL) continue;
       changed = true;
       const tau = (b[q]! - a[p]!) / (2 * cross);
@@ -93,87 +91,136 @@ function principalAxes(x: Signals) {
       b[q] = b[q]! + t * cross;
       a[q] = b[p] = 0;
       const u = vectors[p]!, v = vectors[q]!;
-      for (let j = 0; j < x.length; j++) {
+      for (let j = 0; j < m; j++) {
         const left = u[j]!, right = v[j]!;
         u[j] = c * left - s * right;
         v[j] = s * left + c * right;
         if (j === p || j === q) continue;
         const ap = a[j]!, bq = b[j]!;
-        cov[j]![p] = a[j] = c * ap - s * bq;
-        cov[j]![q] = b[j] = s * ap + c * bq;
+        sym[j]![p] = a[j] = c * ap - s * bq;
+        sym[j]![q] = b[j] = s * ap + c * bq;
       }
     }
     if (!changed) break;
-    if (sweep === MAX_SWEEPS - 1) throw new Error('ICA whitening failed to converge.');
+    if (sweep === MAX_SWEEPS - 1) throw new Error(`ICA ${label} failed to converge.`);
   }
-  const eig = vectors.map((vector, i) => ({ vector, value: cov[i]![i]! }))
+  return vectors.map((vector, i) => ({ vector, value: sym[i]![i]! }))
     .sort((a, b) => b.value - a.value);
+}
+
+/** Leading principal axes of the centered channel covariance.
+ * An average reference loses one dimension, and a soloed artifact may have only
+ * one spatial degree of freedom. */
+function principalAxes(x: Signals) {
+  const n = x[0]!.length;
+  const cov = x.map((row, i) => Float64Array.from(x, (other, j) =>
+    j <= i ? dot(row, other) / n : 0));
+  const eig = jacobiSymmetric(cov, 'whitening');
   return eig.filter(({ value }) => value > eig[0]!.value * RANK_TOL);
 }
 
-/** Reorthogonalize twice to suppress accumulated roundoff near full rank. */
-function orthogonalize(w: Float64Array, previous: Signals) {
-  for (let pass = 0; pass < 2; pass++) {
-    for (const v of previous) add(w, v, -dot(w, v));
+/** Symmetric decorrelation W <- (W W^T)^(-1/2) W via cyclic Jacobi.
+ * Returns null if the candidate rows are numerically rank-deficient. */
+function symmetricDecorrelate(rows: Float64Array[]): Float64Array[] | null {
+  const r = rows.length;
+  const gram = rows.map((row, i) => Float64Array.from(rows, (other, j) =>
+    j <= i ? dot(row, other) : 0));
+  const eig = jacobiSymmetric(gram, 'decorrelation');
+  const top = eig[0]?.value ?? 0;
+  if (!(top > 0) || eig.some(({ value }) => !(value > top * JACOBI_TOL))) return null;
+  const invSqrt = Array.from({ length: r }, () => new Float64Array(r));
+  for (const { vector, value } of eig) {
+    const scale = 1 / Math.sqrt(value);
+    for (let i = 0; i < r; i++) {
+      const vi = vector[i]! * scale;
+      const out = invSqrt[i]!;
+      for (let j = 0; j < r; j++) out[j] = out[j]! + vi * vector[j]!;
+    }
   }
-  const norm = Math.sqrt(dot(w, w));
-  if (!(norm > Number.EPSILON)) return false;
-  for (let i = 0; i < w.length; i++) w[i] = w[i]! / norm;
-  return true;
+  return invSqrt.map(weights => {
+    const row = new Float64Array(r);
+    for (let k = 0; k < r; k++) add(row, rows[k]!, weights[k]!);
+    return row;
+  });
 }
 
-function direction(z: Signals, previous: Signals) {
+/** Deterministic off-axis orthogonal starting basis so symmetric mixtures do
+ * not start on a PCA saddle point. */
+function initialBasis(r: number): Float64Array[] {
+  const seed = Array.from({ length: r }, (_, i) => {
+    const row = axis(r, i);
+    for (let j = 0; j < r; j++) {
+      if (j !== i) row[j] = ((i + j) % 2 === 0 ? 1 : -1) / (r * (j + 1) + i + 1);
+    }
+    return row;
+  });
+  const basis = symmetricDecorrelate(seed);
+  if (!basis) throw new Error('Degenerate ICA starting basis.');
+  return basis;
+}
+
+/** Parallel (symmetric) FastICA with logcosh contrast g(u) = tanh(u),
+ * g'(u) = 1 - tanh^2(u). Bounded nonlinearity avoids kurtosis outlier
+ * instability while symmetric decorrelation avoids deflationary error cascade. */
+function unmixSymmetric(z: Signals): { rows: Float64Array[]; converged: boolean[] } {
+  const r = z.length;
+  if (r === 1) return { rows: [axis(1, 0)], converged: [true] };
   const n = z[0]!.length;
-  // Start near the PCA axis with the greatest remaining orthogonal length.
-  // A small deterministic off-axis term prevents an exactly symmetric mixture
-  // from immediately satisfying the fixed point test at a saddle.
-  let best = -1, index = 0;
-  for (let i = 0; i < z.length; i++) {
-    let remaining = 1;
-    for (const v of previous) remaining -= v[i]! ** 2;
-    if (remaining > best) { best = remaining; index = i; }
-  }
-  let w = axis(z.length, index);
-  for (let i = 0; i < z.length; i++) {
-    if (i !== index) w[i] = 1 / (z.length * (i + 1));
-  }
-  if (!orthogonalize(w, previous)) throw new Error('Degenerate ICA direction.');
-  if (previous.length + 1 === z.length) return { w, converged: true };
-  let next = new Float64Array(z.length);
+  let w = initialBasis(r);
+  let bestW = w.map(row => row.slice());
+  let bestConverged = new Array<boolean>(r).fill(false);
+  let bestMaxDelta = Infinity;
+  const u = new Float64Array(n);
   const g = new Float64Array(n);
-  const closest = w.slice();
-  let alignment = 0;
+  const candidates = Array.from({ length: r }, () => new Float64Array(r));
+
   for (let iteration = 0; iteration < MAX_ITER; iteration++) {
-    combine(z, w, g);
-    // Kurtosis FastICA with g(y) = y^3. The derivative expectation is
-    // three because the whitened projection has unit second moment.
-    for (let i = 0; i < n; i++) g[i] = g[i]! * g[i]! * g[i]!;
-    for (let k = 0; k < z.length; k++) {
-      next[k] = dot(z[k]!, g) / n - 3 * w[k]!; // @lit-ok derivative of cubic contrast
+    for (let k = 0; k < r; k++) {
+      const wk = w[k]!;
+      combine(z, wk, u);
+      let gpSum = 0;
+      for (let i = 0; i < n; i++) {
+        const t = Math.tanh(u[i]!);
+        g[i] = t;
+        gpSum += 1 - t * t;
+      }
+      const gpMean = gpSum / n;
+      const next = candidates[k]!;
+      for (let j = 0; j < r; j++) {
+        next[j] = dot(z[j]!, g) / n - gpMean * wk[j]!;
+      }
     }
-    if (!orthogonalize(next, previous)) break;
-    const cosine = Math.abs(dot(next, w));
-    if (1 - cosine < ALIGN_TOL) return { w: next, converged: true };
-    if (cosine > alignment) {
-      alignment = cosine;
-      closest.set(w);
+    const nextW = symmetricDecorrelate(candidates);
+    if (!nextW) break;
+    let maxDelta = 0;
+    const rowConverged = new Array<boolean>(r);
+    for (let k = 0; k < r; k++) {
+      const delta = 1 - Math.abs(dot(nextW[k]!, w[k]!));
+      rowConverged[k] = delta < ALIGN_TOL;
+      if (delta > maxDelta) maxDelta = delta;
     }
-    [w, next] = [next, w];
+    if (maxDelta < ALIGN_TOL) {
+      return { rows: nextW, converged: new Array<boolean>(r).fill(true) };
+    }
+    if (maxDelta < bestMaxDelta) {
+      bestMaxDelta = maxDelta;
+      bestW = nextW.map(row => row.slice());
+      bestConverged = rowConverged;
+    }
+    w = nextW;
   }
-  // Weakly non-Gaussian mixtures can cycle. Keep the closest observed
-  // fixed point and explicitly flag it for inspection in the lab.
-  return { w: closest, converged: false };
+  return { rows: bestW, converged: bestConverged };
 }
 
 export function fitIca(data: Signals): IcaFit {
   const x = centered(data);
   const axes = principalAxes(x);
+  if (!axes.length) return { channels: x.length, components: [] };
   const whitening = axes.map(({ vector, value }) => vector.map(v => v / Math.sqrt(value)));
   const inverse = axes.map(({ vector, value }) => vector.map(v => v * Math.sqrt(value)));
   const z = whitening.map(row => combine(x, row, new Float64Array(x[0]!.length)));
-  const previous: Signals = [];
-  const components = axes.map(() => {
-    const { w, converged } = direction(z, previous);
+  const { rows, converged } = unmixSymmetric(z);
+  const components = rows.map((w, index) => {
     const map = combine(inverse, w, new Float64Array(x.length));
     // Resolve sign ambiguity by making the strongest loading positive.
     const peak = map.reduce((a, b) => Math.abs(a) >= Math.abs(b) ? a : b);
@@ -181,7 +228,6 @@ export function fitIca(data: Signals): IcaFit {
       for (let i = 0; i < w.length; i++) w[i] = -w[i]!;
       for (let i = 0; i < map.length; i++) map[i] = -map[i]!;
     }
-    previous.push(w);
     const weights = combine(whitening, w, new Float64Array(x.length));
     const activation = combine(x, weights, new Float64Array(x[0]!.length));
     const variance = dot(activation, activation) / activation.length;
@@ -189,7 +235,7 @@ export function fitIca(data: Signals): IcaFit {
     for (const a of activation) fourth += a ** 4; // @lit-ok fourth central moment
     const kurtosis = fourth / activation.length / (variance * variance) - 3; // @lit-ok excess kurtosis
     if (!Number.isFinite(kurtosis)) throw new Error('Degenerate ICA activation.');
-    return { weights, map, activation, kurtosis, converged };
+    return { weights, map, activation, kurtosis, converged: converged[index]! };
   });
   components.sort((a, b) => Math.abs(b.kurtosis) - Math.abs(a.kurtosis));
   return { channels: x.length, components };

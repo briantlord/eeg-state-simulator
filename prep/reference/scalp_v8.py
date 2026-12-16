@@ -23,11 +23,12 @@ from . import regional_human as rh, scalp_v6 as prior, traveling_metrics as timi
 from . import propagation_v8 as probe
 from .fetch_anphy import ARTIFACT, Remote, acquire
 from .fetch_anphy_v2 import _extract_one
+from .frozen_models import MODELS
 
 PLAN_PATH = rh.PREP / "fixtures/scalp_v8.json"
 PLAN = json.loads(PLAN_PATH.read_text(encoding="utf8"))
 PLAN_SHA256 = "800bc8861e072e0702db28427373220d6d9ad7e8886d18bf2aac476e7932a08c"
-MODEL = PLAN_PATH.with_name("individual_model_v8.json")
+MODEL = MODELS / "individual_model_v8.json"
 OUT = rh.PREP / "out/phase7/scalp.json"
 SUBJECTS = ("EPCTL27", "EPCTL28", "EPCTL29")
 

@@ -12,6 +12,7 @@ import { mountWaves, mountTradeoff } from './chart.ts';
 import { csv, summarize, type Benchmark } from './report.ts';
 import { showMetrics } from './display.ts';
 import { layout } from './layout.ts';
+import { spawnWorker } from '../ui/worker-client.ts';
 
 const menus = { highpass: HIGH_PASS, lowpass: LOW_PASS, notch: NOTCH };
 const filters = ['highpass', 'lowpass', 'notch'] as const;
@@ -53,6 +54,14 @@ export function mountCompare(host: HTMLElement, changed: (a: Settings, b: Settin
   let base: Plan;
   let draft: Plan | undefined;
   let single: Single | undefined;
+  const waiters = new Set<() => void>();
+  function flushWaiters() {
+    if (mode === 'single' || !waiters.size) return;
+    for (const done of [...waiters]) {
+      waiters.delete(done);
+      done();
+    }
+  }
   let benchmark: Benchmark | undefined;
   let revision = 0, visible = false;
   let worker: Worker | undefined;
@@ -193,6 +202,7 @@ export function mountCompare(host: HTMLElement, changed: (a: Settings, b: Settin
       if (single) show(single);
     } else text('message', message);
     status(message, warning);
+    flushWaiters();
   }
   function run(plan: Plan, job: 'single' | 'batch', notify = false) {
     stop();
@@ -207,7 +217,7 @@ export function mountCompare(host: HTMLElement, changed: (a: Settings, b: Settin
     const ticket = revision;
     const rows: Row[] = [];
     try {
-      const current = new Worker(new URL('../ui/signal-worker.ts', import.meta.url), { name: 'compare', type: 'module' });
+      const current = spawnWorker('compare');
       worker = current;
       current.onerror = current.onmessageerror = () => {
         if (ticket === revision) fail('Comparison worker failed. Retry the comparison.');
@@ -226,6 +236,7 @@ export function mountCompare(host: HTMLElement, changed: (a: Settings, b: Settin
           describe();
           status('Same recording · Change A in the lab or edit B here. Zero turns rejection off.');
           if (notify && changedSettings) changed(structuredClone(plan.a), structuredClone(plan.b));
+          flushWaiters();
         } else {
           rows.push(data.row);
           progress.max = data.total;
@@ -316,6 +327,14 @@ export function mountCompare(host: HTMLElement, changed: (a: Settings, b: Settin
       else show(single);
     },
     settled() { return mode !== 'single'; },
+    whenSettled(fn: () => void) {
+      if (mode !== 'single') {
+        fn();
+        return () => {};
+      }
+      waiters.add(fn);
+      return () => { waiters.delete(fn); };
+    },
     snapshot() {
       return !single || mode === 'single' ? undefined : structuredClone({
         plan: single.plan, row: single.row, ...(benchmark ? { benchmark } : {}),

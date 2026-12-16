@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import pkg from '../package.json' with { type: 'json' };
 import { makeZip, readZip, sha256 } from '../src/interchange/archive.ts';
 import { pack, unpack } from '../src/interchange/package.ts';
 import { recording } from '../src/interchange/measurements.ts';
@@ -88,4 +89,43 @@ test('missing files, changed hashes and inconsistent replay all fail closed even
   await assert.rejects(unpack(makeZip(files)), /Replay differs in outputs\/b/);
   files.set('manifest.json', encode({ ...manifest, app: '900.1' }));
   await assert.rejects(unpack(makeZip(files)), /original version/);
+  files.set('manifest.json', encode({ ...manifest, replayVersion: 999 }));
+  await assert.rejects(unpack(makeZip(files)), /original version/);
+});
+
+test('a real patch-version export replays with exact reports and consistent version labels', async () => {
+  const row = demo('motion');
+  row.experiment.recipe.strips.pop.solo = true;
+  const project = { active: 0, branches: [row] };
+  const current = pkg.version;
+  const sibling = current.replace(/\d+$/, patch => String(Number(patch) + 1));
+  // Exercise every writer, including project.json and both reports, in this test process only.
+  let bytes: Awaited<ReturnType<typeof pack>>;
+  try {
+    pkg.version = sibling;
+    bytes = await pack(project);
+  } finally {
+    pkg.version = current;
+  }
+  const files = readZip(bytes);
+  for (const path of ['manifest.json', 'project.json', 'report-a.json', 'report-b.json']) {
+    assert.equal(JSON.parse(text(files.get(path)!)).app, sibling, path);
+  }
+  assert.equal(saveProject(await unpack(bytes)), saveProject(project));
+
+  const manifest = JSON.parse(text(files.get('manifest.json')!));
+  files.set('manifest.json', encode({ ...manifest, app: current }));
+  await assert.rejects(unpack(makeZip(files)), /inconsistent/);
+
+  // Even a valid hash and CRC cannot substitute a different measurement.
+  const path = 'report-b.json';
+  const changed = JSON.parse(text(files.get(path)!));
+  changed.overall.after += 1;
+  const reportBytes = new TextEncoder().encode(JSON.stringify(changed, null, 2));
+  files.set(path, reportBytes);
+  const entry = manifest.files.find((x: { path: string }) => x.path === path);
+  entry.bytes = reportBytes.length;
+  entry.sha256 = await sha256(reportBytes);
+  files.set('manifest.json', encode(manifest));
+  await assert.rejects(unpack(makeZip(files)), /Replay differs in report-b\.json/);
 });

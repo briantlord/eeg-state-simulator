@@ -350,7 +350,7 @@
       "value": {
         "kind": "solved",
         "procedure": "Fit regional log-amplitude offsets and correlated participant gains to paired N3 sigma power, within-person changes, between-person dispersion and overnight ranks per prep/fixtures/individual_fit_v8.json.",
-        "artifact": "prep/fixtures/individual_model_v8.json"
+        "artifact": "data/models/individual_model_v8.json"
       },
       "units": null,
       "standing": "derived",
@@ -368,7 +368,7 @@
       "value": {
         "kind": "solved",
         "procedure": "Regularized CAR covariance transport for delta and sigma, paired log-power sigma trait and delayed projections per prep/fixtures/adaptive_fit_v7.json.",
-        "artifact": "prep/fixtures/adaptive_model_v7.json"
+        "artifact": "data/models/adaptive_model_v7.json"
       },
       "units": null,
       "standing": "derived",
@@ -386,7 +386,7 @@
       "value": {
         "kind": "solved",
         "procedure": "Fit a spatial mode exponent, sigma gain mix and delayed delta mixture per prep/fixtures/traveling_fit_v6.json. Fixed delays and directional proportions are modeling assumptions.",
-        "artifact": "prep/fixtures/traveling_model_v6.json"
+        "artifact": "data/models/traveling_model_v6.json"
       },
       "units": null,
       "standing": "derived",
@@ -404,7 +404,7 @@
       "value": {
         "kind": "solved",
         "procedure": "Separate regional gain and continuous delta redistribution on fixed training seeds. Select source scales and optional participant spreads per prep/fixtures/regional_fit_v5.json.",
-        "artifact": "prep/fixtures/regional_model_v5.json"
+        "artifact": "data/models/regional_model_v5.json"
       },
       "units": null,
       "standing": "derived",
@@ -422,7 +422,7 @@
       "value": {
         "kind": "solved",
         "procedure": "Select slow-wave morphology, timing and continuous N3 modulation on development spectra and event distributions per prep/fixtures/n3_fit_v4.json.",
-        "artifact": "prep/fixtures/n3_model_v4.json"
+        "artifact": "data/models/n3_model_v4.json"
       },
       "units": null,
       "standing": "derived",
@@ -440,7 +440,7 @@
       "value": {
         "kind": "solved",
         "procedure": "Choose a two-timescale background and rhythm multipliers using participant-weighted HMC development spectra. See prep/fixtures/spectral_fit_v3.json.",
-        "artifact": "prep/fixtures/spectral_model_v3.json"
+        "artifact": "data/models/spectral_model_v3.json"
       },
       "units": null,
       "standing": "derived",
@@ -461,7 +461,7 @@
       "value": {
         "kind": "solved",
         "procedure": "Solve on snr_calibration_seed and snr_calibration_epoch for the mix value at which generated N3 satisfies gate_aasm_n3.",
-        "artifact": "prep/fixtures/snr_calibration.json"
+        "artifact": "data/snr_calibration.json"
       },
       "units": "dB",
       "standing": "derived",

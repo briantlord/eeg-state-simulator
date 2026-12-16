@@ -22,11 +22,12 @@ import numpy as np
 from . import regional_human as rh, scalp_v6 as prior, traveling_metrics as timing
 from .fetch_anphy import ARTIFACT, Remote, acquire
 from .fetch_anphy_v2 import _extract_one
+from .frozen_models import MODELS
 
 PLAN_PATH = rh.PREP / "fixtures/scalp_v7.json"
 PLAN = json.loads(PLAN_PATH.read_text(encoding="utf8"))
 PLAN_SHA256 = "ed81b4f501db7bbe668989df0fd0be570e470c7388bd54d0469507bd6a873a09"
-MODEL = PLAN_PATH.with_name("adaptive_model_v7.json")
+MODEL = MODELS / "adaptive_model_v7.json"
 OUT = rh.PREP / "out/phase6/scalp.json"
 SUBJECTS = ("EPCTL22", "EPCTL24", "EPCTL25", "EPCTL26")
 # Original EDF members of the OSF archives pinned by the preflight plan.

@@ -9,6 +9,7 @@ from . import traveling_metrics as timing
 from . import adaptive_reserve as hmc
 from . import adaptive_nights as nights
 from . import scalp_v7 as source
+from .anphy_identity import matches_measurement
 from .adaptive_fit import (ARCHIVE, OUT, PLAN, MODEL, NAMES, v5, lock, grid, selection, direction, KEYS,
                             read, write, sha)
 
@@ -23,7 +24,8 @@ def check_inputs(fit,paired,controls,scalp,reserve,human,sim):
     for item in [paired,scalp,reserve,human,sim]:
         if item["frozen_model_sha256"] != digest:
             raise ValueError("Model mismatch across comparisons")
-    if any(item["identity"] != panel.signature() for item in [paired,sim]):
+    if (paired["identity"] != sim["identity"]
+            or not matches_measurement(paired["identity"], panel.signature())):
         raise ValueError("Measurement definitions differ")
     if (fit["candidate"] != read(MODEL) or fit["protocol"] != PLAN
             or [{k:r[k] for k in KEYS} for r in fit["results"]] != grid()
@@ -41,7 +43,8 @@ def check_inputs(fit,paired,controls,scalp,reserve,human,sim):
         v = row["stages"]["forward"]
         if run["signal_sha256"]!=v["epoch_sha256"] or not same(run["timing"],v["timing"]):
             raise ValueError("Control and release outputs differ")
-    if scalp["identity"] != source.identity():
+    if (not matches_measurement(scalp["identity"], source.identity())
+            or scalp["identity"]["spatial"] != paired["identity"]["spatial"]):
         raise ValueError("Scalp measurement definitions differ")
     if scalp["source_plan_sha256"] != sha(source.PLAN_PATH):
         raise ValueError("Unexpected spatial protocol")

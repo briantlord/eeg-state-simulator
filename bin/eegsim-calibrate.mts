@@ -5,7 +5,7 @@
  *   node --experimental-strip-types bin/eegsim-calibrate.mts
  *
  * Solves for the mix value at which generated N3 satisfies the AASM criterion, on the named
- * fixture seed and epoch, and writes it to prep/fixtures/snr_calibration.json.
+ * fixture seed and epoch, and writes it to data/snr_calibration.json.
  *
  * WHY THIS IS SEPARATE FROM G5, which is the whole point of D5. If `snr_nominal` were tuned
  * until G5 passed, G5 would pass by construction — the same shape as setting `delta_amp` from
@@ -60,7 +60,7 @@ function main(): void {
   const target = scalarValue('gate_aasm_n3_min_fraction');
 
   if (process.argv.includes('--check')) {
-    const saved = JSON.parse(readFileSync(join(ROOT, 'prep/fixtures/snr_calibration.json'), 'utf8'));
+    const saved = JSON.parse(readFileSync(join(ROOT, 'data/snr_calibration.json'), 'utf8'));
     const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
     if (saved.generator_version !== GENERATOR_VERSION || saved.scorer_version !== AASM_SCORER_VERSION ||
         saved.profile !== RELEASE_PROFILE_ID || !same(saved.fingerprint, modelFingerprint()) ||
@@ -133,7 +133,7 @@ function main(): void {
       'fraction. Tuning this value until G5 passes would make G5 pass by construction.',
   };
 
-  const outDir = join(ROOT, 'prep', 'fixtures');
+  const outDir = join(ROOT, 'data');
   mkdirSync(outDir, { recursive: true });
   const path = join(outDir, 'snr_calibration.json');
   writeFileSync(path, JSON.stringify(artifact, null, 2) + '\n');

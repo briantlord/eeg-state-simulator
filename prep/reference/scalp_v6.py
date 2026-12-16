@@ -26,10 +26,12 @@ import numpy as np
 from . import regional_human as rh
 from .fetch_anphy import ARTIFACT, Remote, acquire, digest, verify
 from .fetch_anphy_v2 import _extract_one
+from .frozen_models import MODELS
+from .anphy_identity import matches_measurement
 
 PLAN_PATH = rh.PREP / "fixtures/scalp_v6.json"
 PLAN = json.loads(PLAN_PATH.read_text(encoding="utf8"))
-MODEL = PLAN_PATH.parent / "traveling_model_v6.json"
+MODEL = MODELS / "traveling_model_v6.json"
 SUBJECTS = ("EPCTL15", "EPCTL17", "EPCTL18", "EPCTL19", "EPCTL20", "EPCTL21")
 SHAPE = (rh.pilot.COUNT, len(rh.sm.SCALP), rh.SAMPLES)
 # Digests of the original EDF members in the SHA-256 verified OSF ZIP files.
@@ -213,7 +215,7 @@ def load_prepared(cache, model_sha256):
     report = json.loads(manifest.read_text(encoding="utf8"))
     records = [_record(row, r["prepared_sha256"]) for row, r in
                zip(PLAN["recordings"], report["records"], strict=True)]
-    if report != _manifest(model_sha256, records):
+    if not matches_measurement(report, _manifest(model_sha256, records)):
         raise ValueError("Prepared scalp data do not match the model, roster or protocol")
     result = {}
     for r in records:

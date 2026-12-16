@@ -72,12 +72,8 @@ function reference(context: LabContext, recipe: Recipe, id: Plan['source']): Ref
       else events.push(span);
     }
   }
-  if (audible(recipe, 'spindles')) {
-    const { starts } = id === 'spindles' ? track : render(recipe, 'spindles');
-    for (const seconds of starts) {
-      const start = Math.round(seconds * FS);
-      if (start >= 0 && start < n) events.push({ start, end: Math.min(n, start + FS) });
-    }
+  for (const start of track.spindleOnsets) {
+    events.push({ start, end: Math.min(n, start + FS) });
   }
   for (const marker of recipe.timeline?.markers ?? []) around(marker.sample);
   return { neural: raw.neural, source, events };

@@ -20,10 +20,11 @@ from scipy import signal
 from . import spatial_benchmark as pilot
 from . import spatial_metrics as sm
 from .fetch_anphy import digest, verify
+from .frozen_models import MODELS
 
 PREP = Path(__file__).resolve().parents[1]
 PLAN_PATH = PREP / "fixtures/regional_human_v1.json"
-MODEL_PATH = PREP / "fixtures/regional_model_v5.json"
+MODEL_PATH = MODELS / "regional_model_v5.json"
 PLAN = json.loads(PLAN_PATH.read_text(encoding="utf8"))
 OUT = PREP / "out/phase4"
 FS = pilot.FS

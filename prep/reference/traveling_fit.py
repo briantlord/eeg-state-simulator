@@ -12,7 +12,7 @@ import numpy as np
 from .spectral_fit import ROOT, read, write, sha
 
 PLAN_PATH = ROOT / "prep/fixtures/traveling_fit_v6.json"
-MODEL = ROOT / "prep/fixtures/traveling_model_v6.json"
+MODEL = ROOT / "data/models/traveling_model_v6.json"
 PLAN = read(PLAN_PATH)
 OUT = ROOT / "prep/out/phase5"
 ARCHIVE = ROOT / "docs/validation/0.16.0"

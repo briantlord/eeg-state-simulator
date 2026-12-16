@@ -6,69 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>EEG State Simulator — synthetic multichannel EEG</title>
     <link rel="stylesheet" href="/src/tokens/tokens.css" />
-    <style>
-      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--gap-md); }
-      @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-      main { max-width: 1400px; margin: 0 auto; padding: var(--gap-lg) var(--gap-md); }
-      canvas { width: 100%; display: block; background: var(--paper); }
-      .preview-stage { position: relative; }
-      #preview-message { position: absolute; inset: 0; display: grid; place-items: center;
-        background: var(--paper); color: var(--ink); border: 1px solid var(--paper-rule-major);
-        font-family: var(--font-mono); font-size: var(--size-sm); }
-      #preview-message[hidden] { display: none; }
-      #trace { height: 620px; border: 1px solid var(--paper-rule-major); }
-      #demo3 { height: 200px; border: 1px solid var(--paper-rule-major); }
-      #spectrum { height: 190px; border: 1px solid var(--paper-rule-major); cursor: ew-resize; }
-      #fullband-trace { height: 240px; }
-      #fullband-spectrum { height: 210px; }
-      canvas[hidden] { display: none; }
-      summary { cursor: pointer; font-weight: 600; }
-      .filt-row { display: flex; align-items: center; gap: var(--gap-sm); }
-      .filt-row label { font-size: var(--size-sm); white-space: nowrap; }
-      .filt-row input[type='range'] { flex: 1; min-width: 60px; }
-      .filt-val { font-family: var(--font-mono); font-size: var(--size-xs);
-        color: var(--ink-soft); min-width: 62px; text-align: right; }
-      table.readout-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--size-sm); }
-      table.readout-table th { text-align: left; font-weight: 500; color: var(--ink-soft); font-size: var(--size-xs);
-        text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 0; }
-      table.readout-table td { padding: 2px 0; text-align: right; }
-      .control { margin-bottom: var(--gap-md); }
-      #model-status, #participant-note, #participant-status { color: var(--ink-soft); font-size: var(--size-sm); }
-      #participant-status { color: var(--status-bad); }
-      #participant-seed { width: 100%; font: inherit; }
-      .gain-table { width: 100%; border-collapse: collapse; color: var(--ink-soft); font-size: var(--size-sm); }
-      .gain-table caption { text-align: left; margin-bottom: var(--gap-xs); }
-      .gain-table th { font-weight: 500; border-top: 1px solid var(--paper-rule-major); }
-      #regional-sigma { margin-top: var(--gap-sm); }
-      #participant-sigma { border-top: 1px solid var(--paper-rule-major); padding-top: var(--gap-xs);
-        text-align: center; font-size: var(--size-sm); }
-      #participant-sigma label { display: inline; margin-right: var(--gap-sm); }
-      .gain-table td, #gain-sigma { text-align: center; font-family: var(--font-mono); color: var(--pen-reference); }
-      .seg { display: flex; gap: 0; border: 1px solid var(--paper-rule-major); }
-      .seg button { flex: 1; border: 0; background: transparent; font: inherit; font-size: var(--size-sm);
-        padding: 5px 4px; cursor: pointer; color: var(--ink-soft); }
-      .seg button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-      .transport { display: flex; gap: var(--gap-sm); align-items: center; flex-wrap: wrap;
-        padding: 6px 0; font-size: var(--size-sm); }
-      .transport button { font: inherit; font-size: var(--size-sm); padding: 3px 10px;
-        border: 1px solid var(--paper-rule-major); background: transparent; cursor: pointer;
-        color: var(--ink-soft); }
-      .transport button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-      .inline { display: inline; margin: 0 0 0 var(--gap-sm); color: var(--ink-faint);
-        font-size: var(--size-xs); text-transform: uppercase; letter-spacing: 0.05em; }
-      .inline-sel { width: auto; }
-      .clock { margin-left: auto; font-family: var(--font-mono); font-size: var(--size-xs);
-        color: var(--ink-faint); }
-      #scrub { width: 100%; margin: 4px 0 0; }
-      /* The event-band swatch. It names the colour trace.ts paints, but it is a LABEL rather than
-         a sample: at the canvas's own 0.28 alpha the words sat on a wash too pale to read.
-         Darkened to the full pen colour -- and the text set to PAPER, not ink. Ink on the solid
-         pen measured 2.62:1, below WCAG AA's 4.5 and worse than the pale wash it replaced;
-         paper on the same background measures 6.6:1. Darkening a background without moving the
-         text off it makes the label less legible, not more. */
-      .swatch-event { background: var(--pen-event); color: var(--paper);
-        padding: 0 0.6em; border-radius: 2px; }
-    </style>
   </head>
   <body>
     <main>
@@ -96,6 +33,7 @@
           <input id="studio-name" aria-label="Experiment name" maxlength="64" autocomplete="off"> <!-- @lit-ok branch label limit -->
           <select id="studio-branch" aria-label="Experiment branch"></select>
           <button id="studio-fork" title="Duplicate the active branch and keep the original">Duplicate</button>
+          <button id="studio-delete" title="Delete the active branch" hidden disabled>Delete branch</button>
           <button id="studio-undo" title="Undo experiment edit (Ctrl+Z)">Undo</button>
           <button id="studio-redo" title="Redo experiment edit (Ctrl+Shift+Z)">Redo</button>
         </div>
@@ -336,9 +274,8 @@
             </p>
             <p class="note">
               Alternatives to high-pass filtering exist — <em>robust detrending</em> (de
-              Cheveigné &amp; Arzounian) fits and removes a slow polynomial instead. It is a
-              Tier&nbsp;1 addition. High-pass filtering trades a known artifact for a known
-              distortion; it is not a mistake.
+              Cheveigné &amp; Arzounian) fits and removes a slow polynomial instead. High-pass
+              filtering trades a known artifact for a known distortion; it is not a mistake.
             </p>
           </div>
 

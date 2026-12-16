@@ -6,6 +6,7 @@ import type { Comparison } from '../interchange/package.ts';
 import type { Settings } from '../lab/model.ts';
 import { FILE_LIMIT, type Format, type Reply, type Request } from './files.ts';
 import { active, type Project } from './project.ts';
+import { spawnWorker } from '../ui/worker-client.ts';
 import './exports.css';
 
 function download(name: string, blob: Blob) {
@@ -81,7 +82,7 @@ export function mountFiles(host: HTMLElement, snapshot: () => Project, replace: 
     if (worker) return;
     const before = snapshot();
     try {
-      const current = new Worker(new URL('../ui/signal-worker.ts', import.meta.url), { name: 'project', type: 'module' });
+      const current = spawnWorker('project');
       worker = current;
       busy(true);
       status(request.kind === 'unpack' ? 'Verifying files and replaying the recording…' :

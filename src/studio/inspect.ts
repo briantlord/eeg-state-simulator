@@ -10,7 +10,8 @@ import { REFERENCE_LABEL } from '../analysis/referencing.ts';
 import { drawTrace } from '../render/trace.ts';
 import { mountMap } from '../mixer/map.ts';
 import { drawMixerSpectrum } from '../mixer/scope.ts';
-import type { Command, MixResult, Reply } from '../mixer/engine.ts';
+import type { Command, MixResult } from '../mixer/engine.ts';
+import { studioWorker } from '../ui/worker-client.ts';
 import { audible, DURATIONS, FS, isArtifact, LEAD, NAMES, samplesOf, TRACKS,
   type Recipe, type Signals, type SourceId } from '../mixer/model.ts';
 
@@ -37,11 +38,8 @@ function annotations(recipe: Recipe, result: MixResult): Event[] {
       sample: start, end, label: id === 'ecg' ? 'ECG · R peak' : NAMES[id], shade: true,
     });
   }
-  if (audible(recipe, 'spindles')) {
-    for (const time of result.starts) {
-      const sample = Math.round(time * FS);
-      if (sample >= 0 && sample < samplesOf(recipe)) marks.push({ sample, end: sample + 1, label: 'Spindle onset', shade: false });
-    }
+  for (const sample of result.spindleOnsets) {
+    marks.push({ sample, end: sample + 1, label: 'Spindle onset', shade: false });
   }
   return marks.sort((a, b) => a.sample - b.sample);
 }
@@ -107,7 +105,7 @@ const layout = `
   <details><summary>What the views show</summary>
     <p>Mix uses all audible tracks. Source shows the selected track after gain and timeline edits, even when muted. Original is the unedited Reference recording. All three share the same electrode reference. The spectrum overlays these signals and draws the selected one last. Coincident traces can overlap.</p>
     <p>The map interpolates RMS between electrodes. Its scale follows the largest electrode value unless locked. The spectrum uses 4 s Hann windows with 50% overlap. A peak is the strongest nonzero frequency bin in the displayed band.</p>
-    <p>Jump to annotations, source clips or added artifact events in the mix. Selecting Spindles also lists its onsets. Continuous artifacts without discrete events appear in the source list. Red shading shows injection intervals in the mix even when viewing the original or a different source.</p>
+    <p>Jump to annotations, source clips, spindle onsets or added artifact events in the mix. Spindle onsets remain available while you inspect other sources. Continuous artifacts without discrete events appear in the source list. Red shading shows injection intervals in the mix even when viewing the original or a different source.</p>
   </details>`;
 
 export function mountInspect(host: HTMLElement) {
@@ -132,7 +130,7 @@ export function mountInspect(host: HTMLElement) {
   let recipe: Recipe | undefined;
   let data: MixResult | undefined;
   let active = false, revision = 0;
-  let worker: Worker | undefined;
+  let ticket: number | undefined;
   let marks: Event[] = [];
   let lead = 0, start = 0, offset = Math.floor(Number(windowS.value) * FS / 2);
   let view: View = 'mix';
@@ -268,8 +266,8 @@ export function mountInspect(host: HTMLElement) {
   };
 
   function stop() {
-    worker?.terminate();
-    worker = undefined;
+    studioWorker.discard(ticket);
+    ticket = undefined;
     data = undefined;
     revision++;
   }
@@ -286,35 +284,26 @@ export function mountInspect(host: HTMLElement) {
   }
   function submit() {
     if (!active || !recipe) return;
+    studioWorker.discard(ticket);
     data = undefined;
     busy(true);
     say('status', 'Rendering the current mix…');
-    try {
-      if (!worker) {
-        const current = new Worker(new URL('../ui/signal-worker.ts', import.meta.url), { name: 'mixer', type: 'module' });
-        worker = current;
-        current.onerror = current.onmessageerror = () => {
-          if (worker === current) failed('Could not render the recording.');
-        };
-        current.onmessage = ({ data: reply }: MessageEvent<Reply>) => {
-          if (!active || !recipe || worker !== current || reply.revision !== revision) return;
-          if ('error' in reply) return failed(reply.error);
-          data = reply.result;
-          marks = annotations(recipe, data);
-          jump.replaceChildren(new Option(marks.length ? `Jump to event (${marks.length})` : 'No discrete events', ''));
-          for (const { sample, label } of marks) jump.add(new Option(stamp(sample) + ' · ' + label, String(sample)));
-          jump.disabled = marks.length === 0;
-          shade.disabled = !marks.some(m => m.shade);
-          const selected = track.value as SourceId;
-          say('status', NAMES[selected] + (audible(recipe, selected) ? ' · Included in mix' : ' · Preview only'));
-          busy(false);
-          draw();
-        };
-      }
-      worker.postMessage({ revision: ++revision, recipe, selected: track.value as SourceId } satisfies Command);
-    } catch {
-      failed('Could not start the recording worker.');
-    }
+    const sent = ++revision;
+    ticket = studioWorker.send('inspect', { revision: sent, recipe, selected: track.value as SourceId } satisfies Command, reply => {
+      ticket = undefined;
+      if (!active || !recipe || reply.revision !== revision) return;
+      if ('error' in reply) return failed(reply.error);
+      data = reply.result;
+      marks = annotations(recipe, data);
+      jump.replaceChildren(new Option(marks.length ? `Jump to event (${marks.length})` : 'No discrete events', ''));
+      for (const { sample, label } of marks) jump.add(new Option(stamp(sample) + ' · ' + label, String(sample)));
+      jump.disabled = marks.length === 0;
+      shade.disabled = !marks.some(m => m.shade);
+      const selected = track.value as SourceId;
+      say('status', NAMES[selected] + (audible(recipe, selected) ? ' · Included in mix' : ' · Preview only'));
+      busy(false);
+      draw();
+    }, () => failed('Could not render the recording.'));
   }
   button('retry').onclick = submit;
   track.onchange = () => { view = 'source'; submit(); };

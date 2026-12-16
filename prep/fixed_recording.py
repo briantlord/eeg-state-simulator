@@ -20,7 +20,26 @@ from . import epochio as E
 from . import registry as R
 from .signal_identity import _same_json, signal_identity
 
-_CALIBRATION = json.loads((Path(__file__).parent / "fixtures" / "snr_calibration.json").read_text("utf8"))
+_DATA = Path(__file__).resolve().parents[1] / "data"
+_CALIBRATION = json.loads((_DATA / "snr_calibration.json").read_text("utf8"))
+# Share the reviewed registry/implementation pairs with the browser and CLI.
+# Projection and montage must still match the current calibration.
+_ARCHIVES = json.loads((_DATA / "fixed_replay_fingerprints.json").read_text("utf8"))
+
+
+def _compatible_fingerprint(record: dict) -> bool:
+    current = _CALIBRATION["fingerprint"]
+    return record["fingerprint"] == current or any(
+        entry["generatorVersion"] == record["generatorVersion"]
+        and record["appVersion"] in entry["appVersions"]
+        and record["fingerprint"] == {
+            **current, "registrySha256": entry["registrySha256"],
+            "implementationSha256": entry["implementationSha256"],
+        }
+        for entry in _ARCHIVES
+    )
+
+
 # The calibration fixture holds infraSlowModulation neutral. The release
 # profile in src/core/profile.ts enables it, then applies UI overrides.
 _RELEASE = {**_CALIBRATION["options"], "infraSlowModulation": True, "snrDb": _CALIBRATION["value_db"]}
@@ -120,7 +139,8 @@ def _recording(data: bytes) -> dict:
     _require(isinstance(record["appVersion"], str) and bool(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", record["appVersion"]))
              and record["generatorVersion"] == R.GENERATOR_VERSION == _CALIBRATION["generator_version"]
              and record["profile"] == _CALIBRATION["profile"]
-             and record["fingerprint"] == _CALIBRATION["fingerprint"], "Unknown release or fingerprint")
+             and _compatible_fingerprint(record),
+             "Unknown release or fingerprint")
     _require(record["channelOrder"] == list(_CHANNELS), "Invalid recording channel order")
     _check_recipe(record)
     return record

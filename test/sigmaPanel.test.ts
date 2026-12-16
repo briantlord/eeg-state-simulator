@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { writeSigmaPanel } from '../prep/reference/sigma_panel.mts';
-import adaptive from '../prep/fixtures/adaptive_model_v7.json' with {type: 'json'};
+import adaptive from '../data/models/adaptive_model_v7.json' with {type: 'json'};
 import pooled from '../prep/fixtures/pooled_model_v9.json' with {type: 'json'};
 import { composeState } from '../src/core/generators/compose.ts';
 import { replayEventWaveform } from '../src/core/generators/graphoelements.ts';

@@ -82,3 +82,12 @@ test('infra-slow modulation changes the native carriers independently of additiv
   assert.notDeepEqual(bank.alpha[0], native.bank.alpha[0]);
   assert.notDeepEqual(bank.theta[0], native.bank.theta[0]);
 });
+
+test('composeState captures injected coupling cleanly without double-synthesizing drivers', () => {
+  const seed = 42;
+  const plain = reference('wake_ec', seed, { injectedCoupling: true });
+  const captured = reference('wake_ec', seed, { injectedCoupling: true, captureComponents: true });
+  compare(plain.channels, [captured.channels], 0);
+  compare(captured.channels, Object.values(captured.components!));
+  assert.ok(captured.components!.connectivity.some(row => row.some(Boolean)));
+});

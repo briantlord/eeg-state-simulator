@@ -18,11 +18,12 @@ from urllib.request import urlopen
 
 from . import n3_reserve as prior
 from .fetch_hmc_holdout import BASE, ROOT, digest
+from .frozen_models import MODELS
 
 FIXTURES = ROOT / "prep/fixtures"
 PLAN_PATH = FIXTURES / "regional_reserve_v1.json"
 PLAN = json.loads(PLAN_PATH.read_text(encoding="utf8"))
-MODEL = FIXTURES / PLAN["model"]
+MODEL = MODELS / PLAN["model"]
 CACHE = ROOT / "prep/realdata/hmc_regional_reserve"
 OUT = ROOT / "prep/out/phase4/reserve.json"
 # SHA-256 of the selected basename -> SHA-256 mapping from PhysioNet 1.1,

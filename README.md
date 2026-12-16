@@ -8,19 +8,34 @@ mechanisms, referencing, and filtering affect synthetic signals.
 mechanism settings so analysis can be compared with known inputs. Those inputs describe the
 model; they do not establish that its output reproduces human physiology.
 
-**Version 1.0.0** adds [portable experiments and EEG exports](docs/validation/release-v1/README.md).
+**Version 1.1.0** captures the individual source layers while generating the
+Reference recording. Compose, Inspect and Process share the resulting signals.
+Process now uses symmetric FastICA. The generator version remains **0.18.1**.
+
+### Try an experiment
+
 Open **Examples → Alpha fades into theta**, try **Compare → Jump to marker → Blink**
 and choose **Export → Experiment ZIP**. The ZIP contains all editable branches
 plus the active branch’s original samples, separate sources, artifacts and results.
 Open it in the app for verified replay or extract it to analyze the original values.
 Individual EDF+, EEGLAB SET, CSV and JSON downloads are also available.
 
-The [release measurements](docs/validation/release-v1/SCIENCE.md) cover 168
-source controls, 144 insertions, 90 reference conditions and 252 ICA fits.
-Removing the first component blindly worsened every clean control. Compare
-error and neural change before keeping an exclusion.
+The [1.1.0 checks](docs/validation/release-v1/SCIENCE.md) cover 168 source controls,
+144 insertions, 90 reference conditions and 252 ICA fits. Removing IC 1 reduced
+error in 15 of 18 blink-only cases. It increased error in all three N3 blink
+cases and all 18 clean controls. Check both residual interference and neural
+distortion before keeping an exclusion.
+
+**Reopening older work.** Keep the original app with each experiment. Use
+1.0.0 to replay a 1.0.0 ZIP. You can also extract it to read the original
+samples or try opening its `project.json` in 1.1.0. The editor verifies
+excluded ICA maps before restoring them. See the
+[file compatibility guide](docs/validation/release-v1/README.md#replay-compatibility).
 
 ### Earlier releases
+
+**Version 1.0.0** introduced [portable experiments and EEG exports](docs/validation/release-v1/README.md)
+with EDF+, EEGLAB SET and verified ZIP replay.
 
 **Phases 17–20** bring the recording, timeline, processing and benchmarks
 into a [shared experiment](docs/validation/studio-v1/README.md) in 0.50.0.
@@ -142,7 +157,7 @@ subdirectory, including a GitHub Pages project path. The GitHub workflow runs ve
 publishing a site is a separate step.
 
 For a single local HTML file, run `npm run standalone` after installing dependencies.
-Open `prep/out/phase22/EEG-Simulator-1.0.0.html` directly in Chrome.
+Open `prep/out/phase22/EEG-Simulator-1.1.0.html` directly in Chrome.
 The standalone file embeds the application and its background workers.
 Run `node tools/build/check-release.mjs` to check the same file against
 six offline workflows. Use `#mixer`, `#inspect`, `#lab` or `#compare`
@@ -305,7 +320,8 @@ See the [artifact checks](docs/validation/artifacts-v1/README.md), [mixer checks
 | Evaluation | Result and scope |
 | --- | --- |
 | Individual v8 | Across 40 simulated pairs, frontal sigma rank stability fell from 0.802 to 0.125. On three human scalp recordings the sigma covariance distance increased 72.6% for simulated profiles. The multichannel reversal score changed in the expected direction in all ten simulations. |
-| Software verification | Application 1.0.0 passed 317 Node, 502 Python and 50 Chrome tests on Windows. All 94 projection entries and six offline workflows passed. |
+| Processing in 1.1.0 | The [ICA stress test](docs/validation/release-v1/SCIENCE.md) reduced RMS error in 166 of 234 cases with inserted artifacts when it removed IC 1. The 234 cases reuse the same 18 underlying recordings. |
+| Historical software verification | Application 1.0.0 passed 317 Node, 502 Python and 50 Chrome tests on Windows. All 94 projection entries and six offline workflows passed. |
 | Traveling N3 | On six new ANPHY-Sleep nights, spatial summary error decreased by 13.2% versus v5 but sigma covariance error increased by 31.1%. In the paired-night study, neither model reproduced the stability of frontal sigma power. |
 | Regional N3 | Delta log-power correlation dropped from 0.750 in v4 to 0.651 in v5. The median for three new people was 0.488. Across ten other nights, median detected waves per minute were 3.63, compared with 3.80 for v4 and 4.40 for v5. |
 | Calibration and scoring | The saved full-precision SNR replays its fixture. TypeScript and SciPy agree on filtered samples within numerical tolerances and on occupancy for shared fixtures. This is an operational central-derivation slow-wave proxy, not expert sleep staging. |
@@ -372,7 +388,7 @@ derivation code and cached array digest before reuse. Neither the anatomy nor `p
 committed. A cached projection check is not a cold reproduction of the head model. Real EEG
 recordings are not required by `npm run verify`.
 
-Verification runs these ten checks in order and stops on a failed command. A missing
+Verification runs these 15 checks in order and stops on a failed command. A missing
 dependency is not counted as a pass.
 
 | Check | Purpose |
@@ -386,9 +402,12 @@ dependency is not counted as a pass.
 | Core tests | Check generators, determinism, mechanism isolation, streaming, and release/calibration contracts. |
 | Harness tests | Check exported data, scoring agreement, and scientific-analysis boundaries in Python. |
 | Browser integration | Exercise controls, spectrum refresh, continuous overview, polarity, fixed recordings, downloads and replay. |
-| Interoperability | Compare EDF+ and SET downloads against CSV, discrete events, source truth, pipeline reports and paired scores using MNE, SciPy and NumPy. |
+| Standalone release | Build the self-contained offline HTML file with its embedded worker. |
+| Standalone regression | Exercise the network-disabled HTML artifact across six offline workflows. |
 | Scientific controls | Check source gains, insert timing and level, references and pass-through. Characterize ICA across states and seeds. |
+| Interoperability | Compare EDF+ and SET downloads against CSV, discrete events, source truth, pipeline reports and paired scores using MNE, SciPy and NumPy. |
 | Gate ledger | Run seven positive arms and seven matched nulls; a missing arm prevents evaluation. |
+| Desktop distribution | Assemble and checksum-verify the offline desktop ZIP bundle. |
 
 Each validation invocation writes a separate report under `prep/out/report/runs/`.
 Use the printed per-job path. Full release eligibility requires all scheduled arms and
@@ -407,9 +426,11 @@ npm run calibration:check  # read-only fingerprint and fixture replay
 npm run test:browser       # browser regressions
 ```
 
-Regenerate affected inputs before recalibrating. The exporter rejects stale calibration;
-`npm run build` runs the read-only calibration check before bundling. Edit the source registry,
-not generated `gen/` files or `docs/PARAMETERS.md`.
+Regenerate affected inputs before recalibrating. The exporter rejects stale calibration.
+`npm run build` and `npm run standalone` check the saved calibration before bundling.
+Edit [the source registry](registry/parameters.yaml) and run `npm run registry:emit`
+to generate the full registry, the compact [runtime registry](gen/registry-runtime.json),
+TypeScript declarations and [parameter ledger](docs/PARAMETERS.md).
 
 ## Reproduce the empirical comparisons
 
@@ -453,7 +474,8 @@ record-only, without a general physiological-realism acceptance threshold.
 | Path | Purpose |
 | --- | --- |
 | `registry/`, `gen/` | Source parameter registry and generated runtime values/types. |
-| `data/`, `prep/leadfield/` | Committed montage/projection weights and their Python producer. |
+| `data/`, `prep/leadfield/` | Montage and projection weights, their Python producer and [release calibration](data/snr_calibration.json). |
+| [data/models/](data/models/) | Frozen coefficients for HMC v3, HMC v4, Regional v5, Traveling v6, Adaptive v7 and Individual v8. |
 | `src/core/` | Signal generators, release defaults, RNG, filters, and types. |
 | `src/analysis/`, `src/render/`, `src/ui/` | Analysis functions, canvas rendering, and browser controls. |
 | `src/io/`, `bin/` | Versioned export format, provenance, exporter, and calibration CLI. |
@@ -464,9 +486,11 @@ record-only, without a general physiological-realism acceptance threshold.
 | `docs/validation/0.12.0/` | Phase 1 signal probes, gate results, synthetic replay and limitations. |
 | `docs/validation/0.13.0/` | Phase 2 spectral calibration, paired validation, interactive comparison and event checks. |
 | `docs/validation/0.20.0/` | Phase 10 high-pass experiment, replayable reports, independent SciPy check and validation. |
-| `src/mixer/` | Source presets, track separation and editing, mixer worker, trace controls and scalp map. |
+| `src/mixer/` | Source presets, layer capture and editing, trace controls and scalp map. |
 | `src/mixer/artifacts/` | Artifact controls, recording-layer generators, deterministic timing and event export. |
-| `docs/validation/release-v1/` | Phases 21–22 guide, interchange scripts, independent checks and scientific results. |
+| `src/studio/`, `src/lab/`, `src/compare/` | Branches, replay rules, signal processing, ICA and matched benchmarks. |
+| `src/interchange/` | Experiment archives, EDF+ and EEGLAB SET writers, sample and event exports. |
+| `docs/validation/release-v1/` | Current desktop guide, interchange scripts, independent checks and scientific results. |
 | `docs/validation/studio-v1/` | Phases 17–20 experiment, timeline, benchmark and release checks. |
 | `docs/validation/lab-v1/` | Phase 16 processing guide and independent offline score checks. |
 | `docs/validation/artifacts-v1/` | Phase 15 guide and checks of standalone CSV exports. |

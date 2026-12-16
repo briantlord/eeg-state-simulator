@@ -258,6 +258,9 @@ function slowOscWaveform(
 export interface GraphoelementResult {
   /** [channel][sample], microvolts — graphoelements only, to be added to the mix. */
   channels: Float64Array[];
+  /** Optional separated pre-gain buffers populated when `captureGroups` is requested. */
+  spindleChannels?: Float64Array[];
+  otherChannels?: Float64Array[];
   /** The event list. Primary output; the waveform above is derived from it. */
   events: GeneratedEvent[];
   /**
@@ -286,6 +289,8 @@ export interface GraphoelementOptions {
   readonly respirationPhase?: Float64Array;
   /** Apply the R4 event hazards. False supplies the matched mechanism-off arm. */
   readonly respiratoryEventCoupling?: boolean;
+  /** Capture separated spindle and non-spindle buffers alongside the combined sum. */
+  readonly captureGroups?: boolean;
 }
 
 /**
@@ -311,6 +316,12 @@ export function synthesizeGraphoelements(
   const durationS = nSamples / fs;
   const nCh = ALL_CHANNELS.length;
   const channels: Float64Array[] = Array.from({ length: nCh }, () => new Float64Array(nSamples));
+  const spindleChannels = opts.captureGroups
+    ? Array.from({ length: nCh }, () => new Float64Array(nSamples))
+    : undefined;
+  const otherChannels = opts.captureGroups
+    ? Array.from({ length: nCh }, () => new Float64Array(nSamples))
+    : undefined;
   const events: GeneratedEvent[] = [];
   const used = new Set<GeneratorId>();
   const respiratoryPhase = opts.respirationPhase;
@@ -373,14 +384,22 @@ export function synthesizeGraphoelements(
   const add = (wave: Float64Array, generator: PatchId, projection: EventProjection) => {
     used.add(generator);
     const { startSample, weights, delaySamples } = projection;
+    const group = generator === 'spindle_fast' || generator === 'spindle_slow'
+      ? spindleChannels
+      : otherChannels;
     for (let c = 0; c < nCh; c++) {
       const w = weights[c]!;
       if (w === 0) continue;
       const delay = delaySamples[c]!;
       const dst = channels[c]!;
+      const groupDst = group?.[c];
       for (let i = 0; i < wave.length; i++) {
         const j = startSample + i + delay;
-        if (j >= 0 && j < nSamples) dst[j] = dst[j]! + w * wave[i]!;
+        if (j >= 0 && j < nSamples) {
+          const sample = w * wave[i]!;
+          dst[j] = dst[j]! + sample;
+          if (groupDst) groupDst[j] = groupDst[j]! + sample;
+        }
       }
     }
   };
@@ -645,7 +664,12 @@ export function synthesizeGraphoelements(
     }
   }
 
-  return { channels, events, generators: [...used] };
+  return {
+    channels,
+    ...(spindleChannels && otherChannels ? { spindleChannels, otherChannels } : {}),
+    events,
+    generators: [...used],
+  };
 }
 
 // ---------------------------------------------------------------------- helpers

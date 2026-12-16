@@ -46,7 +46,7 @@ const output = resolve('prep/out/released_coupling.json');
 mkdirSync(dirname(output), { recursive: true });
 writeFileSync(output, JSON.stringify({
   generatorVersion: GENERATOR_VERSION, profile: RELEASE_PROFILE_ID, options: releasedOptions(),
-  fingerprint: modelFingerprint(), calibrationSha256: fileDigest('prep/fixtures/snr_calibration.json'),
+  fingerprint: modelFingerprint(), calibrationSha256: fileDigest('data/snr_calibration.json'),
   durationS, channel: 'Fz', reference: 'linked-mastoid', rows,
   claim: 'Record-only on/off sensitivity of the shipped slope estimator to released-strength chi modulation. Natural respiratory phase sampled at estimator-window centers. Other respiratory mechanisms remain enabled; nonzero off-arm coupling is not attributed to chi modulation. No recovery tolerance or physiological-validity threshold is established.',
 }, null, 2) + '\n');

@@ -11,7 +11,7 @@ import { applyReference } from '../../src/analysis/referencing.ts';
 import { fitPhaseHarmonic } from '../../src/core/dsp/phaseHarmonic.ts';
 import { composeState } from '../../src/core/generators/compose.ts';
 import { ALL_CHANNELS } from '../../src/core/generators/projection.ts';
-import { releasedOptions } from '../../src/core/release.ts';
+import { RELEASE_CALIBRATION, releasedOptions } from '../../src/core/release.ts';
 import { modelFingerprint } from '../../src/io/provenance.ts';
 import { replayIdentity, sameReport, validateReport } from '../../src/ui/fixed-validation.ts';
 import { comparisonReport, type ComparisonReport, csvHeader, recordingIdentity } from '../../src/ui/fixed-export.ts';
@@ -110,9 +110,12 @@ export async function verifyFixed(args: string[]) {
     checks.push('raw recording bytes and derivation');
   }
   if (values.regenerate) {
-    check(same(modelFingerprint(), r.recording.fingerprint), 'Local model inputs differ from the report');
+    // validateReport checked the archived identity. Independently verify the
+    // local implementation before attributing any new samples to this build.
+    check(same(modelFingerprint(), RELEASE_CALIBRATION.fingerprint),
+      'Local model inputs differ from the release calibration');
     const record = composeState(recipe.seed, recipe.state, sampleCount, fs, releasedOptions(recipe.compose));
-    const id = replayIdentity(await recordingIdentity(record, recipe), r.recording.appVersion);
+    const id = replayIdentity(await recordingIdentity(record, recipe), r.recording.appVersion, r.recording.fingerprint);
     const replay = await comparisonReport(id, r.spec, compareFixed(record, r.spec));
     check(sameReport(replay, r),
       'Regeneration mismatch. Check the report, application version and JS runtime. Exact equality requires a matching build and engine.');

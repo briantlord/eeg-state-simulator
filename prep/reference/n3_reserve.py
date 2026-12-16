@@ -1,7 +1,7 @@
 """Fetch the independent ten-person N3 cohort. Evaluation is a separate explicit step.
 
     python -m prep.reference.n3_reserve
-    python -m prep.reference.n3_reserve --evaluate --frozen-model prep/fixtures/n3_model_v4.json --model-sha256 HEX
+    python -m prep.reference.n3_reserve --evaluate --frozen-model data/models/n3_model_v4.json --model-sha256 HEX
 
 A download computes checksums on opaque bytes only. The evaluation path reads no
 recording until the supplied model digest agrees with the locked recipe.
@@ -18,10 +18,12 @@ from tempfile import NamedTemporaryFile
 from urllib.request import urlopen
 
 from .fetch_hmc_holdout import ROOT, BASE, DATA_BASE, digest
+from .frozen_models import MODELS
 
 FIXTURES = ROOT / "prep/fixtures"
 PLAN_PATH = FIXTURES / "n3_reserve_v1.json"
 PLAN = json.loads(PLAN_PATH.read_text(encoding="utf8"))
+MODEL = MODELS / PLAN["model"]
 CACHE = ROOT / "prep/realdata/hmc_n3_reserve"
 OUT = ROOT / "prep/out/phase3/reserve.json"
 
@@ -104,7 +106,7 @@ def fetch():
 
 
 def _verify_model(model_path, model_sha256):
-    if (model_path is None or model_path.resolve() != (FIXTURES / PLAN["model"]).resolve()
+    if (model_path is None or model_path.resolve() != MODEL.resolve()
             or not model_path.is_file() or not re.fullmatch("[a-f0-9]{64}", model_sha256 or "")
             or digest(model_path) != model_sha256):
         raise ValueError("Expected the frozen N3 model and its matching SHA-256 digest")

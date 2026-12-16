@@ -6,7 +6,7 @@ import math
 from functools import lru_cache
 from pathlib import Path
 
-_MODEL = Path(__file__).resolve().parent / "fixtures/regional_model_v5.json"
+_MODEL = Path(__file__).resolve().parent.parent / "data/models/regional_model_v5.json"
 _RECIPE = json.loads(_MODEL.read_text(encoding="utf8"))["recipe"]
 _MASK = 0xffffffff
 

@@ -22,9 +22,9 @@ from .t1m1_state_realism import DERIVATIONS, preprocess
 
 FIXTURES = ROOT / "prep/fixtures"
 PLAN = FIXTURES / "n3_fit_v4.json"
-MODEL = FIXTURES / "n3_model_v4.json"
-BASE = FIXTURES / "spectral_model_v3.json"
-CALIBRATION = FIXTURES / "snr_calibration.json"
+MODEL = ROOT / "data/models/n3_model_v4.json"
+BASE = ROOT / "data/models/spectral_model_v3.json"
+CALIBRATION = ROOT / "data/snr_calibration.json"
 OUT = ROOT / "prep/out/phase3/paired.json"
 ARMS = ("reference", "hmc-v3", "hmc-v4")
 PRIMARY_SECONDS = 600

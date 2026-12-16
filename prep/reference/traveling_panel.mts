@@ -14,7 +14,7 @@ import { releasedOptions } from '../../src/core/release.ts';
 import { scalarValue } from '../../src/core/registry.ts';
 import { ALL_CHANNELS } from '../../src/core/generators/projection.ts';
 import plan from '../fixtures/traveling_fit_v6.json' with { type: 'json' };
-import frozen from '../fixtures/traveling_model_v6.json' with { type: 'json' };
+import frozen from '../../data/models/traveling_model_v6.json' with { type: 'json' };
 
 const seed = Number(process.argv[2]);
 const directory = process.argv[3]!;

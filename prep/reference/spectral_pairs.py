@@ -15,7 +15,7 @@ from .spectral_metrics import epoch_features
 from .spectral_fit import ROOT, PLAN, OUT, read, write, sha
 from .t1m1_state_realism import DERIVATIONS, preprocess
 
-MODEL = ROOT / "prep/fixtures/spectral_model_v3.json"
+MODEL = ROOT / "data/models/spectral_model_v3.json"
 
 
 def pair(job):

@@ -121,8 +121,8 @@ export function score(data: Scored, neural: Signals) {
   return { retained, scores, overall: summarize(total, neural.length) };
 }
 
-export function createLab() {
-  const render = createMixer();
+export function createLab(sharedRender?: ReturnType<typeof createMixer>) {
+  const render = sharedRender ?? createMixer();
   let sourceKey: string | undefined, filterKey: string | undefined;
   let raw: Input;
   let signals: ReturnType<typeof filtered>;

@@ -39,6 +39,18 @@ def _write(tmp_path, report):
     return path
 
 
+def test_fixed_replay_requires_a_reviewed_pair_of_registry_and_implementation(tmp_path, raw, report):
+    record = report["recording"]
+    record["fingerprint"]["registrySha256"] = "7f08f2e3404109a5a9c987e561e6c76c07b5262c77849e458a9fd7d3ce25c86f"
+    with pytest.raises(FixedRecordingError, match="fingerprint"):
+        load_fixed(_write(tmp_path, report), raw[0])
+    record["appVersion"] = "1.1.0"
+    record["fingerprint"]["implementationSha256"] = "ee95ad439290a5df4bc71196cf453cc01bee1c1b6379c1934fb44c99977fd3bc"
+    assert load_fixed(_write(tmp_path, report), raw[0]).recipe == record["recipe"]
+    record["fingerprint"] = json.loads((_REPORT.parents[3] / "data/snr_calibration.json").read_text("utf8"))["fingerprint"]
+    assert load_fixed(_write(tmp_path, report), raw[0]).recipe == record["recipe"]
+
+
 def test_original_unfiltered_leads_and_independent_digests(tmp_path, raw, report):
     # None of the Phase 10 comparison fields describe these synthetic bytes.
     report["a"]["chi"] = "untrusted"

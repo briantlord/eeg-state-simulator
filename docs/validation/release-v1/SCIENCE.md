@@ -1,11 +1,10 @@
-# Scientific checks for the 1.0 release
+# Scientific checks for EEG Simulator 1.1.0
 
-**What the result means.** The simulator reproduced the requested signal
-changes within the limits below. ICA removal was much less reliable.
-Removing the first component helped in 15 of 18 blink tests and in none
-of the ECG or mains tests. It damaged every recording without an added
-artifact. Keep a branch with no exclusions and compare the error and
-neural change before accepting an edit.
+**Keep a branch with no exclusions.** Removing the first independent
+component reduced error in 166 of 234 cases with added artifacts. It
+increased error in all 18 clean controls and all three N3 blink-only
+recordings. Check residual interference and neural change together
+before accepting an edit.
 
 ## Reproduce the checks
 
@@ -22,7 +21,7 @@ exit status to distinguish a fresh success from a previous report.
 The report contains per-recording values, per-condition summaries,
 nonconverged IC numbers, versions, seeds and thresholds.
 
-This run used Node 25.5.0 and Reference generator 0.18.1. The fixed design
+This run used app 1.1.0, Node 25.5.0 and Reference generator 0.18.1. The fixed design
 crossed seeds 17041, 38711 and 90149 with eyes-open wake, eyes-closed wake,
 N1, N2, N3 and REM. Each recording had 19 scalp channels, 30 seconds and
 7,680 samples per channel at 256 Hz. The artifact seed equaled the signal
@@ -34,8 +33,8 @@ rate on human recordings.
 ## Checks that must pass
 
 The maximum allowed absolute voltage discrepancy was 10⁻⁹ µV. The
-largest observed discrepancies were 1.14 × 10⁻¹³ µV for faders and
-referencing and 4.62 × 10⁻¹³ µV for insert levels. The addition and
+largest observed discrepancies were 1.71 × 10⁻¹³ µV for faders,
+1.14 × 10⁻¹³ µV for referencing and 4.62 × 10⁻¹³ µV for insert levels. The addition and
 doubling checks had zero discrepancy. Sample indices, interval bounds,
 counts and no-op copies were checked exactly.
 
@@ -96,19 +95,89 @@ the resulting voltage spectrum.
 
 ## ICA outcomes
 
+Version 1.1.0 fits all directions together using symmetric FastICA with
+a tanh nonlinearity. The fit sees the observed mixture only. The solver
+allows 200 iterations and checks whether one minus the absolute cosine
+between successive directions falls below 10⁻⁴ for every direction. If the
+fit falls short, it keeps the iteration with the smallest worst-direction
+change and flags directions that missed the tolerance.
+
 The fixed stress test removed IC 1, ranked by absolute excess kurtosis,
 regardless of its scalp map, truth correlation or convergence warning.
 It applied no filters or time rejection. The target included the original
 Recording layer and omitted all eight optional inserts. These outcomes
 are descriptive. The app requires the user to decide which ICs to exclude.
 
-Each row below covers 18 linked-mastoid fits at default insert levels.
-The values are medians. Improved counts strict decreases in RMS error.
+Each row in the first table covers 18 linked-mastoid fits at default insert
+levels. Improved counts strict decreases in RMS error. The voltage and
+percentage columns report medians.
 Error reduction is 100 × (1 − output error / input error) within a recording,
 so its median cannot generally be recovered from the two RMS medians.
 Neural change divides RMS change in the isolated neural layer by its
 original RMS, using the same fitted projection as for the observation.
 A warning means at least one direction in the fit missed convergence.
+
+| Added inserts | Improved | Input error µV | Output error µV | Error reduction | Neural change | Fits with warnings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | 0 | 0.00 | 4.25 | Undefined | 35.55% | 0 |
+| Blink | 15 | 4.98 | 2.94 | 40.96% | 20.88% | 2 |
+| Saccade | 14 | 5.08 | 1.94 | 61.70% | 14.99% | 0 |
+| EMG | 12 | 4.40 | 4.24 | 4.05% | 25.85% | 1 |
+| ECG | 0 | 1.33 | 5.07 | −280.07% | 30.95% | 2 |
+| Pop | 17 | 4.44 | 1.56 | 64.96% | 9.63% | 0 |
+| Drift | 6 | 9.18 | 10.48 | −14.20% | 31.90% | 3 |
+| Poor contact | 16 | 2.75 | 1.32 | 52.07% | 10.24% | 1 |
+| Mains | 0 | 2.99 | 6.01 | −75.16% | 39.51% | 1 |
+| All eight | 16 | 13.78 | 13.21 | 4.34% | 11.80% | 1 |
+
+The following table repeats the linked-mastoid result for all eight inserts
+and adds 18 fits for each of four other references.
+
+| Reference | Improved | Error reduction | Neural change | Fits with warnings |
+| --- | ---: | ---: | ---: | ---: |
+| As generated | 17 | 4.32% | 13.81% | 1 |
+| Linked mastoids | 16 | 4.34% | 11.80% | 1 |
+| Contralateral | 18 | 3.09% | 10.69% | 3 |
+| Average | 17 | 4.94% | 13.56% | 0 |
+| Laplacian | 18 | 6.63% | 25.08% | 1 |
+
+### When a converged fit makes the recording worse
+
+All three N3 blink-only cases started at 4.98 µV RMS error. Removing IC 1
+increased error to 6.48, 6.78 and 9.45 µV for seeds 17041, 38711 and 90149,
+respectively. IC 1 converged in all three. At seed 90149 every direction
+converged, yet the exclusion changed the isolated neural signal by 26.45%
+of its RMS.
+
+To reproduce that case, use a 30 s N3 Reference mix with linked mastoids
+and both seeds set to 90149. Enable only Blinks among the added artifacts
+and leave its controls at their defaults. In Process, use **Before added
+artifacts** as the target, leave filters and rejection off, fit ICA, and
+compare the scores before and after excluding IC 1.
+
+### Comparison with 1.0.0
+
+| Measure | 1.0.0 | 1.1.0 |
+| --- | ---: | ---: |
+| Cases improved by excluding IC 1, out of 234 with added artifacts | 165 | 166 |
+| Fits with at least one warning, out of 252 | 77 | 16 |
+| Directions that missed convergence, out of 4,752 | 98 | 213 |
+| Fits where IC 1 missed convergence, out of 252 | 0 | 7 |
+
+Warnings occurred in fewer fits but affected more directions in total.
+The earlier solver estimated one direction at a time with a cubic
+nonlinearity, up to 150 iterations per direction and a tolerance of 10⁻⁶.
+The solver, iteration budget and stopping rule changed together. Warning
+counts alone cannot establish better source separation.
+
+These tests measure internal consistency and the consequences of one
+fixed exclusion rule. They do not establish physiological realism or
+validate artifact removal on measured EEG.
+
+## Historical results for 1.0.0
+
+These tables retain the earlier solver's results for the same design.
+Use the 1.0.0 source checkout to reproduce them.
 
 | Added inserts | Improved | Input error µV | Output error µV | Error reduction | Neural change | Fits with warnings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -135,14 +204,6 @@ as in the first table. Each other row adds 18 fits.
 | Average | 18 | 4.55% | 13.58% | 3 |
 | Laplacian | 18 | 6.13% | 25.23% | 4 |
 
-Across the 252 fits, 98 of 4,752 directions missed convergence in 77 fits.
-IC 1 converged in all of them. The rule lowered error on 165 of the 234
-recordings with inserts. The disparity illustrates why convergence alone
-cannot identify a removable component. In particular, the all-eight
-conditions often improved by only a few percent despite substantial
-changes to the neural signal.
-
-These checks verify internal behavior and quantify one deliberately
-simple exclusion rule. They do not establish physiological realism,
-validate artifact removal on measured EEG or replace the project's
-separate Reference and export checks.
+In the 1.0.0 control checks the largest fader and reference discrepancies
+were both 1.14 × 10⁻¹³ µV. The largest insert-level discrepancy was
+4.62 × 10⁻¹³ µV.

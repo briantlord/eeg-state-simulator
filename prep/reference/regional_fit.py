@@ -18,6 +18,7 @@ import numpy as np
 from . import n3_fit as earlier
 from . import n3_report, n3_observed, regional_human as scalp
 from . import spectral_metrics as spectral
+from .anphy_identity import matches_measurement
 from .spectral_fit import ROOT, read, sha, write
 from .t1m1_state_realism import DERIVATIONS, preprocess
 
@@ -25,7 +26,7 @@ PLAN_PATH = ROOT / "prep/fixtures/regional_fit_v5.json"
 PLAN = read(PLAN_PATH)
 OUT = ROOT / "prep/out/phase4"
 HMC = ROOT / "docs/validation/0.14.0/observed.json"
-MODEL = ROOT / "prep/fixtures/regional_model_v5.json"
+MODEL = ROOT / "data/models/regional_model_v5.json"
 BASE = dict(regionalShare=0, centralShare=0, posteriorShare=0, broadbandShare=0,
             slowScale=1, amplitudeSpread=0, regionalSpread=0)
 SCALP = scalp.sm.SCALP
@@ -186,7 +187,7 @@ def spreads(people, template):
 
 def check_development(dev):
     if (dev["cohort"] != "development" or dev["frozen_model_sha256"] is not None
-            or dev["identity"] != scalp.identity()
+            or not matches_measurement(dev["identity"], scalp.identity())
             or [r["subject"] for r in dev["records"]] != scalp.PLAN["cohorts"]["development"]
             or dev["median"] != scalp.aggregate(dev["records"])["median"]):
         raise ValueError("Wrong development cohort or processing method")

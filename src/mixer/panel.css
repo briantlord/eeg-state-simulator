@@ -28,8 +28,9 @@
 .mx-recipe label { display: flex; gap: 6px; align-items: center; }
 #mx-seed, #mx-artifact-seed { font-family: var(--font-mono); width: 12ch; }
 #mixer-mode #mx-roll { font-size: 20px; padding: 0 6px; margin-left: -8px; }
-#mixer-mode #mx-csv, #mixer-mode .mx-seg button[aria-pressed=true] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
-#mixer-mode #mx-csv:hover { background: var(--ink-soft); }
+#mixer-mode #mx-process, #mixer-mode .mx-seg button[aria-pressed=true] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+#mixer-mode #mx-process:hover { background: var(--ink-soft); }
+#mixer-mode :is(#mx-open, #mx-save, #mx-csv) { font-size: 12px; color: var(--ink-soft); }
 .mx-notice { color: var(--ink-soft); font-size: 12px; margin-block: 9px; }
 #mx-status { color: var(--pen-reference); font-weight: 600; }
 #mx-status.mx-error { color: var(--status-bad); }

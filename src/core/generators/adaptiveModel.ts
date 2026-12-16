@@ -1,7 +1,7 @@
 /** Fixed development-derived transforms of ongoing activity. The two corrections
  * act on the same input, so an arbitrary order of matrix products cannot affect
  * overlapping transition bands. Events, artifacts and auxiliary channels bypass. */
-import frozen from '../../../prep/fixtures/adaptive_model_v7.json' with { type: 'json' };
+import frozen from '../../../data/models/adaptive_model_v7.json' with { type: 'json' };
 import { Rng } from '../rng/xoshiro128pp.ts';
 import { bandpassSections, filtfilt } from '../dsp/biquad.ts';
 import { synthesizeOscillation, DEFAULT_ENVELOPE_DEPTH, DEFAULT_ENVELOPE_RATE_HZ } from './oscillations.ts';

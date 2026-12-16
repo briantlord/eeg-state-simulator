@@ -88,7 +88,7 @@ export function planBatch(c: BatchConfig, limits: BatchLimits) {
 
 function identity() {
   return {
-    model: modelFingerprint(), calibration: fileDigest('prep/fixtures/snr_calibration.json'),
+    model: modelFingerprint(), calibration: fileDigest('data/snr_calibration.json'),
     exporter: digest(['bin/eegsim-export.mts', 'bin/eegsim-batch.mts', 'src/io/epoch_dir.ts', 'src/io/provenance.ts', 'src/io/batch.ts']
       .map(path => path + '\0' + readFileSync(join(ROOT, path), 'utf8').replaceAll('\r\n', '\n')).join('\0')),
     node: process.version, platform: process.platform, arch: process.arch,

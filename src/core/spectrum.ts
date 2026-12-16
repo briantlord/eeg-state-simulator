@@ -1,5 +1,5 @@
 /** Frozen empirical fit. The registry documents the procedure under sleep_spectral_fit_v3. */
-import model from '../../prep/fixtures/spectral_model_v3.json' with { type: 'json' };
+import model from '../../data/models/spectral_model_v3.json' with { type: 'json' };
 import type { StateId } from './types/state.ts';
 
 export interface SpectralRecipe {

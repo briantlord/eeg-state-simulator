@@ -103,8 +103,23 @@ def measure(folder, job):
     return dict(**row, recordSha256=digest(row))
 
 
+_HISTORICAL_HEADER = {
+    "panelSha256": "b49e1994a3d5ccff44f040447eac075b45ced13d052b99daae6b4a2b294ec8a4",
+    "calibrationSha256": "af57ed3b98b037d34cd39936dd8d304f71e9fc5b5a78c9268302c37240ed3587",
+    "fingerprint": {
+        "registrySha256": "0fa71e709aa995ec2bafd554b23eadc4ba4707f69e47e7f9b2a15c5fbc187621",
+        "projectionSha256": "0454a32c37f49967036111aaea4650092356796473043736a292f0587f5e3167",
+        "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+        "implementationSha256": "aab26192f4ce175d32e16ce8993d3534c1da1c5a115194b53308791e3694cd32",
+    },
+}
+
+
 def validate(data):
-    if digest({k: val for k, val in data.items() if k != "records"}) != digest(header()):
+    live = header()
+    archived = {**live, **_HISTORICAL_HEADER}
+    actual = digest({k: val for k, val in data.items() if k != "records"})
+    if actual not in (digest(live), digest(archived)):
         raise ValueError("Study inputs or signal layout changed")
     seen = set()
     for row, job in zip(data["records"], jobs(), strict=True):

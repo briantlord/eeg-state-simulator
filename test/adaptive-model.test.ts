@@ -4,7 +4,7 @@ import { composeState } from '../src/core/generators/compose.ts';
 import { adaptContinuous, adaptiveTruth, validateAdaptiveTruth, ADAPTIVE_MODEL } from '../src/core/generators/adaptiveModel.ts';
 import { ALL_CHANNELS, CHANNELS } from '../src/core/generators/projection.ts';
 import { releasedOptions } from '../src/core/release.ts';
-import model from '../prep/fixtures/adaptive_model_v7.json' with {type:'json'};
+import model from '../data/models/adaptive_model_v7.json' with {type:'json'};
 
 const fs=256, n=fs*30, seed=77801;
 const silent=()=>ALL_CHANNELS.map(()=>new Float64Array(n));

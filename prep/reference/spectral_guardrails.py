@@ -12,7 +12,7 @@ from ..registry import scalar_value
 from .spectral_fit import read, write, sha, ROOT, PLAN, OUT
 from .spectral_cohort import v2, reference_rows
 
-MODEL = ROOT / "prep/fixtures/spectral_model_v3.json"
+MODEL = ROOT / "data/models/spectral_model_v3.json"
 
 
 def describe(occupancy):

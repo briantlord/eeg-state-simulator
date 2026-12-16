@@ -5,9 +5,9 @@
  * an interval cannot be confused, and so that a `pending` row's provisional number cannot
  * reach arithmetic without saying so at the call site.
  *
- * Source of truth: registry/parameters.yaml -> gen/registry.json
+ * Source of truth: registry/parameters.yaml -> gen/registry-runtime.json
  */
-import registryJson from '../../gen/registry.json' with { type: 'json' };
+import registryJson from '../../gen/registry-runtime.json' with { type: 'json' };
 import type { ParamKey, StateId, Standing } from '../../gen/registry.d.ts';
 
 export type { ParamKey, StateId, Standing };
@@ -30,12 +30,8 @@ export interface ParamRecord {
   value: Value;
   units: string | null;
   standing: Standing;
-  source: Record<string, unknown>;
   states: 'all' | StateId[];
-  section: string;
-  note?: string;
-  milestone?: string;
-  provisional?: { v: number; basis: string; expires_at_milestone: string; constrained_by?: string };
+  provisional?: { v: number };
   gate?: { id: string; arm: 'positive' | 'null'; failable: boolean };
 }
 

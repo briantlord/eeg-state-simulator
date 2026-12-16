@@ -126,6 +126,7 @@ test('N2 Auto preserves event positions and empty epochs; manual density control
       .map(e => e.projection.startSample / FS).sort((a, b) => a - b);
     assert.equal(expected.length, seed === 2 ? 2 : 0);
     assert.deepEqual(native.starts, expected);
+    assert.deepEqual(native.spindleOnsets, expected.map(time => time * FS));
     assert.equal(active(native.source), !!expected.length);
     params.shift = 1;
     params.duration = 1.5;
@@ -139,16 +140,35 @@ test('N2 Auto preserves event positions and empty epochs; manual density control
     assert.ok(manual.starts.every(t => t >= 0 && t < SECONDS));
     assert.ok(active(manual.source));
     checkSum(manual.mix, [1, native.mix], [-1, native.source], [1, manual.source]);
-    assert.deepEqual(render(recipe, 'events').starts, []);
+    const other = render(recipe, 'events');
+    assert.deepEqual(other.starts, []);
+    assert.deepEqual(other.spindleOnsets, manual.starts.map(time => time * FS));
     params.duration = 1;
     params.shift = 0;
     assert.deepEqual(render(recipe, 'spindles').starts, manual.starts);
     params.density = 0;
+    // Reusing an untouched recording must not expose the prior manual train.
+    assert.deepEqual(render(recipe, 'events').spindleOnsets, expected.map(time => time * FS));
     const restored = render(recipe, 'spindles');
     equal(restored.mix, native.mix);
     equal(restored.source, native.source);
     assert.deepEqual(restored.starts, expected);
   }
+});
+
+test('mixed spindle onsets honor clip boundaries and exclude muted source previews', () => {
+  const render = createMixer();
+  const recipe = preset('n2', 2, 'as-generated');
+  const samples = render(recipe, 'theta').spindleOnsets;
+  assert.equal(samples.length, 2);
+  recipe.timeline = { seconds: SECONDS, markers: [], clips: [
+    { track: 'spindles', start: samples[0]!, end: samples[1]!, from: 1, to: 1, fade: 0 },
+  ] };
+  assert.deepEqual(render(recipe, 'blink').spindleOnsets, [samples[0]]);
+  recipe.strips.spindles.mute = true;
+  const muted = render(recipe, 'spindles');
+  assert.deepEqual(muted.starts, [samples[0]! / FS]);
+  assert.deepEqual(muted.spindleOnsets, []);
 });
 
 test('recipe parser accepts complete edits and rejects unknown keys, bad values and missing fields', () => {

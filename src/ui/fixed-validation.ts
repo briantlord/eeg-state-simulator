@@ -3,12 +3,13 @@
  * Validate every generator input before synthesis, then compare the entire
  * regenerated report before displaying any result.
  */
-import pkg from '../../package.json' with { type: 'json' };
+import history from '../../data/fixed_replay_fingerprints.json' with { type: 'json' };
 import { comparisonInterval, FIXED_CHI_HOP_S } from '../analysis/fixed-comparison.ts';
 import { ALL_CHANNELS } from '../core/generators/projection.ts';
 import { bandEdges, enumValue, GENERATOR_VERSION, scalarValue } from '../core/registry.ts';
 import { releasedOptions, RELEASE_CALIBRATION, RELEASE_PROFILE_ID } from '../core/release.ts';
 import { isStateId } from '../core/types/state.ts';
+import { sameSeries } from '../studio/compat.ts';
 import { recordingKey } from './recording-key.ts';
 import { type ComparisonReport, type RecordingIdentity, csvHeader, layout } from './fixed-export.ts';
 
@@ -40,18 +41,33 @@ export function sameReport(a: ComparisonReport, b: ComparisonReport): boolean {
   return same(a, b);
 }
 
-// These releases share the same reviewed fixed generator, report and analysis.
-// A new release must explicitly opt into compatibility after rechecking the archives.
+// Reviewed prior builds share the same generator and electrode geometry.
+// Match registry and implementation as a pair, including the first 1.1.0
+// build that preceded binding the runtime registry to the implementation.
+const archives = history.filter(row => row.generatorVersion === GENERATOR_VERSION);
+
 function replayVersion(version: string): string {
-  if (version === pkg.version) return pkg.version;
-  if (pkg.version === '1.0.0' && ['0.20.0', '0.21.0', '0.22.0', '0.23.0', '0.50.0'].includes(version)) return version;
+  if (sameSeries(version)) return version;
+  if (archives.some(row => row.appVersions.includes(version))) return version;
   throw new Error('Unsupported fixed recording application version');
 }
 
-/** Reconstruct the original release label for exact comparison. All other
- * fields come from fresh synthesis. Keep the current identity for edits. */
-export function replayIdentity(current: RecordingIdentity, version: string): RecordingIdentity {
-  return { ...current, appVersion: replayVersion(version) };
+export function compatibleFingerprint(fp: unknown, appVersion: string): boolean {
+  const current = RELEASE_CALIBRATION.fingerprint;
+  return same(fp, current) || archives.some(({ appVersions, registrySha256, implementationSha256 }) =>
+    appVersions.includes(appVersion) && same(fp, { ...current, registrySha256, implementationSha256 }));
+}
+
+/** Restore the reviewed release label and identity for exact comparison.
+ * All other fields come from fresh synthesis. */
+export function replayIdentity(
+  current: RecordingIdentity,
+  version: string,
+  fingerprint: RecordingIdentity['fingerprint'] = current.fingerprint,
+): RecordingIdentity {
+  const appVersion = replayVersion(version);
+  check(compatibleFingerprint(fingerprint, appVersion), 'Recording metadata mismatch');
+  return { ...current, appVersion, fingerprint };
 }
 
 function fields(value: object, allowed: string[]) {
@@ -84,7 +100,7 @@ export function validateReport(r: ComparisonReport): void {
   replayVersion(id.appVersion);
   check(id.generatorVersion === GENERATOR_VERSION && id.profile === RELEASE_PROFILE_ID &&
     id.effectiveModel === model && id.activeParticipantSeed === (opts.participantSeed ?? null) &&
-    same(id.fingerprint, RELEASE_CALIBRATION.fingerprint) && same(id.resolvedOptions, releasedOptions(opts)) &&
+    compatibleFingerprint(id.fingerprint, id.appVersion) && same(id.resolvedOptions, releasedOptions(opts)) &&
     same(id.channelOrder, ALL_CHANNELS) && same(id.layout, layout), 'Recording metadata mismatch');
 
   fields(spec, ['channel', 'reference', 'highpassA', 'highpassB', 'start', 'end']);

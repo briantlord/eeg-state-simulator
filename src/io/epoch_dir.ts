@@ -22,7 +22,7 @@ import {
   lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync,
   writeFileSync,
 } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve, toNamespacedPath } from 'node:path';
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { EVENT_SCHEMA_VERSION, eventsInWindow, type EventList, type GeneratedEvent } from '../core/types/event.ts';
@@ -584,7 +584,10 @@ export function publishEpochDirectory(destination: string, manifest: RunManifest
   mkdirSync(parent, { recursive: true });
   // Interrupted batch workers must leave their temporary data under a countable partial name.
   const prefix = basename(out).startsWith('.partial-record_') ? basename(out) + '-' : '.eegsim-stage-';
-  const stage = mkdtempSync(join(parent, prefix));
+  // On Windows mkdtemp needs an explicit long-path prefix. Keep the original parent
+  // spelling for the sibling check in cleanup and for the writer.
+  const temporary = mkdtempSync(toNamespacedPath(join(parent, prefix)));
+  const stage = join(parent, basename(temporary));
   let published = false, removedEmptyDirectory = false;
   try {
     writeManifest(stage, manifest);

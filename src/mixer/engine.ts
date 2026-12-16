@@ -20,7 +20,10 @@ export interface MixResult {
   mix: Signals;
   source: Signals;
   original: Signals;
+  /** Selected spindle preview in seconds, including when the strip is muted. */
   starts: number[];
+  /** Active spindle onset samples in the mix, independent of preview selection. */
+  spindleOnsets: number[];
   neutral: boolean;
   added: ArtifactId[];
   artifact?: ArtifactInfo;
@@ -144,8 +147,18 @@ export function createMixer() {
     const source = refer(isArtifact(selected) ? artifact(selected).signals : track(selected));
     const gain = strips[selected].gain;
     for (const row of source) for (let i = 0; i < n; i++) row[i] = row[i]! * gain;
+    const spindleOnsets: number[] = [];
+    if (audible(recipe, 'spindles')) {
+      // A neutral mix reuses the original buffer and may have skipped this track.
+      // Resolve its current cached onsets even when previewing another source.
+      if (untouched && selected !== 'spindles') track('spindles');
+      for (const time of starts) {
+        const sample = Math.round(time * FS);
+        if (sample >= 0 && sample < n) spindleOnsets.push(sample);
+      }
+    }
     return {
-      mix: refer(sum), source, original: refer(reference.original), neutral, added, annotations,
+      mix: refer(sum), source, original: refer(reference.original), neutral, added, annotations, spindleOnsets,
       ...(isArtifact(selected) ? { artifact: info(selected) } : {}),
       ...(recipe.timeline ? { markers: recipe.timeline.markers.map(m => ({ ...m })) } : {}),
       starts: selected === 'spindles' ? starts : [],

@@ -1,4 +1,4 @@
-import calibration from '../../prep/fixtures/snr_calibration.json' with { type: 'json' };
+import calibration from '../../data/snr_calibration.json' with { type: 'json' };
 import { GENERATOR_VERSION } from './registry.ts';
 import { RELEASE_MECHANISMS, RELEASE_PROFILE_ID } from './profile.ts';
 import type { ComposeOptions } from './generators/compose.ts';

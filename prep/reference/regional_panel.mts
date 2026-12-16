@@ -13,7 +13,7 @@ import { releasedOptions } from '../../src/core/release.ts';
 import { scalarValue } from '../../src/core/registry.ts';
 import { ALL_CHANNELS } from '../../src/core/generators/projection.ts';
 import plan from '../fixtures/regional_fit_v5.json' with { type: 'json' };
-import frozen from '../fixtures/regional_model_v5.json' with { type: 'json' };
+import frozen from '../../data/models/regional_model_v5.json' with { type: 'json' };
 
 const seed = Number(process.argv[2]);
 const directory = process.argv[3]!;

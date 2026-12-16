@@ -5,7 +5,8 @@ import { STATE_LABELS } from '../core/types/state.ts';
 import { ARTIFACTS, audible, FS, NAMES, type Recipe } from '../mixer/model.ts';
 import { mountChart } from './chart.ts';
 import { mountComponents } from './components.ts';
-import type { Request, Response } from './engine.ts';
+import type { Request } from './engine.ts';
+import { studioWorker } from '../ui/worker-client.ts';
 import { readLabFile, report, sameExclusions, traceCsv, type Imported } from './export.ts';
 import { HIGH_PASS, LOW_PASS, NOTCH } from './filters.ts';
 import { layout } from './layout.ts';
@@ -56,9 +57,18 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
   let visible = false, all = true, channel = 0;
   let state: Experiment;
   let data: Result | undefined;
-  let worker: Worker | undefined, pending = false, revision = 0;
+  let ticket: number | undefined, pending = false, revision = 0;
+  const waiters = new Set<() => void>();
+  function flushWaiters() {
+    if (pending || !waiters.size) return;
+    for (const done of [...waiters]) {
+      waiters.delete(done);
+      done();
+    }
+  }
   let restore: Imported | undefined;
-  let completed: { state: Experiment; data: Result; channel: number; source: string } | undefined;
+  // Preserve committed settings even while a branch's first result is pending.
+  let committed: { state: Experiment; data?: Result; channel: number; source: string } | undefined;
   const inspector = mountComponents(get('components'), indices => {
     state.settings.excluded = indices;
     refresh();
@@ -105,11 +115,11 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
   }
   function showLead() {
     select('lead').value = String(channel);
-    if (completed && host.getAttribute('aria-busy') !== 'true') completed.channel = channel;
+    if (committed && host.getAttribute('aria-busy') !== 'true') committed.channel = channel;
     text('trace-title', CHANNELS[channel]! + ' · Matched traces');
     text('csv', CHANNELS[channel]! + ' CSV ↓');
     if (!data) return;
-    chart.show(data, channel, completed?.state.recipe.timeline?.markers);
+    chart.show(data, channel, committed?.state.recipe.timeline?.markers);
     score();
   }
   function draw() {
@@ -158,61 +168,50 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
     input('threshold').setAttribute('aria-valuetext', get('limit').textContent!);
     input('padding').setAttribute('aria-valuetext', get('pad').textContent!);
   }
-  function stop() {
-    worker?.terminate();
-    worker = undefined;
+  function stop(hard = false) {
+    if (hard) studioWorker.cancel(ticket);
+    else studioWorker.discard(ticket);
+    ticket = undefined;
     pending = false;
   }
-  function revert(message: string, error: boolean) {
-    stop();
+  function revert(message: string, error: boolean, hard = false) {
+    stop(hard);
     restore = undefined;
     revision++;
-    if (completed) {
-      state = structuredClone(completed.state);
-      data = completed.data;
-      channel = completed.channel;
-      source.value = completed.source;
+    if (committed) {
+      state = structuredClone(committed.state);
+      data = committed.data;
+      channel = committed.channel;
+      select('lead').value = String(channel);
+      source.value = committed.source;
       sync();
-      draw();
-    } else {
-      state.settings.excluded = [];
-      data = undefined;
-      get('inspector').hidden = button('inspect').hidden = true;
     }
+    if (data) draw();
+    else get('inspector').hidden = button('inspect').hidden = true;
     busy(false);
     status(message, error);
+    flushWaiters();
   }
   function submit() {
     if (!visible || pending) return;
-    try {
-      if (!worker) {
-        const current = new Worker(new URL('../ui/signal-worker.ts', import.meta.url), { name: 'lab', type: 'module' });
-        worker = current;
-        const failed = () => {
-          if (worker === current) revert('Lab worker failed. Reset to retry.', true);
-        };
-        current.onerror = current.onmessageerror = failed;
-        current.onmessage = ({ data: reply }: MessageEvent<Response>) => {
-          if (worker !== current) return;
-          pending = false;
-          if (reply.revision !== revision) return submit();
-          if ('error' in reply) return revert(reply.error, true);
-          if (restore && !sameExclusions(restore, reply.result)) {
-            return revert('The fitted ICA maps differ. Reopen the report in the original browser.', true);
-          }
-          restore = undefined;
-          data = reply.result;
-          completed = { state: structuredClone(state), data, channel, source: source.value };
-          changed(structuredClone(state), source.value);
-          busy(false);
-          draw();
-        };
+    pending = true;
+    const sent = revision;
+    ticket = studioWorker.send('lab', { revision: sent, experiment: state } satisfies Request, reply => {
+      ticket = undefined;
+      pending = false;
+      if (reply.revision !== revision) return submit();
+      if ('error' in reply) return revert(reply.error, true);
+      if (restore && !sameExclusions(restore, reply.result)) {
+        return revert('The fitted ICA maps differ. Reopen the report in the original browser.', true);
       }
-      pending = true;
-      worker.postMessage({ revision, experiment: state } satisfies Request);
-    } catch {
-      revert('Could not start processing. Reset to retry.', true);
-    }
+      restore = undefined;
+      data = reply.result;
+      committed = { state: structuredClone(state), data, channel, source: source.value };
+      changed(structuredClone(state), source.value);
+      busy(false);
+      draw();
+      flushWaiters();
+    }, () => revert('Lab worker failed. Reset to retry.', true));
   }
   function refresh() {
     revision++;
@@ -267,12 +266,12 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
   button('inspect').onclick = () => get('ic-title').focus();
   button('return').onclick = () => select('lead').focus();
   button('reset').onclick = () => {
+    if (pending) stop(true);
     restore = undefined;
     state.settings = defaults();
-    if (pending) stop();
     refresh();
   };
-  button('cancel').onclick = () => revert('Processing canceled.', false);
+  button('cancel').onclick = () => revert('Processing canceled.', false, true);
 
   button('save').onclick = () => {
     if (!data || button('save').disabled) return;
@@ -304,6 +303,7 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
       if (!enabled) {
         revision++;
         stop();
+        flushWaiters();
         return;
       }
       if (pending) {
@@ -311,22 +311,29 @@ export function mountLab(host: HTMLElement, mixer: () => Recipe | undefined, edi
         stop();
       }
       mixerOption.disabled = !mixer();
-      const current = completed && JSON.stringify(completed.state) === JSON.stringify(active);
-      if (current && completed) {
-        state = structuredClone(completed.state);
+      if (committed?.data && JSON.stringify(committed.state) === JSON.stringify(active)) {
+        state = structuredClone(committed.state);
         restore = undefined;
-        channel = completed.channel;
-        source.value = completed.source = origin;
-        data = completed.data;
+        channel = committed.channel;
+        source.value = committed.source = origin;
+        data = committed.data;
         sync();
         busy(false);
         draw();
       } else {
         // Discard results belonging to another branch, even if this job is canceled.
-        completed = undefined;
+        committed = { state: structuredClone(active), channel, source: origin };
         data = undefined;
         load(structuredClone(active), origin, channel);
       }
+    },
+    whenSettled(fn: () => void) {
+      if (!pending) {
+        fn();
+        return () => {};
+      }
+      waiters.add(fn);
+      return () => { waiters.delete(fn); };
     },
   };
 }

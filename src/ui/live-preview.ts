@@ -3,6 +3,7 @@ import type { FilterSpec } from '../core/filters/hpf.ts';
 import type { PreviewCommand, PreviewReply } from './preview-worker.ts';
 import { labeled, type PreviewFrame, type PreviewRequest } from './preview-engine.ts';
 import { recordingKey } from './recording-key.ts';
+import { spawnWorker } from './worker-client.ts';
 
 type Recipe = Pick<PreviewRequest, 'seed' | 'state' | 'compose'>;
 interface Job {
@@ -74,7 +75,7 @@ export class LivePreview {
   private send(command: PreviewCommand): void {
     try {
       if (!this.worker) {
-        const instance = new Worker(new URL('./signal-worker.ts', import.meta.url), { type: 'module', name: 'preview' });
+        const instance = spawnWorker('preview');
         this.worker = instance;
         instance.onerror = event => {
           event.preventDefault();

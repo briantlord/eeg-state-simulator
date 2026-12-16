@@ -150,3 +150,67 @@ test('cancel keeps the last verified lead and rapid edits only publish the lates
   await settled(page);
   expect(await download(page, '#lab-save')).toEqual(before);
 });
+
+test('canceling ICA during a queued branch switch preserves both saved pipelines', async ({ page }) => {
+  await page.goto('/#lab');
+  await settled(page);
+  await page.locator('#lab-ica').click();
+  await settled(page);
+  await page.locator('#lab-ic-exclude-1').check();
+  await settled(page);
+  await page.locator('#studio-fork').click();
+  await page.locator('#lab-reset').click();
+  await settled(page);
+  const before = JSON.parse((await download(page, '#studio-save')).toString());
+  expect(before.branches[0].experiment.settings.excluded).toEqual([0]);
+  expect(before.branches[1].experiment.settings.excluded).toEqual([]);
+
+  // One turn guarantees the fit is still pending when the switch and cancel arrive.
+  await page.evaluate(() => {
+    document.getElementById('lab-ica')!.click();
+    const branch = document.querySelector<HTMLSelectElement>('#studio-branch')!;
+    branch.value = '0';
+    branch.dispatchEvent(new Event('change'));
+    document.getElementById('lab-cancel')!.click();
+  });
+  await settled(page);
+  await expect(page.locator('#studio-branch')).toHaveValue('0');
+  await expect(page.locator('#lab-ic-exclude-1')).toBeChecked();
+  const after = JSON.parse((await download(page, '#studio-save')).toString());
+  expect(after.branches).toEqual(before.branches);
+
+  // Cancel the destination's own initial fit too. A later threshold edit must
+  // preserve the settings committed before there was a result for this view.
+  await page.locator('#studio-branch').selectOption('1');
+  await settled(page);
+  await page.evaluate(() => {
+    const branch = document.querySelector<HTMLSelectElement>('#studio-branch')!;
+    branch.value = '0';
+    branch.dispatchEvent(new Event('change'));
+    document.getElementById('lab-cancel')!.click();
+  });
+  await expect(page.locator('#lab-save')).toBeDisabled();
+  await page.locator('#lab-threshold').fill('110');
+  await settled(page);
+  await expect(page.locator('#lab-ic-exclude-1')).toBeChecked();
+});
+
+test('Reset interrupts a pending ICA fit and publishes the unprocessed result', async ({ page }) => {
+  await page.goto('/#lab');
+  await settled(page);
+  const workers = await Promise.all(page.workers().map(async worker => ({
+    worker, name: await worker.evaluate(() => self.name),
+  })));
+  const studio = workers.find(entry => entry.name === 'studio')!.worker;
+  // Verify interruption directly, independent of how fast ICA runs on this machine.
+  const stopped = studio.waitForEvent('close', { timeout: 5_000 });
+  await page.evaluate(() => {
+    document.getElementById('lab-ica')!.click();
+    document.getElementById('lab-reset')!.click();
+  });
+  await stopped;
+  await settled(page);
+  await expect(page.locator('#lab-ica')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#lab-notch')).toHaveValue('0');
+  await expect(page.locator('#lab-after')).toHaveText(await page.locator('#lab-before').innerText());
+});

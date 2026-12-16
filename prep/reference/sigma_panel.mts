@@ -20,7 +20,7 @@ import { RELEASE_CALIBRATION, releasedOptions } from '../../src/core/release.ts'
 import { resolveSpectrum } from '../../src/core/spectrum.ts';
 import { assertSeed } from '../../src/core/validation.ts';
 import { modelFingerprint } from '../../src/io/provenance.ts';
-import adaptive from '../fixtures/adaptive_model_v7.json' with { type: 'json' };
+import adaptive from '../../data/models/adaptive_model_v7.json' with { type: 'json' };
 
 const usage = 'Usage: sigma_panel.mts SEED PARTICIPANT NEWFOLDER';
 const modelSha256 = '2c7ef3d5f4800f9de2b34ff43ab85bcd951ccbdc58f45deb2b0071dafce11f91';

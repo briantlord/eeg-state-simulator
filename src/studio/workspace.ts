@@ -5,7 +5,7 @@ import { REFERENCE_LABEL } from '../analysis/referencing.ts';
 import { mountLab } from '../lab/panel.ts';
 import { mountMixer } from '../mixer/panel.ts';
 import { durationOf, preset, type Recipe } from '../mixer/model.ts';
-import { active, branch, compose, duplicate, history, MAX_BRANCHES, same, start, type Branch } from './project.ts';
+import { active, branch, compose, duplicate, history, MAX_BRANCHES, removeBranch, same, start, type Branch } from './project.ts';
 import { demo, gallery, help, type Demo } from './gallery.ts';
 import { mountInspect } from './inspect.ts';
 import { mountFiles } from './exports.ts';
@@ -60,6 +60,8 @@ export function mountWorkspace(live: () => Pick<Recipe, 'state' | 'seed' | 'refe
     branches.hidden = branches.disabled;
     branches.title = row.name;
     button('fork').disabled = project.branches.length >= MAX_BRANCHES;
+    button('delete').disabled = project.branches.length <= 1;
+    button('delete').hidden = project.branches.length <= 1;
     button('undo').disabled = !book.canUndo;
     button('redo').disabled = !book.canRedo;
     el('studio-record').textContent = `${STATE_LABELS[r.state]} · ${durationOf(r)} s · ${REFERENCE_LABEL[r.reference]} · Seed ${r.seed}`;
@@ -108,18 +110,19 @@ export function mountWorkspace(live: () => Pick<Recipe, 'state' | 'seed' | 'refe
     return undefined;
   }, () => el(mode + '-mode').getAttribute('aria-busy') !== 'true');
 
-  let queued: number | undefined;
+  let cancelWait: (() => void) | undefined;
   // A and B edits commit on worker success. Switching branches or cloning
   // the old snapshot before that reply silently discarded the last edit.
   function afterEdit(action: () => void) {
-    if (queued !== undefined) cancelAnimationFrame(queued);
-    queued = undefined;
-    if ((mode === 'lab' && el('lab-mode').getAttribute('aria-busy') === 'true') ||
-        (mode === 'compare' && !compare.settled())) {
-      queued = requestAnimationFrame(() => afterEdit(action));
-      return;
+    cancelWait?.();
+    cancelWait = undefined;
+    if (mode === 'lab') {
+      cancelWait = lab.whenSettled(() => { cancelWait = undefined; action(); });
+    } else if (mode === 'compare') {
+      cancelWait = compare.whenSettled(() => { cancelWait = undefined; action(); });
+    } else {
+      action();
     }
-    action();
   }
   function show(next: Mode, force = false) {
     if (!force) {
@@ -127,8 +130,8 @@ export function mountWorkspace(live: () => Pick<Recipe, 'state' | 'seed' | 'refe
       return;
     }
     // Explicit undo, file loads and examples supersede the draft.
-    if (queued !== undefined) cancelAnimationFrame(queued);
-    queued = undefined;
+    cancelWait?.();
+    cancelWait = undefined;
     // Initialize only once. A tab visit may never replace an existing recording.
     if (!started && next !== 'live' && next !== 'fixed') {
       if (next === 'lab' || next === 'compare') book.commit({ active: 0, branches: [demo('blink')] });
@@ -189,6 +192,12 @@ export function mountWorkspace(live: () => Pick<Recipe, 'state' | 'seed' | 'refe
     restore(() => book.commit(next), 'Working on a duplicate');
     name.focus();
     name.select();
+  });
+  button('delete').onclick = () => afterEdit(() => {
+    const next = book.snapshot();
+    if (next.branches.length <= 1) return;
+    removeBranch(next);
+    restore(() => book.commit(next), 'Branch deleted · Undo to restore');
   });
   button('undo').onclick = () => restore(book.undo, 'Undone');
   button('redo').onclick = () => restore(book.redo, 'Redone');

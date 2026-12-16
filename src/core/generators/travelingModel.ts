@@ -1,7 +1,7 @@
 /** Experimental N3 mechanisms. Free parameters live in traveling_n3_v6.
  * Delays are applied to latent drives before instantaneous signed projection.
  */
-import frozen from '../../../prep/fixtures/traveling_model_v6.json' with { type: 'json' };
+import frozen from '../../../data/models/traveling_model_v6.json' with { type: 'json' };
 import { Rng } from '../rng/xoshiro128pp.ts';
 import { scalarValue } from '../registry.ts';
 import { bandpassSections, filtfilt } from '../dsp/biquad.ts';

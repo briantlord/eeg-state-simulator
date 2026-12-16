@@ -5,7 +5,8 @@ import { CHANNELS } from '../core/generators/projection.ts';
 import { rms } from '../core/generators/infraslow.ts';
 import { STATE_IDS, STATE_LABELS, type StateId } from '../core/types/state.ts';
 import { MAX_SEED } from '../core/validation.ts';
-import type { Command, MixResult, Reply } from './engine.ts';
+import type { Command, MixResult } from './engine.ts';
+import { studioWorker } from '../ui/worker-client.ts';
 import { mountMap } from './map.ts';
 import { mountTimeline } from './timeline.ts';
 import { mountScope } from './scope.ts';
@@ -149,7 +150,7 @@ export function mountMixer(host: HTMLElement, changed: (recipe: Recipe) => void)
   let neural: SourceId, insert: SourceId = 'blink';
   let savedLead = CHANNELS.indexOf('O1');
   let lead = CHANNELS.indexOf('O1');
-  let result: MixResult | undefined, worker: Worker | undefined;
+  let result: MixResult | undefined, ticket: number | undefined;
   let revision = 0, pending = false, visible = false, burst = 0;
   const scope = mountScope(el('scope'));
   const map = mountMap(el('map'), channel => { lead = channel; paint(); });
@@ -188,8 +189,8 @@ export function mountMixer(host: HTMLElement, changed: (recipe: Recipe) => void)
     button('events-csv').disabled = value || !result || (!result.added.length && !recipe.timeline?.markers.length && !recipe.timeline?.clips.some(c => audible(recipe, c.track)));
   }
   function fail(msg: string) {
-    worker?.terminate();
-    worker = undefined;
+    studioWorker.discard(ticket);
+    ticket = undefined;
     pending = false;
     result = undefined;
     busy(false);
@@ -199,44 +200,33 @@ export function mountMixer(host: HTMLElement, changed: (recipe: Recipe) => void)
   }
   function submit() {
     if (pending || !visible) return;
-    try {
-      if (!worker) {
-        worker = new Worker(new URL('../ui/signal-worker.ts', import.meta.url), { type: 'module', name: 'mixer' });
-        const current = worker;
-        const onFailure = () => { if (worker === current) fail('Mixer worker unavailable. Reset mix to retry.'); };
-        worker.onerror = onFailure;
-        worker.onmessageerror = onFailure;
-        worker.onmessage = ({ data }: MessageEvent<Reply>) => {
-          if (worker !== current) return;
-          pending = false;
-          if (revision !== data.revision) return submit();
-          if ('error' in data) return fail(data.error);
-          result = data.result;
-          host.classList.remove('mx-empty');
-          busy(false);
-          const selectedInsert = result.artifact;
-          const count = selectedInsert ? selectedInsert.spans.length : result.starts.length;
-          if (selectedInsert) {
-            el('bursts').hidden = !count;
-            button('next').textContent = `Next ${selected === 'ecg' ? 'R peak' : 'event'} → (${count} in ${durationOf(recipe)} s)`;
-          } else {
-            button('next').textContent = count ? `Next spindle → (${count} in ${durationOf(recipe)} s)` : 'No spindles · Add a train';
-          }
-          const muted = !audible(recipe, selected);
-          const mutedAll = !TRACKS.some(id => audible(recipe, id));
-          const silent = result.source.every(row => !row.some(Boolean));
-          const hint = mutedAll ? 'All sources silent' : muted ? 'Previewing outside the mix' :
-            silent ? 'No visible signal' : 'In mix';
-          const mode = recipe.bypass ? 'Artifacts bypassed' : result.neutral ? 'Original mix' : 'Edited mix';
-          status(`${mode}  ·  ${NAMES[selected]}  ·  ${hint}`);
-          paint();
-        };
+    pending = true;
+    const sent = revision;
+    ticket = studioWorker.send('mixer', { revision: sent, recipe, selected } satisfies Command, data => {
+      ticket = undefined;
+      pending = false;
+      if (revision !== data.revision) return submit();
+      if ('error' in data) return fail(data.error);
+      result = data.result;
+      host.classList.remove('mx-empty');
+      busy(false);
+      const selectedInsert = result.artifact;
+      const count = selectedInsert ? selectedInsert.spans.length : result.starts.length;
+      if (selectedInsert) {
+        el('bursts').hidden = !count;
+        button('next').textContent = `Next ${selected === 'ecg' ? 'R peak' : 'event'} → (${count} in ${durationOf(recipe)} s)`;
+      } else {
+        button('next').textContent = count ? `Next spindle → (${count} in ${durationOf(recipe)} s)` : 'No spindles · Add a train';
       }
-      pending = true;
-      worker.postMessage({ revision, recipe, selected } satisfies Command);
-    } catch (error) {
-      fail(error instanceof Error ? error.message : 'Mixer unavailable.');
-    }
+      const muted = !audible(recipe, selected);
+      const mutedAll = !TRACKS.some(id => audible(recipe, id));
+      const silent = result.source.every(row => !row.some(Boolean));
+      const hint = mutedAll ? 'All sources silent' : muted ? 'Previewing outside the mix' :
+        silent ? 'No visible signal' : 'In mix';
+      const mode = recipe.bypass ? 'Artifacts bypassed' : result.neutral ? 'Original mix' : 'Edited mix';
+      status(`${mode}  ·  ${NAMES[selected]}  ·  ${hint}`);
+      paint();
+    }, () => fail('Mixer worker unavailable. Reset mix to retry.'));
   }
 
   function refresh() {
@@ -466,8 +456,8 @@ export function mountMixer(host: HTMLElement, changed: (recipe: Recipe) => void)
       if (!enabled) {
         revision++;
         scope.pause();
-        worker?.terminate();
-        worker = undefined;
+        studioWorker.discard(ticket);
+        ticket = undefined;
         pending = false;
       } else if (!recipe || JSON.stringify(recipe) !== JSON.stringify(active)) {
         const prior = recipe && recipe.state === active.state ? selected : LEAD[active.state];
