@@ -3,6 +3,7 @@
 import { chromium } from '@playwright/test';
 import { buffer } from 'node:stream/consumers';
 import assert from 'node:assert/strict';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const app = new URL(process.env.EEGSIM_RELEASE_URL || '../../../prep/out/phase16/EEG-Simulator-0.23.0.html', import.meta.url);
 app.hash = '#lab';
@@ -16,9 +17,15 @@ try {
   const ready = () => page.locator('#lab-csv:enabled').waitFor();
   async function download(key) {
     await ready();
-    const pending = page.waitForEvent('download');
-    await el(key).click();
-    return buffer(await (await pending).createReadStream());
+    // The audit saves over 60 files through one offline tab. Keep the
+    // requests spaced apart and release each file before starting the next.
+    await delay(300);
+    const [file] = await Promise.all([page.waitForEvent('download'), el(key).click()]);
+    try {
+      return await buffer(await file.createReadStream());
+    } finally {
+      await file.delete();
+    }
   }
   const report = async () => JSON.parse((await download('save')).toString());
   const close = (a, b) => assert.ok(Number.isFinite(a) && Math.abs(a - b) < 1e-9, `${a} differs from ${b}`);
@@ -32,7 +39,10 @@ try {
     assert.equal(run.channels.length, 19);
     for (const [c, channel] of run.channels.entries()) {
       await el('lead').selectOption(String(c));
-      const rows = (await download('csv')).toString().trimEnd().split('\n').slice(1);
+      const bytes = await download('csv').catch(error => {
+        throw new Error(`CSV download failed for ${channel.lead} (index ${c})`, { cause: error });
+      });
+      const rows = bytes.toString().trimEnd().split('\n').slice(1);
       assert.equal(rows.length, 7680);
       const sums = names.map(() => 0);
       let count = 0, rejected = '';
