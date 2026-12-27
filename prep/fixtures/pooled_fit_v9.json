@@ -1,0 +1,41 @@
+{
+  "id": "pooled-fit-v9",
+  "date": "2026-12-13",
+  "scope": "Development-only N3 participant model. Research use without changes to the released generator.",
+  "basisSha256": "3cb46d782c07836597ec303666a3af81408a657492cb36ed552edca08f4fcd30",
+  "developmentSha256": "d732c37833de450ef829ae575ac87c3f9462dfe1ee3662827ead14728ab00bb3",
+  "baseModelSha256": "8ada8bc0b18a77644c0a424aa41d876c19d49d422bd6f188aec759f99de54301",
+  "grid": {
+    "offsets": [-0.6, -0.5, -0.4, -0.3, -0.2, -0.1, 0],
+    "maxOffsetGap": 0.2,
+    "shared": [0.3, 0.3442, 0.38, 0.42, 0.46],
+    "contrastRetained": [0.25, 0.4, 0.5, 0.6, 0.7],
+    "minimumLatentCorrelation": 0.5
+  },
+  "selection": {
+    "objective": "Use the v8 location, between, within and rank weights, joint correlation term and offset penalty. Average losses over 13 leave-one-human-out targets and the full simulated training panel plus six leave-one-block-out panels. Ties retain grid order.",
+    "blocks": 6,
+    "minimumFrontalRank": 0.6,
+    "minimumPosteriorRank": 0.65,
+    "minimumRegionalCorrelation": 0.8,
+    "minimumRatioIqrDb": 0.75,
+    "minimumBlockFrontalRank": 0.55,
+    "minimumBlockRegionalCorrelation": 0.75,
+    "levels": "Both regional medians must be closer to development targets than the v7 common scalar on the full training panel."
+  },
+  "evaluation": {
+    "profiles": 64,
+    "participantStart": 79101,
+    "recordingStart": 79201,
+    "seconds": 300,
+    "draws": 4000,
+    "bootstrapSeed": 79901,
+    "arms": ["adaptive-v7", "individual-v8", "pooled-v9", "common-only"],
+    "pairing": "Two consecutive unique night seeds per participant. Match each recording across all arms. Zero the regional contrast alone for common-only.",
+    "minimumFrontalRank": 0.55,
+    "minimumPosteriorRank": 0.6,
+    "minimumRegionalCorrelation": 0.8,
+    "maximumDeltaRelativeShift": 0.01,
+    "checks": "Require both paired 95% lower bounds above zero for frontal rank and regional correlation changes vs v8. Also require both sigma levels lower than v7, ratio IQR above common-only and regional delta level changes within 1% vs v8. Report every check, including failures. No post-evaluation tuning."
+  }
+}

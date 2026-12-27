@@ -1,0 +1,27 @@
+{
+  "protocol": "n3-observed-v1",
+  "frozen_on": "2026-12-13",
+  "cohort": "development",
+  "selection": "Reuse spectral_cohort_v3.json N3 epoch starts and QC mask, with at least 20 retained epochs per participant. Verify EDF/scoring hashes and selection on all 19 development nights. No reserve data.",
+  "input": "Raw C3-M2 from HMC, or as-generated C3 minus A2. Only native acquisition filtering is present. No v3 spectral preprocessing. Signals are in microvolts.",
+  "fs_hz": 256,
+  "epoch_s": 30,
+  "boundary": "Filter and measure every complete epoch separately. Count all detections returned within an epoch. Do not join samples, intervals or clusters from adjacent epochs. Both arms have the same boundary rule.",
+  "proxy": "central-halfwave-cascade-v2",
+  "proxy_features": "Report half-wave occupancy and qualifying half-waves per minute, absolute peak, peak-to-peak and RMS of the proxy-filtered signal. The pass fraction uses the G5 occupancy cutoff. This is a central derivation proxy, not a clinical sleep-stage label.",
+  "detector": "yasa.sw_detect",
+  "detector_options": {
+    "freq_sw": [0.3, 1.5],
+    "dur_neg": [0.3, 1.5],
+    "dur_pos": [0.1, 1.0],
+    "amp_neg": [40, 200],
+    "amp_pos": [10, 150],
+    "amp_ptp": [75, 350],
+    "coupling": false,
+    "remove_outliers": false
+  },
+  "detector_scope": "Frequency limits in Hz, phase duration in seconds, absolute amplitudes in microvolts. Detector thresholds truncate the waveform distribution. YASA's trimmed-SD guard must pass for all inputs. Epochs with no detected events contribute zero to counts. Event morphology and clustering are null for a participant with no events.",
+  "cluster_gap_s": 2.0,
+  "clustering": "Fraction of waves with another negative peak within two seconds in the same epoch. Also report within-epoch inter-trough intervals and the population variance-to-mean ratio of 30-second counts. Two seconds is a descriptive cutoff, not a physiological threshold.",
+  "aggregation": "Linear 10th, 50th and 90th percentiles across epochs for proxy measures and wave counts, and across accepted events for morphology within each participant. Cohort estimates are medians of available participant estimates, each participant weighted equally."
+}

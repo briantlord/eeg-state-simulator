@@ -1,0 +1,143 @@
+{
+  "fingerprint": {
+    "registrySha256": "6a66e7923fa23c08e23e7be8ddb736bb54599f5c45fe597ae83bca93d40420c7",
+    "projectionSha256": "0454a32c37f49967036111aaea4650092356796473043736a292f0587f5e3167",
+    "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+    "implementationSha256": "94c1ed603ea94ee10997928c82268adadfa62883a37baf4c0696a9808138f7b3"
+  },
+  "fs": 256,
+  "seed": 20260728,
+  "alpha": [
+    {
+      "durationS": 30,
+      "untouchedSuffixS": 0
+    },
+    {
+      "durationS": 90,
+      "untouchedSuffixS": 0
+    },
+    {
+      "durationS": 120,
+      "untouchedSuffixS": 0
+    },
+    {
+      "durationS": 300,
+      "untouchedSuffixS": 0
+    },
+    {
+      "durationS": 600,
+      "untouchedSuffixS": 0
+    }
+  ],
+  "filter": {
+    "spec": {
+      "highpassHz": 0.005,
+      "lowpassHz": 100,
+      "type": "zeroPhase",
+      "order": 4
+    },
+    "frequencyHz": 0.008,
+    "steadyState": 0.9772467172057098,
+    "marginS": 574.578125,
+    "standalone": {
+      "sine": 0.4211771276954868,
+      "cosine": 0.34404007430187217
+    },
+    "guarded": {
+      "sine": 0.9768497782627563,
+      "cosine": 0.9765189945492789
+    },
+    "rawJoin": {
+      "maxUv": 7.105427357601002e-15,
+      "rmsUv": 1.642782601489343e-15
+    },
+    "displayedJoin": {
+      "maxUv": 2.0031861723010103,
+      "rmsUv": 1.185303439121322
+    },
+    "displayIntervalSamples": {
+      "start": 23040,
+      "end": 23040,
+      "margin": 147092
+    },
+    "comparison": [
+      {
+        "durationS": 120,
+        "startS": 28.73046875,
+        "endS": 91.26953125,
+        "binSpacingHz": 0.01599000624609619
+      },
+      {
+        "durationS": 300,
+        "startS": 28.73046875,
+        "endS": 271.26953125,
+        "binSpacingHz": 0.004123047189563537
+      },
+      {
+        "durationS": 600,
+        "startS": 28.73046875,
+        "endS": 571.26953125,
+        "binSpacingHz": 0.0018431852545179638
+      }
+    ]
+  },
+  "ecg": {
+    "seed": 339,
+    "splitS": 90,
+    "maxSecondChunkErrorUv": 0
+  },
+  "n3": {
+    "durationS": 30,
+    "firstMode": {
+      "realizedBandPowerUv2": [
+        15.88340510167277,
+        6.942784853020078
+      ],
+      "realizedBandCrossTermUv2": -6.2617541659195215,
+      "realizedAdditiveMeanSquareUv2": 16.564435788773324,
+      "realizedAdditiveRmsUv": 4.069942971194231
+    },
+    "modulation": [
+      {
+        "targetSource": "delta",
+        "targetModeIds": [
+          "delta",
+          "delta_m1",
+          "delta_m2",
+          "delta_m3",
+          "delta_m4",
+          "delta_m5",
+          "delta_m6"
+        ],
+        "driverModeIds": [
+          "isf_frontomedial",
+          "isf_frontomedial_m1",
+          "isf_frontomedial_m2",
+          "isf_frontomedial_m3",
+          "isf_frontomedial_m4",
+          "isf_frontomedial_m5",
+          "isf_frontomedial"
+        ],
+        "realizedGainRms": 0.9558805820956575
+      },
+      {
+        "targetSource": "theta",
+        "targetModeIds": [
+          "theta",
+          "theta_m1",
+          "theta_m2",
+          "theta_m3",
+          "theta_m4"
+        ],
+        "driverModeIds": [
+          "isf_frontomedial",
+          "isf_frontomedial_m1",
+          "isf_frontomedial_m2",
+          "isf_frontomedial_m3",
+          "isf_frontomedial_m4"
+        ],
+        "realizedGainRms": 0.9328126042364696
+      }
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "id": "adaptive-n3-v7",
+  "date": "2026-12-13",
+  "base": "traveling-v6",
+  "seconds": 300,
+  "train": [
+    77101,
+    77102,
+    77103,
+    77104
+  ],
+  "evaluation": [
+    77201,
+    77202,
+    77203,
+    77204,
+    77205,
+    77206,
+    77207,
+    77208,
+    77209,
+    77210
+  ],
+  "participants": [
+    77401,
+    77402,
+    77403,
+    77404,
+    77405,
+    77406,
+    77407,
+    77408,
+    77409,
+    77410,
+    77411,
+    77412,
+    77413,
+    77414,
+    77415,
+    77416,
+    77417,
+    77418,
+    77419,
+    77420
+  ],
+  "nights": [
+    [
+      77501,
+      77502
+    ],
+    [
+      77503,
+      77504
+    ],
+    [
+      77505,
+      77506
+    ],
+    [
+      77507,
+      77508
+    ],
+    [
+      77509,
+      77510
+    ],
+    [
+      77511,
+      77512
+    ],
+    [
+      77513,
+      77514
+    ],
+    [
+      77515,
+      77516
+    ],
+    [
+      77517,
+      77518
+    ],
+    [
+      77519,
+      77520
+    ],
+    [
+      77521,
+      77522
+    ],
+    [
+      77523,
+      77524
+    ],
+    [
+      77525,
+      77526
+    ],
+    [
+      77527,
+      77528
+    ],
+    [
+      77529,
+      77530
+    ],
+    [
+      77531,
+      77532
+    ],
+    [
+      77533,
+      77534
+    ],
+    [
+      77535,
+      77536
+    ],
+    [
+      77537,
+      77538
+    ],
+    [
+      77539,
+      77540
+    ]
+  ],
+  "fixed": {
+    "flatten": 0,
+    "baseWaveShare": 0,
+    "deltaLoHz": 0.5,
+    "deltaHiHz": 4,
+    "forwardShare": 0.9,
+    "shrinkage": 0.12,
+    "ridge": 0.03
+  },
+  "blend": [
+    0,
+    0.5,
+    1,
+    1.25
+  ],
+  "waveUv": [
+    0,
+    1.5,
+    3,
+    4.5,
+    6
+  ],
+  "sigma": {
+    "minimum": 0,
+    "maximum": 0.55,
+    "precision": 4,
+    "calibrationGain": 1.25
+  },
+  "goal": "Minimize mean full, delta and sigma unit-trace matrix distance plus 0.10 times the absolute error in supported fraction. Among nonzero waves within 0.015 of the minimum, prefer the largest matched directional contrast between forward and reversed fields. Otherwise keep the minimum.",
+  "control": "Swap the delay order or center all three paths on the same sample. Keep histories, signs, amplitudes, events and participant fixed. Count forward minus reverse among ALL side-epochs, with weak, boundary and near-zero scores contributing zero.",
+  "trait": "Estimate stable log-amplitude SD from the mean of cross-night log-power covariances on the two leads. Correct for transfer of a 1.25x gain to total synthetic power and the bounded normal SD."
+}

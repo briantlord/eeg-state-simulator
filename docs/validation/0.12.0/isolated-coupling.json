@@ -1,0 +1,562 @@
+{
+  "probe": "R3 continuous respiratory EEG coupling",
+  "generatedAt": "2026-12-13T17:17:33.213Z",
+  "generatorVersion": "0.12.0",
+  "durationS": 180,
+  "nSeeds": 3,
+  "rows": [
+    {
+      "state": "wake_eo",
+      "seed": 89000,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": 2.99,
+        "recoveredDepthPz": 0.1028977000055666,
+        "recoveredPhasePz": 2.9944397707091746,
+        "phaseErrorPz": 0.004439770709174341,
+        "recoveredDepthFz": 0.034205788082196674,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "beta",
+        "band": [
+          15,
+          25
+        ],
+        "requestedLogDepth": 0.1,
+        "requestedPhase": 0,
+        "recoveredDepthPz": 0.009140406617724299,
+        "recoveredPhasePz": 0.04080516411186683,
+        "phaseErrorPz": 0.040805164111866826,
+        "meanBandAmplitudeRatio": 1.000002342315789
+      },
+      "totalRmsRatio": 0.9999186117540059
+    },
+    {
+      "state": "wake_eo",
+      "seed": 89313,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": 2.99,
+        "recoveredDepthPz": 0.1150093678142001,
+        "recoveredPhasePz": 3.005689014788588,
+        "phaseErrorPz": 0.015689014788587752,
+        "recoveredDepthFz": 0.035032694779060625,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "beta",
+        "band": [
+          15,
+          25
+        ],
+        "requestedLogDepth": 0.1,
+        "requestedPhase": 0,
+        "recoveredDepthPz": 0.009241727808104188,
+        "recoveredPhasePz": -0.018352243852988108,
+        "phaseErrorPz": -0.018352243852988104,
+        "meanBandAmplitudeRatio": 0.9997544315362233
+      },
+      "totalRmsRatio": 1.0000766723768817
+    },
+    {
+      "state": "wake_eo",
+      "seed": 89626,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": 2.99,
+        "recoveredDepthPz": 0.08526497742022407,
+        "recoveredPhasePz": 3.0284635479792708,
+        "phaseErrorPz": 0.03846354797927054,
+        "recoveredDepthFz": 0.027763274949655584,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "beta",
+        "band": [
+          15,
+          25
+        ],
+        "requestedLogDepth": 0.1,
+        "requestedPhase": 0,
+        "recoveredDepthPz": 0.009141938610744492,
+        "recoveredPhasePz": 0.022077959670205812,
+        "phaseErrorPz": 0.022077959670205812,
+        "meanBandAmplitudeRatio": 0.9997245838173427
+      },
+      "totalRmsRatio": 0.9999144551600361
+    },
+    {
+      "state": "wake_ec",
+      "seed": 89000,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": 2.99,
+        "recoveredDepthPz": 0.11431058064706277,
+        "recoveredPhasePz": 3.009143856672728,
+        "phaseErrorPz": 0.019143856672728,
+        "recoveredDepthFz": 0.03717328209128213,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "alpha",
+        "band": [
+          8,
+          12
+        ],
+        "requestedLogDepth": 0.1,
+        "requestedPhase": 0,
+        "recoveredDepthPz": 0.0863736649915259,
+        "recoveredPhasePz": -0.01772097027319889,
+        "phaseErrorPz": -0.01772097027319889,
+        "meanBandAmplitudeRatio": 1.0034281208276756
+      },
+      "totalRmsRatio": 1.0000953919627655
+    },
+    {
+      "state": "wake_ec",
+      "seed": 89313,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": 2.99,
+        "recoveredDepthPz": 0.1120546360646028,
+        "recoveredPhasePz": 3.0057306158910255,
+        "phaseErrorPz": 0.015730615891025312,
+        "recoveredDepthFz": 0.03684002005192317,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "alpha",
+        "band": [
+          8,
+          12
+        ],
+        "requestedLogDepth": 0.1,
+        "requestedPhase": 0,
+        "recoveredDepthPz": 0.07091615332207685,
+        "recoveredPhasePz": 0.0029277759621642824,
+        "phaseErrorPz": 0.002927775962164282,
+        "meanBandAmplitudeRatio": 0.9976584732917864
+      },
+      "totalRmsRatio": 1.000136598694078
+    },
+    {
+      "state": "wake_ec",
+      "seed": 89626,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": 2.99,
+        "recoveredDepthPz": 0.08846763892391311,
+        "recoveredPhasePz": 2.9735022669057884,
+        "phaseErrorPz": -0.016497733094211764,
+        "recoveredDepthFz": 0.028189104991955934,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "alpha",
+        "band": [
+          8,
+          12
+        ],
+        "requestedLogDepth": 0.1,
+        "requestedPhase": 0,
+        "recoveredDepthPz": 0.07615551802942788,
+        "recoveredPhasePz": -0.02002603314601103,
+        "phaseErrorPz": -0.02002603314601103,
+        "meanBandAmplitudeRatio": 1.001103454653607
+      },
+      "totalRmsRatio": 0.9999783213846056
+    },
+    {
+      "state": "n1",
+      "seed": 89000,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -2.7,
+        "recoveredDepthPz": 0.11769810884131397,
+        "recoveredPhasePz": -2.73410565147842,
+        "phaseErrorPz": -0.03410565147841993,
+        "recoveredDepthFz": 0.03617518472324274,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "theta",
+        "band": [
+          4,
+          7
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.041508871142262094,
+        "recoveredPhasePz": -3.0582994221018747,
+        "phaseErrorPz": 0.08329323148792181,
+        "meanBandAmplitudeRatio": 1.0005446938598783
+      },
+      "totalRmsRatio": 1.0000137355235663
+    },
+    {
+      "state": "n1",
+      "seed": 89313,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -2.7,
+        "recoveredDepthPz": 0.12090330394601319,
+        "recoveredPhasePz": -2.696514197917395,
+        "phaseErrorPz": 0.0034858020826051828,
+        "recoveredDepthFz": 0.03566192183916862,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "theta",
+        "band": [
+          4,
+          7
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.054016868141708016,
+        "recoveredPhasePz": 3.1130330829109285,
+        "phaseErrorPz": -0.0285595706788615,
+        "meanBandAmplitudeRatio": 1.0005486003366164
+      },
+      "totalRmsRatio": 0.9999493177256966
+    },
+    {
+      "state": "n1",
+      "seed": 89626,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -2.7,
+        "recoveredDepthPz": 0.10329426268519158,
+        "recoveredPhasePz": -2.7111609685833296,
+        "phaseErrorPz": -0.011160968583329378,
+        "recoveredDepthFz": 0.029784164576583838,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "theta",
+        "band": [
+          4,
+          7
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.04966746604587124,
+        "recoveredPhasePz": -3.1343533332543676,
+        "phaseErrorPz": 0.007239320335428869,
+        "meanBandAmplitudeRatio": 0.9993894662098983
+      },
+      "totalRmsRatio": 0.9999806176148321
+    },
+    {
+      "state": "n2",
+      "seed": 89000,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -1.33,
+        "recoveredDepthPz": 0.09293853826155095,
+        "recoveredPhasePz": -1.2905238528434317,
+        "phaseErrorPz": 0.03947614715656833,
+        "recoveredDepthFz": 0.026957077524385867,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "theta",
+        "band": [
+          4,
+          7
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.08784833172291995,
+        "recoveredPhasePz": 3.1300027182890306,
+        "phaseErrorPz": -0.011589935300759358,
+        "meanBandAmplitudeRatio": 1.000059651943008
+      },
+      "totalRmsRatio": 0.9999938786262215
+    },
+    {
+      "state": "n2",
+      "seed": 89313,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -1.33,
+        "recoveredDepthPz": 0.09054681612152755,
+        "recoveredPhasePz": -1.2491979241429765,
+        "phaseErrorPz": 0.08080207585702359,
+        "recoveredDepthFz": 0.024387106195405173,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "theta",
+        "band": [
+          4,
+          7
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.06798990037188782,
+        "recoveredPhasePz": 3.127261757350005,
+        "phaseErrorPz": -0.014330896239785229,
+        "meanBandAmplitudeRatio": 0.9990495632647499
+      },
+      "totalRmsRatio": 0.9991292853513989
+    },
+    {
+      "state": "n2",
+      "seed": 89626,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -1.33,
+        "recoveredDepthPz": 0.08117501972037552,
+        "recoveredPhasePz": -1.25212142265342,
+        "phaseErrorPz": 0.07787857734658,
+        "recoveredDepthFz": 0.019994829386225647,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "theta",
+        "band": [
+          4,
+          7
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.07916205711753622,
+        "recoveredPhasePz": -3.1004596037865704,
+        "phaseErrorPz": 0.041133049803226095,
+        "meanBandAmplitudeRatio": 0.9941919989447437
+      },
+      "totalRmsRatio": 1.0001976199322433
+    },
+    {
+      "state": "n3",
+      "seed": 89000,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -1.78,
+        "recoveredDepthPz": 0.08724254500126134,
+        "recoveredPhasePz": -1.720607226361452,
+        "phaseErrorPz": 0.059392773638548,
+        "recoveredDepthFz": 0.02258751259118541,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "delta",
+        "band": [
+          0.5,
+          2
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.07468406177982029,
+        "recoveredPhasePz": 3.140010741942407,
+        "phaseErrorPz": -0.001581911647383194,
+        "meanBandAmplitudeRatio": 0.9868233433555543
+      },
+      "totalRmsRatio": 0.9995966001345984
+    },
+    {
+      "state": "n3",
+      "seed": 89313,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -1.78,
+        "recoveredDepthPz": 0.08131006983104153,
+        "recoveredPhasePz": -1.7318950282224381,
+        "phaseErrorPz": 0.04810497177756191,
+        "recoveredDepthFz": 0.021265188461069014,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "delta",
+        "band": [
+          0.5,
+          2
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.046434771953681724,
+        "recoveredPhasePz": -3.1234474237771703,
+        "phaseErrorPz": 0.018145229812626586,
+        "meanBandAmplitudeRatio": 1.0058715739962762
+      },
+      "totalRmsRatio": 0.9998994643015366
+    },
+    {
+      "state": "n3",
+      "seed": 89626,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -1.78,
+        "recoveredDepthPz": 0.06831420389644406,
+        "recoveredPhasePz": -1.7110998895476004,
+        "phaseErrorPz": 0.06890011045239962,
+        "recoveredDepthFz": 0.017563175345635198,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "delta",
+        "band": [
+          0.5,
+          2
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.07978477642867857,
+        "recoveredPhasePz": 3.1370620001038905,
+        "phaseErrorPz": -0.004530653485899538,
+        "meanBandAmplitudeRatio": 0.9989407672641977
+      },
+      "totalRmsRatio": 1.0000515860262047
+    },
+    {
+      "state": "rem",
+      "seed": 89000,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -1.45,
+        "recoveredDepthPz": 0.11218053801860439,
+        "recoveredPhasePz": -1.435273137851123,
+        "phaseErrorPz": 0.014726862148876975,
+        "recoveredDepthFz": 0.03360708719703295,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "theta",
+        "band": [
+          4,
+          7
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.010133964826759769,
+        "recoveredPhasePz": -2.865395648007991,
+        "phaseErrorPz": 0.2761970055818053,
+        "meanBandAmplitudeRatio": 1.0010694265861877
+      },
+      "totalRmsRatio": 1.0000104173268984
+    },
+    {
+      "state": "rem",
+      "seed": 89313,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -1.45,
+        "recoveredDepthPz": 0.1193725508319028,
+        "recoveredPhasePz": -1.4484808565956455,
+        "phaseErrorPz": 0.0015191434043544396,
+        "recoveredDepthFz": 0.03864276473403578,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "theta",
+        "band": [
+          4,
+          7
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.002470188833755771,
+        "recoveredPhasePz": -2.8631739796250013,
+        "phaseErrorPz": 0.2784186739647956,
+        "meanBandAmplitudeRatio": 1.0013751017316785
+      },
+      "totalRmsRatio": 0.9999419518688262
+    },
+    {
+      "state": "rem",
+      "seed": 89626,
+      "chi": {
+        "requestedDepthAtPz": 0.15,
+        "requestedPhase": -1.45,
+        "recoveredDepthPz": 0.08822803442591051,
+        "recoveredPhasePz": -1.431348668157903,
+        "phaseErrorPz": 0.01865133184209689,
+        "recoveredDepthFz": 0.028030270043788896,
+        "loadingPz": 1,
+        "loadingFz": 0.32137463488325896
+      },
+      "periodic": {
+        "generator": "theta",
+        "band": [
+          4,
+          7
+        ],
+        "requestedLogDepth": 0.35,
+        "requestedPhase": 3.14159265358979,
+        "recoveredDepthPz": 0.010456918913247175,
+        "recoveredPhasePz": -3.058697024010665,
+        "phaseErrorPz": 0.08289562957913102,
+        "meanBandAmplitudeRatio": 0.9971181042366244
+      },
+      "totalRmsRatio": 0.9999499631505977
+    }
+  ],
+  "topography": {
+    "recovered": {
+      "Fp1": 0.03246607010999788,
+      "Fp2": 0.0337677848556498,
+      "F7": 0.029897532466431946,
+      "F3": 0.02971732042292254,
+      "Fz": 0.030035962034579186,
+      "F4": 0.033782124053497814,
+      "F8": 0.03337886972328266,
+      "T3": 0.025849878039449752,
+      "C3": 0.03015828713190075,
+      "Cz": 0.031385488817605084,
+      "C4": 0.03187530429103447,
+      "T4": 0.03193209784962503,
+      "T5": 0.04447271456942775,
+      "P3": 0.07506718171310728,
+      "Pz": 0.09113337659189173,
+      "P4": 0.059753079144504465,
+      "T6": 0.03914831377998555,
+      "O1": 0.07682652015888455,
+      "O2": 0.0738549833945479,
+      "A1": 0.02240347781764504,
+      "A2": 0.02556018646646502
+    },
+    "loading": {
+      "Fp1": 0.3574846978127384,
+      "Fp2": 0.36534224400070386,
+      "F7": 0.32241638680212514,
+      "F3": 0.33293906157682995,
+      "Fz": 0.32137463488325896,
+      "F4": 0.3536209683276565,
+      "F8": 0.3503299209015417,
+      "T3": 0.27477613289897695,
+      "C3": 0.30923899413687933,
+      "Cz": 0.3462986153512528,
+      "C4": 0.33988508601763473,
+      "T4": 0.3285023674625706,
+      "T5": 0.47020275812027496,
+      "P3": 0.8124887588043778,
+      "Pz": 1,
+      "P4": 0.6204155981696613,
+      "T6": 0.4120551623038358,
+      "O1": 0.8656054947461834,
+      "O2": 0.833745020233889,
+      "A1": 0.24510503182426333,
+      "A2": 0.2751915311926116
+    },
+    "scalpCorrelation": 0.9982077097659573
+  }
+}

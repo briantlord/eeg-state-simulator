@@ -1,0 +1,30 @@
+{
+  "id": "individual-nights-v1",
+  "date": "2026-12-13",
+  "source": "Sleep-EDF Database Expanded v1.0.0, Sleep Cassette, doi:10.13026/C2X676",
+  "license": "Open Data Commons Attribution License 1.0",
+  "publisher": "https://physionet.org/files/sleep-edfx/1.0.0/",
+  "manifest_sha256": "1bc88e19e2e921f7851d7cf61e31ceb8f6d670211ca546a323e9db5a77525edf",
+  "measurement_protocol": "repeat_nights_v1.json",
+  "measurement_protocol_sha256": "cd1d37d9148eb4feae8cda2b73f13793e642588e2c602fb753e15e4e5b24b419",
+  "model": "individual_model_v8.json",
+  "subjects": [
+    "SC464",
+    "SC465",
+    "SC466",
+    "SC467",
+    "SC470",
+    "SC471",
+    "SC472",
+    "SC473",
+    "SC474",
+    "SC475",
+    "SC476",
+    "SC477",
+    "SC480",
+    "SC481",
+    "SC482"
+  ],
+  "roster": "Reserve all remaining Sleep Cassette participants with IDs after SC463 having exactly one PSG and one hypnogram per night for nights 1 and 2 in the publisher index. No entries exist for SC468, SC469, SC478 or SC479. Fix the full roster before inspecting any scoring or signals. Retain every exclusion and do not tune on these people.",
+  "selection": "Use the unchanged primary and contiguous analyses in repeat_nights_v1.json. Select and summarize pairs independently for each analysis. Return null for the whole summary if fewer than two participants are eligible, or for an undefined correlation or interval if no valid observations support it."
+}

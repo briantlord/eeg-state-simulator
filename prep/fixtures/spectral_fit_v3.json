@@ -1,0 +1,210 @@
+{
+  "protocol": "sleep-spectral-fit-v3",
+  "frozen": "2026-12-13",
+  "reference": "0.12.0 physiology-v1",
+  "base_protocol": "prep/fixtures/state_realism_protocol.json",
+  "human_selection": "prep/fixtures/spectral_cohort_v3.json",
+  "states": [
+    "n1",
+    "n2",
+    "n3",
+    "rem"
+  ],
+  "fit_seeds": [
+    61301,
+    61302,
+    61303,
+    61304
+  ],
+  "fit_seconds": 180,
+  "validation_seeds": [
+    80001,
+    80002,
+    80003,
+    80004,
+    80005,
+    80006
+  ],
+  "validation_seconds": 300,
+  "other_durations_seconds": [
+    90,
+    600
+  ],
+  "other_seeds": [
+    61401,
+    61402
+  ],
+  "folds": 4,
+  "fold_assignment": "Zero-based development roster index modulo four, keeping each night intact",
+  "min_qc_epochs": 20,
+  "target": "Equal-weight median of within-person medians among eligible QC epochs. Full cohort is a sensitivity analysis. Retain original v2 separately.",
+  "features": [
+    "total_uv2",
+    "delta_uv2",
+    "theta_uv2",
+    "alpha_uv2",
+    "sigma_uv2",
+    "beta_uv2"
+  ],
+  "weights": [
+    2,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "loss": "Mean absolute natural-log ratio of positive features using weights. Add 0.025 times sum of squared log amplitude multipliers for selection. No threshold for physiological equivalence.",
+  "penalty": 0.025,
+  "shape_columns": [
+    "chi",
+    "kneeHz",
+    "fastKneeHz",
+    "fastFraction"
+  ],
+  "shapes": {
+    "reference": null,
+    "slow": [
+      1.7,
+      0.6,
+      8,
+      0
+    ],
+    "intermediate": [
+      1.9,
+      1,
+      8,
+      0
+    ],
+    "steep": [
+      2.2,
+      1,
+      8,
+      0
+    ],
+    "steeper": [
+      2.6,
+      1,
+      8,
+      0
+    ],
+    "broad": [
+      2.2,
+      2,
+      8,
+      0
+    ],
+    "mixed": [
+      2.5,
+      0.7,
+      8,
+      0.15
+    ],
+    "mixed_low": [
+      2.5,
+      0.7,
+      8,
+      0.07
+    ],
+    "mixed_fast": [
+      2.5,
+      0.7,
+      8,
+      0.25
+    ],
+    "deep": [
+      3.4,
+      1,
+      8,
+      0.3
+    ]
+  },
+  "shape_by_state": {
+    "n1": [
+      "reference",
+      "slow",
+      "intermediate",
+      "steep",
+      "broad",
+      "mixed",
+      "mixed_low",
+      "mixed_fast"
+    ],
+    "n2": [
+      "reference",
+      "slow",
+      "steep",
+      "steeper",
+      "broad",
+      "mixed",
+      "mixed_low",
+      "mixed_fast"
+    ],
+    "n3": [
+      "reference",
+      "steep",
+      "steeper",
+      "mixed",
+      "mixed_low",
+      "mixed_fast",
+      "deep"
+    ],
+    "rem": [
+      "reference",
+      "slow",
+      "intermediate",
+      "steep",
+      "broad",
+      "mixed",
+      "mixed_low",
+      "mixed_fast"
+    ]
+  },
+  "background_scale": [
+    0.55,
+    0.7,
+    0.85,
+    1,
+    1.15,
+    1.3,
+    1.45,
+    1.6
+  ],
+  "rhythm_scale": [
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8,
+    1,
+    1.2
+  ],
+  "rhythms": {
+    "n1": [
+      "theta"
+    ],
+    "n2": [
+      "theta"
+    ],
+    "n3": [
+      "delta",
+      "theta"
+    ],
+    "rem": [
+      "theta",
+      "alpha"
+    ]
+  },
+  "retained": "All other mechanisms, calibrated SNR, graphoelement amplitudes, lead field and both wake states unchanged.",
+  "sensitivity": "Cross every shape and gain with a deterministic observational stress test. Add 4 uV RMS frontal ocular-like common noise at 0.5-3 Hz with loading [1,0.5,0.2,0.5] and 2 uV RMS independent derivation drift at 0.2-1 Hz before preprocessing. No observation perturbation in fit or production.",
+  "ocular_rms": 4,
+  "drift_rms": 2,
+  "ocular_load": [
+    1,
+    0.5,
+    0.2,
+    0.5
+  ],
+  "near_equal_loss": 0.025,
+  "choice": "Select lower penalized training loss. Return best of each shape and near alternatives. Retain reference if unpenalized cross-validated model loss fails to improve over reference. Lock before use of the five reserved nights. One external-to-fit comparison, no refitting. HMC holdout was previously evaluated in v0.11.0 and is not a new external cohort. Keep experimental model opt-in."
+}

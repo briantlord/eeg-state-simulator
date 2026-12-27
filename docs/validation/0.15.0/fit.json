@@ -1,0 +1,917 @@
+{
+  "protocol": {
+    "id": "regional-n3-v5",
+    "date": "2026-12-13",
+    "base": "hmc-v4",
+    "trainSeconds": 300,
+    "trainSeeds": [
+      75101,
+      75102,
+      75103,
+      75104
+    ],
+    "evalSeconds": 300,
+    "evalSeeds": [
+      75201,
+      75202,
+      75203,
+      75204,
+      75205,
+      75206,
+      75207,
+      75208
+    ],
+    "participantSeeds": [
+      75401,
+      75402,
+      75403,
+      75404,
+      75405,
+      75406,
+      75407,
+      75408
+    ],
+    "repeatSeeds": [
+      75501,
+      75502,
+      75503
+    ],
+    "regionalShare": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "centralShare": [
+      0,
+      0.15,
+      0.3
+    ],
+    "posteriorShare": [
+      0,
+      0.2,
+      0.4
+    ],
+    "broadbandShare": [
+      0,
+      0.75
+    ],
+    "slowScale": [
+      0.8,
+      0.9,
+      1
+    ],
+    "scales": {
+      "effective_rank": 3,
+      "eig_share_01": 0.5,
+      "abs_corr_near": 0.6,
+      "abs_corr_mid": 0.4,
+      "abs_corr_far": 0.5,
+      "delta_log_power_corr": 0.4,
+      "sigma_log_power_corr": 0.5,
+      "high_log_power_corr": 0.3,
+      "delta_imag_coherency": 0.1,
+      "sigma_imag_coherency": 0.07
+    },
+    "weights": {
+      "delta_log_power_corr": 3,
+      "effective_rank": 2
+    },
+    "mapScale": 0.05,
+    "objectives": "Stage 1 fixes v4 projections and event trains. Rank by spatial error after analytically matching 0.5\u201345 Hz whole-record CAR mean square with all injected events fixed. Stage 2 freezes that temporal choice and redistributes continuous delta variance over three template patches. Same power control. Stage 3 retains the selected redistribution, then compares broadband envelope regionalization and slow source amplitude using unadjusted simulations. Controls including v4 and isolated changes stay in the results. No acceptance threshold or automatic default change.",
+    "spatial": "Weighted mean absolute discrepancy divided by fixed scales. Delta log power correlation weight 3, effective rank 2, other scalar metrics 1 each. Delta and sigma share map mean absolute discrepancies divided by 0.05, weights 3 and 1 respectively. Equal participants and seeds. Ties use protocol order.",
+    "joint": "Final error = 0.55 spatial + 0.45 Phase 3 combined spectral, proxy and detector error against the original HMC development set. The two datasets and criteria have distinct acquisition and referencing.",
+    "traits": "Optional participant seed. Freeze log-amplitude spread from 18 development C3-M2 median proxy RMS values. Subtract prototype seed log variance in quadrature, clamp to [0.08,0.35]. Regional log contrasts from RMS between-person SD of log amplitudes inferred from regional CAR delta power shares on new development nights, shrink toward 0.15 by two pseudo-observations, clamp to [0.06,0.25]. Tanh-normal draws bound traits. These are modeling choices and single-night signals confound people and sessions.",
+    "source": "Exclude previous ANPHY pilot, old HMC reserves and new confirmation sets from all parameter choices. Keep the first three newly eligible ANPHY recordings for development, next three for confirmation. Evaluate SN036\u2013045 only after freeze. No replacement."
+  },
+  "inputs": {
+    "regional_fit_v5.json": "ec6ca6d977e4e5554ff34077b2a01d1a1c53b96a7122bda1802b553edbbc952f",
+    "regional_human_v1.json": "1b00f1ab3e14b48b8a3a77daa46696fad33f2debbc4ee39a915093d3fbde2b8b",
+    "development.json": "8655264d24e7ecb814dee527c5ba65b7d48148bd180f0a8b0b031c7219000889",
+    "observed.json": "da6b567457431e3edb0ed8ef384caf56b083b5d2858d5e6cbf06448490ee8bce",
+    "development-report.json": "f38b5d9cb277c2a0aa558036b84f377ffb980d38b5a44d38288d291127465049",
+    "n3_fit_v4.json": "6a21535dc7cc770efaefc09c099e36c78282ffb70f4a7fa2df944c25195163e0",
+    "spectral_fit_v3.json": "a6330cafc0a4410f18b1366d293109830332a20fb9ee360a9362319c15f260bb",
+    "n3_model_v4.json": "99e1ec590e0741cd021bbfdd64d68c38a310c9f9efc6ec21ab33e10a97f90c9c"
+  },
+  "temporal": [
+    {
+      "recipe": {
+        "regionalShare": 0,
+        "centralShare": 0,
+        "posteriorShare": 0,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.305675512739484,
+      "descriptors": {
+        "effective_rank": 2.2416999513401668,
+        "eig_share_01": 0.6486856035660236,
+        "abs_corr_near": 0.6775930595136221,
+        "abs_corr_mid": 0.41035552478233694,
+        "abs_corr_far": 0.5798647666111383,
+        "delta_log_power_corr": 0.7427690890520968,
+        "sigma_log_power_corr": 0.6079644538190307,
+        "high_log_power_corr": 0.4108086360280825,
+        "delta_imag_coherency": 0.08110247506707213,
+        "sigma_imag_coherency": 0.05419485974763406,
+        "delta_share_Fz": 0.1190205370048183,
+        "delta_uv2": 241.10881992527754,
+        "total_uv2": 269.4566198376062
+      },
+      "non_event_gain": [
+        1.0,
+        1.0000000000000007,
+        0.9999999999999994,
+        1.0000000000000004
+      ],
+      "max_matched_power_error": 1.7053025658242404e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 0.25,
+        "centralShare": 0,
+        "posteriorShare": 0,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.30825296837614014,
+      "descriptors": {
+        "effective_rank": 2.099903253024112,
+        "eig_share_01": 0.6745217245206979,
+        "abs_corr_near": 0.6965819661106941,
+        "abs_corr_mid": 0.4120508840069876,
+        "abs_corr_far": 0.5799908412131718,
+        "delta_log_power_corr": 0.7307245075302017,
+        "sigma_log_power_corr": 0.6131275650239342,
+        "high_log_power_corr": 0.4065481913392952,
+        "delta_imag_coherency": 0.08152463334071325,
+        "sigma_imag_coherency": 0.05390353910850214,
+        "delta_share_Fz": 0.12093662350179435,
+        "delta_uv2": 254.338878036577,
+        "total_uv2": 281.92671433026186
+      },
+      "non_event_gain": [
+        0.9929884122227213,
+        1.0051286787279565,
+        1.0051081161311752,
+        0.9716557550006887
+      ],
+      "max_matched_power_error": 2.2737367544323206e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 0.5,
+        "centralShare": 0,
+        "posteriorShare": 0,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.30870709379246436,
+      "descriptors": {
+        "effective_rank": 2.026619176442453,
+        "eig_share_01": 0.6885078902340588,
+        "abs_corr_near": 0.7025013171606724,
+        "abs_corr_mid": 0.42348738866416136,
+        "abs_corr_far": 0.5846245726374585,
+        "delta_log_power_corr": 0.7144095262628346,
+        "sigma_log_power_corr": 0.6161576289492243,
+        "high_log_power_corr": 0.40726314526016183,
+        "delta_imag_coherency": 0.08207251291908814,
+        "sigma_imag_coherency": 0.05346099330386275,
+        "delta_share_Fz": 0.12078180773474424,
+        "delta_uv2": 265.10736432596264,
+        "total_uv2": 294.45811417618404
+      },
+      "non_event_gain": [
+        0.9848992299431295,
+        1.0027111916448783,
+        1.0085655378967142,
+        0.961406040438525
+      ],
+      "max_matched_power_error": 3.410605131648481e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 0.75,
+        "centralShare": 0,
+        "posteriorShare": 0,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.30048152876848017,
+      "descriptors": {
+        "effective_rank": 2.025216760844483,
+        "eig_share_01": 0.6874944923109655,
+        "abs_corr_near": 0.7106003826559601,
+        "abs_corr_mid": 0.4293124155760022,
+        "abs_corr_far": 0.5842156207293159,
+        "delta_log_power_corr": 0.6929791215705928,
+        "sigma_log_power_corr": 0.6192492494608524,
+        "high_log_power_corr": 0.40652615945127046,
+        "delta_imag_coherency": 0.08206838123413832,
+        "sigma_imag_coherency": 0.053281991306311144,
+        "delta_share_Fz": 0.12267649191279122,
+        "delta_uv2": 257.30600341358013,
+        "total_uv2": 285.90457457926766
+      },
+      "non_event_gain": [
+        0.9744877257755536,
+        0.9989422682541735,
+        1.013894763874365,
+        0.9569468936339944
+      ],
+      "max_matched_power_error": 3.410605131648481e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0,
+        "posteriorShare": 0,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.29798582231099097,
+      "descriptors": {
+        "effective_rank": 2.028106140132051,
+        "eig_share_01": 0.683869055725467,
+        "abs_corr_near": 0.7090312170963546,
+        "abs_corr_mid": 0.4460450712562536,
+        "abs_corr_far": 0.591339523230404,
+        "delta_log_power_corr": 0.6826298705741457,
+        "sigma_log_power_corr": 0.6221438481695198,
+        "high_log_power_corr": 0.4093051410045728,
+        "delta_imag_coherency": 0.08385225300442307,
+        "sigma_imag_coherency": 0.05348250522914934,
+        "delta_share_Fz": 0.12446301651124757,
+        "delta_uv2": 236.51155374916138,
+        "total_uv2": 267.52902976252824
+      },
+      "non_event_gain": [
+        0.953008729608717,
+        0.9963492774465882,
+        1.0216370756150526,
+        0.9670075982438239
+      ],
+      "max_matched_power_error": 1.7053025658242404e-13
+    }
+  ],
+  "redistribution": [
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0,
+        "posteriorShare": 0,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.29798582231099097,
+      "descriptors": {
+        "effective_rank": 2.028106140132051,
+        "eig_share_01": 0.683869055725467,
+        "abs_corr_near": 0.7090312170963546,
+        "abs_corr_mid": 0.4460450712562536,
+        "abs_corr_far": 0.591339523230404,
+        "delta_log_power_corr": 0.6826298705741457,
+        "sigma_log_power_corr": 0.6221438481695198,
+        "high_log_power_corr": 0.4093051410045728,
+        "delta_imag_coherency": 0.08385225300442307,
+        "sigma_imag_coherency": 0.05348250522914934,
+        "delta_share_Fz": 0.12446301651124757,
+        "delta_uv2": 236.51155374916138,
+        "total_uv2": 267.52902976252824
+      },
+      "non_event_gain": [
+        0.953008729608717,
+        0.9963492774465882,
+        1.0216370756150526,
+        0.9670075982438239
+      ],
+      "max_matched_power_error": 1.7053025658242404e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0,
+        "posteriorShare": 0.2,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.29164561629783264,
+      "descriptors": {
+        "effective_rank": 2.051712097923099,
+        "eig_share_01": 0.6800779304538846,
+        "abs_corr_near": 0.6958509744259487,
+        "abs_corr_mid": 0.44559738857881226,
+        "abs_corr_far": 0.5776238671420643,
+        "delta_log_power_corr": 0.6779996406219497,
+        "sigma_log_power_corr": 0.623545119885218,
+        "high_log_power_corr": 0.40906723003600104,
+        "delta_imag_coherency": 0.07887864434069171,
+        "sigma_imag_coherency": 0.05330400076282327,
+        "delta_share_Fz": 0.12180453904254204,
+        "delta_uv2": 236.98637800032847,
+        "total_uv2": 268.4431833025984
+      },
+      "non_event_gain": [
+        0.9354400411570677,
+        1.0052489318903433,
+        1.0204804786979809,
+        0.9737665880915185
+      ],
+      "max_matched_power_error": 2.2737367544323206e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0,
+        "posteriorShare": 0.4,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.278693836811294,
+      "descriptors": {
+        "effective_rank": 2.081122364063221,
+        "eig_share_01": 0.6745273680406914,
+        "abs_corr_near": 0.6840108608956523,
+        "abs_corr_mid": 0.4294946328113882,
+        "abs_corr_far": 0.5732372693261639,
+        "delta_log_power_corr": 0.6685134141562333,
+        "sigma_log_power_corr": 0.6241395193238078,
+        "high_log_power_corr": 0.40947963224302164,
+        "delta_imag_coherency": 0.0792584715577922,
+        "sigma_imag_coherency": 0.053318764022650414,
+        "delta_share_Fz": 0.12001492329398267,
+        "delta_uv2": 241.0893012156041,
+        "total_uv2": 271.8688492007897
+      },
+      "non_event_gain": [
+        0.9272068935864161,
+        1.0072057026548793,
+        1.0210731386363607,
+        0.9787870352239687
+      ],
+      "max_matched_power_error": 1.7053025658242404e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.15,
+        "posteriorShare": 0,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.28878169009665794,
+      "descriptors": {
+        "effective_rank": 2.114086483029652,
+        "eig_share_01": 0.6679191735526573,
+        "abs_corr_near": 0.6950326204819943,
+        "abs_corr_mid": 0.441892289829395,
+        "abs_corr_far": 0.5850242046891527,
+        "delta_log_power_corr": 0.6751163536264706,
+        "sigma_log_power_corr": 0.622114771024983,
+        "high_log_power_corr": 0.40915837884959017,
+        "delta_imag_coherency": 0.07819367976566448,
+        "sigma_imag_coherency": 0.05343537931413968,
+        "delta_share_Fz": 0.12246750840932638,
+        "delta_uv2": 237.34678905368133,
+        "total_uv2": 268.4513746868972
+      },
+      "non_event_gain": [
+        0.9515052392696882,
+        0.9950920758429653,
+        1.0283800287211433,
+        0.9780162858939968
+      ],
+      "max_matched_power_error": 1.1368683772161603e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.15,
+        "posteriorShare": 0.2,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.27471993886162394,
+      "descriptors": {
+        "effective_rank": 2.1379977554992737,
+        "eig_share_01": 0.6646297301557575,
+        "abs_corr_near": 0.684288696653224,
+        "abs_corr_mid": 0.4320029332774389,
+        "abs_corr_far": 0.5734052723939966,
+        "delta_log_power_corr": 0.6639233457596514,
+        "sigma_log_power_corr": 0.6234004674543707,
+        "high_log_power_corr": 0.40924012926085584,
+        "delta_imag_coherency": 0.08009897176803649,
+        "sigma_imag_coherency": 0.05331887956731817,
+        "delta_share_Fz": 0.12012151022525652,
+        "delta_uv2": 240.22242616594883,
+        "total_uv2": 270.8286281104675
+      },
+      "non_event_gain": [
+        0.9342911717228695,
+        1.0032594907747938,
+        1.026747143454453,
+        0.9866987169142277
+      ],
+      "max_matched_power_error": 5.684341886080802e-14
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.15,
+        "posteriorShare": 0.4,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.26208520072428093,
+      "descriptors": {
+        "effective_rank": 2.1671175172582573,
+        "eig_share_01": 0.6595905984712968,
+        "abs_corr_near": 0.6755126726849207,
+        "abs_corr_mid": 0.4096597468954206,
+        "abs_corr_far": 0.5647543268488086,
+        "delta_log_power_corr": 0.6606385651281319,
+        "sigma_log_power_corr": 0.62396932095314,
+        "high_log_power_corr": 0.40975466269583355,
+        "delta_imag_coherency": 0.08331136590414898,
+        "sigma_imag_coherency": 0.053331916255529827,
+        "delta_share_Fz": 0.11881976245687767,
+        "delta_uv2": 239.15638054310787,
+        "total_uv2": 270.82306845883136
+      },
+      "non_event_gain": [
+        0.9263224009406039,
+        1.0049438756260223,
+        1.0269385319338145,
+        0.9925494729147222
+      ],
+      "max_matched_power_error": 3.410605131648481e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.3,
+        "posteriorShare": 0,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.27430832322623516,
+      "descriptors": {
+        "effective_rank": 2.1896778313852905,
+        "eig_share_01": 0.6537011439192049,
+        "abs_corr_near": 0.6865360764279639,
+        "abs_corr_mid": 0.4257527071078096,
+        "abs_corr_far": 0.575760602642974,
+        "delta_log_power_corr": 0.6640428002102724,
+        "sigma_log_power_corr": 0.6217101062124989,
+        "high_log_power_corr": 0.4091140420433116,
+        "delta_imag_coherency": 0.07958623074476238,
+        "sigma_imag_coherency": 0.05357333292265825,
+        "delta_share_Fz": 0.12112731783416456,
+        "delta_uv2": 238.58286443199347,
+        "total_uv2": 269.12729661716514
+      },
+      "non_event_gain": [
+        0.9544923950304339,
+        0.9922233321579175,
+        1.0349849516638188,
+        0.9873515824074253
+      ],
+      "max_matched_power_error": 1.7053025658242404e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.3,
+        "posteriorShare": 0.2,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.261907502856069,
+      "descriptors": {
+        "effective_rank": 2.2112040758529234,
+        "eig_share_01": 0.6509931532690829,
+        "abs_corr_near": 0.6782631928274965,
+        "abs_corr_mid": 0.4223221682531031,
+        "abs_corr_far": 0.5732800801111695,
+        "delta_log_power_corr": 0.6505010598942911,
+        "sigma_log_power_corr": 0.6230078985550418,
+        "high_log_power_corr": 0.4094439825435523,
+        "delta_imag_coherency": 0.08137934787293913,
+        "sigma_imag_coherency": 0.05342293230085249,
+        "delta_share_Fz": 0.11883535863759125,
+        "delta_uv2": 239.64293949157718,
+        "total_uv2": 271.6767760174653
+      },
+      "non_event_gain": [
+        0.9372447768567006,
+        1.0000923427317758,
+        1.0328075067803115,
+        0.9971219107348523
+      ],
+      "max_matched_power_error": 3.979039320256561e-13
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.3,
+        "posteriorShare": 0.4,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.25061049503808097,
+      "descriptors": {
+        "effective_rank": 2.2570039747473123,
+        "eig_share_01": 0.6464618826941455,
+        "abs_corr_near": 0.6702019811187617,
+        "abs_corr_mid": 0.4031900880144236,
+        "abs_corr_far": 0.5511945384556634,
+        "delta_log_power_corr": 0.649494736292362,
+        "sigma_log_power_corr": 0.6237137105811,
+        "high_log_power_corr": 0.4099944325457682,
+        "delta_imag_coherency": 0.08131075354884004,
+        "sigma_imag_coherency": 0.05334403299956984,
+        "delta_share_Fz": 0.11753847765649428,
+        "delta_uv2": 240.26793353629046,
+        "total_uv2": 272.5418038230557
+      },
+      "non_event_gain": [
+        0.9293522796618637,
+        1.001684531118249,
+        1.0324902746683233,
+        1.003493915369223
+      ],
+      "max_matched_power_error": 1.1368683772161603e-13
+    }
+  ],
+  "final": [
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.3,
+        "posteriorShare": 0.4,
+        "broadbandShare": 0,
+        "slowScale": 0.8,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.2939977797013101,
+      "descriptors": {
+        "effective_rank": 2.0889804301607917,
+        "eig_share_01": 0.6784715774792478,
+        "abs_corr_near": 0.6920442328762522,
+        "abs_corr_mid": 0.4369505626090686,
+        "abs_corr_far": 0.5767230242865826,
+        "delta_log_power_corr": 0.6929405422469146,
+        "sigma_log_power_corr": 0.619520713700989,
+        "high_log_power_corr": 0.40839055720848805,
+        "delta_imag_coherency": 0.08064475431724832,
+        "sigma_imag_coherency": 0.0539779961915456,
+        "delta_share_Fz": 0.12627056157003463,
+        "delta_uv2": 192.5231429806409,
+        "total_uv2": 222.88694496551608
+      },
+      "non_event_gain": [
+        1.094410170577783,
+        1.1643860547028901,
+        1.2079436557611771,
+        1.1811227122055938
+      ],
+      "max_matched_power_error": 1.1368683772161603e-13,
+      "hmc": {
+        "spectral": 0.1897375685076844,
+        "proxy": 0.09729143009975334,
+        "detector": 0.122876086972331,
+        "joint": 0.1373229756043025
+      },
+      "joint": 0.2234941178576567,
+      "wave_rate": 3.6,
+      "proxy_pass": 0.1,
+      "power": 486.43636829045795
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.3,
+        "posteriorShare": 0.4,
+        "broadbandShare": 0,
+        "slowScale": 0.9,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.2681989367710894,
+      "descriptors": {
+        "effective_rank": 2.168221784713414,
+        "eig_share_01": 0.6600026024194149,
+        "abs_corr_near": 0.6816674591336254,
+        "abs_corr_mid": 0.41998675635471727,
+        "abs_corr_far": 0.5667430993335903,
+        "delta_log_power_corr": 0.6641027371824595,
+        "sigma_log_power_corr": 0.6185833091356976,
+        "high_log_power_corr": 0.40805855650532863,
+        "delta_imag_coherency": 0.08253922128349277,
+        "sigma_imag_coherency": 0.05375116152397786,
+        "delta_share_Fz": 0.12185184947914884,
+        "delta_uv2": 216.2576436282863,
+        "total_uv2": 246.759148802876
+      },
+      "non_event_gain": [
+        1.0063386091441666,
+        1.0783890292655607,
+        1.11478268541165,
+        1.0864288937968853
+      ],
+      "max_matched_power_error": 3.979039320256561e-13,
+      "hmc": {
+        "spectral": 0.21900458980251977,
+        "proxy": 0.049456774886037294,
+        "detector": 0.19445773741482994,
+        "joint": 0.15229879886544395
+      },
+      "joint": 0.21604387471354897,
+      "wave_rate": 4.7,
+      "proxy_pass": 0.15,
+      "power": 522.3310834861315
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.3,
+        "posteriorShare": 0.4,
+        "broadbandShare": 0,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.24501609891973536,
+      "descriptors": {
+        "effective_rank": 2.294215173285861,
+        "eig_share_01": 0.6361352125347164,
+        "abs_corr_near": 0.6707761935549792,
+        "abs_corr_mid": 0.40405259668343474,
+        "abs_corr_far": 0.5516514583295462,
+        "delta_log_power_corr": 0.6407122201020583,
+        "sigma_log_power_corr": 0.6180736214144806,
+        "high_log_power_corr": 0.4099875884731141,
+        "delta_imag_coherency": 0.08125466147448862,
+        "sigma_imag_coherency": 0.053016817848702644,
+        "delta_share_Fz": 0.11734050215689686,
+        "delta_uv2": 239.7038142160238,
+        "total_uv2": 271.825190714561
+      },
+      "non_event_gain": [
+        0.9293522796618637,
+        1.001684531118249,
+        1.0324902746683233,
+        1.003493915369223
+      ],
+      "max_matched_power_error": 1.1368683772161603e-13,
+      "hmc": {
+        "spectral": 0.25570183689360293,
+        "proxy": 0.2536391810868438,
+        "detector": 0.290394678542668,
+        "joint": 0.26538775985595675
+      },
+      "joint": 0.254183346341035,
+      "wave_rate": 5.6,
+      "proxy_pass": 0.35,
+      "power": 570.017579235554
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.3,
+        "posteriorShare": 0.4,
+        "broadbandShare": 0.75,
+        "slowScale": 0.8,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.292943330121856,
+      "descriptors": {
+        "effective_rank": 2.1625771369149467,
+        "eig_share_01": 0.6655331421808548,
+        "abs_corr_near": 0.6836244319222993,
+        "abs_corr_mid": 0.4315468619494268,
+        "abs_corr_far": 0.5766647917201265,
+        "delta_log_power_corr": 0.6819015566178868,
+        "sigma_log_power_corr": 0.4698555449604458,
+        "high_log_power_corr": 0.23250427603957552,
+        "delta_imag_coherency": 0.07943284806105104,
+        "sigma_imag_coherency": 0.05286523991887626,
+        "delta_share_Fz": 0.12347274655874033,
+        "delta_uv2": 194.66114438679378,
+        "total_uv2": 225.30379187744376
+      },
+      "non_event_gain": [
+        1.109102100251906,
+        1.1513464175458565,
+        1.2149829707499513,
+        1.1937949676967823
+      ],
+      "max_matched_power_error": 2.8421709430404007e-13,
+      "hmc": {
+        "spectral": 0.198987379171746,
+        "proxy": 0.1401253235226298,
+        "detector": 0.09577806111842488,
+        "joint": 0.147422864278559
+      },
+      "joint": 0.22745912049237238,
+      "wave_rate": 3.3,
+      "proxy_pass": 0.05,
+      "power": 510.90837308266396
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.3,
+        "posteriorShare": 0.4,
+        "broadbandShare": 0.75,
+        "slowScale": 0.9,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.2662875937478817,
+      "descriptors": {
+        "effective_rank": 2.250061636266589,
+        "eig_share_01": 0.6497257228110919,
+        "abs_corr_near": 0.6756282910409086,
+        "abs_corr_mid": 0.41592596194614917,
+        "abs_corr_far": 0.5495476180334443,
+        "delta_log_power_corr": 0.6536291544686763,
+        "sigma_log_power_corr": 0.46791217813455127,
+        "high_log_power_corr": 0.23316427107894433,
+        "delta_imag_coherency": 0.08011718316620028,
+        "sigma_imag_coherency": 0.05321285580380263,
+        "delta_share_Fz": 0.11875280096571479,
+        "delta_uv2": 215.6982626861763,
+        "total_uv2": 247.0935446198373
+      },
+      "non_event_gain": [
+        1.0205437476833739,
+        1.0652445041025727,
+        1.1215791799254056,
+        1.0987759037863263
+      ],
+      "max_matched_power_error": 1.1368683772161603e-13,
+      "hmc": {
+        "spectral": 0.23385657936601764,
+        "proxy": 0.034913569058631466,
+        "detector": 0.15466217116220837,
+        "joint": 0.1404682032972897
+      },
+      "joint": 0.2096688680451153,
+      "wave_rate": 3.7,
+      "proxy_pass": 0.15000000000000002,
+      "power": 554.3653389773006
+    },
+    {
+      "recipe": {
+        "regionalShare": 1,
+        "centralShare": 0.3,
+        "posteriorShare": 0.4,
+        "broadbandShare": 0.75,
+        "slowScale": 1,
+        "amplitudeSpread": 0,
+        "regionalSpread": 0
+      },
+      "spatial": 0.23874288409386532,
+      "descriptors": {
+        "effective_rank": 2.3501025362598043,
+        "eig_share_01": 0.6280688242947003,
+        "abs_corr_near": 0.6701592136060206,
+        "abs_corr_mid": 0.3916621667794745,
+        "abs_corr_far": 0.5428243585651165,
+        "delta_log_power_corr": 0.6191643692637838,
+        "sigma_log_power_corr": 0.46998756228323657,
+        "high_log_power_corr": 0.23426396071359082,
+        "delta_imag_coherency": 0.08061062122884108,
+        "sigma_imag_coherency": 0.05356012258990765,
+        "delta_share_Fz": 0.11456873300826748,
+        "delta_uv2": 244.4338537460322,
+        "total_uv2": 276.57704482159556
+      },
+      "non_event_gain": [
+        0.9429809482090182,
+        0.9886570392790828,
+        1.0390092359339331,
+        1.0154025091096774
+      ],
+      "max_matched_power_error": 1.7053025658242404e-13,
+      "hmc": {
+        "spectral": 0.2545049215690016,
+        "proxy": 0.2076522114034379,
+        "detector": 0.2507916270341412,
+        "joint": 0.23699248465059616
+      },
+      "joint": 0.2379552043443942,
+      "wave_rate": 4.5,
+      "proxy_pass": 0.3,
+      "power": 580.4186465265554
+    }
+  ],
+  "baseline": {
+    "recipe": {
+      "regionalShare": 0,
+      "centralShare": 0,
+      "posteriorShare": 0,
+      "broadbandShare": 0,
+      "slowScale": 1,
+      "amplitudeSpread": 0,
+      "regionalSpread": 0
+    },
+    "spatial": 0.305675512739484,
+    "descriptors": {
+      "effective_rank": 2.2416999513401645,
+      "eig_share_01": 0.6486856035660239,
+      "abs_corr_near": 0.6775930595136221,
+      "abs_corr_mid": 0.410355524782337,
+      "abs_corr_far": 0.5798647666111383,
+      "delta_log_power_corr": 0.7427690890520968,
+      "sigma_log_power_corr": 0.6079644538190307,
+      "high_log_power_corr": 0.41080863602808204,
+      "delta_imag_coherency": 0.08110247506707213,
+      "sigma_imag_coherency": 0.054194859747634085,
+      "delta_share_Fz": 0.11902053700481832,
+      "delta_uv2": 241.10881992527754,
+      "total_uv2": 269.45661983760624
+    },
+    "non_event_gain": [
+      1.0,
+      1.0000000000000007,
+      0.9999999999999994,
+      1.0000000000000004
+    ],
+    "max_matched_power_error": 1.7053025658242404e-13,
+    "hmc": {
+      "spectral": 0.20357754904893932,
+      "proxy": 0.0791042781873477,
+      "detector": 0.2411968528642359,
+      "joint": 0.17129769539197123
+    },
+    "joint": 0.24520549493310329,
+    "wave_rate": 4.199999999999999,
+    "proxy_pass": 0.2,
+    "power": 512.3524844570072
+  },
+  "selected": 4,
+  "traits": {
+    "human_log_rms_sd": 0.3302350784797567,
+    "seed_log_rms_sd": 0.14648074940459163,
+    "regional_log_contrast_sd": 0.07734246183999842
+  },
+  "candidate": {
+    "id": "regional-v5",
+    "stage": "frozen",
+    "recipe": {
+      "regionalShare": 1,
+      "centralShare": 0.3,
+      "posteriorShare": 0.4,
+      "broadbandShare": 0.75,
+      "slowScale": 0.9,
+      "amplitudeSpread": 0.2959706,
+      "regionalSpread": 0.11933536
+    },
+    "inputs": {
+      "regional_fit_v5.json": "ec6ca6d977e4e5554ff34077b2a01d1a1c53b96a7122bda1802b553edbbc952f",
+      "regional_human_v1.json": "1b00f1ab3e14b48b8a3a77daa46696fad33f2debbc4ee39a915093d3fbde2b8b",
+      "development.json": "8655264d24e7ecb814dee527c5ba65b7d48148bd180f0a8b0b031c7219000889",
+      "observed.json": "da6b567457431e3edb0ed8ef384caf56b083b5d2858d5e6cbf06448490ee8bce",
+      "development-report.json": "f38b5d9cb277c2a0aa558036b84f377ffb980d38b5a44d38288d291127465049",
+      "n3_fit_v4.json": "6a21535dc7cc770efaefc09c099e36c78282ffb70f4a7fa2df944c25195163e0",
+      "spectral_fit_v3.json": "a6330cafc0a4410f18b1366d293109830332a20fb9ee360a9362319c15f260bb",
+      "n3_model_v4.json": "99e1ec590e0741cd021bbfdd64d68c38a310c9f9efc6ec21ab33e10a97f90c9c"
+    }
+  }
+}

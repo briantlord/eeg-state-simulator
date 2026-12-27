@@ -1,0 +1,4 @@
+# Optional ANPHY-Sleep spatial pilot, including the base analysis environment.
+-r requirements.txt
+# Reader for the published MATLAB 7.3 artifact masks.
+h5py==3.12.1

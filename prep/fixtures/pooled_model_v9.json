@@ -1,0 +1,26 @@
+{
+  "id": "pooled-v9",
+  "stage": "frozen",
+  "recipe": {
+    "frontalOffset": -0.3,
+    "posteriorOffset": -0.5,
+    "sharedSpread": 0.38,
+    "frontalSpread": 0.14,
+    "posteriorSpread": 0.21
+  },
+  "inputs": {
+    "individual_fit_v8.json": "9bb7ee8cd2ff31727b673d1bf1c73f6f535ec1246b7684dfde7748f1ec2678e3",
+    "adaptive_model_v7.json": "01fa37b0521e31e5c652b51c310a82077848e0d1b72ff5962195362414cd2b81",
+    "traveling_model_v6.json": "f22fc5e0d961864581502cf558c024c060b5944d99a4bdc782f5f2c31a63ad7d",
+    "regional_model_v5.json": "aba745d0a3052eb65614817ed44b137ad3fe1aa557b2fc3a2414593ebca27acb",
+    "night-development.json": "d732c37833de450ef829ae575ac87c3f9462dfe1ee3662827ead14728ab00bb3",
+    "adaptive_nights_v1.json": "bc51ec7cf02658e60a7dfb54b99872f4e0aa603f125b04eada928f36a9b2e663",
+    "individual_propagation_v1.json": "ad08af7f4062c24e1db0e2b1ca19cc24be5a794e37a45f70ad21c7471c8313cb",
+    "repeat_nights_v1.json": "cd1d37d9148eb4feae8cda2b73f13793e642588e2c602fb753e15e4e5b24b419",
+    "pooled_fit_v9.json": "d48045976a6c94d378b151d0bf4fa151b1a042ebeed8334cdc2be770e32b2671",
+    "individual_model_v8.json": "8ada8bc0b18a77644c0a424aa41d876c19d49d422bd6f188aec759f99de54301",
+    "individual_joint_v1.json": "9c31c3280fd70a84bb008233c11fed53bd8a7778602c4e575a4c4073daae6fd5",
+    "basis.json": "3cb46d782c07836597ec303666a3af81408a657492cb36ed552edca08f4fcd30",
+    "measurement": "2d24f564a87bbcc755ad59003adab5c6f8848d9a1404ddc01d888dffca16dfaf"
+  }
+}

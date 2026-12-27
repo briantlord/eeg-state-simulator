@@ -1,0 +1,1479 @@
+{
+  "schema": 2,
+  "created": "2026-12-13T20:16:01+00:00",
+  "generator_version": "0.16.0",
+  "registry_digest": "cde4a7c59942cc31",
+  "toolchain_fingerprint": "mne=1.12.1;numpy=1.26.4;scipy=1.15.3;specparam=2.0.0rc7;yasa=0.7.0",
+  "runtime_tier": "all",
+  "tools": {
+    "specparam": {
+      "available": true,
+      "installed": "2.0.0rc7",
+      "pinned": "2.0.0rc7",
+      "prerelease": true,
+      "version_mismatch": false
+    },
+    "yasa": {
+      "available": true,
+      "installed": "0.7.0",
+      "pinned": "0.7.0",
+      "prerelease": false,
+      "version_mismatch": false
+    },
+    "mne": {
+      "available": true,
+      "installed": "1.12.1",
+      "pinned": "1.12.1",
+      "prerelease": false,
+      "version_mismatch": false
+    },
+    "numpy": {
+      "available": true,
+      "installed": "1.26.4",
+      "pinned": "1.26.4",
+      "prerelease": false,
+      "version_mismatch": false
+    },
+    "scipy": {
+      "available": true,
+      "installed": "1.15.3",
+      "pinned": "1.15.3",
+      "prerelease": false,
+      "version_mismatch": false
+    }
+  },
+  "gates": [
+    {
+      "id": "G2",
+      "arm": "positive",
+      "label": "G2",
+      "title": "Determinism, bit-identical within platform and version",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "bit-identical, within-platform and within-ve...",
+      "threshold_standing": "chosen",
+      "criterion_key": "gate_determinism",
+      "provenance_provisional": false,
+      "claim": "The implementation is self-consistent: one seed gives one output. Says nothing about whether that output resembles EEG.",
+      "detail": "5 seed(s) generated twice each, 2 epoch(s), state n3; capped from 6 seeds, 1 not run",
+      "duration_s": 17.217,
+      "metric": {
+        "kind": "digest",
+        "n_seeds": 5,
+        "per_seed": {
+          "1000": "46858cf1a0e99ea7baaf7e3b6b4bb1622dec2087b36092f122d5b52b1135a65b",
+          "1001": "966568e1bce492107f44d50e2684c099862aee517caeb791991afd77b2bc10c2",
+          "1002": "0785a20d24b1e57b75ee0595cde838155659dc3089ef0cac69784675da55ff5c",
+          "1003": "2a8838a3740b033cfb8018424faa1e3b449194704d8e041420932efb4162b512",
+          "1004": "c42344420550330474da0b80a0225c3aefd8eccfc6ee6d41eae62f6036743aad"
+        }
+      },
+      "extras": {
+        "max_seeds": 5,
+        "seeds_dropped": 1,
+        "mismatched_seeds": []
+      }
+    },
+    {
+      "id": "G2",
+      "arm": "null",
+      "label": "G2~null",
+      "title": "Determinism null -- different seeds must differ",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "bit-identical, within-platform and within-ve...",
+      "threshold_standing": "chosen",
+      "criterion_key": "gate_determinism",
+      "provenance_provisional": false,
+      "claim": "Catches a seed that is not actually threaded through, and channels that share a substream. Says nothing about the quality of the randomness.",
+      "detail": "5 seeds -> 5 distinct digests; 21 channels all distinct",
+      "duration_s": 8.056,
+      "metric": {
+        "kind": "digest",
+        "n_seeds": 5,
+        "per_seed": {
+          "1000": "6b81e7c5e42a1c6f3705483beb75a7739d8dcf41484445b044fe69a6d521be5f",
+          "1001": "0e7c4dad72bf1c65edc7ec4cfe3650fb1e1c4a57b2ca70f03b0e7f9119bf66fb",
+          "1002": "f212838d67db68f2391302a670386aac8d4c3f1f614e4074186004811d7f21c0",
+          "1003": "6d4868a16e7832ff6bafdd4146210cf5f281fe1faa21c86b8365e49721241487",
+          "1004": "1cc2db950ba0cf2932da6048e460f45c3bea0bab41cfa5a31d6c4c32d1df3c94"
+        }
+      },
+      "extras": {
+        "distinct_digests": 5,
+        "identical_channel_pairs": 0
+      }
+    },
+    {
+      "id": "G4",
+      "arm": "positive",
+      "label": "G4",
+      "title": "Respiration-chi off-frequency null",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "PAIRED per seed. Detection arm: depth(f1) wi...",
+      "threshold_standing": "derived",
+      "criterion_key": "gate_g4_criterion",
+      "provenance_provisional": true,
+      "claim": "Checks detection and frequency selectivity with amplified modulation in an isolated fixture. Released-depth recovery requires separate evidence.",
+      "detail": "detection 12/12 (p=0.00024), selectivity 12/12 (p=0.00024); median depth f1=0.2712 vs f2=0.0392, ratio 6.93x. Injects g4_fixture_chi_mod_depth=2, 13x the shipped depth: says nothing about whether the SHIPPED coupling is recoverable. Runner supplied 6 seed(s); extended to g4_n_seeds=12 because the sign test's smallest achievable p is 2^-n and at n=6 one flipped seed would decide the gate.",
+      "duration_s": 157.969,
+      "metric": {
+        "kind": "scalar",
+        "unit": "chi modulation depth at f1",
+        "median": 0.27119432087426776,
+        "iqr": 0.0774980640855728,
+        "n_seeds": 12,
+        "per_seed": {
+          "1000": 0.24549563526735518,
+          "1001": 0.2686371550119401,
+          "1002": 0.3487636256001079,
+          "1003": 0.18358256958549188,
+          "1004": 0.3592080986231247,
+          "1005": 0.29596182425396533,
+          "1006": 0.2737514867365955,
+          "1007": 0.26321925518889633,
+          "1008": 0.2878430495682177,
+          "1009": 0.2594230758288906,
+          "1010": 0.22503529270484796,
+          "1011": 0.33664680457309404
+        }
+      },
+      "extras": {
+        "n_seeds": 12,
+        "detection": {
+          "k": 12,
+          "n": 12,
+          "p": 0.000244140625
+        },
+        "selectivity": {
+          "k": 12,
+          "n": 12,
+          "p": 0.000244140625
+        },
+        "median_depth_f1": 0.27119432087426776,
+        "median_depth_f2": 0.03915244261343305,
+        "fixture_chi_mod_depth": 2,
+        "shipped_chi_mod_depth": 0.15
+      }
+    },
+    {
+      "id": "G4",
+      "arm": "null",
+      "label": "G4~null",
+      "title": "Respiration\u2013\u03c7 leakage null \u2014 respiration at f\u2082 must not reach \u03c7\u0302",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "Exact binomial sign test on the paired per-s...",
+      "threshold_standing": "derived",
+      "criterion_key": "gate_g4_seed_aggregation",
+      "provenance_provisional": false,
+      "claim": "Tests increases and decreases in line depth against a fixed practical floor. The sign test can miss inconsistent effects and pure phase changes. A pass does not establish equivalence.",
+      "detail": "f2 8/12 (two-sided p=0.388, median absolute depth change 6.8699e-05) | f2-f1 8/12 (two-sided p=0.388, median absolute depth change 7.8935e-05) | f2+f1 7/12 (two-sided p=0.774, median absolute depth change 5.9284e-05). Fails when p < 0.05 and change > 0.048. No material directional difference detected.",
+      "duration_s": 0.001,
+      "metric": {
+        "kind": "scalar",
+        "unit": "chi modulation depth at f2",
+        "median": 0.03915244261343305,
+        "iqr": 0.034390301512261176,
+        "n_seeds": 12,
+        "per_seed": {
+          "1000": 0.003157604300084774,
+          "1001": 0.02517225268753332,
+          "1002": 0.05820248179246195,
+          "1003": 0.05591755645719164,
+          "1004": 0.022597181032666478,
+          "1005": 0.03126152925370422,
+          "1006": 0.05846571854602124,
+          "1007": 0.03940034168733248,
+          "1008": 0.006106190741936492,
+          "1009": 0.06763925361919075,
+          "1010": 0.03890454353953361,
+          "1011": 0.05345584247749181
+        }
+      },
+      "extras": {
+        "n_seeds": 12,
+        "checks": {
+          "f2": {
+            "freq": 0.25,
+            "k": 8,
+            "n": 12,
+            "p": 0.3876953125,
+            "effect": 6.869871005862546e-05,
+            "material": false,
+            "median_signed_change": 2.6569266758745894e-05,
+            "effect_interval": {
+              "low": 3.078043025694227e-05,
+              "high": 9.9884699406326e-05,
+              "coverage": 0.96142578125
+            },
+            "median_obs": 0.03915244261343305,
+            "median_null": 0.03911789047885836,
+            "complex_change": {
+              "median_magnitude": 0.0001230783304062142,
+              "magnitude_interval": {
+                "low": 6.449750201825545e-05,
+                "high": 0.00020996484461839772,
+                "coverage": 0.96142578125
+              },
+              "cos_sin_per_seed": {
+                "1000": [
+                  4.782971515872878e-05,
+                  -8.042768324256029e-05
+                ],
+                "1001": [
+                  -9.039473694334027e-05,
+                  -7.28032409770072e-05
+                ],
+                "1002": [
+                  -0.0001231635398044953,
+                  -0.00023703739791863104
+                ],
+                "1003": [
+                  0.0001331756788966812,
+                  0.00010637253443572525
+                ],
+                "1004": [
+                  3.655627423404008e-05,
+                  2.4475877834093107e-05
+                ],
+                "1005": [
+                  -0.0002323354166037482,
+                  6.528577901489252e-06
+                ],
+                "1006": [
+                  0.00012692887511569356,
+                  -1.3717680508666674e-05
+                ],
+                "1007": [
+                  -6.88399635820347e-05,
+                  -0.00019256371055362959
+                ],
+                "1008": [
+                  -4.3407768343653105e-05,
+                  4.7704228471054985e-05
+                ],
+                "1009": [
+                  8.673602897407706e-05,
+                  8.072439438919915e-05
+                ],
+                "1010": [
+                  -3.0829292594472535e-05,
+                  1.901212225542646e-05
+                ],
+                "1011": [
+                  0.00019556381647054671,
+                  -7.642008677764128e-05
+                ]
+              }
+            }
+          },
+          "f2-f1": {
+            "freq": 0.15,
+            "k": 8,
+            "n": 12,
+            "p": 0.3876953125,
+            "effect": 7.893512266707661e-05,
+            "material": false,
+            "median_signed_change": 3.371610254082613e-05,
+            "effect_interval": {
+              "low": 2.941820675633755e-05,
+              "high": 0.00010822869195037735,
+              "coverage": 0.96142578125
+            },
+            "median_obs": 0.038779200146676074,
+            "median_null": 0.038689875675092036,
+            "complex_change": {
+              "median_magnitude": 9.721570049589094e-05,
+              "magnitude_interval": {
+                "low": 4.7865789607440816e-05,
+                "high": 0.00018308727332645318,
+                "coverage": 0.96142578125
+              },
+              "cos_sin_per_seed": {
+                "1000": [
+                  4.687269442531228e-05,
+                  -3.326157721303055e-05
+                ],
+                "1001": [
+                  -2.9031273223158183e-05,
+                  -3.8056786382800745e-05
+                ],
+                "1002": [
+                  -1.5388671286142852e-05,
+                  -6.768563892822071e-07
+                ],
+                "1003": [
+                  0.0002047717783155139,
+                  3.787094005135855e-05
+                ],
+                "1004": [
+                  0.00020223833312056367,
+                  8.738828521884581e-05
+                ],
+                "1005": [
+                  7.181450029587061e-05,
+                  4.6355173409028116e-05
+                ],
+                "1006": [
+                  -9.93681482143946e-05,
+                  -0.000153775553240941
+                ],
+                "1007": [
+                  1.126099191238461e-05,
+                  -6.084745465435165e-05
+                ],
+                "1008": [
+                  -2.7110628872374642e-05,
+                  2.825959926086065e-05
+                ],
+                "1009": [
+                  -4.388426085648583e-05,
+                  -0.00010689891198148796
+                ],
+                "1010": [
+                  0.00010949315573970109,
+                  -8.015047612831144e-05
+                ],
+                "1011": [
+                  -0.0001066909410393918,
+                  -2.2098655524674382e-05
+                ]
+              }
+            }
+          },
+          "f2+f1": {
+            "freq": 0.35,
+            "k": 7,
+            "n": 12,
+            "p": 0.7744140625,
+            "effect": 5.9284215708490726e-05,
+            "material": false,
+            "median_signed_change": 1.6587490852273956e-05,
+            "effect_interval": {
+              "low": 2.2029288752327403e-05,
+              "high": 0.0001073766512873775,
+              "coverage": 0.96142578125
+            },
+            "median_obs": 0.028366851375551956,
+            "median_null": 0.028351321025443535,
+            "complex_change": {
+              "median_magnitude": 8.626013728679096e-05,
+              "magnitude_interval": {
+                "low": 4.882785327658222e-05,
+                "high": 0.00011670328640239908,
+                "coverage": 0.96142578125
+              },
+              "cos_sin_per_seed": {
+                "1000": [
+                  7.876900589560195e-05,
+                  -3.4430798451737243e-05
+                ],
+                "1001": [
+                  -8.261547804339076e-05,
+                  -7.374204434314191e-05
+                ],
+                "1002": [
+                  -7.176391966654677e-05,
+                  -0.00011775869131217323
+                ],
+                "1003": [
+                  -2.1366412331167567e-05,
+                  8.387631761535858e-05
+                ],
+                "1004": [
+                  0.0003813377687874493,
+                  3.784996433826501e-05
+                ],
+                "1005": [
+                  4.304339316286293e-05,
+                  4.1040166313510706e-05
+                ],
+                "1006": [
+                  9.333762908754831e-05,
+                  4.247342064616754e-05
+                ],
+                "1007": [
+                  7.655867005318222e-05,
+                  -3.2670380167944783e-05
+                ],
+                "1008": [
+                  3.034288979642582e-05,
+                  3.539445251712209e-05
+                ],
+                "1009": [
+                  -0.00011253905101786532,
+                  3.089691009014808e-05
+                ],
+                "1010": [
+                  -8.765027274690307e-06,
+                  -4.7629758486941644e-05
+                ],
+                "1011": [
+                  2.4907214106265063e-06,
+                  4.8764285726893286e-05
+                ]
+              }
+            }
+          }
+        },
+        "effect_floor": 0.048,
+        "effect_definition": "median absolute paired difference in line depth",
+        "complex_change_role": "descriptive only"
+      }
+    },
+    {
+      "id": "G6",
+      "arm": "positive",
+      "label": "G6",
+      "title": "Topography, structural argmax",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "argmax over electrodes matches the topo_expe...",
+      "threshold_standing": "derived",
+      "criterion_key": "gate_topography",
+      "provenance_provisional": false,
+      "claim": "Tests the PROJECTION FILE against an expectation held independently in the registry. Reading the expectation from the file being tested would make this a check that argmax works.",
+      "detail": "spindle_fast -> C3 (ok, expected one of C3/C4/Cz); spindle_slow -> Fz (ok, expected one of F3/Fz/F4); kc -> Fz (ok, expected one of Fz/F3/F4); alpha -> Pz (ok, expected one of O1/O2/Pz). Alpha posterior/frontal mean absolute template ratio 2.30, model power ratio 6.78 for independent equal-variance mode drives. Static templates, one seed. Both ratios are descriptive.",
+      "duration_s": 7.507,
+      "metric": {
+        "kind": "scalar",
+        "unit": "generators with argmax in the expected set",
+        "median": 4.0,
+        "iqr": null,
+        "iqr_reason": "Fewer than four seeds",
+        "n_seeds": 1,
+        "per_seed": {
+          "1000": 4.0
+        }
+      },
+      "extras": {
+        "results": {
+          "spindle_fast": {
+            "argmax": "C3",
+            "expected": [
+              "C3",
+              "C4",
+              "Cz"
+            ],
+            "ok": true,
+            "row": "topo_expect_spindle_fast"
+          },
+          "spindle_slow": {
+            "argmax": "Fz",
+            "expected": [
+              "F3",
+              "Fz",
+              "F4"
+            ],
+            "ok": true,
+            "row": "topo_expect_spindle_slow"
+          },
+          "kc": {
+            "argmax": "Fz",
+            "expected": [
+              "Fz",
+              "F3",
+              "F4"
+            ],
+            "ok": true,
+            "row": "topo_expect_kc"
+          },
+          "alpha": {
+            "argmax": "Pz",
+            "expected": [
+              "O1",
+              "O2",
+              "Pz"
+            ],
+            "ok": true,
+            "row": "topo_expect_alpha"
+          }
+        },
+        "alpha_posterior_frontal_ratio": 2.2993231017918974,
+        "alpha_posterior_frontal_power_ratio": 6.78494254529247,
+        "alpha_modes": [
+          "alpha",
+          "alpha_m1",
+          "alpha_m2",
+          "alpha_m3",
+          "alpha_m4",
+          "alpha_m5",
+          "alpha_m6"
+        ],
+        "alpha_ratio_definition": "Mean absolute leading-mode weights, posterior over frontal",
+        "alpha_power_definition": "Mean sum of squared mode weights, posterior over frontal"
+      }
+    },
+    {
+      "id": "G6",
+      "arm": "null",
+      "label": "G6~null",
+      "title": "Topography null \u2014 a mis-centred projection must fail every comparison",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "argmax over electrodes matches the topo_expe...",
+      "threshold_standing": "derived",
+      "criterion_key": "gate_topography",
+      "provenance_provisional": false,
+      "claim": "Confirms G6 reads the projection file and compares it against an independent expectation, rather than comparing the file to itself. Says nothing about whether the topographies are the right SHAPE \u2014 only that they are centred somewhere the literature agrees with, and that moving them breaks the gate.",
+      "detail": "transposed topographies (spindle_fast<->kc, alpha<->spindle_slow): 4/4 comparisons broke. spindle_fast -> Fz (left C3/C4/Cz); spindle_slow -> Pz (left F3/Fz/F4); kc -> C3 (left Fz/F3/F4); alpha -> Fz (left O1/O2/Pz)",
+      "duration_s": 7.205,
+      "metric": {
+        "kind": "scalar",
+        "unit": "comparisons broken by mis-centring",
+        "median": 4.0,
+        "iqr": null,
+        "iqr_reason": "Fewer than four seeds",
+        "n_seeds": 1,
+        "per_seed": {
+          "1000": 4.0
+        }
+      },
+      "extras": {
+        "results": {
+          "spindle_fast": {
+            "argmax": "Fz",
+            "expected": [
+              "C3",
+              "C4",
+              "Cz"
+            ],
+            "ok": false,
+            "row": "topo_expect_spindle_fast"
+          },
+          "spindle_slow": {
+            "argmax": "Pz",
+            "expected": [
+              "F3",
+              "Fz",
+              "F4"
+            ],
+            "ok": false,
+            "row": "topo_expect_spindle_slow"
+          },
+          "kc": {
+            "argmax": "C3",
+            "expected": [
+              "Fz",
+              "F3",
+              "F4"
+            ],
+            "ok": false,
+            "row": "topo_expect_kc"
+          },
+          "alpha": {
+            "argmax": "Fz",
+            "expected": [
+              "O1",
+              "O2",
+              "Pz"
+            ],
+            "ok": false,
+            "row": "topo_expect_alpha"
+          }
+        },
+        "n_broken": 4,
+        "n_total": 4
+      }
+    },
+    {
+      "id": "G5",
+      "arm": "positive",
+      "label": "G5",
+      "title": "AASM N3 criterion",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": false,
+      "status": "RECORD",
+      "is_pass": false,
+      "threshold": "0.2",
+      "threshold_standing": "definitional",
+      "criterion_key": "gate_aasm_n3_min_fraction",
+      "provenance_provisional": true,
+      "claim": "POSITIVE ARM IS RECORD-ONLY (D9). Post-calibration this is largely a regression check on the amplitude relationship. It is NOT evidence that our N3 resembles real N3. The null carries the discriminative weight.",
+      "detail": "pass fraction 0.44 over 6 held-out seed(s) x 6 epochs; calibration seed 20260728 excluded; snr_nominal = 3.4836158752441406 dB. RECORD-ONLY: no threshold on this fraction exists that would not be invented.",
+      "duration_s": 9.782,
+      "metric": {
+        "kind": "scalar",
+        "unit": "pass fraction",
+        "median": 0.41666666666666663,
+        "iqr": 0.20833333333333331,
+        "n_seeds": 6,
+        "per_seed": {
+          "1000": 0.3333333333333333,
+          "1001": 0.3333333333333333,
+          "1002": 0.5,
+          "1003": 0.3333333333333333,
+          "1004": 0.6666666666666666,
+          "1005": 0.5
+        }
+      },
+      "extras": {
+        "snr_nominal_db": 3.4836158752441406,
+        "calibration_seed": 20260728,
+        "epochs_per_seed": 6
+      }
+    },
+    {
+      "id": "G5",
+      "arm": "null",
+      "label": "G5~null",
+      "title": "AASM N3 null -- N2 must fail, and N3 at -6 dB must fail",
+      "class": "C",
+      "class_meaning": "recovery by code in this repository -- self-consistency only",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "pass_fraction(N3 @ snr_nominal) > pass_fract...",
+      "threshold_standing": "derived",
+      "criterion_key": "gate_g5_null_ordering",
+      "provenance_provisional": false,
+      "claim": "Carries G5's verdict. Catches a criterion that everything passes -- which is not a criterion. Says nothing about whether our N3 resembles real N3.",
+      "detail": "N3 0.44 vs N2 0.00 (ok) and vs N3-6dB 0.03 (ok), 6 seed(s) x 6 epochs",
+      "duration_s": 30.36,
+      "metric": {
+        "kind": "scalar",
+        "unit": "pass fraction",
+        "median": 0.41666666666666663,
+        "iqr": 0.20833333333333331,
+        "n_seeds": 6,
+        "per_seed": {
+          "1000": 0.3333333333333333,
+          "1001": 0.3333333333333333,
+          "1002": 0.5,
+          "1003": 0.3333333333333333,
+          "1004": 0.6666666666666666,
+          "1005": 0.5
+        }
+      },
+      "extras": {
+        "n3": 0.4444444444444444,
+        "n2": 0.0,
+        "n3_attenuated": 0.027777777777777776,
+        "snr_null_offset_db": -6,
+        "snr_nominal_db": 3.4836158752441406
+      }
+    },
+    {
+      "id": "G1a",
+      "arm": "positive",
+      "label": "G1a",
+      "title": "chi round-trip, knee mode over 1-45 Hz",
+      "class": "V",
+      "class_meaning": "recovery by an external, independently authored, published tool",
+      "runtime_tier": "fast",
+      "failable": false,
+      "status": "RECORD",
+      "is_pass": false,
+      "threshold": "(none at Tier 0)",
+      "threshold_standing": "absent",
+      "criterion_key": "gate_chi_tol_knee",
+      "provenance_provisional": true,
+      "claim": "Records knee-mode fits to isolated aperiodic sources and full EEG. A single knee on a mixture describes that mixture. It cannot identify both source knees.",
+      "detail": "Pz, 10 epochs x 6 seeds. [rem] source 20.00 Hz at 100%, fitted knee 17.05 Hz, chi difference +0.408 (IQR 0.058) | [n3] source 1.00 Hz at 80%, 8.00 Hz at 20%, effective mixture knee 0.95 Hz, chi difference -1.177 (IQR 0.114)",
+      "duration_s": 41.359,
+      "metric": {
+        "kind": "scalar",
+        "unit": "chi difference, knee mode 1-45 Hz (rem)",
+        "median": 0.40755096060925267,
+        "iqr": 0.1304668268351793,
+        "n_seeds": 6,
+        "per_seed": {
+          "1000": 0.6375128377280754,
+          "1001": 0.4187836102108542,
+          "1002": 0.428172073369085,
+          "1003": 0.3263144826305582,
+          "1004": 0.39631831100765114,
+          "1005": 0.3579490892880184
+        }
+      },
+      "extras": {
+        "channel": "Pz",
+        "epochs": 10,
+        "states": {
+          "rem": {
+            "median_error": 0.40755096060925267,
+            "iqr": 0.058283562861600746,
+            "injected_chi": 2.1,
+            "median_knee_hz": 17.05396159790407,
+            "n_knee_unrecoverable": 0,
+            "knee_hz_per_seed": {
+              "1000": 16.608251579574404,
+              "1001": 18.24041338287622,
+              "1002": 16.043897006332315,
+              "1003": 16.9607106561138,
+              "1004": 17.147212539694344,
+              "1005": 17.858626424600192
+            },
+            "chi_per_seed": {
+              "1000": 2.7375128377280755,
+              "1001": 2.5187836102108543,
+              "1002": 2.528172073369085,
+              "1003": 2.4263144826305583,
+              "1004": 2.4963183110076512,
+              "1005": 2.4579490892880185
+            },
+            "aperiodic_components": [
+              {
+                "chi": 2.1,
+                "knee": 539.7131,
+                "knee_hz": 19.999999310578627,
+                "variance_share": 1.0
+              }
+            ],
+            "interpretation": "single_component_background",
+            "injected_knee_hz": 19.999999310578627,
+            "knee_in_fit_band": true,
+            "isolated_component_recovery": [
+              {
+                "median_error": -0.03936887864918104,
+                "iqr": 0.13370297704769168,
+                "injected_chi": 2.1,
+                "median_knee_hz": 19.601676657453094,
+                "n_knee_unrecoverable": 0,
+                "knee_hz_per_seed": {
+                  "1000": 20.377913531863157,
+                  "1001": 20.298274130169965,
+                  "1002": 20.044069215302468,
+                  "1003": 19.15928409960372,
+                  "1004": 18.361139892986234,
+                  "1005": 18.656475521247344
+                },
+                "chi_per_seed": {
+                  "1000": 2.115518957308628,
+                  "1001": 2.1045633127502654,
+                  "1002": 2.084851120816463,
+                  "1003": 2.036411121885175,
+                  "1004": 1.9199101105735172,
+                  "1005": 1.9424393429971059
+                },
+                "injected_knee_hz": 19.999999310578627,
+                "median_knee_error_hz": -0.3983226531255326
+              }
+            ],
+            "band": [
+              1,
+              45
+            ],
+            "mode": "knee"
+          },
+          "n3": {
+            "median_error": -1.176892707464159,
+            "iqr": 0.11423240008144075,
+            "injected_chi": 3.4,
+            "median_knee_hz": 0.9523211003448153,
+            "n_knee_unrecoverable": 2,
+            "knee_hz_per_seed": {
+              "1000": 2.6060410059310946,
+              "1001": null,
+              "1002": 1.1826173552966426,
+              "1003": 0.722024845392988,
+              "1004": 0.5783266042587257,
+              "1005": null
+            },
+            "chi_per_seed": {
+              "1000": 2.3597997630948115,
+              "1001": 2.1540434391192997,
+              "1002": 2.2576079285549926,
+              "1003": 2.314753613388136,
+              "1004": 2.1854441706256496,
+              "1005": 2.188606656516689
+            },
+            "knee_unavailable_reason": "Fit lacks a positive finite knee and exponent",
+            "aperiodic_components": [
+              {
+                "chi": 3.4,
+                "knee": 1.0,
+                "knee_hz": 1.0,
+                "variance_share": 0.8
+              },
+              {
+                "chi": 3.4,
+                "knee": 1176.2671155169637,
+                "knee_hz": 8.0,
+                "variance_share": 0.2
+              }
+            ],
+            "interpretation": "effective_mixture_fit",
+            "injected_knee_hz": null,
+            "knee_in_fit_band": null,
+            "isolated_component_recovery": [
+              {
+                "median_error": -0.0017725960336194557,
+                "iqr": 0.0044580152646749305,
+                "injected_chi": 3.4,
+                "median_knee_hz": 0.9608619943592762,
+                "n_knee_unrecoverable": 0,
+                "knee_hz_per_seed": {
+                  "1000": 0.9702849818654083,
+                  "1001": 0.9514390068531442,
+                  "1002": 1.0559056408641307,
+                  "1003": 0.9140428786841389,
+                  "1004": 0.9928626332010934,
+                  "1005": 0.9439080543332888
+                },
+                "chi_per_seed": {
+                  "1000": 3.4049927447354897,
+                  "1001": 3.4011286961356926,
+                  "1002": 3.396300843807918,
+                  "1003": 3.391956422883529,
+                  "1004": 3.3965531519286927,
+                  "1005": 3.3999016560040682
+                },
+                "injected_knee_hz": 1.0,
+                "median_knee_error_hz": -0.03913800564072378
+              },
+              {
+                "median_error": -0.024999673758852037,
+                "iqr": 0.028064371283293976,
+                "injected_chi": 3.4,
+                "median_knee_hz": 7.896257421669087,
+                "n_knee_unrecoverable": 0,
+                "knee_hz_per_seed": {
+                  "1000": 7.8919217258118355,
+                  "1001": 8.047988469221169,
+                  "1002": 7.9355336112976875,
+                  "1003": 7.8651995339971625,
+                  "1004": 7.7392737722205895,
+                  "1005": 7.900593117526338
+                },
+                "chi_per_seed": {
+                  "1000": 3.3660772987512693,
+                  "1001": 3.3939064760671487,
+                  "1002": 3.39546131295824,
+                  "1003": 3.3563013552702654,
+                  "1004": 3.3624359993493425,
+                  "1005": 3.3839233537310265
+                },
+                "injected_knee_hz": 8.0,
+                "median_knee_error_hz": -0.10374257833091338
+              }
+            ],
+            "band": [
+              1,
+              45
+            ],
+            "mode": "knee"
+          }
+        },
+        "control": "Individual TypeScript aperiodic sources at unit RMS, same duration and fit"
+      }
+    },
+    {
+      "id": "G1a",
+      "arm": "null",
+      "label": "G1a~null",
+      "title": "\u03c7 recovery null \u2014 white noise must return \u03c7 \u2248 0 and no spurious knee",
+      "class": "V",
+      "class_meaning": "recovery by an external, independently authored, published tool",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "On synthetic white noise: |MEAN chi_hat| < 0...",
+      "threshold_standing": "chosen",
+      "criterion_key": "gate_g1_null_zero",
+      "provenance_provisional": false,
+      "claim": "Checks the harness's own PSD-and-fit path against a signal whose answer is known analytically. Says NOTHING about whether our generator's chi is right, nor about the recovery error the gate records \u2014 it is a wiring check, and the gate it guards is record-only.",
+      "detail": "white noise, 12 seeds x 300 s, MEANS tested (not per-seed): chi_hat +0.0015 +/- 0.0033 (|mean| < 0.1 ok), knee parameter -0.0925 (|mean| < 1.0 ok). Bounds are numerical resolution of 'returned zero', NOT the recovery tolerance the gate is missing; that stays absent until T1-M2. Synthetic white noise, so this checks the PSD-and-fit path, not the generator.",
+      "duration_s": 0.766,
+      "metric": {
+        "kind": "scalar",
+        "unit": "chi_hat on white noise (should be ~ 0)",
+        "median": 0.000768540272760518,
+        "iqr": 0.017421137416732065,
+        "n_seeds": 12,
+        "per_seed": {
+          "1000": 0.0005297308168347811,
+          "1001": 0.001007349728686255,
+          "1002": 0.009443880781580014,
+          "1003": -0.008415632739999202,
+          "1004": -0.0016756739125612743,
+          "1005": 0.021386909704865797,
+          "1006": 0.01212250489941908,
+          "1007": 0.0037586399406104505,
+          "1008": -5.129674347430453e-06,
+          "1009": -0.009038006089490928,
+          "1010": -0.022282504092491724,
+          "1011": 0.011106032250929786
+        }
+      },
+      "extras": {
+        "chi": [
+          0.0005297308168347811,
+          0.001007349728686255,
+          0.009443880781580014,
+          -0.008415632739999202,
+          -0.0016756739125612743,
+          0.021386909704865797,
+          0.01212250489941908,
+          0.0037586399406104505,
+          -5.129674347430453e-06,
+          -0.009038006089490928,
+          -0.022282504092491724,
+          0.011106032250929786
+        ],
+        "knee": [
+          -0.5190437657238356,
+          -0.04422329979280402,
+          -0.018714780824865964,
+          0.006667108406546879,
+          -0.03845712276683717,
+          0.28610431887032434,
+          0.043746831002489626,
+          -0.43520315886963773,
+          -0.5284873576700794,
+          0.018017975306696892,
+          0.138323819183255,
+          -0.018913211049066993
+        ],
+        "mean": 0.0014948418011696332,
+        "sd": 0.01151015485687586,
+        "chi_zero_bound": 0.1,
+        "knee_zero_bound": 1.0
+      }
+    },
+    {
+      "id": "G1b",
+      "arm": "positive",
+      "label": "G1b",
+      "title": "chi round-trip, fixed mode over 30-45 Hz",
+      "class": "V",
+      "class_meaning": "recovery by an external, independently authored, published tool",
+      "runtime_tier": "fast",
+      "failable": false,
+      "status": "RECORD",
+      "is_pass": false,
+      "threshold": "(none at Tier 0)",
+      "threshold_standing": "absent",
+      "criterion_key": "gate_chi_tol_fixed",
+      "provenance_provisional": true,
+      "claim": "Records the difference between a narrowband fixed-mode fit and the common asymptotic source slope. Modelled knees affect this comparison.",
+      "detail": "Pz, 10 epochs x 6 seeds. [rem] injected \u03c7=2.100: err -0.512 (IQR 0.309) | [n3] injected \u03c7=3.400: err -1.332 (IQR 0.117). Record-only fixed-mode comparison to the common asymptotic slope. Modelled knees can affect apparent slopes in the fit band.",
+      "duration_s": 0.0,
+      "metric": {
+        "kind": "scalar",
+        "unit": "\u03c7 recovery error, fixed mode 30\u201345 Hz (rem)",
+        "median": -0.5118195693374962,
+        "iqr": 0.4270553379851196,
+        "n_seeds": 6,
+        "per_seed": {
+          "1000": -0.1920738665174344,
+          "1001": -0.5404414860456888,
+          "1002": -0.6890412161950001,
+          "1003": -0.721754016914776,
+          "1004": -0.4831976526293036,
+          "1005": -0.2961941490139546
+        }
+      },
+      "extras": {
+        "channel": "Pz",
+        "epochs": 10,
+        "states": {
+          "rem": {
+            "median_error": -0.5118195693374962,
+            "iqr": 0.3089462587398804,
+            "injected_chi": 2.1,
+            "band": [
+              30,
+              45
+            ],
+            "mode": "fixed",
+            "aperiodic_components": [
+              {
+                "chi": 2.1,
+                "knee": 539.7131,
+                "knee_hz": 19.999999310578627,
+                "variance_share": 1.0
+              }
+            ]
+          },
+          "n3": {
+            "median_error": -1.3315534365033754,
+            "iqr": 0.11721712317215882,
+            "injected_chi": 3.4,
+            "band": [
+              30,
+              45
+            ],
+            "mode": "fixed",
+            "aperiodic_components": [
+              {
+                "chi": 3.4,
+                "knee": 1.0,
+                "knee_hz": 1.0,
+                "variance_share": 0.8
+              },
+              {
+                "chi": 3.4,
+                "knee": 1176.2671155169637,
+                "knee_hz": 8.0,
+                "variance_share": 0.2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "G1b",
+      "arm": "null",
+      "label": "G1b~null",
+      "title": "Narrowband chi null \u2014 white noise must return chi ~= 0 over 30\u201345 Hz",
+      "class": "V",
+      "class_meaning": "recovery by an external, independently authored, published tool",
+      "runtime_tier": "fast",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "On synthetic white noise: |MEAN chi_hat| < 0...",
+      "threshold_standing": "chosen",
+      "criterion_key": "gate_g1b_null_zero",
+      "provenance_provisional": false,
+      "claim": "Checks the fixed-mode fit path against a known-zero signal, and MEASURES the estimator's noise floor over 30\u201345 Hz. That floor exceeds the chi spacing between adjacent states, which constrains what any narrowband comparison can claim.",
+      "detail": "white noise, 12 seeds x 300 s, MEAN tested (not per-seed): chi_hat -0.0246 +/- 0.0674 (|mean| < 0.1 ok). PER-SEED sd 0.234 over only 0.176 decades of leverage \u2014 larger than the chi spacing between adjacent states in the registry, so no state ordering is supportable from narrowband chi on a single 300 s record (Finding 14, constrains P10). Synthetic white noise: this checks the fit path, not the generator.",
+      "duration_s": 0.759,
+      "metric": {
+        "kind": "scalar",
+        "unit": "chi_hat on white noise, 30-45 Hz (should be ~ 0)",
+        "median": -0.05297500695112997,
+        "iqr": 0.30346931098829,
+        "n_seeds": 12,
+        "per_seed": {
+          "1000": -0.18135032359137881,
+          "1001": -0.30375870221186,
+          "1002": -0.12216015499549537,
+          "1003": -0.20277978599801322,
+          "1004": -0.27720829037609834,
+          "1005": 0.47855797319418053,
+          "1006": -0.03508418663015295,
+          "1007": -0.070865827272107,
+          "1008": 0.30470742088239694,
+          "1009": 0.1446806371100649,
+          "1010": -0.009854348962453241,
+          "1011": -0.019731968287138024
+        }
+      },
+      "extras": {
+        "chi": [
+          -0.18135032359137881,
+          -0.30375870221186,
+          -0.12216015499549537,
+          -0.20277978599801322,
+          -0.27720829037609834,
+          0.47855797319418053,
+          -0.03508418663015295,
+          -0.070865827272107,
+          0.30470742088239694,
+          0.1446806371100649,
+          -0.009854348962453241,
+          -0.019731968287138024
+        ],
+        "mean": -0.024570629761504547,
+        "sd": 0.23361507528416506,
+        "chi_zero_bound": 0.1
+      }
+    },
+    {
+      "id": "G3",
+      "arm": "positive",
+      "label": "G3",
+      "title": "Spindle detection at Cz, F1 against all injected spindles",
+      "class": "V",
+      "class_meaning": "recovery by an external, independently authored, published tool",
+      "runtime_tier": "slow",
+      "failable": false,
+      "status": "RECORD",
+      "is_pass": false,
+      "threshold": "(none at Tier 0)",
+      "threshold_standing": "absent",
+      "criterion_key": "gate_spindle_f1",
+      "provenance_provisional": true,
+      "claim": "Records YASA recovery at Cz against all injected fast and slow spindles. A weak projection can limit detectability at this electrode. No human-agreement or physiological-realism threshold is implied.",
+      "detail": "n2 @ Cz, 20 epochs x 6 seeds, median 45 injected vs 16.5 detected. All-event median F1 0.549. Pooled matches were spindle_fast 16/52, spindle_slow 90/222. RECORD-ONLY. Neither channel membership nor inclusionTag determines eligibility.",
+      "duration_s": 35.074,
+      "metric": {
+        "kind": "scalar",
+        "unit": "F1 vs YASA, all injected events included",
+        "median": 0.5491561181434599,
+        "iqr": 0.10728633080026273,
+        "n_seeds": 6,
+        "per_seed": {
+          "1000": 0.6399999999999999,
+          "1001": 0.5263157894736842,
+          "1002": 0.48484848484848486,
+          "1003": 0.5316455696202532,
+          "1004": 0.5666666666666667,
+          "1005": 0.6176470588235294
+        }
+      },
+      "extras": {
+        "channel": "Cz",
+        "epochs": 20,
+        "min_overlap": 0.2,
+        "eligibility": "All unsuppressed fast and slow spindles with recorded samples, including truncated events and weak projections at Cz.",
+        "matching": "greedy one-to-one, overlap >20% of observed duration, both subtypes together",
+        "pooled_by_subtype": {
+          "spindle_fast": {
+            "n_injected": 52,
+            "tp": 16,
+            "recall": 0.3076923076923077
+          },
+          "spindle_slow": {
+            "n_injected": 222,
+            "tp": 90,
+            "recall": 0.40540540540540543
+          }
+        },
+        "f1_by_threshold": {
+          "0.0": 0.5491561181434599
+        },
+        "curves": {
+          "1000": [
+            {
+              "threshold": 0.0,
+              "n_scheduled": 34,
+              "n_injected": 34,
+              "n_truncated": 0,
+              "n_detected": 16,
+              "tp": 16,
+              "precision": 1.0,
+              "recall": 0.47058823529411764,
+              "f1": 0.6399999999999999,
+              "by_subtype": {
+                "spindle_fast": {
+                  "n_injected": 6,
+                  "tp": 3,
+                  "recall": 0.5
+                },
+                "spindle_slow": {
+                  "n_injected": 28,
+                  "tp": 13,
+                  "recall": 0.4642857142857143
+                }
+              },
+              "by_channel_membership": {
+                "listed": {
+                  "n_injected": 32,
+                  "tp": 16,
+                  "recall": 0.5
+                },
+                "unlisted": {
+                  "n_injected": 2,
+                  "tp": 0,
+                  "recall": 0.0
+                }
+              },
+              "median_isolated_peak_to_peak_uv": {
+                "matched": 47.202865408148654,
+                "missed": 34.8219060582786
+              }
+            }
+          ],
+          "1001": [
+            {
+              "threshold": 0.0,
+              "n_scheduled": 42,
+              "n_injected": 42,
+              "n_truncated": 0,
+              "n_detected": 15,
+              "tp": 15,
+              "precision": 1.0,
+              "recall": 0.35714285714285715,
+              "f1": 0.5263157894736842,
+              "by_subtype": {
+                "spindle_fast": {
+                  "n_injected": 7,
+                  "tp": 2,
+                  "recall": 0.2857142857142857
+                },
+                "spindle_slow": {
+                  "n_injected": 35,
+                  "tp": 13,
+                  "recall": 0.37142857142857144
+                }
+              },
+              "by_channel_membership": {
+                "listed": {
+                  "n_injected": 40,
+                  "tp": 15,
+                  "recall": 0.375
+                },
+                "unlisted": {
+                  "n_injected": 2,
+                  "tp": 0,
+                  "recall": 0.0
+                }
+              },
+              "median_isolated_peak_to_peak_uv": {
+                "matched": 41.039746503780236,
+                "missed": 29.074017532547096
+              }
+            }
+          ],
+          "1002": [
+            {
+              "threshold": 0.0,
+              "n_scheduled": 50,
+              "n_injected": 50,
+              "n_truncated": 0,
+              "n_detected": 16,
+              "tp": 16,
+              "precision": 1.0,
+              "recall": 0.32,
+              "f1": 0.48484848484848486,
+              "by_subtype": {
+                "spindle_fast": {
+                  "n_injected": 10,
+                  "tp": 3,
+                  "recall": 0.3
+                },
+                "spindle_slow": {
+                  "n_injected": 40,
+                  "tp": 13,
+                  "recall": 0.325
+                }
+              },
+              "by_channel_membership": {
+                "listed": {
+                  "n_injected": 44,
+                  "tp": 15,
+                  "recall": 0.3409090909090909
+                },
+                "unlisted": {
+                  "n_injected": 6,
+                  "tp": 1,
+                  "recall": 0.16666666666666666
+                }
+              },
+              "median_isolated_peak_to_peak_uv": {
+                "matched": 58.0487519197159,
+                "missed": 31.141145349259975
+              }
+            }
+          ],
+          "1003": [
+            {
+              "threshold": 0.0,
+              "n_scheduled": 58,
+              "n_injected": 58,
+              "n_truncated": 0,
+              "n_detected": 21,
+              "tp": 21,
+              "precision": 1.0,
+              "recall": 0.3620689655172414,
+              "f1": 0.5316455696202532,
+              "by_subtype": {
+                "spindle_fast": {
+                  "n_injected": 6,
+                  "tp": 1,
+                  "recall": 0.16666666666666666
+                },
+                "spindle_slow": {
+                  "n_injected": 52,
+                  "tp": 20,
+                  "recall": 0.38461538461538464
+                }
+              },
+              "by_channel_membership": {
+                "listed": {
+                  "n_injected": 57,
+                  "tp": 21,
+                  "recall": 0.3684210526315789
+                },
+                "unlisted": {
+                  "n_injected": 1,
+                  "tp": 0,
+                  "recall": 0.0
+                }
+              },
+              "median_isolated_peak_to_peak_uv": {
+                "matched": 45.678677017594644,
+                "missed": 33.926723075659325
+              }
+            }
+          ],
+          "1004": [
+            {
+              "threshold": 0.0,
+              "n_scheduled": 43,
+              "n_injected": 43,
+              "n_truncated": 0,
+              "n_detected": 17,
+              "tp": 17,
+              "precision": 1.0,
+              "recall": 0.3953488372093023,
+              "f1": 0.5666666666666667,
+              "by_subtype": {
+                "spindle_fast": {
+                  "n_injected": 10,
+                  "tp": 3,
+                  "recall": 0.3
+                },
+                "spindle_slow": {
+                  "n_injected": 33,
+                  "tp": 14,
+                  "recall": 0.42424242424242425
+                }
+              },
+              "by_channel_membership": {
+                "listed": {
+                  "n_injected": 40,
+                  "tp": 16,
+                  "recall": 0.4
+                },
+                "unlisted": {
+                  "n_injected": 3,
+                  "tp": 1,
+                  "recall": 0.3333333333333333
+                }
+              },
+              "median_isolated_peak_to_peak_uv": {
+                "matched": 38.67227352778996,
+                "missed": 35.69926005665262
+              }
+            }
+          ],
+          "1005": [
+            {
+              "threshold": 0.0,
+              "n_scheduled": 47,
+              "n_injected": 47,
+              "n_truncated": 1,
+              "n_detected": 21,
+              "tp": 21,
+              "precision": 1.0,
+              "recall": 0.44680851063829785,
+              "f1": 0.6176470588235294,
+              "by_subtype": {
+                "spindle_fast": {
+                  "n_injected": 13,
+                  "tp": 4,
+                  "recall": 0.3076923076923077
+                },
+                "spindle_slow": {
+                  "n_injected": 34,
+                  "tp": 17,
+                  "recall": 0.5
+                }
+              },
+              "by_channel_membership": {
+                "listed": {
+                  "n_injected": 44,
+                  "tp": 21,
+                  "recall": 0.4772727272727273
+                },
+                "unlisted": {
+                  "n_injected": 3,
+                  "tp": 0,
+                  "recall": 0.0
+                }
+              },
+              "median_isolated_peak_to_peak_uv": {
+                "matched": 45.92321697092483,
+                "missed": 35.29588676024302
+              }
+            }
+          ]
+        },
+        "quality_stratification": "unavailable"
+      }
+    },
+    {
+      "id": "G3",
+      "arm": "null",
+      "label": "G3~null",
+      "title": "Spindle null, YASA detections at Cz with all graphoelements suppressed",
+      "class": "V",
+      "class_meaning": "recovery by an external, independently authored, published tool",
+      "runtime_tier": "slow",
+      "failable": true,
+      "status": "PASS",
+      "is_pass": true,
+      "threshold": "YASA run on the same background with graphoe...",
+      "threshold_standing": "derived",
+      "criterion_key": "gate_g3_null_fp_rate",
+      "provenance_provisional": false,
+      "claim": "Tests whether YASA detections decrease when all graphoelements are removed from the same background. This contrast does not isolate spindle morphology.",
+      "detail": "n2 @ Cz, 20 epochs x 6 seeds. Median detections 16.5 with events vs 0 with all graphoelements suppressed, against 45 injected spindles across both subtypes. Paired 6/6 non-tied seeds (p=0.016, ok). Residual fraction 0.000 of injected (< 0.2 ok).",
+      "duration_s": 40.755,
+      "metric": {
+        "kind": "scalar",
+        "unit": "YASA detections with all graphoelements suppressed",
+        "median": 0.0,
+        "iqr": 0.0,
+        "n_seeds": 6,
+        "per_seed": {
+          "1000": 0.0,
+          "1001": 0.0,
+          "1002": 0.0,
+          "1003": 0.0,
+          "1004": 0.0,
+          "1005": 0.0
+        }
+      },
+      "extras": {
+        "with_events": [
+          16,
+          15,
+          16,
+          21,
+          17,
+          21
+        ],
+        "suppressed": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "injected": [
+          34,
+          42,
+          50,
+          58,
+          43,
+          47
+        ],
+        "paired": {
+          "k": 6,
+          "n": 6,
+          "p": 0.015625
+        },
+        "fp_fraction": 0.0,
+        "max_fp_fraction": 0.2
+      }
+    }
+  ],
+  "verdict": "PASS"
+}

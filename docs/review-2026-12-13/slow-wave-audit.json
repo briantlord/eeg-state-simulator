@@ -1,0 +1,145 @@
+{
+  "generator": "0.18.0",
+  "samplingHz": 256,
+  "slowWaves": {
+    "seedsInclusive": [
+      1,
+      24
+    ],
+    "seconds": 512,
+    "source": "N3. Full isolated event waveforms before record clipping for morphology. Clipped record at Fz minus 19-channel scalp mean for spectral power.",
+    "estimator": "One mean-removed Hann periodogram per seed. Bands include lower and exclude upper endpoints. Ratios are paired within seed before taking the median.",
+    "limitations": "Isolated SO and additive ISF powers exclude cross terms, background, other events and ISF modulation. They are not fractions of summed EEG. Symmetric controls change extrema timing. One derivation and synthetic data only.",
+    "bandsHz": {
+      "isf1": {
+        "lo": 0.008,
+        "hi": 0.05
+      },
+      "isf2": {
+        "lo": 0.05,
+        "hi": 0.1
+      }
+    },
+    "eventGain": 1.4934159788431296,
+    "additiveModeRmsTargetUv": 3,
+    "additiveModes": [
+      "isf_frontomedial",
+      "isf_frontomedial_m1",
+      "isf_frontomedial_m2",
+      "isf_frontomedial_m3",
+      "isf_frontomedial_m4",
+      "isf_frontomedial_m5"
+    ],
+    "registeredRiseFraction": 0.4,
+    "analyticRiseFraction": 0.49999999999999994,
+    "analyticSignedMeanOverAmplitude": 0.12732395447351624,
+    "reference": {
+      "replayCheck": {
+        "seed": 1,
+        "seconds": 30,
+        "events": 4,
+        "maxAbsErrorUv": 7.105427357601002e-14
+      },
+      "sourceEvents": 1842,
+      "medianRiseFraction": 0.5,
+      "medianNegativeFraction": 0.4,
+      "medianSignedMeanOverAmplitude": 0.127322723411658,
+      "comparison": {
+        "isf1": {
+          "medianSoPowerUv2": 3.294180882838967,
+          "medianAdditivePowerUv2": 3.340077605365556,
+          "medianPairedRatio": 0.8062109766523213,
+          "seedsSoGreaterThanAdditive": 9,
+          "medianSymmetricPowerUv2": 0.3121830029031624,
+          "medianSymmetricPairedRatio": 0.08293272386066634
+        },
+        "isf2": {
+          "medianSoPowerUv2": 5.207040138683356,
+          "medianAdditivePowerUv2": 1.8260665981901123,
+          "medianPairedRatio": 2.9211977976714927,
+          "seedsSoGreaterThanAdditive": 24,
+          "medianSymmetricPowerUv2": 2.005119559747198,
+          "medianSymmetricPairedRatio": 1.1195406218474264
+        }
+      }
+    },
+    "sharedN3ScheduleV4ThroughV8": {
+      "replayCheck": {
+        "seed": 1,
+        "seconds": 30,
+        "events": 2,
+        "maxAbsErrorUv": 8.526512829121202e-14
+      },
+      "sourceEvents": 1232,
+      "medianRiseFraction": 0.5,
+      "medianNegativeFraction": 0.4,
+      "medianSignedMeanOverAmplitude": 0.1273223651578297,
+      "comparison": {
+        "isf1": {
+          "medianSoPowerUv2": 5.652250055857145,
+          "medianAdditivePowerUv2": 3.340077605365556,
+          "medianPairedRatio": 1.4301908017545615,
+          "seedsSoGreaterThanAdditive": 17,
+          "medianSymmetricPowerUv2": 0.44826250114647437,
+          "medianSymmetricPairedRatio": 0.1150480071876316
+        },
+        "isf2": {
+          "medianSoPowerUv2": 6.886075705706823,
+          "medianAdditivePowerUv2": 1.8260665981901123,
+          "medianPairedRatio": 3.607600680570913,
+          "seedsSoGreaterThanAdditive": 24,
+          "medianSymmetricPowerUv2": 2.402883242368806,
+          "medianSymmetricPairedRatio": 1.1501836816339046
+        }
+      }
+    }
+  },
+  "respiratoryDwell": {
+    "seedsInclusive": [
+      1,
+      30
+    ],
+    "seconds": 300,
+    "modulationDepth": 0.15,
+    "measure": "Clock-time mean shift in requested exponent at unit spatial loading, before filtering. Synthetic breathing only. The control retains complete breath durations and depths but traverses angle uniformly.",
+    "limitations": "The requested exponent is not the observed EEG slope. Spatial loading, filtering, normalization and other components change the response.",
+    "states": {
+      "wake_eo": {
+        "medianFullRecordShift": 0.0038513197898026063,
+        "medianCompleteBreathsShift": 0.00407954046635693,
+        "medianFractionBeforePeak": 0.35999521308209004,
+        "maxAbsUniformPhaseShift": 1.0638980952251684e-17
+      },
+      "wake_ec": {
+        "medianFullRecordShift": 0.003903515440429619,
+        "medianCompleteBreathsShift": 0.004075077724894082,
+        "medianFractionBeforePeak": 0.36151149526136506,
+        "maxAbsUniformPhaseShift": 1.1723246241669826e-17
+      },
+      "n1": {
+        "medianFullRecordShift": -0.011401788459890889,
+        "medianCompleteBreathsShift": -0.011408542262096073,
+        "medianFractionBeforePeak": 0.361616186753297,
+        "maxAbsUniformPhaseShift": 9.939343657744462e-18
+      },
+      "n2": {
+        "medianFullRecordShift": -0.025548110170160333,
+        "medianCompleteBreathsShift": -0.025785970185458654,
+        "medianFractionBeforePeak": 0.3618799090618867,
+        "maxAbsUniformPhaseShift": 1.7992578912950355e-17
+      },
+      "n3": {
+        "medianFullRecordShift": -0.025824700719932602,
+        "medianCompleteBreathsShift": -0.026093414728293046,
+        "medianFractionBeforePeak": 0.3600698884150621,
+        "maxAbsUniformPhaseShift": 1.4686016661434997e-17
+      },
+      "rem": {
+        "medianFullRecordShift": -0.0262525441976504,
+        "medianCompleteBreathsShift": -0.026440596247782194,
+        "medianFractionBeforePeak": 0.36132660529092364,
+        "maxAbsUniformPhaseShift": 2.1403809106475937e-17
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "applications": [
+    "0.18.1",
+    "0.19.0"
+  ],
+  "generator": "0.18.1",
+  "node": "v25.5.0",
+  "platform": "win32",
+  "arch": "x64",
+  "base": {
+    "state": "n3",
+    "seed": 20260728,
+    "durationS": 300,
+    "compose": {
+      "spectralModel": "individual-v8",
+      "participantSeed": 78501
+    }
+  },
+  "method": "Single-threaded Node. One linked-mastoid warm-up per path. Each timed trial prepares one record, then all five montages. Rebuild synthesizes separately for each montage. Both include the Fz comparison. No rendering, periodogram, transfer or scheduling.",
+  "digest": "SHA-256 over little-endian Float64 raw, decimated DC, decimated HP (each scalp channels in order), then guarded Fz raw and filtered samples. Both paths matched byte for byte in every trial.",
+  "repeats": 3,
+  "retainedBytes": 13104000,
+  "prepareMs": [
+    2488.677,
+    2335.906,
+    2414.754
+  ],
+  "medianPrepareMs": 2414.754,
+  "medianRebuildMs": 2418.996,
+  "medianReuseMs": 21.29,
+  "cases": [
+    {
+      "mode": "linked-mastoid",
+      "rebuildMs": [
+        2196.302,
+        2450.252,
+        2174.544
+      ],
+      "reuseMs": [
+        26.561,
+        6.685,
+        21.29
+      ],
+      "sha256": "de85fe8e84e22a95af9c16f716c91aca5c8cde4753dc682f5f1aea9e35b2f845",
+      "medianRebuildMs": 2196.302,
+      "medianReuseMs": 21.29
+    },
+    {
+      "mode": "average",
+      "rebuildMs": [
+        2436.664,
+        2295.426,
+        2380.836
+      ],
+      "reuseMs": [
+        48.759,
+        7.571,
+        5.928
+      ],
+      "sha256": "a6f9dc316d4999e67516e87753fccc5524eeb5c9a9cc8c082dacdb7de4bbcf21",
+      "medianRebuildMs": 2380.836,
+      "medianReuseMs": 7.571
+    },
+    {
+      "mode": "laplacian",
+      "rebuildMs": [
+        2938.38,
+        2481.615,
+        2215.453
+      ],
+      "reuseMs": [
+        39.556,
+        50.048,
+        22.821
+      ],
+      "sha256": "1eedcac933d6c649e49e447cdf395098eac2ddbdc2e1ad118f9e4188b3dc1cdd",
+      "medianRebuildMs": 2481.615,
+      "medianReuseMs": 39.556
+    },
+    {
+      "mode": "as-generated",
+      "rebuildMs": [
+        2750.628,
+        2418.996,
+        2038.766
+      ],
+      "reuseMs": [
+        7.04,
+        5.483,
+        4.448
+      ],
+      "sha256": "36b67212fbedd9267126b7667a93a0c8045fd21b9fb6c9aa2489c0e0bbf5b187",
+      "medianRebuildMs": 2418.996,
+      "medianReuseMs": 5.483
+    },
+    {
+      "mode": "contralateral",
+      "rebuildMs": [
+        2566.023,
+        2432.657,
+        2378.354
+      ],
+      "reuseMs": [
+        40.926,
+        26.18,
+        6.821
+      ],
+      "sha256": "421cebf44165bddcd2f453b4d8767d1706522358cbf4021d1f871b74a849cb45",
+      "medianRebuildMs": 2432.657,
+      "medianReuseMs": 26.18
+    }
+  ]
+}

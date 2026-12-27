@@ -1,0 +1,109 @@
+# The gate ledger, on every push.
+#
+# This is the check that matters for this project: `npm run verify` runs the registry
+# fixed-point, the projection drift check, the literal acceptance check, the typecheck, the unit
+# tests and all fourteen gate arms. It refuses to start if a gate is missing its matched null.
+name: verify
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node tools/privacy/check.mjs --history
+
+  verify:
+    needs: privacy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm ci
+      - run: pip install -r requirements.txt
+      - run: npx playwright install --with-deps chromium
+
+      # THE HEAD MODEL IS NOT IN THIS REPOSITORY. The fsaverage lead field is derived from
+      # FreeSurfer and is scrubbed from history rather than redistributed (LICENSE-DATA.md), so CI
+      # fetches it. The projection drift check re-derives data/projection_10_20.json from it, and
+      # without this step that check has nothing to derive from.
+      #
+      # Cached because it is a ~1 GB download and changes only when MNE bumps the dataset.
+      - name: Cache fsaverage
+        uses: actions/cache@v4
+        with:
+          path: ~/mne_data
+          key: mne-fsaverage-${{ hashFiles('requirements.txt') }}
+      - name: Fetch fsaverage if not cached
+        run: python -c "import mne; mne.datasets.fetch_fsaverage(verbose=True)"
+
+      - run: npm run verify
+      - name: Check package integrity and prepare downloads
+        run: python tools/build/release.py
+      - name: Save verified release files
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          test "$TAG" = "v$(node -p 'require("./package.json").version')"
+          cd prep/out/phase22
+          sha256sum --check --strict SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: verified-downloads
+          if-no-files-found: error
+          path: |
+            prep/out/phase22/EEG-Simulator-*.html
+            prep/out/phase22/EEG-Simulator-*.zip
+            prep/out/phase22/SHA256SUMS.txt
+      - name: Preserve validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-evidence
+          retention-days: 7
+          path: |
+            prep/out/report/
+            prep/out/browser-report/
+            prep/out/browser-results/
+            prep/out/phase22/EEG-Simulator-*.html
+            prep/out/phase22/verification/*.json
+            prep/out/phase22/*-desktop.zip
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-downloads
+      - name: Publish the signed-off files for this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${TAG#v}"
+          prefix="EEG-Simulator-$version"
+          sha256sum --check --strict SHA256SUMS.txt
+          gh release create "$TAG" --verify-tag --title "EEG State Simulator $version" \
+            --notes "Open the HTML file offline or extract the desktop ZIP for the user guide and analysis scripts. The validation ZIP contains the tests of signal recovery, export checks and gate results. See [the versioned guide](https://github.com/$GH_REPO/blob/$TAG/docs/validation/release-v1/README.md) for replay compatibility." \
+            "$prefix.html" "$prefix-desktop.zip" "$prefix-web.zip" "$prefix-validation.zip" SHA256SUMS.txt

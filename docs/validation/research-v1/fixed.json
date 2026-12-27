@@ -1,0 +1,133 @@
+{
+  "schema": "eeg-research-v1",
+  "mode": "measure",
+  "records": [
+    {
+      "source": {
+        "kind": "fixed",
+        "recipe": {
+          "state": "wake_ec",
+          "seed": 20260728,
+          "durationS": 300,
+          "compose": {
+            "respirationMode": "natural",
+            "movementArtifact": true,
+            "infraSlowCortical": true,
+            "infraSlowModulation": true,
+            "lineNoise": false,
+            "lineFreqHz": 60
+          }
+        },
+        "reportSha256": "ab8391c7ac9ce652a89a95ca335dce9389bf695c14d3ce3c0cdd4a569b67e4a6",
+        "generatorVersion": "0.18.1",
+        "fs": 256
+      },
+      "signal": {
+        "continuous": {
+          "layout": {
+            "id": "eeg-f64le-channel-sample-v1",
+            "dtype": "float64",
+            "byteOrder": "little-endian",
+            "axes": [
+              "channel",
+              "sample"
+            ],
+            "unit": "\u00b5V"
+          },
+          "channelOrder": [
+            "Fp1",
+            "Fp2",
+            "F7",
+            "F3",
+            "Fz",
+            "F4",
+            "F8",
+            "T3",
+            "C3",
+            "Cz",
+            "C4",
+            "T4",
+            "T5",
+            "P3",
+            "Pz",
+            "P4",
+            "T6",
+            "O1",
+            "O2",
+            "A1",
+            "A2"
+          ],
+          "sampleCount": 76800,
+          "shape": [
+            21,
+            76800
+          ],
+          "sha256": "80b5d60b25b8b53c49cb428a3b209d1e7179338ed3aacfc7eb8b8298a2cfe6bd"
+        },
+        "epoch": {
+          "layout": {
+            "id": "eeg-f64le-epoch-channel-sample-v1",
+            "dtype": "float64",
+            "byteOrder": "little-endian",
+            "axes": [
+              "epoch",
+              "channel",
+              "sample"
+            ],
+            "unit": "\u00b5V"
+          },
+          "channelOrder": [
+            "Fp1",
+            "Fp2",
+            "F7",
+            "F3",
+            "Fz",
+            "F4",
+            "F8",
+            "T3",
+            "C3",
+            "Cz",
+            "C4",
+            "T4",
+            "T5",
+            "P3",
+            "Pz",
+            "P4",
+            "T6",
+            "O1",
+            "O2",
+            "A1",
+            "A2"
+          ],
+          "sampleCount": 76800,
+          "shape": [
+            10,
+            21,
+            7680
+          ],
+          "sha256": "8532521688a23a1b7e31e41a12a9d43555b3bc150de80c1e9d27a94b696da414",
+          "epochCount": 10,
+          "epochSamples": 7680
+        }
+      },
+      "measurement": {
+        "id": "repeat-nights-v1",
+        "definitionSha256": "2d24f564a87bbcc755ad59003adab5c6f8848d9a1404ddc01d888dffca16dfaf",
+        "numpy": "1.26.4",
+        "scipy": "1.15.3"
+      },
+      "metrics": {
+        "frontal_delta_uv2": 15.769227700018973,
+        "posterior_delta_uv2": 16.282442978730817,
+        "delta_ap_db": -0.14936187602200712,
+        "frontal_sigma_uv2": 12.251888214479884,
+        "posterior_sigma_uv2": 13.98485947679674,
+        "sigma_ap_db": -0.18038705960463763,
+        "frontal_total_uv2": 85.76957154410175,
+        "posterior_total_uv2": 104.17360217577324
+      },
+      "resultSha256": "91221587386c4ccc765bd2ba281a3dbefdee045aae0e9d7a5f6f1ba67eb1699d",
+      "recordSha256": "04750e41ae1d9c9743ee1760907b2e578f072a364756ce33696c5156d3943bf2"
+    }
+  ]
+}

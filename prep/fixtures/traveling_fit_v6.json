@@ -1,0 +1,157 @@
+{
+  "id": "traveling-n3-v6",
+  "date": "2026-12-13",
+  "base": "regional-v5",
+  "seconds": 300,
+  "train": [
+    76101,
+    76102,
+    76103,
+    76104
+  ],
+  "evaluation": [
+    76201,
+    76202,
+    76203,
+    76204,
+    76205,
+    76206,
+    76207,
+    76208,
+    76209,
+    76210
+  ],
+  "participants": [
+    76401,
+    76402,
+    76403,
+    76404,
+    76405,
+    76406,
+    76407,
+    76408,
+    76409,
+    76410,
+    76411,
+    76412,
+    76413,
+    76414,
+    76415,
+    76416,
+    76417,
+    76418,
+    76419,
+    76420
+  ],
+  "nights": [
+    [
+      76501,
+      76502
+    ],
+    [
+      76503,
+      76504
+    ],
+    [
+      76505,
+      76506
+    ],
+    [
+      76507,
+      76508
+    ],
+    [
+      76509,
+      76510
+    ],
+    [
+      76511,
+      76512
+    ],
+    [
+      76513,
+      76514
+    ],
+    [
+      76515,
+      76516
+    ],
+    [
+      76517,
+      76518
+    ],
+    [
+      76519,
+      76520
+    ],
+    [
+      76521,
+      76522
+    ],
+    [
+      76523,
+      76524
+    ],
+    [
+      76525,
+      76526
+    ],
+    [
+      76527,
+      76528
+    ],
+    [
+      76529,
+      76530
+    ],
+    [
+      76531,
+      76532
+    ],
+    [
+      76533,
+      76534
+    ],
+    [
+      76535,
+      76536
+    ],
+    [
+      76537,
+      76538
+    ],
+    [
+      76539,
+      76540
+    ]
+  ],
+  "fixed": {
+    "waveLoHz": 0.5,
+    "waveHiHz": 1.25,
+    "stepSeconds": 0.04,
+    "forwardShare": 0.75,
+    "sigmaLoHz": 11,
+    "sigmaHiHz": 16,
+    "sigmaOrder": 8,
+    "sigmaDepth": 0.64
+  },
+  "flatten": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "sigmaMix": [
+    0,
+    0.55,
+    1
+  ],
+  "waveShare": [
+    0,
+    0.2,
+    0.45
+  ],
+  "goal": "On four new training seeds compare all 36 candidates to Phase 4 ANPHY development medians only and original HMC development medians only. Error = 0.45 Phase 4 spatial + 0.15 |effective rank difference|/3 + 0.10 |sigma log-power correlation difference|/0.5 + 0.30 Phase 3 HMC joint. Select minimum among active variants (all three factors positive), ties by grid order. Report unrestricted minimum and full grid, no automatic promotion. Delays and direction shares are hypotheses, not estimates.",
+  "controls": "Use native generated voltage to fit. On evaluation seeds report eight factorial combinations, and check unadjusted and analytically power-matched spatial metrics with identical event voltages. Baseline and final must equal independent CLI exports. Evaluate full covariance and lag once frozen, with no refit on any evaluation recording.",
+  "repeat": "20 participants by two independent recording seeds each shared between v5/v6 only. Maintain the v5 trait distribution. Compare paired-night bipolar proxy summaries to Sleep-EDF. No filtering participants by outcome."
+}

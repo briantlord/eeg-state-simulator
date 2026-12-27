@@ -1,0 +1,12 @@
+#export-mode { padding: 20px 0; max-width: 1100px; margin: auto; }
+#export-mode :is(p, dd, dt) { font-size: 14px; line-height: 1.5; }
+#export-mode h2 { overflow-wrap: anywhere; font-size: 24px; }
+#export-mode dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; padding: 16px 0; border-block: 1px solid var(--paper-rule-major); }
+#export-mode dt { color: var(--ink-soft); }
+#export-mode dd { margin: 0; font-weight: 500; }
+.out-list { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:12px; margin:20px 0; }
+.out-list button { display:grid; align-content:start; gap:10px; padding:20px; text-align:left; border:1px solid var(--paper-rule-major); background: #fffdf9; cursor:pointer; line-height:1.45; }
+.out-list button:hover:enabled { border-color:var(--studio-accent); background:#edf4ee; }
+.out-list strong { font-size:16px; color:var(--studio-ink); }
+.out-list span { color:var(--ink-soft); font-size:13px; }
+.out-list :disabled { opacity:0.56; cursor:default; }

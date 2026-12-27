@@ -1,0 +1,41 @@
+{
+  "name": "eeg-state-simulator",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Generator of realistic multichannel EEG for arousal states. A model, not a measurement.",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "prestandalone": "npm run calibration:check",
+    "standalone": "node tools/build/standalone.mjs",
+    "replay": "node --experimental-strip-types --no-warnings tools/replay/fixed.mts",
+    "registry:emit": "node tools/registry/emit.mjs",
+    "registry:check": "node tools/registry/emit.mjs --check",
+    "projection:emit": "python -m prep.leadfield.make_projection",
+    "calibrate": "node --experimental-strip-types --no-warnings bin/eegsim-calibrate.mts",
+    "export": "node --experimental-strip-types --no-warnings bin/eegsim-export.mts",
+    "batch": "node --experimental-strip-types --no-warnings bin/eegsim-batch.mts",
+    "test": "node --test --experimental-strip-types \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "verify": "node tools/verify.mjs",
+    "projection:check": "python -m prep.leadfield.make_projection --check",
+    "test:browser": "playwright test",
+    "validate:holdout": "python -m prep.reference.t1m1_state_realism --cohort holdout",
+    "calibration:check": "node --experimental-strip-types --no-warnings bin/eegsim-calibrate.mts --check",
+    "prebuild": "npm run calibration:check",
+    "privacy:check": "node tools/privacy/check.mjs",
+    "privacy:history": "node tools/privacy/check.mjs --history"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.1",
+    "typescript": "^5.6.0",
+    "vite": "^8.1.5",
+    "yaml": "^2.6.0"
+  }
+}

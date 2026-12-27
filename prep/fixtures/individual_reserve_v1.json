@@ -1,0 +1,12 @@
+{
+  "protocol": "hmc-individual-reserve-v1",
+  "frozen_on": "2026-12-13",
+  "source": "https://physionet.org/content/hmc-sleep-staging/1.1/",
+  "cohort": "hmc_individual_reserve",
+  "subjects": ["SN067", "SN068", "SN069", "SN070", "SN071", "SN072", "SN073", "SN074", "SN075", "SN076"],
+  "policy": "Use the first ten published recording pairs following the adaptive reserve, identified by complete recording and scoring pairs in the HMC v1.1 publisher checksum list after SN066. Exclude every earlier development and evaluation participant. Verify all ten recording and scoring pairs against the publisher checksums. Do not inspect waveforms or labels before freezing the individual-v8 recipe. Keep the full roster, report exclusions, and never tune on or replace any of these participants.",
+  "selection": "spectral_cohort_v3.json",
+  "wave_measurement": "n3_observed_v1.json",
+  "model": "individual_model_v8.json",
+  "reporting": "Report all sampled N3 epochs and quality-screened N3 separately using a minimum of 20 epochs per participant for each analysis. Give each eligible participant one vote. The four clinical derivations and central slow-wave results measure preservation of spectral and waveform features. They cannot validate full-scalp propagation or its adaptation."
+}

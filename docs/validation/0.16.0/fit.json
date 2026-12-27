@@ -1,0 +1,1738 @@
+{
+  "protocol": {
+    "id": "traveling-n3-v6",
+    "date": "2026-12-13",
+    "base": "regional-v5",
+    "seconds": 300,
+    "train": [
+      76101,
+      76102,
+      76103,
+      76104
+    ],
+    "evaluation": [
+      76201,
+      76202,
+      76203,
+      76204,
+      76205,
+      76206,
+      76207,
+      76208,
+      76209,
+      76210
+    ],
+    "participants": [
+      76401,
+      76402,
+      76403,
+      76404,
+      76405,
+      76406,
+      76407,
+      76408,
+      76409,
+      76410,
+      76411,
+      76412,
+      76413,
+      76414,
+      76415,
+      76416,
+      76417,
+      76418,
+      76419,
+      76420
+    ],
+    "nights": [
+      [
+        76501,
+        76502
+      ],
+      [
+        76503,
+        76504
+      ],
+      [
+        76505,
+        76506
+      ],
+      [
+        76507,
+        76508
+      ],
+      [
+        76509,
+        76510
+      ],
+      [
+        76511,
+        76512
+      ],
+      [
+        76513,
+        76514
+      ],
+      [
+        76515,
+        76516
+      ],
+      [
+        76517,
+        76518
+      ],
+      [
+        76519,
+        76520
+      ],
+      [
+        76521,
+        76522
+      ],
+      [
+        76523,
+        76524
+      ],
+      [
+        76525,
+        76526
+      ],
+      [
+        76527,
+        76528
+      ],
+      [
+        76529,
+        76530
+      ],
+      [
+        76531,
+        76532
+      ],
+      [
+        76533,
+        76534
+      ],
+      [
+        76535,
+        76536
+      ],
+      [
+        76537,
+        76538
+      ],
+      [
+        76539,
+        76540
+      ]
+    ],
+    "fixed": {
+      "waveLoHz": 0.5,
+      "waveHiHz": 1.25,
+      "stepSeconds": 0.04,
+      "forwardShare": 0.75,
+      "sigmaLoHz": 11,
+      "sigmaHiHz": 16,
+      "sigmaOrder": 8,
+      "sigmaDepth": 0.64
+    },
+    "flatten": [
+      0,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "sigmaMix": [
+      0,
+      0.55,
+      1
+    ],
+    "waveShare": [
+      0,
+      0.2,
+      0.45
+    ],
+    "goal": "On four new training seeds compare all 36 candidates to Phase 4 ANPHY development medians only and original HMC development medians only. Error = 0.45 Phase 4 spatial + 0.15 |effective rank difference|/3 + 0.10 |sigma log-power correlation difference|/0.5 + 0.30 Phase 3 HMC joint. Select minimum among active variants (all three factors positive), ties by grid order. Report unrestricted minimum and full grid, no automatic promotion. Delays and direction shares are hypotheses, not estimates.",
+    "controls": "Use native generated voltage to fit. On evaluation seeds report eight factorial combinations, and check unadjusted and analytically power-matched spatial metrics with identical event voltages. Baseline and final must equal independent CLI exports. Evaluate full covariance and lag once frozen, with no refit on any evaluation recording.",
+    "repeat": "20 participants by two independent recording seeds each shared between v5/v6 only. Maintain the v5 trait distribution. Compare paired-night bipolar proxy summaries to Sleep-EDF. No filtering participants by outcome."
+  },
+  "results": [
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0,
+        "sigmaMix": 0,
+        "waveShare": 0
+      },
+      "spatial": 0.3153605838250864,
+      "hmc": {
+        "spectral": 0.1701259126702455,
+        "proxy": 0.09846463156124283,
+        "detector": 0.09979969557590318,
+        "joint": 0.12394659915379184
+      },
+      "loss": 0.2664850069012445,
+      "descriptors": {
+        "effective_rank": 2.112863216756108,
+        "eig_share_01": 0.6737637001920642,
+        "abs_corr_near": 0.7071758115264403,
+        "abs_corr_mid": 0.43049290175617805,
+        "abs_corr_far": 0.6207673159508433,
+        "delta_log_power_corr": 0.6814209453217502,
+        "sigma_log_power_corr": 0.4429069103844242,
+        "high_log_power_corr": 0.1980567367337843,
+        "delta_imag_coherency": 0.0848399057639092,
+        "sigma_imag_coherency": 0.049940085068719
+      },
+      "rate": 3.0,
+      "power": 474.0146644907129,
+      "hashes": [
+        "297dfcb25c25fa82941915f33f23651f5116427adbeb539da366c83cc2318581",
+        "df54acd3b666b21aa4a4a64edffade3ad0559a608511140ffd233642bc354a95",
+        "36a8495aea5ebff9331bfb11a7bc6cbd6936ccf4be57b80cb201b87e4f221032",
+        "37000950d74086f477e8671b8816ce14e1a12999716e151a1301b6598856c66a"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0,
+        "sigmaMix": 0,
+        "waveShare": 0.2
+      },
+      "spatial": 0.30725478865916955,
+      "hmc": {
+        "spectral": 0.17551158160229982,
+        "proxy": 0.08682523613958557,
+        "detector": 0.109695205189173,
+        "joint": 0.12472644776641179
+      },
+      "loss": 0.2620875041910982,
+      "descriptors": {
+        "effective_rank": 2.1324133224602706,
+        "eig_share_01": 0.6705208611233162,
+        "abs_corr_near": 0.699971858766351,
+        "abs_corr_mid": 0.429086364916237,
+        "abs_corr_far": 0.6255273961911962,
+        "delta_log_power_corr": 0.66605026710604,
+        "sigma_log_power_corr": 0.44293863130473177,
+        "high_log_power_corr": 0.19814723633345235,
+        "delta_imag_coherency": 0.08461535064127107,
+        "sigma_imag_coherency": 0.04999396450744541
+      },
+      "rate": 3.1,
+      "power": 479.4974796243714,
+      "hashes": [
+        "bb4573ec1503928d695e984720a58a66ffa419bd19d9b73b23b0fcfafcd7eb25",
+        "db33f1c32e84fc12eb71c134ca9938eaa969b4e01b04940e189adca6cff0d474",
+        "d875a4b95d0f5959226207248abc7c3956b1c5c034b577987dc7ed9449141fa2",
+        "363be49bf256ff5b4f3d49a5cc6ea482ebad3a1b69bd7a54204deb42b597b856"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0,
+        "sigmaMix": 0,
+        "waveShare": 0.45
+      },
+      "spatial": 0.3010236418213267,
+      "hmc": {
+        "spectral": 0.1804037896771538,
+        "proxy": 0.09032064777169899,
+        "detector": 0.10232995721142257,
+        "joint": 0.12545254027052521
+      },
+      "loss": 0.25843638907290095,
+      "descriptors": {
+        "effective_rank": 2.1536533385553676,
+        "eig_share_01": 0.6666600108238305,
+        "abs_corr_near": 0.6968652757986215,
+        "abs_corr_mid": 0.42524752124439064,
+        "abs_corr_far": 0.6239670562329487,
+        "delta_log_power_corr": 0.6622912094104187,
+        "sigma_log_power_corr": 0.4429532612429677,
+        "high_log_power_corr": 0.19824606752955543,
+        "delta_imag_coherency": 0.08748991301187756,
+        "sigma_imag_coherency": 0.050019948100265485
+      },
+      "rate": 2.9,
+      "power": 484.7154855990527,
+      "hashes": [
+        "6afeb5e3229f5f60b0037c010dc5b425f824ebf7c55446b9ed8ffbc97f00876d",
+        "b4a40bd9c8554764381d6a0b5b99c9be434159efc76008712258b8ceda703799",
+        "81f325acdcc36e59591b3c6dc1580b9abbd0c351d61f131406423f2e7b4957d3",
+        "f26ea75e83c287a2deb058cc5b8da13cc5a82fe0e018d8767f5e6dd1a3cbd3c7"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0,
+        "sigmaMix": 0.55,
+        "waveShare": 0
+      },
+      "spatial": 0.30674625046865195,
+      "hmc": {
+        "spectral": 0.16423513635322626,
+        "proxy": 0.09842336673877586,
+        "detector": 0.11904828224648757,
+        "joint": 0.127644960756147
+      },
+      "loss": 0.24870639608817674,
+      "descriptors": {
+        "effective_rank": 2.108475689765374,
+        "eig_share_01": 0.6745808899332508,
+        "abs_corr_near": 0.706614073652641,
+        "abs_corr_mid": 0.4306611041285352,
+        "abs_corr_far": 0.6211769081183742,
+        "delta_log_power_corr": 0.6814309113936902,
+        "sigma_log_power_corr": 0.5190621385490015,
+        "high_log_power_corr": 0.1980580485677265,
+        "delta_imag_coherency": 0.08479983736098698,
+        "sigma_imag_coherency": 0.05031130676360061
+      },
+      "rate": 3.1,
+      "power": 472.59242645519964,
+      "hashes": [
+        "7bcb5d18067416a0c554bdd5467e35371aadaf11d62a62b2ff1cec3e209aa87c",
+        "59d1a9730602753ff40fb9c9593af269424dc966793dde24b8efcd63472b1b50",
+        "1b8adcc4dca9c2a727118a179b2dff308fc8b920759014ef2d736d9470b715c5",
+        "dd83d194deab06c63bd4b7e43a53f0ad0d933c8d8e9188d82bd39713f3fd8645"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0,
+        "sigmaMix": 0.55,
+        "waveShare": 0.2
+      },
+      "spatial": 0.2985262880674413,
+      "hmc": {
+        "spectral": 0.16982717982855902,
+        "proxy": 0.0867826950743276,
+        "detector": 0.12351345797561708,
+        "joint": 0.12686749360869543
+      },
+      "loss": 0.24377409478859283,
+      "descriptors": {
+        "effective_rank": 2.127987827058613,
+        "eig_share_01": 0.6713362501806635,
+        "abs_corr_near": 0.6996834863667021,
+        "abs_corr_mid": 0.4292249952753511,
+        "abs_corr_far": 0.6251633161084169,
+        "delta_log_power_corr": 0.6660342020497233,
+        "sigma_log_power_corr": 0.5191844945997101,
+        "high_log_power_corr": 0.1981485469185076,
+        "delta_imag_coherency": 0.0846609938109369,
+        "sigma_imag_coherency": 0.05033459488921692
+      },
+      "rate": 3.2,
+      "power": 478.41021895035885,
+      "hashes": [
+        "af7f9bb9db39be26b4c36633766a78009bc5ca33f01f6bf15c4446f9a2897b27",
+        "628bce770c664c4cdfaacd284e3dacb2d62cc9d0b1f9062cac33e5241e6fbd02",
+        "4b57cd1f98e3ecded14d38384d4de3f26276495a037ba04f9e68ef822e276b75",
+        "884d7de006018b7f7c985fdab51d1aa7423a0aa9ddd1d22f6385d4a178b63ca7"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0,
+        "sigmaMix": 0.55,
+        "waveShare": 0.45
+      },
+      "spatial": 0.29224082736805623,
+      "hmc": {
+        "spectral": 0.174725145498265,
+        "proxy": 0.0902785502669684,
+        "detector": 0.11364529901033907,
+        "joint": 0.1268448832209334
+      },
+      "loss": 0.239750043157915,
+      "descriptors": {
+        "effective_rank": 2.15143373737496,
+        "eig_share_01": 0.6674772154629123,
+        "abs_corr_near": 0.6966059940919442,
+        "abs_corr_mid": 0.42553785252733445,
+        "abs_corr_far": 0.6231888842559383,
+        "delta_log_power_corr": 0.6623009373964217,
+        "sigma_log_power_corr": 0.519267073018753,
+        "high_log_power_corr": 0.19824737750526628,
+        "delta_imag_coherency": 0.0874920845503752,
+        "sigma_imag_coherency": 0.05032870901542954
+      },
+      "rate": 3.0,
+      "power": 483.6282349410277,
+      "hashes": [
+        "efc64101d3ba3bb033aac21e20fb3608cc18c4f35862c7361cdfa4dce52f1040",
+        "da462eb8eda3a17e2ec5231842ce38622dd9ecb1f950c14dadbface5be3b3af3",
+        "22047880d7e70e3a320f772003110f1957c9836d4bcf242845e96fde4ced17e2",
+        "4b4c81be68d53210b1f002f6bdc6bd20d1a87f3c5f63dfb3b0366e07aadfad10"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0,
+        "sigmaMix": 1,
+        "waveShare": 0
+      },
+      "spatial": 0.2880065682350005,
+      "hmc": {
+        "spectral": 0.16527569818221238,
+        "proxy": 0.09838862492408065,
+        "detector": 0.12189904070645778,
+        "joint": 0.1288522252991399
+      },
+      "loss": 0.20980940627220324,
+      "descriptors": {
+        "effective_rank": 2.106301337804176,
+        "eig_share_01": 0.6750011661805024,
+        "abs_corr_near": 0.7059581622382778,
+        "abs_corr_mid": 0.430658489396444,
+        "abs_corr_far": 0.6213347094209638,
+        "delta_log_power_corr": 0.6814390644118131,
+        "sigma_log_power_corr": 0.6737372874079421,
+        "high_log_power_corr": 0.19805912187411184,
+        "delta_imag_coherency": 0.08476704288488214,
+        "sigma_imag_coherency": 0.0514819538557965
+      },
+      "rate": 3.1,
+      "power": 471.80801051441534,
+      "hashes": [
+        "6ad2d5ecefdcd9b9b8ae172326e3eeb782990f1026c136deadd2472d7c92a925",
+        "292a0732f240876a0f9264353a03744d53631044976bddbb06175a3d213489fa",
+        "c8c07926c313822c3075062099723ae5437b43e7b670644a4d9052e52cee7b34",
+        "359eae74102de8ac68010ec0ac70ac1f48754941472a9dedf881828a039ec1ec"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0,
+        "sigmaMix": 1,
+        "waveShare": 0.2
+      },
+      "spatial": 0.27967705845479923,
+      "hmc": {
+        "spectral": 0.17101912526621346,
+        "proxy": 0.08547112604958797,
+        "detector": 0.12382258979726621,
+        "joint": 0.12691836489971034
+      },
+      "loss": 0.20451664301774963,
+      "descriptors": {
+        "effective_rank": 2.125802407182159,
+        "eig_share_01": 0.6717550557129042,
+        "abs_corr_near": 0.6992603417348087,
+        "abs_corr_mid": 0.4291556983214252,
+        "abs_corr_far": 0.6240052558340033,
+        "delta_log_power_corr": 0.6660210346203709,
+        "sigma_log_power_corr": 0.6736836487311172,
+        "high_log_power_corr": 0.19814961920306146,
+        "delta_imag_coherency": 0.08469830917858874,
+        "sigma_imag_coherency": 0.05143196039564465
+      },
+      "rate": 3.2,
+      "power": 477.8754787560705,
+      "hashes": [
+        "b55b7fbffaf5564060d1b9bac4d70033e83dc228859586bc6cc1b6c9561b2e59",
+        "5154df82d73f1f76d3e04e3acf0f5db2a69bc8acf303bbda3fc58192ab1bc296",
+        "84e4b4cce97b184dd351bc44c275081422950da873f759266b500e8fbfa232d4",
+        "ca4095f6a94508a7505366da27c46bfcb1eed7d89c330b9f7af16a69f61b82a4"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0,
+        "sigmaMix": 1,
+        "waveShare": 0.45
+      },
+      "spatial": 0.27345194993367666,
+      "hmc": {
+        "spectral": 0.17591800276771274,
+        "proxy": 0.09024339456373676,
+        "detector": 0.10227059482278728,
+        "joint": 0.1238376675128435
+      },
+      "loss": 0.19960405103857795,
+      "descriptors": {
+        "effective_rank": 2.1497658578593897,
+        "eig_share_01": 0.6678967270691578,
+        "abs_corr_near": 0.6962068918748988,
+        "abs_corr_mid": 0.42562898420465184,
+        "abs_corr_far": 0.6219746168433393,
+        "delta_log_power_corr": 0.6623088907032457,
+        "sigma_log_power_corr": 0.6736282057048419,
+        "high_log_power_corr": 0.19824844929127233,
+        "delta_imag_coherency": 0.08749385128483332,
+        "sigma_imag_coherency": 0.05140869600335856
+      },
+      "rate": 2.9,
+      "power": 483.0935029416262,
+      "hashes": [
+        "ed358062a2c10a89042ce6b7ba7ed5c3d81da44a76315ea29adc902ef4218378",
+        "74c496516f781c37fe3bd21a83ccf7bdcb8b3b5afb0323a0b585ad0569348bc4",
+        "e5239b8ff91de4309a375fd7700a5764b81b520f64ba355787e2413f10c20414",
+        "f0cb501d1e6a804a80322b8fe8eca29bf11ebd42643f3f063fd3cfc5464cbe5a"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.25,
+        "sigmaMix": 0,
+        "waveShare": 0
+      },
+      "spatial": 0.30218612327599637,
+      "hmc": {
+        "spectral": 0.16766309967185297,
+        "proxy": 0.11965561847967407,
+        "detector": 0.08723117727361021,
+        "joint": 0.12673090453511754
+      },
+      "loss": 0.2594775640717383,
+      "descriptors": {
+        "effective_rank": 2.202181159692679,
+        "eig_share_01": 0.6613744667614704,
+        "abs_corr_near": 0.6807316233400196,
+        "abs_corr_mid": 0.42309011888001524,
+        "abs_corr_far": 0.6050803698699468,
+        "delta_log_power_corr": 0.6724877296570422,
+        "sigma_log_power_corr": 0.4301485606343485,
+        "high_log_power_corr": 0.1956726810541966,
+        "delta_imag_coherency": 0.0818226611374742,
+        "sigma_imag_coherency": 0.0518566800113346
+      },
+      "rate": 2.8,
+      "power": 469.79638460548995,
+      "hashes": [
+        "6d9ff285ea8fd29f2d30089d455f21e977a6491e4e62380464a3131667e3e711",
+        "7191041f4cefcca3b75f8c4ffa8647d150e1d3570efc9e1b43b10d818057c023",
+        "f6788c89cc11f4db0e3aaee79099de61f9000c0f5d9214eeb1e5e063ff3db5b2",
+        "3ddf0906a5ccf17c0eb129043661567f72e0fd70b287dc416693cf699ee19088"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.25,
+        "sigmaMix": 0,
+        "waveShare": 0.2
+      },
+      "spatial": 0.29232611420173316,
+      "hmc": {
+        "spectral": 0.17330798105758374,
+        "proxy": 0.12103705698061681,
+        "detector": 0.10683038874480788,
+        "joint": 0.13506987993681255
+      },
+      "loss": 0.257077417101138,
+      "descriptors": {
+        "effective_rank": 2.2117161788156148,
+        "eig_share_01": 0.6587974731891458,
+        "abs_corr_near": 0.6751864256768445,
+        "abs_corr_mid": 0.4183094000745121,
+        "abs_corr_far": 0.6093758509387359,
+        "delta_log_power_corr": 0.6562555863239441,
+        "sigma_log_power_corr": 0.4300889833920659,
+        "high_log_power_corr": 0.19561358687245328,
+        "delta_imag_coherency": 0.08388167588169951,
+        "sigma_imag_coherency": 0.051835356657904216
+      },
+      "rate": 2.9,
+      "power": 476.35979701090446,
+      "hashes": [
+        "532244f3a3ad2e516a74c115db1efef88522fc48f541296227ab3f072a2acdde",
+        "1402fbfbc202dd5e60cf99ee77c26c0db832d16a3e1a62e1a3af4f72d7a598ed",
+        "0064f2f93684c11332c2602c8113c43973ef95561a904c523e86aee2d6331b15",
+        "b5603da2511212489d4796b541d2445ebcf801998b0cce4e0989a37449ae0ae9"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.25,
+        "sigmaMix": 0,
+        "waveShare": 0.45
+      },
+      "spatial": 0.28838793741194,
+      "hmc": {
+        "spectral": 0.17776680310353135,
+        "proxy": 0.10476424061966494,
+        "detector": 0.07108175260834788,
+        "joint": 0.12021039108562305
+      },
+      "loss": 0.2507288460530369,
+      "descriptors": {
+        "effective_rank": 2.2141663909132845,
+        "eig_share_01": 0.6565167763998019,
+        "abs_corr_near": 0.6689731788978956,
+        "abs_corr_mid": 0.41802728290378266,
+        "abs_corr_far": 0.6069164112010462,
+        "delta_log_power_corr": 0.6543527115468022,
+        "sigma_log_power_corr": 0.4300691545543355,
+        "high_log_power_corr": 0.19558235363341955,
+        "delta_imag_coherency": 0.08615942152198428,
+        "sigma_imag_coherency": 0.051852230562068474
+      },
+      "rate": 2.7,
+      "power": 481.2913403935799,
+      "hashes": [
+        "eab24dcd59ca740d5f6b9a109c7a305de2dd27ad5f91a8c8f48854e62c34cf1a",
+        "7504f19d47e73a56ac96c76f8727818a464b9c63b4058e15e78e7b4b5bd28149",
+        "7024833925c0c298d6ddcfdeb3d82e718c727e5aefc67dd095f63d4deee59c17",
+        "9b0db5d99a7489c45f4c65cf86297669daa6a16adba2e3ae7e447fcf85d9e980"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.25,
+        "sigmaMix": 0.55,
+        "waveShare": 0
+      },
+      "spatial": 0.2952811246369356,
+      "hmc": {
+        "spectral": 0.16292770725422895,
+        "proxy": 0.11961821990697971,
+        "detector": 0.07337272699132913,
+        "joint": 0.12090289260382175
+      },
+      "loss": 0.24074997984456353,
+      "descriptors": {
+        "effective_rank": 2.1973727265831915,
+        "eig_share_01": 0.6622049405293643,
+        "abs_corr_near": 0.6801698207015051,
+        "abs_corr_mid": 0.42291518671789474,
+        "abs_corr_far": 0.6050002317767188,
+        "delta_log_power_corr": 0.672466270995274,
+        "sigma_log_power_corr": 0.5007103252127634,
+        "high_log_power_corr": 0.19567279911841912,
+        "delta_imag_coherency": 0.08180829969945722,
+        "sigma_imag_coherency": 0.05109218675580715
+      },
+      "rate": 2.8,
+      "power": 468.4070209015825,
+      "hashes": [
+        "7e4acdfbb5430a54015421d4a97ce1649831de28c97cf36bd6ef18572027bd1b",
+        "4adb3fe7b8140487e2fa2cbe121aa54c4b65c1b8386ac4a1b0867895cccc7176",
+        "10085434092db83a60d610a47c64782f2f7f111ab845e656b3db57a282c459ea",
+        "b0c4a053fd35fbe77887c2aee969758b9b7102a0051ff5231325ff1a00c756e0"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.25,
+        "sigmaMix": 0.55,
+        "waveShare": 0.2
+      },
+      "spatial": 0.285283891869857,
+      "hmc": {
+        "spectral": 0.16831377266367303,
+        "proxy": 0.12099877303760234,
+        "detector": 0.10940045526026473,
+        "joint": 0.1340795275735258
+      },
+      "loss": 0.23960279755237907,
+      "descriptors": {
+        "effective_rank": 2.2092471363796236,
+        "eig_share_01": 0.6592397720273658,
+        "abs_corr_near": 0.6746183923028615,
+        "abs_corr_mid": 0.4180691794567253,
+        "abs_corr_far": 0.6094048686665443,
+        "delta_log_power_corr": 0.656280048239371,
+        "sigma_log_power_corr": 0.5007488129532071,
+        "high_log_power_corr": 0.19561370304518477,
+        "delta_imag_coherency": 0.0838646610438961,
+        "sigma_imag_coherency": 0.051085756176309324
+      },
+      "rate": 2.9,
+      "power": 474.52774044695343,
+      "hashes": [
+        "c798254b709c2339f57b34dff4ee70a42de50a8b0f14322bda0d85113f827887",
+        "5c1f902cc4dec9f30c69a1f875c99b19bd468b7de14a15f6ef1ee92504ea847a",
+        "d091cd34526c37c21faa49e9b8e4ee34f066f31b15e126d8761c05c99b380c43",
+        "2aef089f28ad7cb8c7bd22238b34858216a4f686130e827356bc78c372a195e1"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.25,
+        "sigmaMix": 0.55,
+        "waveShare": 0.45
+      },
+      "spatial": 0.28122721080536967,
+      "hmc": {
+        "spectral": 0.17323430203056953,
+        "proxy": 0.10472621066777427,
+        "detector": 0.0945803122637644,
+        "joint": 0.12566027312354963
+      },
+      "loss": 0.23505696582564128,
+      "descriptors": {
+        "effective_rank": 2.213008313224345,
+        "eig_share_01": 0.6569592516370106,
+        "abs_corr_near": 0.6684503526225622,
+        "abs_corr_mid": 0.41757439142057884,
+        "abs_corr_far": 0.6067816021663878,
+        "delta_log_power_corr": 0.654352061199154,
+        "sigma_log_power_corr": 0.5007812633056548,
+        "high_log_power_corr": 0.19558246902465473,
+        "delta_imag_coherency": 0.08618225682403319,
+        "sigma_imag_coherency": 0.05107853138216878
+      },
+      "rate": 2.8,
+      "power": 480.2181225868919,
+      "hashes": [
+        "de1db6d595891e23efb2f4b7a734f9665dabcc9496ae88655f0d91353ea451b3",
+        "77f50cb99b7b47fa43b981c53876ec6a013cf24c79231a569ff05bb9484ec291",
+        "b0f424c696d743a16aa32ebdc1387896d04c527700e1e1ecda700b3c4dadc155",
+        "979c12bb6c87237319eb6cc6ee4601d5b972dab3f1040ce2fb373bc9830e52ff"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.25,
+        "sigmaMix": 1,
+        "waveShare": 0
+      },
+      "spatial": 0.2755322452967221,
+      "hmc": {
+        "spectral": 0.16277510324008035,
+        "proxy": 0.11958674105626751,
+        "detector": 0.07337554087903445,
+        "joint": 0.12083930776743208
+      },
+      "loss": 0.19763953811199017,
+      "descriptors": {
+        "effective_rank": 2.194977375970932,
+        "eig_share_01": 0.6626355236439543,
+        "abs_corr_near": 0.6795254066797705,
+        "abs_corr_mid": 0.42261137689434125,
+        "abs_corr_far": 0.6046794156716784,
+        "delta_log_power_corr": 0.6724486914536223,
+        "sigma_log_power_corr": 0.6723310157586304,
+        "high_log_power_corr": 0.19567289588294778,
+        "delta_imag_coherency": 0.08179651478042994,
+        "sigma_imag_coherency": 0.05096660253982466
+      },
+      "rate": 2.8,
+      "power": 467.63907164023794,
+      "hashes": [
+        "e29f14935dfd50608cdac8623cdb9b229479176ca3722fc7484849e24334ab7a",
+        "62a879944a2cd5586053a4479b4e672e9e92352600b43e6ff0f47a6b9e548546",
+        "f9fb5ff123e10a85bd52446e2f4ee6dc5814f61682202a2200109fd959dfb5ab",
+        "8a43930c817325088cd77695192774aa66a77b27ff576ce82bcc5960ce5e6928"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.25,
+        "sigmaMix": 1,
+        "waveShare": 0.2
+      },
+      "spatial": 0.26546397615811473,
+      "hmc": {
+        "spectral": 0.16798697255484332,
+        "proxy": 0.12096682081866424,
+        "detector": 0.10940466276407942,
+        "joint": 0.13395522650995148
+      },
+      "loss": 0.1963611297657317,
+      "descriptors": {
+        "effective_rank": 2.208555341449549,
+        "eig_share_01": 0.6595481052871018,
+        "abs_corr_near": 0.6739795402424371,
+        "abs_corr_mid": 0.41778555701245945,
+        "abs_corr_far": 0.6091092885684108,
+        "delta_log_power_corr": 0.6563001530962572,
+        "sigma_log_power_corr": 0.672348838672181,
+        "high_log_power_corr": 0.19561379826169267,
+        "delta_imag_coherency": 0.08385070331670108,
+        "sigma_imag_coherency": 0.050980836220662545
+      },
+      "rate": 2.9,
+      "power": 473.4665747865898,
+      "hashes": [
+        "188b925d6c24d51ea8f261a245d382a4acfdd0710f0f652462d546899b47c8e4",
+        "6a3ebbe357157ba86962b9b4bbdf08d387d41e2d1967b1e60ed3128fa90c13cc",
+        "2a6a582fbc97eacb4a7ecf055bf41a79fd6fb525c16b47e2d33d21e572c10d59",
+        "2a26dbcaab90de0e49d82757ba6d4263f7234ce27a918927154abadc42adc895"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.25,
+        "sigmaMix": 1,
+        "waveShare": 0.45
+      },
+      "spatial": 0.26127639715768874,
+      "hmc": {
+        "spectral": 0.17317544727326134,
+        "proxy": 0.10469447335596037,
+        "detector": 0.09457365012255291,
+        "joint": 0.12562656725699348
+      },
+      "loss": 0.1917469620071117,
+      "descriptors": {
+        "effective_rank": 2.213176095052374,
+        "eig_share_01": 0.6571067509937781,
+        "abs_corr_near": 0.6678645872429256,
+        "abs_corr_mid": 0.41703153833373796,
+        "abs_corr_far": 0.6064040411019671,
+        "delta_log_power_corr": 0.654351517723819,
+        "sigma_log_power_corr": 0.6723494474341793,
+        "high_log_power_corr": 0.19558256360159532,
+        "delta_imag_coherency": 0.08620092537160909,
+        "sigma_imag_coherency": 0.05098705910067127
+      },
+      "rate": 2.8,
+      "power": 479.5974414523026,
+      "hashes": [
+        "b072c7c05116a3cf8f2e4439adba026cbd911d94efe8e82d29cecad3b7bb2d49",
+        "6123d832949fac5762dca1d8dbfbc171f853062659f0fbe28462035d1dee8da6",
+        "e8073bb1e13e9d186350b2355e02edaac48d9ea7b7d3f715ff0d0ccd04134a37",
+        "511f931063a362d0e1e8262495c26f74dd0c1330041f694e6746c6beb78009bf"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.5,
+        "sigmaMix": 0,
+        "waveShare": 0
+      },
+      "spatial": 0.28199166449704693,
+      "hmc": {
+        "spectral": 0.16273352520934806,
+        "proxy": 0.17648059338629324,
+        "detector": 0.06544061722599742,
+        "joint": 0.13835712667627367
+      },
+      "loss": 0.25144738860298455,
+      "descriptors": {
+        "effective_rank": 2.2950548060766045,
+        "eig_share_01": 0.6462469857020637,
+        "abs_corr_near": 0.6409844222556567,
+        "abs_corr_mid": 0.41177504965703493,
+        "abs_corr_far": 0.584194431735929,
+        "delta_log_power_corr": 0.6615596583311141,
+        "sigma_log_power_corr": 0.41908282734123375,
+        "high_log_power_corr": 0.2053713840834876,
+        "delta_imag_coherency": 0.08072250973243028,
+        "sigma_imag_coherency": 0.0529851998736945
+      },
+      "rate": 2.7,
+      "power": 464.4960667706271,
+      "hashes": [
+        "19dbac52101f403ebadb3a70c5e4fd749cd634ebafa36f29080e87820015d856",
+        "544b1cf00f0e0b62032937b51b504dce3268b668098655133ec2ee9121d55a01",
+        "0a12e6c0c51bd0a499457c03c0cdb1a9b08017bd7e9b8738513f96a9d7faf8a0",
+        "14ed8b45bb50d80c349571ee64c78ca45d3a3abb893dd8b7dcb9ea779c2df162"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.5,
+        "sigmaMix": 0,
+        "waveShare": 0.2
+      },
+      "spatial": 0.2765595041600668,
+      "hmc": {
+        "spectral": 0.1677557051631095,
+        "proxy": 0.16658161919472736,
+        "detector": 0.10479720416295485,
+        "joint": 0.14845722477412934
+      },
+      "loss": 0.2521387297912583,
+      "descriptors": {
+        "effective_rank": 2.2928879732689222,
+        "eig_share_01": 0.6467353701641255,
+        "abs_corr_near": 0.6356234932613678,
+        "abs_corr_mid": 0.41294655118194157,
+        "abs_corr_far": 0.5827377854073266,
+        "delta_log_power_corr": 0.650041860494127,
+        "sigma_log_power_corr": 0.41909561599036377,
+        "high_log_power_corr": 0.20536029395494038,
+        "delta_imag_coherency": 0.08042336219419949,
+        "sigma_imag_coherency": 0.053013618345304485
+      },
+      "rate": 2.5999999999999996,
+      "power": 468.9373134260663,
+      "hashes": [
+        "21d02bdae49d973323aebbdce63871734817340bb0d6dd0568c460219639af7f",
+        "d6cffff7b83c5a15570517af24662a15397f0345a5a3a5fe25dabd467d968678",
+        "742f46462cdbabe647c055fa1f0042371de31f8b8e176ef901940527509ef967",
+        "5dde4e49011ed6d50b9481989625883823b14ecd15f1e8eff60a9e19f7c1a724"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.5,
+        "sigmaMix": 0,
+        "waveShare": 0.45
+      },
+      "spatial": 0.27156182284931213,
+      "hmc": {
+        "spectral": 0.17203009517656148,
+        "proxy": 0.16395421888579853,
+        "detector": 0.09658533562690655,
+        "joint": 0.14657011060989794
+      },
+      "loss": 0.24911898953525505,
+      "descriptors": {
+        "effective_rank": 2.297106608396629,
+        "eig_share_01": 0.6464667495535361,
+        "abs_corr_near": 0.6295674249760965,
+        "abs_corr_mid": 0.4142538092117083,
+        "abs_corr_far": 0.580732534558299,
+        "delta_log_power_corr": 0.6415242726406574,
+        "sigma_log_power_corr": 0.4190642042929079,
+        "high_log_power_corr": 0.20536756565138797,
+        "delta_imag_coherency": 0.08062810539911136,
+        "sigma_imag_coherency": 0.053025370368211214
+      },
+      "rate": 2.7,
+      "power": 474.0250174657199,
+      "hashes": [
+        "ebb53e42ca15a69d09d3cac07f44129dd809cb350adc4464d3a3e8345d056696",
+        "7a0269e1920726a14c5bfe06fa00b1512ddf5c257ce7d3a682ea9e60033481f9",
+        "d77663f88585f8eaba7a041f46ac49545fa86a6e19bc45673d3a372ebdffbccc",
+        "e89d55d65afc8de24fb4234149c818a2bb327fd2f9990f463ce6e4c6d7606fd3"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.5,
+        "sigmaMix": 0.55,
+        "waveShare": 0
+      },
+      "spatial": 0.2769445116203328,
+      "hmc": {
+        "spectral": 0.1594807862838381,
+        "proxy": 0.17644573604204333,
+        "detector": 0.06546220798198371,
+        "joint": 0.1372129452086536
+      },
+      "loss": 0.2352877918862294,
+      "descriptors": {
+        "effective_rank": 2.2937054931188623,
+        "eig_share_01": 0.6467172341650773,
+        "abs_corr_near": 0.6405480298110827,
+        "abs_corr_mid": 0.41157828831464377,
+        "abs_corr_far": 0.5844502523663312,
+        "delta_log_power_corr": 0.6615611217130268,
+        "sigma_log_power_corr": 0.48714577299040795,
+        "high_log_power_corr": 0.20536865608984645,
+        "delta_imag_coherency": 0.08072555646674684,
+        "sigma_imag_coherency": 0.05030528518154003
+      },
+      "rate": 2.7,
+      "power": 463.15977833175236,
+      "hashes": [
+        "c07a0e4350921077d339d06c02b54d682d3ded7c7452dc30c9e1e4685dbbdf1a",
+        "afd19ddbb09dbd2b4a2e268d772c87e3efb545f02b29262055e2ab4a4711d65b",
+        "01c8ff229e9334f6970a53216882ed13c2896d26a628e025cff4da95aa68caa0",
+        "c2fdd79b75b4c123ed17ee9d4235c92682ef158795ec36d84d15ad989f718065"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.5,
+        "sigmaMix": 0.55,
+        "waveShare": 0.2
+      },
+      "spatial": 0.27154849244469415,
+      "hmc": {
+        "spectral": 0.16443855712085537,
+        "proxy": 0.1665453748215862,
+        "detector": 0.10093747732248004,
+        "joint": 0.14612561937659857
+      },
+      "loss": 0.23563856841246628,
+      "descriptors": {
+        "effective_rank": 2.2915476172200697,
+        "eig_share_01": 0.6470194913274081,
+        "abs_corr_near": 0.6350484800732767,
+        "abs_corr_mid": 0.41289419582317455,
+        "abs_corr_far": 0.5831401450507765,
+        "delta_log_power_corr": 0.6500379806612643,
+        "sigma_log_power_corr": 0.48715932744065216,
+        "high_log_power_corr": 0.20535756527213747,
+        "delta_imag_coherency": 0.08041253524153869,
+        "sigma_imag_coherency": 0.050300025317886805
+      },
+      "rate": 2.5999999999999996,
+      "power": 467.4864394777485,
+      "hashes": [
+        "4ab2c8a48ed218cf9c8d527425b6284e068c4019e489e95646335a8881e23d54",
+        "19722cc775742732441f7b40e994ba180c597db66e028238af36857180b32772",
+        "158eb540022cacdf65325f73b99d2c57c12d78dad71c3fff0653c4e4ab2be94c",
+        "232db8e00ab89bee689d56c35e7379f9408ae15e083922c0a5ab32be6f197238"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.5,
+        "sigmaMix": 0.55,
+        "waveShare": 0.45
+      },
+      "spatial": 0.2665612380179484,
+      "hmc": {
+        "spectral": 0.16853774615649622,
+        "proxy": 0.16391026775500964,
+        "detector": 0.0938287655861969,
+        "joint": 0.14450543454488612
+      },
+      "loss": 0.2326985847180438,
+      "descriptors": {
+        "effective_rank": 2.295750629232006,
+        "eig_share_01": 0.6467627462249481,
+        "abs_corr_near": 0.6289945365731584,
+        "abs_corr_mid": 0.41437525380394863,
+        "abs_corr_far": 0.5809479368766621,
+        "delta_log_power_corr": 0.6415274050068902,
+        "sigma_log_power_corr": 0.48715689320203404,
+        "high_log_power_corr": 0.2053648362914039,
+        "delta_imag_coherency": 0.08062367035056855,
+        "sigma_imag_coherency": 0.050300549338659545
+      },
+      "rate": 2.6,
+      "power": 472.26729733509006,
+      "hashes": [
+        "765f4ffa065cce30ae7222e0b25691775c634d07e6d329d9d6a3fd328085daf4",
+        "98422c73138d50ead160665028b06d385b6f0e5e070f43fca89cef5b66e2af49",
+        "46e9b60228d9f6fdfa7f1548ccc6867b078d624162f05842fd88a79453c57f17",
+        "fe4a2d972dd92129daec8d6712b68dcba66b506b0a46338dbade715157fe0740"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.5,
+        "sigmaMix": 1,
+        "waveShare": 0
+      },
+      "spatial": 0.25455442837260567,
+      "hmc": {
+        "spectral": 0.15799615282367738,
+        "proxy": 0.1764166837438621,
+        "detector": 0.06547348888408683,
+        "joint": 0.13668653946386486
+      },
+      "loss": 0.18740913063776476,
+      "descriptors": {
+        "effective_rank": 2.293848059566627,
+        "eig_share_01": 0.6468845820332855,
+        "abs_corr_near": 0.640469144587384,
+        "abs_corr_mid": 0.4112192066926549,
+        "abs_corr_far": 0.5844484091029225,
+        "delta_log_power_corr": 0.6615623174182449,
+        "sigma_log_power_corr": 0.6753361416962208,
+        "high_log_power_corr": 0.2053664241154436,
+        "delta_imag_coherency": 0.08072804540655186,
+        "sigma_imag_coherency": 0.051097950865467506
+      },
+      "rate": 2.7,
+      "power": 462.41912591697314,
+      "hashes": [
+        "87e372e9a56d925a28473a6c1399e326252c12fb18bb3fe4d43e06c15505ec17",
+        "544f23e767839b1120bc0515430ed1dae9909732eec08c05a88dc2312f2a9dad",
+        "6d29d4eec6e6a26a91512b55334b998ad993fd5c648fc5bc23ee510953a4a4b5",
+        "0a70e066888cd4fefd9901da4978833065a9fe7a5743ae838342477659788955"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.5,
+        "sigmaMix": 1,
+        "waveShare": 0.2
+      },
+      "spatial": 0.24913859501264757,
+      "hmc": {
+        "spectral": 0.1629574947972283,
+        "proxy": 0.16651519213683966,
+        "detector": 0.10468810864754038,
+        "joint": 0.1467218730211859
+      },
+      "loss": 0.18808186135791405,
+      "descriptors": {
+        "effective_rank": 2.291706686560095,
+        "eig_share_01": 0.6470584714699212,
+        "abs_corr_near": 0.634389278356797,
+        "abs_corr_mid": 0.4126767801333098,
+        "abs_corr_far": 0.5832860312214097,
+        "delta_log_power_corr": 0.6500347902441186,
+        "sigma_log_power_corr": 0.6753752066231833,
+        "high_log_power_corr": 0.20535533273385806,
+        "delta_imag_coherency": 0.08040366027820929,
+        "sigma_imag_coherency": 0.051077191275819625
+      },
+      "rate": 2.5999999999999996,
+      "power": 466.74579638168996,
+      "hashes": [
+        "b33654af4cc2b9eec8e08d909688442ee1ae7bfa312a7150350ed94c996fab87",
+        "b25323168dd22338373084ad2e1885c4febbd7abdd296b2064522b958d851710",
+        "f1c6de9008393cf7382b034a0771168d004d7062e725d4606f49cb90bc34a0b0",
+        "054d9d0e91f274da5cc22b3e8bf65ded27de3187fa8b6e8dc24fe25969635885"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.5,
+        "sigmaMix": 1,
+        "waveShare": 0.45
+      },
+      "spatial": 0.2441626610705796,
+      "hmc": {
+        "spectral": 0.1668892721366794,
+        "proxy": 0.16387526962541402,
+        "detector": 0.0938327783160188,
+        "joint": 0.14391742311153832
+      },
+      "loss": 0.1847851644126246,
+      "descriptors": {
+        "effective_rank": 2.295908239973498,
+        "eig_share_01": 0.6468108376583102,
+        "abs_corr_near": 0.6283373696513245,
+        "abs_corr_mid": 0.41433115948171206,
+        "abs_corr_far": 0.5809326316324209,
+        "delta_log_power_corr": 0.6415299696783401,
+        "sigma_log_power_corr": 0.6754057767621555,
+        "high_log_power_corr": 0.20536260319906277,
+        "delta_imag_coherency": 0.08062449039915769,
+        "sigma_imag_coherency": 0.05106460450292525
+      },
+      "rate": 2.6,
+      "power": 471.2455691368015,
+      "hashes": [
+        "8caee8dafb59415c9f975f40db2cf29fa8907a6b349c5d1e4487bdc194cadce2",
+        "1982f3e87be8242891cee21cc4a9a63f7a27085f3b389ebea8f40a296805abe9",
+        "ad496ce9a0d64e16af666f695e080d2eef229293f14f419df1244a60ad293e32",
+        "4e497706a4631f33a1c55c0d94e12d78aeb483e94aaccdd95f3c55c16b9e9be8"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.75,
+        "sigmaMix": 0,
+        "waveShare": 0
+      },
+      "spatial": 0.2666992810670099,
+      "hmc": {
+        "spectral": 0.15868134482631419,
+        "proxy": 0.19096376998382378,
+        "detector": 0.07796463699471104,
+        "joint": 0.1457651812819616
+      },
+      "loss": 0.24286333984946076,
+      "descriptors": {
+        "effective_rank": 2.3976269219039468,
+        "eig_share_01": 0.63404159324362,
+        "abs_corr_near": 0.5889086024760943,
+        "abs_corr_mid": 0.40228002924210743,
+        "abs_corr_far": 0.553654542773278,
+        "delta_log_power_corr": 0.6459964224218024,
+        "sigma_log_power_corr": 0.4130642613429656,
+        "high_log_power_corr": 0.19787051167301728,
+        "delta_imag_coherency": 0.0810472391349058,
+        "sigma_imag_coherency": 0.052505309174895556
+      },
+      "rate": 2.8,
+      "power": 459.7106746930525,
+      "hashes": [
+        "4a6e2e49f3c3aef5029b938f0a5f4c3f3bc04f426bd3eef89ed5c4a968bda138",
+        "ac08519b400e4e90f738298dbb8472f050150244093c53a3220735d7244d0f8f",
+        "50cb8f0335e67cc77a64b828a2a63e456521d58dcf79c516a22872d321fbbbd8",
+        "edfdd45c58c22f0c5487be982c300e308f87dbea4cb5ca793d1237649ceb3a00"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.75,
+        "sigmaMix": 0,
+        "waveShare": 0.2
+      },
+      "spatial": 0.2631903863013774,
+      "hmc": {
+        "spectral": 0.16232359958685347,
+        "proxy": 0.18185414060855004,
+        "detector": 0.08900337706547803,
+        "joint": 0.14716322218803463
+      },
+      "loss": 0.24184741126143586,
+      "descriptors": {
+        "effective_rank": 2.3947398334798025,
+        "eig_share_01": 0.6348560506858945,
+        "abs_corr_near": 0.5823071475204578,
+        "abs_corr_mid": 0.40189061307339635,
+        "abs_corr_far": 0.5518939514568171,
+        "delta_log_power_corr": 0.6402264839133929,
+        "sigma_log_power_corr": 0.41306772452556245,
+        "high_log_power_corr": 0.1979652665279349,
+        "delta_imag_coherency": 0.08348002186658242,
+        "sigma_imag_coherency": 0.05251095024511509
+      },
+      "rate": 2.8,
+      "power": 462.7687258313716,
+      "hashes": [
+        "e32ec7b259f41a9bb09f4ff8769b6ef1ebe0097910772d2ec1bd9ebada7a5622",
+        "e87b116c02e4343ca2e0a14cd629acb316b76ecdd51169b2160093b388f6624e",
+        "584f98d66f75e0f22e1cb7d8f3b4d24793fa20c56eb684b40eef8b2453615cf4",
+        "bde91d95532c5491823d53b80ce9853d208cdb64bc889c73a89099fbea312233"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.75,
+        "sigmaMix": 0,
+        "waveShare": 0.45
+      },
+      "spatial": 0.25916441289377024,
+      "hmc": {
+        "spectral": 0.16531582941012182,
+        "proxy": 0.17912433968978753,
+        "detector": 0.08705011170202645,
+        "joint": 0.1466690926955762
+      },
+      "loss": 0.23974006586698984,
+      "descriptors": {
+        "effective_rank": 2.397676037934957,
+        "eig_share_01": 0.6344526269973686,
+        "abs_corr_near": 0.5800706591888618,
+        "abs_corr_mid": 0.4041936473455515,
+        "abs_corr_far": 0.5503207145119615,
+        "delta_log_power_corr": 0.6323560059381834,
+        "sigma_log_power_corr": 0.41307076597820025,
+        "high_log_power_corr": 0.19798699795593627,
+        "delta_imag_coherency": 0.08464114012289639,
+        "sigma_imag_coherency": 0.05251339041321305
+      },
+      "rate": 2.9,
+      "power": 465.4690686656222,
+      "hashes": [
+        "acb2f53e3d4ead1f5c905a424861c64c1b7f4a8d06e6e2ca72a4a83f2b59c022",
+        "32e781e19a9b043505b69e9b0be65fcc9aac04b7015d41ef729a7143c8b9a588",
+        "90a2e57d7f8d24798f2f0478268188092bf443c308553059478d40f7ada9da66",
+        "4dbcd617088d12c34972f2312a65a74a33ad8bd4f27fc689f28d8e6a4f3fd1ab"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.75,
+        "sigmaMix": 0.55,
+        "waveShare": 0
+      },
+      "spatial": 0.26126084334430427,
+      "hmc": {
+        "spectral": 0.15620393173925592,
+        "proxy": 0.19093759306147734,
+        "detector": 0.05779271325318327,
+        "joint": 0.13883734765621164
+      },
+      "loss": 0.22544191459549334,
+      "descriptors": {
+        "effective_rank": 2.3973297635443904,
+        "eig_share_01": 0.6341393261769794,
+        "abs_corr_near": 0.5891782067654527,
+        "abs_corr_mid": 0.40188372438645104,
+        "abs_corr_far": 0.5538072756203654,
+        "delta_log_power_corr": 0.6459708017926288,
+        "sigma_log_power_corr": 0.4776174418879792,
+        "high_log_power_corr": 0.19787002786682403,
+        "delta_imag_coherency": 0.08105170840659773,
+        "sigma_imag_coherency": 0.05078771284366741
+      },
+      "rate": 2.8,
+      "power": 458.4408546058372,
+      "hashes": [
+        "1b71581625a4be97aadae92b76d812f88380c104d44b8ff3562bce66be36165a",
+        "2763a65b88adf5a6a87bb6d06237a411527f97d74a7227b094225b0efca08873",
+        "f78683bb6a3e7dd3e27337ea29700fdc3cd2e618c59bd6f9accc38200ba439be",
+        "0c37ace6b722b75309475d7dc4a4aede3a3adb1207a91d1d0b8536df5333deba"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.75,
+        "sigmaMix": 0.55,
+        "waveShare": 0.2
+      },
+      "spatial": 0.2577990321787324,
+      "hmc": {
+        "spectral": 0.15984986983882793,
+        "proxy": 0.1818443655536894,
+        "detector": 0.07818690844304728,
+        "joint": 0.14304905492029524
+      },
+      "loss": 0.2253477156119138,
+      "descriptors": {
+        "effective_rank": 2.3932466935595937,
+        "eig_share_01": 0.6351496005866686,
+        "abs_corr_near": 0.5825630987955629,
+        "abs_corr_mid": 0.40158078020745447,
+        "abs_corr_far": 0.5516873446408823,
+        "delta_log_power_corr": 0.640228108841317,
+        "sigma_log_power_corr": 0.47763769007566476,
+        "high_log_power_corr": 0.19796453206667353,
+        "delta_imag_coherency": 0.08348300562872936,
+        "sigma_imag_coherency": 0.0507999596008217
+      },
+      "rate": 2.7,
+      "power": 461.498918959277,
+      "hashes": [
+        "89dce314600f04ef219715ee85fe802bb8931c6944264dd23367c690a566fcae",
+        "1decca33dfe0a6642637da47915de4f46efb79912d8d770da384ff2936f339cc",
+        "0e82f362dff17ddb8bb6af7d6300008e3a402b0370fbe06101179867de52d383",
+        "b05df9837d366aee7d3c93ede17fe89031a6558227c8858d5aff952a0eea3590"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.75,
+        "sigmaMix": 0.55,
+        "waveShare": 0.45
+      },
+      "spatial": 0.25383822527359884,
+      "hmc": {
+        "spectral": 0.1626500371609723,
+        "proxy": 0.1791146845515872,
+        "detector": 0.10021701632907645,
+        "joint": 0.14968275749811874
+      },
+      "loss": 0.2254122458574943,
+      "descriptors": {
+        "effective_rank": 2.3961709912426623,
+        "eig_share_01": 0.6347463720556561,
+        "abs_corr_near": 0.5805319120410527,
+        "abs_corr_mid": 0.4041491469346049,
+        "abs_corr_far": 0.5503916434265694,
+        "delta_log_power_corr": 0.6323934031300873,
+        "sigma_log_power_corr": 0.47762270275717966,
+        "high_log_power_corr": 0.19798577061501182,
+        "delta_imag_coherency": 0.08464020469799677,
+        "sigma_imag_coherency": 0.05080972151567818
+      },
+      "rate": 2.8,
+      "power": 463.88184876862357,
+      "hashes": [
+        "d6a0d97bc78c915b90c462a8a50b8152dc5becd5b24a9d3af4bbe4d73111f7e0",
+        "987f5e8d829e4d43e166c446b0c7c81aadd90a0fe29b01a46d2c75ac5691f67a",
+        "6f13208526431910c03997a03aba493a0b3e9e16a330211446c2819d2c025dbf",
+        "c9017844f995bed95a0b9ff0e321b16f5f6a80dc0750f35f478d2bc6127a8a8e"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.75,
+        "sigmaMix": 1,
+        "waveShare": 0
+      },
+      "spatial": 0.2384532906136388,
+      "hmc": {
+        "spectral": 0.15310967995512884,
+        "proxy": 0.19091843733838224,
+        "detector": 0.057797455460581806,
+        "joint": 0.13774907769090342
+      },
+      "loss": 0.17745981960348226,
+      "descriptors": {
+        "effective_rank": 2.3984298571567155,
+        "eig_share_01": 0.6340331182996959,
+        "abs_corr_near": 0.5890716636521138,
+        "abs_corr_mid": 0.4013900903213887,
+        "abs_corr_far": 0.5536892526605481,
+        "delta_log_power_corr": 0.6459498339368788,
+        "sigma_log_power_corr": 0.6643034948529936,
+        "high_log_power_corr": 0.19786963207527547,
+        "delta_imag_coherency": 0.08105536411111691,
+        "sigma_imag_coherency": 0.052146979975543954
+      },
+      "rate": 2.8,
+      "power": 457.7352785282269,
+      "hashes": [
+        "0ecc6c6342f463784e32d270258e016bd4a2360e0d47c7e38f6cca5ba6ef448e",
+        "0b7fa58371ef4fdc49aa2d6ec32f0bc58c4146e38524d2e7843a3edef2e66d05",
+        "8a404bfe42cea59d45368f5942e93699a34638c44fd452dfb7256c2bf32c3b4f",
+        "38aef989e7ac9e9d95954ba3dd32ec6d5b8fb9e62fec442708a9e2f20d145497"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.75,
+        "sigmaMix": 1,
+        "waveShare": 0.2
+      },
+      "spatial": 0.23505406298868964,
+      "hmc": {
+        "spectral": 0.15675685319883917,
+        "proxy": 0.1818329953781177,
+        "detector": 0.08862878566002155,
+        "joint": 0.14509508269994137
+      },
+      "loss": 0.178381234313547,
+      "descriptors": {
+        "effective_rank": 2.393470588570385,
+        "eig_share_01": 0.6351861318143365,
+        "abs_corr_near": 0.582434278635287,
+        "abs_corr_mid": 0.4012081954859963,
+        "abs_corr_far": 0.5512687439816719,
+        "delta_log_power_corr": 0.6402294179538843,
+        "sigma_log_power_corr": 0.6643069838066739,
+        "high_log_power_corr": 0.19796393123854675,
+        "delta_imag_coherency": 0.0834854462471328,
+        "sigma_imag_coherency": 0.0521419915425087
+      },
+      "rate": 2.8,
+      "power": 460.79335369402224,
+      "hashes": [
+        "4355dbcb587122d76ccde926c5ebd051d1ef306e5626a6614892bd609e5571ac",
+        "a24031c0afb5dd3b85b851abe2fad6117f87b8f205bd4085005ba8e1d5b5b419",
+        "90aeca2d547e04431aa3f8335b5f54c827c3994da0f7e55ea5647245fc35d98d",
+        "4ff5dbc9229b239d726cc0162ebfec09709b13fd76603cb60634ca527f339d4d"
+      ]
+    },
+    {
+      "recipe": {
+        "waveLoHz": 0.5,
+        "waveHiHz": 1.25,
+        "stepSeconds": 0.04,
+        "forwardShare": 0.75,
+        "sigmaLoHz": 11,
+        "sigmaHiHz": 16,
+        "sigmaOrder": 8,
+        "sigmaDepth": 0.64,
+        "flatten": 0.75,
+        "sigmaMix": 1,
+        "waveShare": 0.45
+      },
+      "spatial": 0.2311647703886475,
+      "hmc": {
+        "spectral": 0.15955706595810493,
+        "proxy": 0.17910666824122745,
+        "detector": 0.07500508366192296,
+        "joint": 0.14103383206834322
+      },
+      "loss": 0.17526602299900426,
+      "descriptors": {
+        "effective_rank": 2.396394390201677,
+        "eig_share_01": 0.6347821457274774,
+        "abs_corr_near": 0.5805702443575733,
+        "abs_corr_mid": 0.40396031890687334,
+        "abs_corr_far": 0.5502701496014041,
+        "delta_log_power_corr": 0.632428226552114,
+        "sigma_log_power_corr": 0.6643093056740724,
+        "high_log_power_corr": 0.19798476647053315,
+        "delta_imag_coherency": 0.08463943838949933,
+        "sigma_imag_coherency": 0.0521374589062613
+      },
+      "rate": 2.9,
+      "power": 463.17629120634615,
+      "hashes": [
+        "405430db31550ed5c5aaedfb0d998cce6c96fddfb6fc58de12afcb92fbe7337c",
+        "3fdb36b2aea417e3855e2c820028306ee95bf71dd886531df0e5e612b445148d",
+        "6790b947925ad2f5145bb3138b9180f72c505628ad51de24d9d8d716868971ac",
+        "3c90a1e0118541159fcd9dff07cffbd5ce48f0b1147465f9dfd101e237adf2ed"
+      ]
+    }
+  ],
+  "selected": 35,
+  "unrestricted": 35,
+  "candidate": {
+    "id": "traveling-v6",
+    "stage": "frozen",
+    "recipe": {
+      "waveLoHz": 0.5,
+      "waveHiHz": 1.25,
+      "stepSeconds": 0.04,
+      "forwardShare": 0.75,
+      "sigmaLoHz": 11,
+      "sigmaHiHz": 16,
+      "sigmaOrder": 8,
+      "sigmaDepth": 0.64,
+      "flatten": 0.75,
+      "sigmaMix": 1,
+      "waveShare": 0.45
+    },
+    "inputs": {
+      "traveling_fit_v6.json": "f4577f4bc83c0bffd8fe2606a4be882553f02fd4f9eebbae7f1fa3494e065e1f",
+      "regional_model_v5.json": "aba745d0a3052eb65614817ed44b137ad3fe1aa557b2fc3a2414593ebca27acb",
+      "development.json": "8655264d24e7ecb814dee527c5ba65b7d48148bd180f0a8b0b031c7219000889",
+      "regional_fit_v5.json": "ec6ca6d977e4e5554ff34077b2a01d1a1c53b96a7122bda1802b553edbbc952f",
+      "observed.json": "da6b567457431e3edb0ed8ef384caf56b083b5d2858d5e6cbf06448490ee8bce",
+      "development-report.json": "f38b5d9cb277c2a0aa558036b84f377ffb980d38b5a44d38288d291127465049",
+      "n3_fit_v4.json": "6a21535dc7cc770efaefc09c099e36c78282ffb70f4a7fa2df944c25195163e0",
+      "spectral_fit_v3.json": "a6330cafc0a4410f18b1366d293109830332a20fb9ee360a9362319c15f260bb"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "solved": "snr_nominal",
+  "value_db": 3.4836158752441406,
+  "units": "dB",
+  "procedure": "Bisection on the mix parameter until AASM N3 occupancy reaches gate_aasm_n3_min_fraction on the named fixture seed and epoch, C3-A2, with the mean-square-preserving infra-slow gain held at its neutral arm.",
+  "fixture": {
+    "seed": 20260728,
+    "epoch": 0,
+    "state": "n3",
+    "derivation": "C3-A2"
+  },
+  "target_fraction": 0.2,
+  "achieved_fraction": 0.20338541666666668,
+  "generator_version": "0.18.1",
+  "profile": "physiology-v1",
+  "scorer_version": "central-halfwave-cascade-v2",
+  "options": {
+    "respirationMode": "natural",
+    "movementArtifact": true,
+    "amplitudeModulation": true,
+    "chiModulation": true,
+    "eventRespirationCoupling": true,
+    "infraSlowCortical": true,
+    "infraSlowModulation": false,
+    "lineNoise": false,
+    "lineFreqHz": 60,
+    "suppressGraphoelements": false
+  },
+  "fingerprint": {
+    "registrySha256": "7f08f2e3404109a5a9c987e561e6c76c07b5262c77849e458a9fd7d3ce25c86f",
+    "projectionSha256": "0454a32c37f49967036111aaea4650092356796473043736a292f0587f5e3167",
+    "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+    "implementationSha256": "04875b79ef806834904ebcb67bff2f8b457905512879733291596f87ae7f8980"
+  },
+  "warning": "HELD OUT of every G5 evaluation. G5 must run on other seeds and report a pass fraction. Tuning this value until G5 passes would make G5 pass by construction."
+}

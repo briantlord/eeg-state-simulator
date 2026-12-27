@@ -1,0 +1,129 @@
+{
+  "version": "0.18.0",
+  "node": "v25.5.0",
+  "command": "node --cpu-prof --experimental-strip-types docs/review-2026-12-13/architecture-probes.mjs --profile",
+  "seconds": 8.392876,
+  "samples": 5696,
+  "topSelfSamples": [
+    {
+      "file": "biquad.ts",
+      "function": "applyBiquad",
+      "count": 1012,
+      "share": 0.17767
+    },
+    {
+      "file": "fft.ts",
+      "function": "fft",
+      "count": 837,
+      "share": 0.14695
+    },
+    {
+      "file": "aperiodic.ts",
+      "function": "synthBlock",
+      "count": 785,
+      "share": 0.13782
+    },
+    {
+      "file": "projection.ts",
+      "function": "projectInto",
+      "count": 424,
+      "share": 0.07444
+    },
+    {
+      "file": "compose.ts",
+      "function": "composeState",
+      "count": 385,
+      "share": 0.06759
+    },
+    {
+      "file": "xoshiro128pp.ts",
+      "function": "normal",
+      "count": 302,
+      "share": 0.05302
+    },
+    {
+      "file": "oscillations.ts",
+      "function": "synthesizeEnvelope",
+      "count": 196,
+      "share": 0.03441
+    },
+    {
+      "file": "",
+      "function": "generate",
+      "count": 187,
+      "share": 0.03283
+    },
+    {
+      "file": "adaptiveModel.ts",
+      "function": "add",
+      "count": 167,
+      "share": 0.02932
+    },
+    {
+      "file": "tilt.ts",
+      "function": "tiltBlockwise",
+      "count": 134,
+      "share": 0.02353
+    },
+    {
+      "file": "oscillations.ts",
+      "function": "synthesizeOscillation",
+      "count": 86,
+      "share": 0.0151
+    },
+    {
+      "file": "",
+      "function": "(garbage collector)",
+      "count": 74,
+      "share": 0.01299
+    },
+    {
+      "file": "regionalModel.ts",
+      "function": "",
+      "count": 70,
+      "share": 0.01229
+    },
+    {
+      "file": "infraslow.ts",
+      "function": "stepBand",
+      "count": 66,
+      "share": 0.01159
+    },
+    {
+      "file": "infraslow.ts",
+      "function": "synthesizeInfraSlowChunk",
+      "count": 60,
+      "share": 0.01053
+    },
+    {
+      "file": "regionalModel.ts",
+      "function": "slow",
+      "count": 53,
+      "share": 0.0093
+    },
+    {
+      "file": "xoshiro128pp.ts",
+      "function": "nextFloat",
+      "count": 44,
+      "share": 0.00772
+    },
+    {
+      "file": "oscillations.ts",
+      "function": "synthesizeStochasticEnvelope",
+      "count": 35,
+      "share": 0.00614
+    },
+    {
+      "file": "infraslow.ts",
+      "function": "rms",
+      "count": 34,
+      "share": 0.00597
+    },
+    {
+      "file": "infraslow.ts",
+      "function": "powerPreservingInfraSlowGain",
+      "count": 33,
+      "share": 0.00579
+    }
+  ]
+}

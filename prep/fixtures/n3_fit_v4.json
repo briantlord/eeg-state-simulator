@@ -1,0 +1,124 @@
+{
+  "id": "n3-joint-v4",
+  "date": "2026-12-13",
+  "base": "hmc-v3",
+  "trainSeeds": [
+    73101,
+    73102,
+    73103,
+    73104
+  ],
+  "trainSeconds": 300,
+  "pairs": [
+    {
+      "seeds": [
+        73201,
+        73202,
+        73203,
+        73204,
+        73205,
+        73206,
+        73207,
+        73208
+      ],
+      "seconds": 600
+    },
+    {
+      "seeds": [
+        80001,
+        80002,
+        80003,
+        80004,
+        80005,
+        80006
+      ],
+      "seconds": 300
+    },
+    {
+      "seeds": [
+        73301,
+        73302,
+        73303,
+        73304
+      ],
+      "seconds": 90
+    }
+  ],
+  "ratePerMin": [
+    6,
+    9,
+    13
+  ],
+  "amplitudeScale": [
+    0.8,
+    1,
+    1.25,
+    1.5
+  ],
+  "periodScale": [
+    0.9,
+    1,
+    1.15
+  ],
+  "trainProbability": [
+    0,
+    0.45
+  ],
+  "envelopes": [
+    [
+      0,
+      24
+    ],
+    [
+      0.4,
+      12
+    ],
+    [
+      0.4,
+      24
+    ],
+    [
+      0.7,
+      12
+    ],
+    [
+      0.7,
+      24
+    ],
+    [
+      1,
+      24
+    ]
+  ],
+  "deltaScale": [
+    0.8,
+    1,
+    1.35,
+    1.7,
+    2.1
+  ],
+  "shortlist": 32,
+  "fit": "Use only the quality-screened HMC development N3 epochs from the original 19 recordings. Compute features per seed and participant first. Take medians within each arm. Match absolute powers with v3 weighted log error. Screen combinations on 50% spectral error and 50% scaled occupancy/waveform error, keep the best from each envelope and period family and fill remaining slots by score. Rank the shortlist on 35% spectra, 35% slow-wave proxy and 30% external detector. No use of the earlier five reserved nights. Lock parameters before evaluating the fresh roster or assessing independent full-scalp sleep signals.",
+  "proxyScales": {
+    "proxy_pass": 0.2,
+    "occupancy_p50": 0.12,
+    "occupancy_p90": 0.25,
+    "peak_uv_p50": 60,
+    "peak_uv_p90": 85,
+    "rms_uv_p50": 16,
+    "rms_uv_p90": 22,
+    "halfwaves_min_p50": 10
+  },
+  "detectorScales": {
+    "sw_min": 3,
+    "sw_zero_fraction": 0.5,
+    "sw_cluster_fraction": 0.3,
+    "sw_ptp_uv_p50": 100,
+    "sw_ptp_uv_p90": 150,
+    "sw_duration_s_p50": 1.3,
+    "sw_slope_uv_s_p50": 210,
+    "sw_interval_s_p50": 4
+  },
+  "loss": "Mean absolute deviation divided by fixed per-feature working scales. A missing detector feature receives one unit of loss. Objective weights and scales are modeling choices, not clinical limits. The fitted modulation is a bounded smooth log-amplitude multiplier with random knot phase, shared across slow background drives and continuous delta. Slow events retain their stochastic projections. The rate controls scheduled draws, not detected waves.",
+  "eligibility": "The new reserve was specified before any fitting. Reuse the exact v3 screened and all-epoch sampling policy. Rank once on development data, report all held-out results without refitting. No physiological pass threshold."
+}

@@ -1,0 +1,5554 @@
+{
+  "frozen_model_sha256": "8ada8bc0b18a77644c0a424aa41d876c19d49d422bd6f188aec759f99de54301",
+  "variants": [
+    {
+      "recipe": {
+        "frontalOffset": -0.6,
+        "posteriorOffset": -0.4,
+        "sharedSpread": 0.2,
+        "frontalSpread": 0.2,
+        "posteriorSpread": 0.3
+      }
+    },
+    {
+      "recipe": {
+        "frontalOffset": -0.6,
+        "posteriorOffset": -0.4,
+        "sharedSpread": 0.2,
+        "frontalSpread": 0,
+        "posteriorSpread": 0
+      }
+    },
+    {
+      "recipe": {
+        "frontalOffset": -0.6,
+        "posteriorOffset": -0.4,
+        "sharedSpread": 0,
+        "frontalSpread": 0,
+        "posteriorSpread": 0
+      }
+    }
+  ],
+  "records": [
+    {
+      "meta": {
+        "seed": 78601,
+        "participantSeed": 78501,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "33ee18be18b3ae53807ee5d97a3733fc17f9c5d9bf998383835705cab28b063e",
+          "36209aeb339e551c500488738c27a333853717123f5808b0e728dae424eac0ec",
+          "38da7ee8fd1d1a5db99965c91e04a1b754443f572d4b5e674847202e00e6fa83"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 584.5125928372444,
+          "posterior_delta_uv2": 371.52230935674703,
+          "delta_ap_db": 2.2192728895905556,
+          "frontal_sigma_uv2": 5.060825810145765,
+          "posterior_sigma_uv2": 1.9481696956150336,
+          "sigma_ap_db": 4.2404641456559755,
+          "frontal_total_uv2": 636.2934174941831,
+          "posterior_total_uv2": 395.1457151643441
+        },
+        {
+          "frontal_delta_uv2": 584.5129401965006,
+          "posterior_delta_uv2": 371.52237051881195,
+          "delta_ap_db": 2.2192780504335317,
+          "frontal_sigma_uv2": 4.81220870735066,
+          "posterior_sigma_uv2": 2.180952567893317,
+          "sigma_ap_db": 3.584699449795572,
+          "frontal_total_uv2": 636.067098423456,
+          "posterior_total_uv2": 395.4433325263515
+        },
+        {
+          "frontal_delta_uv2": 584.5128166937604,
+          "posterior_delta_uv2": 371.52220822976295,
+          "delta_ap_db": 2.2192814369636444,
+          "frontal_sigma_uv2": 4.943843696150745,
+          "posterior_sigma_uv2": 2.2354909236195155,
+          "sigma_ap_db": 3.579914270460165,
+          "frontal_total_uv2": 636.1796171973322,
+          "posterior_total_uv2": 395.5134595435633
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78602,
+        "participantSeed": 78501,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "e6b82e7d538abacb6eff27997f22a7a027f9823747dd10831ac19d1c1e9f953f",
+          "d820c4da2693832e4bd2bf1d10493743fa5dd7ab26316b609ba36ad6608bfc3f",
+          "efb96fb14357ee8e5c99360617ebb144ca75cf111255ec5ab7d19c1190a17b82"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 703.125243468668,
+          "posterior_delta_uv2": 307.13987544752257,
+          "delta_ap_db": 2.9385319936700776,
+          "frontal_sigma_uv2": 8.283901463393903,
+          "posterior_sigma_uv2": 2.694908446538189,
+          "sigma_ap_db": 5.400671200895255,
+          "frontal_total_uv2": 769.3421251458269,
+          "posterior_total_uv2": 330.1142130528889
+        },
+        {
+          "frontal_delta_uv2": 703.126115160479,
+          "posterior_delta_uv2": 307.13926429033097,
+          "delta_ap_db": 2.9385513195993536,
+          "frontal_sigma_uv2": 8.101418143494058,
+          "posterior_sigma_uv2": 2.8545393609881167,
+          "sigma_ap_db": 4.854880173477319,
+          "frontal_total_uv2": 769.0695705609685,
+          "posterior_total_uv2": 330.3425029437731
+        },
+        {
+          "frontal_delta_uv2": 703.1259158859322,
+          "posterior_delta_uv2": 307.1388655391401,
+          "delta_ap_db": 2.9385506417795004,
+          "frontal_sigma_uv2": 8.186628102523311,
+          "posterior_sigma_uv2": 2.889202188182388,
+          "sigma_ap_db": 4.837943999085944,
+          "frontal_total_uv2": 769.2052655692084,
+          "posterior_total_uv2": 330.3967881639825
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78603,
+        "participantSeed": 78502,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "c60bd462db57cb71e5899045483faf103b357a0db2c406777cc0325f990764c4",
+          "84554fa9a51326766082c41daa2abca7750e28dbdd4a7b8674aea4e02ad33bff",
+          "71b99fe78cd05aa0d855a7d7f577d8b6b1f15abf64d60d99f350c40ad9b75f2c"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 692.4106771831782,
+          "posterior_delta_uv2": 318.97232249630906,
+          "delta_ap_db": 3.017794702016693,
+          "frontal_sigma_uv2": 4.8275243734943745,
+          "posterior_sigma_uv2": 1.9870390618373768,
+          "sigma_ap_db": 3.1202504862240943,
+          "frontal_total_uv2": 754.5341097147086,
+          "posterior_total_uv2": 346.1611938258798
+        },
+        {
+          "frontal_delta_uv2": 692.4106790906723,
+          "posterior_delta_uv2": 318.97234834968543,
+          "delta_ap_db": 3.0177960999325406,
+          "frontal_sigma_uv2": 4.831537945581527,
+          "posterior_sigma_uv2": 1.9832472352477983,
+          "sigma_ap_db": 3.1355635168954574,
+          "frontal_total_uv2": 754.5391919602891,
+          "posterior_total_uv2": 346.15420205633495
+        },
+        {
+          "frontal_delta_uv2": 692.4129909666572,
+          "posterior_delta_uv2": 318.97096071655744,
+          "delta_ap_db": 3.0177124354188543,
+          "frontal_sigma_uv2": 5.7704163892806895,
+          "posterior_sigma_uv2": 2.2785558288041683,
+          "sigma_ap_db": 3.0812017276039,
+          "frontal_total_uv2": 755.8542621545132,
+          "posterior_total_uv2": 346.76083513820504
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78604,
+        "participantSeed": 78502,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "6c8941c5d08b90a1cce8c4c6eee7f75410cf6c2f3eaf08cfe042e6d4d6145b9c",
+          "6d682a922c87333c63a50080742848ea806811a8605a025712464dd05bbb2eca",
+          "409735c4beb1269550aceab5feb6c66e77c91f8dd3a38a7994820f336f45b047"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 524.5863621508187,
+          "posterior_delta_uv2": 195.18021807804746,
+          "delta_ap_db": 4.554933377424097,
+          "frontal_sigma_uv2": 6.771552349704667,
+          "posterior_sigma_uv2": 2.154428690679386,
+          "sigma_ap_db": 5.125740457093773,
+          "frontal_total_uv2": 576.6876369363792,
+          "posterior_total_uv2": 222.54157410173565
+        },
+        {
+          "frontal_delta_uv2": 524.586337271801,
+          "posterior_delta_uv2": 195.1802403549719,
+          "delta_ap_db": 4.554933499413995,
+          "frontal_sigma_uv2": 6.773481199918411,
+          "posterior_sigma_uv2": 2.1486113858495544,
+          "sigma_ap_db": 5.131805925457051,
+          "frontal_total_uv2": 576.6905119715941,
+          "posterior_total_uv2": 222.53618777809314
+        },
+        {
+          "frontal_delta_uv2": 524.5796923819369,
+          "posterior_delta_uv2": 195.17772592581798,
+          "delta_ap_db": 4.555043143340784,
+          "frontal_sigma_uv2": 7.324503023220265,
+          "posterior_sigma_uv2": 2.567278539637878,
+          "sigma_ap_db": 4.9400431846266954,
+          "frontal_total_uv2": 577.4294795982087,
+          "posterior_total_uv2": 223.003162045131
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78605,
+        "participantSeed": 78503,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "f718fe5160e43f65f13adeab73fb1ebb6e02cde2fd67ae6a063a7752f79ac8a4",
+          "6fc7cc0181044d1d9103aa7b853c645af18281340564a0a2f9bdea82649f2b0b",
+          "c117afc55c1181f72e8dcb00d5342138f09b1a35607d7e8b6a27ffb9fb5f3fe3"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 493.7684137146323,
+          "posterior_delta_uv2": 283.19382374066606,
+          "delta_ap_db": 2.03433142045255,
+          "frontal_sigma_uv2": 6.584918233796788,
+          "posterior_sigma_uv2": 3.072366493799223,
+          "sigma_ap_db": 3.130357080211599,
+          "frontal_total_uv2": 554.9845112693691,
+          "posterior_total_uv2": 310.7587438760746
+        },
+        {
+          "frontal_delta_uv2": 493.76727609549175,
+          "posterior_delta_uv2": 283.18866230975283,
+          "delta_ap_db": 2.0342991546031257,
+          "frontal_sigma_uv2": 6.75896049527464,
+          "posterior_sigma_uv2": 2.48430615359164,
+          "sigma_ap_db": 4.215623329271855,
+          "frontal_total_uv2": 555.2621410197701,
+          "posterior_total_uv2": 310.1300840004885
+        },
+        {
+          "frontal_delta_uv2": 493.7667708892063,
+          "posterior_delta_uv2": 283.18942608065066,
+          "delta_ap_db": 2.0342902897511967,
+          "frontal_sigma_uv2": 6.937480216011863,
+          "posterior_sigma_uv2": 2.597708892056672,
+          "sigma_ap_db": 4.154325571040824,
+          "frontal_total_uv2": 555.559770274021,
+          "posterior_total_uv2": 310.2528281948079
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78606,
+        "participantSeed": 78503,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "4eb8806ee264834ceccfcf9d0b1cb9c120b47fec09701285f4ccc5ea0928027b",
+          "8587dbe9e4b8011016f8f97dc9b4dd25dafda5f3ff1e4a4d49817ce743a71bb1",
+          "04b66702d674ff247876847cdaa93031008c041397343f5cc52dc5040b1384f8"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 1011.5817193705352,
+          "posterior_delta_uv2": 340.8520228126172,
+          "delta_ap_db": 3.784152086309475,
+          "frontal_sigma_uv2": 7.031461835366091,
+          "posterior_sigma_uv2": 3.453999551533177,
+          "sigma_ap_db": 2.8168301630880306,
+          "frontal_total_uv2": 1098.0754443444146,
+          "posterior_total_uv2": 369.6366003035656
+        },
+        {
+          "frontal_delta_uv2": 1011.5787969906578,
+          "posterior_delta_uv2": 340.84863542809796,
+          "delta_ap_db": 3.7842277777677253,
+          "frontal_sigma_uv2": 7.342048171585991,
+          "posterior_sigma_uv2": 2.896494799166771,
+          "sigma_ap_db": 4.070907246575335,
+          "frontal_total_uv2": 1098.2654841083454,
+          "posterior_total_uv2": 368.8521305310433
+        },
+        {
+          "frontal_delta_uv2": 1011.5779404835873,
+          "posterior_delta_uv2": 340.84904341650076,
+          "delta_ap_db": 3.7842253140750923,
+          "frontal_sigma_uv2": 7.637821625194429,
+          "posterior_sigma_uv2": 2.9976304052127416,
+          "sigma_ap_db": 4.013845428205636,
+          "frontal_total_uv2": 1098.5265331181001,
+          "posterior_total_uv2": 369.0103686241291
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78607,
+        "participantSeed": 78504,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "174269bbb2738ce5ca9035611419f8c00cb59f32ecebfbcdf24bf63f60e56497",
+          "682aec66fb541ce6e408f812b86bc66cac38214d3909d01d23547e39f447776b",
+          "6f51c96135e50a35e39da31f3d7d8813aaa11dea657ec6c3f5f78397fdb109f7"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 881.7880397464749,
+          "posterior_delta_uv2": 345.3732760577137,
+          "delta_ap_db": 3.000409644738272,
+          "frontal_sigma_uv2": 6.000086480853755,
+          "posterior_sigma_uv2": 1.8644656511178486,
+          "sigma_ap_db": 4.208063969273017,
+          "frontal_total_uv2": 946.5658719577493,
+          "posterior_total_uv2": 365.83923421899374
+        },
+        {
+          "frontal_delta_uv2": 881.7879324873061,
+          "posterior_delta_uv2": 345.37351625289773,
+          "delta_ap_db": 3.000408896686708,
+          "frontal_sigma_uv2": 5.983341379766264,
+          "posterior_sigma_uv2": 1.8808245652903461,
+          "sigma_ap_db": 4.133859602254857,
+          "frontal_total_uv2": 946.54408294255,
+          "posterior_total_uv2": 365.866513967231
+        },
+        {
+          "frontal_delta_uv2": 881.7913753702095,
+          "posterior_delta_uv2": 345.37647614224903,
+          "delta_ap_db": 3.000426458214266,
+          "frontal_sigma_uv2": 7.0549487607248,
+          "posterior_sigma_uv2": 2.345544276867554,
+          "sigma_ap_db": 3.961534066266134,
+          "frontal_total_uv2": 948.0521512256123,
+          "posterior_total_uv2": 366.5254690487238
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78608,
+        "participantSeed": 78504,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "a8e9af50a1f596744fed1037dc7878b9cd3d7e867b3ee07d6b2452f2d0a58ec4",
+          "56cfd2c6465d86527b5b4eb11cda258931e86236618609b8197a737eb00dd4c2",
+          "8eb699fd500738ecc94193879f93e8ea1361d92583c351b2493e12490350c394"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 570.8437585557651,
+          "posterior_delta_uv2": 296.5276576560268,
+          "delta_ap_db": 2.5528964808737915,
+          "frontal_sigma_uv2": 5.241554825065713,
+          "posterior_sigma_uv2": 2.042738106308081,
+          "sigma_ap_db": 3.856038493364463,
+          "frontal_total_uv2": 632.8782378685746,
+          "posterior_total_uv2": 321.79594918055966
+        },
+        {
+          "frontal_delta_uv2": 570.8435725517455,
+          "posterior_delta_uv2": 296.5276390598941,
+          "delta_ap_db": 2.5528928817942527,
+          "frontal_sigma_uv2": 5.220524699869068,
+          "posterior_sigma_uv2": 2.0658488423410653,
+          "sigma_ap_db": 3.777357849359011,
+          "frontal_total_uv2": 632.8541426051504,
+          "posterior_total_uv2": 321.8261225950298
+        },
+        {
+          "frontal_delta_uv2": 570.8516851746332,
+          "posterior_delta_uv2": 296.5264333113465,
+          "delta_ap_db": 2.552887447580022,
+          "frontal_sigma_uv2": 6.594442702280704,
+          "posterior_sigma_uv2": 2.694088759588209,
+          "sigma_ap_db": 3.5333296732567536,
+          "frontal_total_uv2": 634.4860807042477,
+          "posterior_total_uv2": 322.5364380984498
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78609,
+        "participantSeed": 78505,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "43b257fb125d595e3d0b05ee489c51a428072cdf49f02cee5dd5b8b26aafc378",
+          "8f9bd3834aae0dddbd8f576f52042dd6fb84216dbd6bc39134e464cad7b65a0a",
+          "de93e9ac16325684430be2aee8e6f28f7982c1bdcf1714f1a493a49489ff66df"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 1707.1004429845411,
+          "posterior_delta_uv2": 652.6353071546051,
+          "delta_ap_db": 2.8509881015332743,
+          "frontal_sigma_uv2": 8.281137677371499,
+          "posterior_sigma_uv2": 5.112538713191181,
+          "sigma_ap_db": 2.461955951836966,
+          "frontal_total_uv2": 1777.2183380800843,
+          "posterior_total_uv2": 683.9976284478544
+        },
+        {
+          "frontal_delta_uv2": 1707.0941182490938,
+          "posterior_delta_uv2": 652.6432674126186,
+          "delta_ap_db": 2.85098687624774,
+          "frontal_sigma_uv2": 8.508598266743066,
+          "posterior_sigma_uv2": 4.1312173542733035,
+          "sigma_ap_db": 3.533639966686226,
+          "frontal_total_uv2": 1777.7088751300337,
+          "posterior_total_uv2": 682.8486123683529
+        },
+        {
+          "frontal_delta_uv2": 1707.1056122750097,
+          "posterior_delta_uv2": 652.6504080238383,
+          "delta_ap_db": 2.850984706670269,
+          "frontal_sigma_uv2": 6.755286790209903,
+          "posterior_sigma_uv2": 3.0093102736862694,
+          "sigma_ap_db": 3.642582338320408,
+          "frontal_total_uv2": 1775.1824560694577,
+          "posterior_total_uv2": 681.5650617192568
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78610,
+        "participantSeed": 78505,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "4953490d26b7f6c0c6ae309428e12fb071bab078cc0ddb7061f632ed9b2f81a8",
+          "88706055c380a5b59b9b5d788d5b690402877cbb20608d4e0226b2d154258e22",
+          "63541c6cdd5ff3430087df23ef8d941ba3c946debdc093f242ab106e5164a148"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 655.9044589649982,
+          "posterior_delta_uv2": 314.61735380430116,
+          "delta_ap_db": 2.3287507191184718,
+          "frontal_sigma_uv2": 5.093664862079882,
+          "posterior_sigma_uv2": 3.4498491501041118,
+          "sigma_ap_db": 1.5163633848446203,
+          "frontal_total_uv2": 700.5095958864204,
+          "posterior_total_uv2": 340.3400990107334
+        },
+        {
+          "frontal_delta_uv2": 655.9037253029633,
+          "posterior_delta_uv2": 314.6212746384274,
+          "delta_ap_db": 2.3287628128574585,
+          "frontal_sigma_uv2": 5.402378884537031,
+          "posterior_sigma_uv2": 2.882444573224184,
+          "sigma_ap_db": 2.7288538403023557,
+          "frontal_total_uv2": 700.9038837169524,
+          "posterior_total_uv2": 339.5778100855283
+        },
+        {
+          "frontal_delta_uv2": 655.903709897539,
+          "posterior_delta_uv2": 314.6250453437209,
+          "delta_ap_db": 2.328835561959271,
+          "frontal_sigma_uv2": 3.7198494698971687,
+          "posterior_sigma_uv2": 2.0700605062674007,
+          "sigma_ap_db": 2.6036357328816693,
+          "frontal_total_uv2": 698.8401514221882,
+          "posterior_total_uv2": 338.6767193601492
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78611,
+        "participantSeed": 78506,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "cc8220accef4815d68c010fe3a4e2aa68096c56cf5dac2585036422f78ffa6ef",
+          "1171c63cbe2f6490bc2f07599c86e01e81f5009448d0f184c6dd9b0def381fb5",
+          "4974f152e311203bc12782cbd6ab896a8be89ded24c968a5f32326c0094ad777"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 588.1292632962152,
+          "posterior_delta_uv2": 302.6914301221302,
+          "delta_ap_db": 1.9900368248234204,
+          "frontal_sigma_uv2": 12.978747164479035,
+          "posterior_sigma_uv2": 4.370828625307523,
+          "sigma_ap_db": 3.6360931037304045,
+          "frontal_total_uv2": 653.8979582098079,
+          "posterior_total_uv2": 330.9622083591739
+        },
+        {
+          "frontal_delta_uv2": 588.1258471665942,
+          "posterior_delta_uv2": 302.690334241272,
+          "delta_ap_db": 1.9900238969739692,
+          "frontal_sigma_uv2": 13.248758289067025,
+          "posterior_sigma_uv2": 3.732766214044113,
+          "sigma_ap_db": 4.354483923880103,
+          "frontal_total_uv2": 654.3297608221394,
+          "posterior_total_uv2": 329.85987814331816
+        },
+        {
+          "frontal_delta_uv2": 588.1328615646266,
+          "posterior_delta_uv2": 302.6895008751438,
+          "delta_ap_db": 1.9901298937182108,
+          "frontal_sigma_uv2": 12.272273005606738,
+          "posterior_sigma_uv2": 3.3276185468519968,
+          "sigma_ap_db": 4.4893782642477555,
+          "frontal_total_uv2": 652.7496796198366,
+          "posterior_total_uv2": 329.1295309191327
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78612,
+        "participantSeed": 78506,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "d5dc22d4a27a9c56b4d62f61c96ef9f9161d5b2379f998aaea9ec336df3f8e68",
+          "fa20d1df50eb24a9f84842b7e326eefb7cf72013d97975f7fc54803f227d08f1",
+          "9b6a389e1525fc67c034f70965ceb2e052595a47a6d6c6fce6658f982c7caee1"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 622.7829996761918,
+          "posterior_delta_uv2": 309.3982516202023,
+          "delta_ap_db": 2.827955265913402,
+          "frontal_sigma_uv2": 4.819346876346723,
+          "posterior_sigma_uv2": 3.6428326961794637,
+          "sigma_ap_db": 2.0673133852634487,
+          "frontal_total_uv2": 693.8257638851128,
+          "posterior_total_uv2": 333.2040724492969
+        },
+        {
+          "frontal_delta_uv2": 622.7825543703507,
+          "posterior_delta_uv2": 309.3947289900441,
+          "delta_ap_db": 2.8278756660413475,
+          "frontal_sigma_uv2": 5.16753444816139,
+          "posterior_sigma_uv2": 2.7758296871411767,
+          "sigma_ap_db": 3.3900751919821634,
+          "frontal_total_uv2": 694.2104247383556,
+          "posterior_total_uv2": 332.26252596198015
+        },
+        {
+          "frontal_delta_uv2": 622.7822819120636,
+          "posterior_delta_uv2": 309.3921503845792,
+          "delta_ap_db": 2.82791306638592,
+          "frontal_sigma_uv2": 4.1413462041423506,
+          "posterior_sigma_uv2": 2.2293392558490392,
+          "sigma_ap_db": 3.299701695382981,
+          "frontal_total_uv2": 693.0347287470132,
+          "posterior_total_uv2": 331.59859607090857
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78613,
+        "participantSeed": 78507,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "b39cf6e4a3481089194bef06d90505349369864662d6a324fa9d5bae6d27ae09",
+          "fe78af721f20071e80df9b2f1bd6e202e17d62b22e9afce812453097be615a4e",
+          "892c5e5b86b5ea9d3446dae65cbf0fc4f8dcbdb6a4bd5e339d768f97ceec1ef0"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 477.45290090875005,
+          "posterior_delta_uv2": 239.30323760915684,
+          "delta_ap_db": 0.4781854585258279,
+          "frontal_sigma_uv2": 8.95063834769636,
+          "posterior_sigma_uv2": 2.7466057209657997,
+          "sigma_ap_db": 4.712657847160676,
+          "frontal_total_uv2": 569.9172679372084,
+          "posterior_total_uv2": 263.0936364514105
+        },
+        {
+          "frontal_delta_uv2": 477.45280798515546,
+          "posterior_delta_uv2": 239.30331307011824,
+          "delta_ap_db": 0.47818598016998926,
+          "frontal_sigma_uv2": 8.938151461329882,
+          "posterior_sigma_uv2": 2.762533051116301,
+          "sigma_ap_db": 4.678513442182284,
+          "frontal_total_uv2": 569.9026318610673,
+          "posterior_total_uv2": 263.11808098556713
+        },
+        {
+          "frontal_delta_uv2": 477.4519013075434,
+          "posterior_delta_uv2": 239.3031359015277,
+          "delta_ap_db": 0.4781805239995617,
+          "frontal_sigma_uv2": 8.69256965471606,
+          "posterior_sigma_uv2": 2.648744053151675,
+          "sigma_ap_db": 4.739960815340263,
+          "frontal_total_uv2": 569.6177141623173,
+          "posterior_total_uv2": 262.9385627689819
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78614,
+        "participantSeed": 78507,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "25478736e9b49069e52f50c2cca8c3ca3fb07327e2c85f232de5218643362848",
+          "5ccc68283c27608ebdbba725f368130cfc56a6b4e65acd2f232f6afe153944a1",
+          "257fbcb28219c3fbbcd11cc9599552963e3889d4ca4b9804d6357622b559c2fd"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 704.2033533551121,
+          "posterior_delta_uv2": 264.1667610493422,
+          "delta_ap_db": 4.100916104095468,
+          "frontal_sigma_uv2": 8.52760152557725,
+          "posterior_sigma_uv2": 3.3030050468044023,
+          "sigma_ap_db": 4.5945158178259895,
+          "frontal_total_uv2": 762.2515488120158,
+          "posterior_total_uv2": 290.36502238533603
+        },
+        {
+          "frontal_delta_uv2": 704.2033433933952,
+          "posterior_delta_uv2": 264.166837470082,
+          "delta_ap_db": 4.100918344737666,
+          "frontal_sigma_uv2": 8.513356717736261,
+          "posterior_sigma_uv2": 3.32718268454149,
+          "sigma_ap_db": 4.556723651192903,
+          "frontal_total_uv2": 762.2373572506599,
+          "posterior_total_uv2": 290.38794547064015
+        },
+        {
+          "frontal_delta_uv2": 704.2041328745961,
+          "posterior_delta_uv2": 264.1661405673924,
+          "delta_ap_db": 4.100914568200157,
+          "frontal_sigma_uv2": 8.184738850443486,
+          "posterior_sigma_uv2": 3.1518147382952475,
+          "sigma_ap_db": 4.589206564338313,
+          "frontal_total_uv2": 761.895958776784,
+          "posterior_total_uv2": 290.21201373223687
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78615,
+        "participantSeed": 78508,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "4a048208942ab18b85bf160d1f4ea33945b6f75865e335578cbe441fa5c82bba",
+          "30ee4fc15f7b1d7ea0a0e81bcfc66f4b23c069fe64bdf8b7e010329f2b04df53",
+          "7db22dcec4187a7e67eaa696d80082f9a759d4967bac3ff56fa9eaa551236e3a"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 294.9402812239523,
+          "posterior_delta_uv2": 249.81782651782942,
+          "delta_ap_db": -0.006486769819038243,
+          "frontal_sigma_uv2": 9.165935621591256,
+          "posterior_sigma_uv2": 2.4275371638365826,
+          "sigma_ap_db": 4.680350435741927,
+          "frontal_total_uv2": 339.3681871118565,
+          "posterior_total_uv2": 274.5611166421991
+        },
+        {
+          "frontal_delta_uv2": 294.9412387464557,
+          "posterior_delta_uv2": 249.82018882080092,
+          "delta_ap_db": -0.006495802590772898,
+          "frontal_sigma_uv2": 9.272188442941413,
+          "posterior_sigma_uv2": 2.2607909472192227,
+          "sigma_ap_db": 5.091082100686757,
+          "frontal_total_uv2": 339.52833632439007,
+          "posterior_total_uv2": 274.34172532426743
+        },
+        {
+          "frontal_delta_uv2": 294.9439419259939,
+          "posterior_delta_uv2": 249.81838085793396,
+          "delta_ap_db": -0.006481943069986659,
+          "frontal_sigma_uv2": 9.600826391218693,
+          "posterior_sigma_uv2": 2.402065445454631,
+          "sigma_ap_db": 5.011129424392842,
+          "frontal_total_uv2": 340.0549773622424,
+          "posterior_total_uv2": 274.53039181067413
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78616,
+        "participantSeed": 78508,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "0385fb7585b2961b62814d58cc5844bdd3dfc3ff6a1251e82498c2ac84f48f74",
+          "b33f9f36825ddcb9b03ef649fad2fbe968ad6a4d681f9472e74500a57c4a6eb4",
+          "55cdeeb33127a00e669d01a96927d57f6aa62f927b6fb670ed33e4b5d3c29cd1"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 405.2095225535595,
+          "posterior_delta_uv2": 232.2626426618018,
+          "delta_ap_db": 2.0717414629700603,
+          "frontal_sigma_uv2": 7.45090119240111,
+          "posterior_sigma_uv2": 2.7384222966458402,
+          "sigma_ap_db": 4.221034206576233,
+          "frontal_total_uv2": 454.11939914885227,
+          "posterior_total_uv2": 259.01535109803456
+        },
+        {
+          "frontal_delta_uv2": 405.2093086940603,
+          "posterior_delta_uv2": 232.26368575598156,
+          "delta_ap_db": 2.0717242933900786,
+          "frontal_sigma_uv2": 7.602738548132774,
+          "posterior_sigma_uv2": 2.4661169816499084,
+          "sigma_ap_db": 4.7669419311897965,
+          "frontal_total_uv2": 454.2334553721381,
+          "posterior_total_uv2": 258.71936905588956
+        },
+        {
+          "frontal_delta_uv2": 405.2088398792488,
+          "posterior_delta_uv2": 232.26331110714318,
+          "delta_ap_db": 2.071705541434502,
+          "frontal_sigma_uv2": 8.113010308310674,
+          "posterior_sigma_uv2": 2.7070609826270573,
+          "sigma_ap_db": 4.700684029117092,
+          "frontal_total_uv2": 454.6286344962723,
+          "posterior_total_uv2": 258.9774551221617
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78617,
+        "participantSeed": 78509,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "ad1f034073d84942394e8daae55298a7f7fc8b6478c18f654697fca0382d8462",
+          "c4ee8ecb9309889f6585cfb23fc0b0059fa651e9390bbefe7814c62abae93b71",
+          "b9a6d577d8155404f188ea8a0c8bf9779b05ff5f4a8d5b6ebaadc1914ba3f2f0"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 335.6906309079823,
+          "posterior_delta_uv2": 254.1913017928551,
+          "delta_ap_db": -0.051495723941020505,
+          "frontal_sigma_uv2": 4.986102129531291,
+          "posterior_sigma_uv2": 1.915564514626427,
+          "sigma_ap_db": 3.78140433529636,
+          "frontal_total_uv2": 393.4329967832974,
+          "posterior_total_uv2": 275.28026028336546
+        },
+        {
+          "frontal_delta_uv2": 335.69086478368513,
+          "posterior_delta_uv2": 254.1911612830042,
+          "delta_ap_db": -0.05149631386327616,
+          "frontal_sigma_uv2": 4.862407080943198,
+          "posterior_sigma_uv2": 2.036220961641062,
+          "sigma_ap_db": 3.4382212619025294,
+          "frontal_total_uv2": 393.3297411996781,
+          "posterior_total_uv2": 275.4719854665474
+        },
+        {
+          "frontal_delta_uv2": 335.69022761588735,
+          "posterior_delta_uv2": 254.19088069513637,
+          "delta_ap_db": -0.051496986001040246,
+          "frontal_sigma_uv2": 5.190717882301699,
+          "posterior_sigma_uv2": 2.1664792261073123,
+          "sigma_ap_db": 3.4599114045067187,
+          "frontal_total_uv2": 393.59587599711585,
+          "posterior_total_uv2": 275.6793535351539
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78618,
+        "participantSeed": 78509,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "fd3e4be6171e3e92bc8124106aa9b87ee2a3319e637e70c9e6ad1274858d841b",
+          "8ca9db55654834f659ffaa7df2c7bd1e28233e161518b1367e651e9915a41959",
+          "4867f5611ec9128b85132ceaf2c60850d63f0c7aebfdf063326b06202911b935"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 657.4921566858418,
+          "posterior_delta_uv2": 196.0736817374726,
+          "delta_ap_db": 4.964412936314807,
+          "frontal_sigma_uv2": 4.168953172742002,
+          "posterior_sigma_uv2": 1.6605921800612617,
+          "sigma_ap_db": 4.498146437371531,
+          "frontal_total_uv2": 703.084512860851,
+          "posterior_total_uv2": 222.35022603036828
+        },
+        {
+          "frontal_delta_uv2": 657.4920720404707,
+          "posterior_delta_uv2": 196.073728217223,
+          "delta_ap_db": 4.964409633411204,
+          "frontal_sigma_uv2": 4.0938667527458135,
+          "posterior_sigma_uv2": 1.7834438101893713,
+          "sigma_ap_db": 4.044992051925966,
+          "frontal_total_uv2": 702.9408695523655,
+          "posterior_total_uv2": 222.534382204951
+        },
+        {
+          "frontal_delta_uv2": 657.4907300062173,
+          "posterior_delta_uv2": 196.0736721929157,
+          "delta_ap_db": 4.964389254300544,
+          "frontal_sigma_uv2": 4.2904164334056665,
+          "posterior_sigma_uv2": 1.9088568436141493,
+          "sigma_ap_db": 4.062648272231316,
+          "frontal_total_uv2": 703.3275315068202,
+          "posterior_total_uv2": 222.72874914018496
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78619,
+        "participantSeed": 78510,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "289228fee5636aa92dfccbfaa30c0fc620a459b3719b8b1efe2405cf6fe23fa2",
+          "977ae817249c00440691409f6594c449ed80880114909847aaaf6a05fa2e59e6",
+          "cea29eb03ce3cfb13881ef287e66c58296cbd435510a7215031531eeb5563171"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 252.76006303926835,
+          "posterior_delta_uv2": 413.06833927197147,
+          "delta_ap_db": -0.7886826180515655,
+          "frontal_sigma_uv2": 4.065311744508545,
+          "posterior_sigma_uv2": 2.14052099740252,
+          "sigma_ap_db": 2.900140702860872,
+          "frontal_total_uv2": 318.10054045026743,
+          "posterior_total_uv2": 435.1575723323567
+        },
+        {
+          "frontal_delta_uv2": 252.75996710009767,
+          "posterior_delta_uv2": 413.06656472227223,
+          "delta_ap_db": -0.7886752735406597,
+          "frontal_sigma_uv2": 4.219121050491744,
+          "posterior_sigma_uv2": 1.7853406606917477,
+          "sigma_ap_db": 3.8417416231603183,
+          "frontal_total_uv2": 318.2597061637358,
+          "posterior_total_uv2": 434.6071904807019
+        },
+        {
+          "frontal_delta_uv2": 252.759472320894,
+          "posterior_delta_uv2": 413.0692601125791,
+          "delta_ap_db": -0.7886897540116672,
+          "frontal_sigma_uv2": 4.913222871933356,
+          "posterior_sigma_uv2": 2.126660474203277,
+          "sigma_ap_db": 3.8278889433171313,
+          "frontal_total_uv2": 318.9694729731678,
+          "posterior_total_uv2": 435.1219672614501
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78620,
+        "participantSeed": 78510,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "960a2f9bcb5ff75ad87b941069d42b4446105693716d5dc117fc221745968f03",
+          "861ba47271e563f1fe12822158e89195a0137c459ade39a5f5a3d2975a8cce62",
+          "6cd0bcb0cfb39a2821ed92856879426e7c6e86af37d6f1a0bd333527adbcf338"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 402.14753480829427,
+          "posterior_delta_uv2": 279.57149533908296,
+          "delta_ap_db": 1.3589706524721954,
+          "frontal_sigma_uv2": 5.840766880028921,
+          "posterior_sigma_uv2": 2.353348334403154,
+          "sigma_ap_db": 3.033704192033647,
+          "frontal_total_uv2": 455.6204905942073,
+          "posterior_total_uv2": 308.1004104377089
+        },
+        {
+          "frontal_delta_uv2": 402.1487546224429,
+          "posterior_delta_uv2": 279.57364786426047,
+          "delta_ap_db": 1.3589491461253842,
+          "frontal_sigma_uv2": 6.0065121024253685,
+          "posterior_sigma_uv2": 2.028721506167141,
+          "sigma_ap_db": 3.822192672868436,
+          "frontal_total_uv2": 455.83594526283395,
+          "posterior_total_uv2": 307.4970082438057
+        },
+        {
+          "frontal_delta_uv2": 402.1491321070435,
+          "posterior_delta_uv2": 279.57375233225684,
+          "delta_ap_db": 1.3589839206332932,
+          "frontal_sigma_uv2": 6.699230078562823,
+          "posterior_sigma_uv2": 2.3421420463569946,
+          "sigma_ap_db": 3.7231239296698866,
+          "frontal_total_uv2": 456.83610031267295,
+          "posterior_total_uv2": 308.04068893817055
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78621,
+        "participantSeed": 78511,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "565706af75c826e09075d984a28980129e76383e0d3fe1bf0237db7425d1372c",
+          "e681233d5c70cf937f6fbca4b3cbea95774ace303f61c21ba13115772d7245e9",
+          "d2b13bee00db45471bc7d71b12add76e8fb951bad48091d2b7ff4af70697cbab"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 642.1359050393921,
+          "posterior_delta_uv2": 277.11940732827964,
+          "delta_ap_db": 3.059491620880777,
+          "frontal_sigma_uv2": 5.3502027951089985,
+          "posterior_sigma_uv2": 1.9344292910751675,
+          "sigma_ap_db": 4.388948402592407,
+          "frontal_total_uv2": 710.8150490415699,
+          "posterior_total_uv2": 299.6972065226829
+        },
+        {
+          "frontal_delta_uv2": 642.1359630522837,
+          "posterior_delta_uv2": 277.1196811086613,
+          "delta_ap_db": 3.059495050582013,
+          "frontal_sigma_uv2": 5.334650384760309,
+          "posterior_sigma_uv2": 1.9539289018670778,
+          "sigma_ap_db": 4.3328032936108105,
+          "frontal_total_uv2": 710.7948623934487,
+          "posterior_total_uv2": 299.72560628158294
+        },
+        {
+          "frontal_delta_uv2": 642.1366485347012,
+          "posterior_delta_uv2": 277.1222238132476,
+          "delta_ap_db": 3.05948595459472,
+          "frontal_sigma_uv2": 5.8535017648412495,
+          "posterior_sigma_uv2": 2.1961054098803716,
+          "sigma_ap_db": 4.234888087686291,
+          "frontal_total_uv2": 711.5220073704204,
+          "posterior_total_uv2": 300.07406469604075
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78622,
+        "participantSeed": 78511,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "1d4d3b3e6a3f108f8c083230bb548d2732a56b3ba4001dfc015038e42cc8ba6d",
+          "3837f946447cb79b489e208c7391bbdc63b30a01a0f20c75c0895fa734c0fb31",
+          "479a2e67d7fa28583080ecf8a1a045c0cf0f680cac45328a63637600ad327af7"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 273.7471423864116,
+          "posterior_delta_uv2": 257.0915930542071,
+          "delta_ap_db": 0.7271796556016813,
+          "frontal_sigma_uv2": 7.936309651280604,
+          "posterior_sigma_uv2": 2.64008106333861,
+          "sigma_ap_db": 5.035475454873254,
+          "frontal_total_uv2": 335.13954539693293,
+          "posterior_total_uv2": 283.27178898413536
+        },
+        {
+          "frontal_delta_uv2": 273.7471162555512,
+          "posterior_delta_uv2": 257.09160840822216,
+          "delta_ap_db": 0.7271818688317574,
+          "frontal_sigma_uv2": 7.917610185060022,
+          "posterior_sigma_uv2": 2.6623572180965454,
+          "sigma_ap_db": 4.9901781579129025,
+          "frontal_total_uv2": 335.11411367064005,
+          "posterior_total_uv2": 283.30573350412544
+        },
+        {
+          "frontal_delta_uv2": 273.74683112926107,
+          "posterior_delta_uv2": 257.0913993908803,
+          "delta_ap_db": 0.7271887886508599,
+          "frontal_sigma_uv2": 8.561131123930412,
+          "posterior_sigma_uv2": 2.928274781068813,
+          "sigma_ap_db": 4.839769404984848,
+          "frontal_total_uv2": 335.96284431612986,
+          "posterior_total_uv2": 283.7092836759208
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78623,
+        "participantSeed": 78512,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "a05427a77ddd2f0c40fa35c59eb5f3db185590f99ee9ca18c4489cb37662b076",
+          "9e5507a5b374286e0a484cfb24b3da30393703b33b8f61c890c06b9a764e8e1d",
+          "e5d1da9770d64fa6ebacdbab705f8b47f4cb3b4357b3e9459841943eefb00662"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 891.9721178606655,
+          "posterior_delta_uv2": 470.54809452045816,
+          "delta_ap_db": 2.7914961811490016,
+          "frontal_sigma_uv2": 9.852868937820762,
+          "posterior_sigma_uv2": 3.194728577131708,
+          "sigma_ap_db": 5.368909740003492,
+          "frontal_total_uv2": 963.2752406042342,
+          "posterior_total_uv2": 501.3204985274707
+        },
+        {
+          "frontal_delta_uv2": 891.9721790032937,
+          "posterior_delta_uv2": 470.55295965792953,
+          "delta_ap_db": 2.7913923518693267,
+          "frontal_sigma_uv2": 8.883565438481703,
+          "posterior_sigma_uv2": 3.9355789694804884,
+          "sigma_ap_db": 3.9562097719960962,
+          "frontal_total_uv2": 962.1272415114398,
+          "posterior_total_uv2": 502.2066541161751
+        },
+        {
+          "frontal_delta_uv2": 891.9761918172509,
+          "posterior_delta_uv2": 470.5468189569924,
+          "delta_ap_db": 2.7914869419500707,
+          "frontal_sigma_uv2": 7.805392596212883,
+          "posterior_sigma_uv2": 3.32543390766197,
+          "sigma_ap_db": 4.0378847564807545,
+          "frontal_total_uv2": 960.6607889164277,
+          "posterior_total_uv2": 501.441724819834
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78624,
+        "participantSeed": 78512,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "46c0b434f684c8a588c153737a7a596dbb3ee07267f686480d1bf17a85e0669f",
+          "42b74453e3e7861fd91e9984ff974e8add296479bc923d1e0a8e5b910de071e8",
+          "ec6fc513468fab96492a8be498af3886d2dd6d9315fe72562eaeec6c19d40721"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 805.619055820119,
+          "posterior_delta_uv2": 391.4781164990022,
+          "delta_ap_db": 3.020554682578088,
+          "frontal_sigma_uv2": 8.072384835219921,
+          "posterior_sigma_uv2": 2.113096964633222,
+          "sigma_ap_db": 5.927570565878552,
+          "frontal_total_uv2": 876.8144064568821,
+          "posterior_total_uv2": 415.324284855709
+        },
+        {
+          "frontal_delta_uv2": 805.619370406976,
+          "posterior_delta_uv2": 391.48083253531695,
+          "delta_ap_db": 3.0204900947594218,
+          "frontal_sigma_uv2": 7.164889025042708,
+          "posterior_sigma_uv2": 2.6983885003402337,
+          "sigma_ap_db": 4.258108465304695,
+          "frontal_total_uv2": 875.3764764339057,
+          "posterior_total_uv2": 416.11268977317235
+        },
+        {
+          "frontal_delta_uv2": 805.6192378017338,
+          "posterior_delta_uv2": 391.47801792287396,
+          "delta_ap_db": 3.020513368239414,
+          "frontal_sigma_uv2": 6.071981664866609,
+          "posterior_sigma_uv2": 2.2034090312295476,
+          "sigma_ap_db": 4.331637295152885,
+          "frontal_total_uv2": 873.6528601938744,
+          "posterior_total_uv2": 415.46444734670695
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78625,
+        "participantSeed": 78513,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "4a4d377fce3e76ed0050be88892534061ea8f4292ec459722c321ca0abf37eb1",
+          "24d8aafa8166ce3743df17e6a7346754b023707e00c857c413c93ebd6251dc0a",
+          "79c004b6088281934823d07ad182d061642b1296656c4cb75a0780b285ef39bb"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 641.8039983242977,
+          "posterior_delta_uv2": 329.5331421402867,
+          "delta_ap_db": 2.8959258212260233,
+          "frontal_sigma_uv2": 5.800729423637323,
+          "posterior_sigma_uv2": 2.2261718561512476,
+          "sigma_ap_db": 3.235193667360902,
+          "frontal_total_uv2": 711.0121978531959,
+          "posterior_total_uv2": 358.90227128473646
+        },
+        {
+          "frontal_delta_uv2": 641.8037262450713,
+          "posterior_delta_uv2": 329.53324765171396,
+          "delta_ap_db": 2.895922621356522,
+          "frontal_sigma_uv2": 5.784767510247544,
+          "posterior_sigma_uv2": 2.254468283953565,
+          "sigma_ap_db": 3.165889816889694,
+          "frontal_total_uv2": 710.983244465609,
+          "posterior_total_uv2": 358.9392702039183
+        },
+        {
+          "frontal_delta_uv2": 641.8039024836559,
+          "posterior_delta_uv2": 329.5333668687073,
+          "delta_ap_db": 2.895922254883112,
+          "frontal_sigma_uv2": 5.839461790965464,
+          "posterior_sigma_uv2": 2.2842897461172944,
+          "sigma_ap_db": 3.1593899273255737,
+          "frontal_total_uv2": 711.0679509477225,
+          "posterior_total_uv2": 358.9810020831484
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78626,
+        "participantSeed": 78513,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "109faf2ffa1e76ce4980ce22ef059a544f7cd1d41ecb33d3c1a741f99cf30079",
+          "bee185a66014c5a8c5bc07027937f5ba0ff6054b838e36c3a353a3d8ec47da8f",
+          "c1039996d1ab77a13946bfa0dfa2ba79dca540736e547fd7084a3a881778f1f6"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 796.5318462972409,
+          "posterior_delta_uv2": 348.1129918709362,
+          "delta_ap_db": 2.954437586297882,
+          "frontal_sigma_uv2": 5.770968028701018,
+          "posterior_sigma_uv2": 2.4163165894136034,
+          "sigma_ap_db": 3.8141597590985707,
+          "frontal_total_uv2": 856.2868667390151,
+          "posterior_total_uv2": 370.1788837146504
+        },
+        {
+          "frontal_delta_uv2": 796.5320077851616,
+          "posterior_delta_uv2": 348.11316249843344,
+          "delta_ap_db": 2.954435508865074,
+          "frontal_sigma_uv2": 5.746728657725104,
+          "posterior_sigma_uv2": 2.451897541276444,
+          "sigma_ap_db": 3.752786773033126,
+          "frontal_total_uv2": 856.2542726461825,
+          "posterior_total_uv2": 370.2087033645837
+        },
+        {
+          "frontal_delta_uv2": 796.5317301517118,
+          "posterior_delta_uv2": 348.1133381911128,
+          "delta_ap_db": 2.954433308889465,
+          "frontal_sigma_uv2": 5.811444266300569,
+          "posterior_sigma_uv2": 2.490847173649014,
+          "sigma_ap_db": 3.7523380513234352,
+          "frontal_total_uv2": 856.3438730776318,
+          "posterior_total_uv2": 370.2389019869151
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78627,
+        "participantSeed": 78514,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "41adf69eeb9b2ba3fd3dc1ae021efcba0ddd07fa72cc19a8357ab7179479e089",
+          "2c648568723044271d9ea42800012399d7c9bfa13fe0dd8f7a7b05b5bfc2aaeb",
+          "7a62459fa4b63e92e0765823156da6f07d9f09d5e8c70db7537846834562cfe5"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 763.6563579383724,
+          "posterior_delta_uv2": 420.4520243364959,
+          "delta_ap_db": 2.2989076278227816,
+          "frontal_sigma_uv2": 5.919137739841933,
+          "posterior_sigma_uv2": 1.7162183651320988,
+          "sigma_ap_db": 5.340941071668617,
+          "frontal_total_uv2": 811.4405154119258,
+          "posterior_total_uv2": 449.0947103254429
+        },
+        {
+          "frontal_delta_uv2": 763.6554346439386,
+          "posterior_delta_uv2": 420.44930468649056,
+          "delta_ap_db": 2.2988689696216884,
+          "frontal_sigma_uv2": 5.489026804656139,
+          "posterior_sigma_uv2": 2.0889303188749766,
+          "sigma_ap_db": 4.358643611305885,
+          "frontal_total_uv2": 811.0348033529132,
+          "posterior_total_uv2": 449.61522903058324
+        },
+        {
+          "frontal_delta_uv2": 763.657444490408,
+          "posterior_delta_uv2": 420.4482351072873,
+          "delta_ap_db": 2.298861160883928,
+          "frontal_sigma_uv2": 5.753422977301816,
+          "posterior_sigma_uv2": 2.2472608286381828,
+          "sigma_ap_db": 4.360519288313265,
+          "frontal_total_uv2": 811.3530754225258,
+          "posterior_total_uv2": 449.8277493050482
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78628,
+        "participantSeed": 78514,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "03cc3e88c4826aa17e49d475f6f295fe41794f28e12ce6b2a9ac3672455f5915",
+          "1ef4cbaeabac04e23f0b7f7c636749d8571be92d55c9257b3bc9ab53b801cb53",
+          "11b1d69757fe0732ccc5475c8ad80cec26e6df7dcbce623d79cac5fc3b74c173"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 773.701348340878,
+          "posterior_delta_uv2": 316.56296184562996,
+          "delta_ap_db": 3.3377779619715815,
+          "frontal_sigma_uv2": 6.307943623773051,
+          "posterior_sigma_uv2": 2.1747102014307007,
+          "sigma_ap_db": 5.45026969955127,
+          "frontal_total_uv2": 832.0587736795876,
+          "posterior_total_uv2": 345.9128656072595
+        },
+        {
+          "frontal_delta_uv2": 773.7005857822974,
+          "posterior_delta_uv2": 316.5600255579881,
+          "delta_ap_db": 3.3378568111255067,
+          "frontal_sigma_uv2": 5.801443930566545,
+          "posterior_sigma_uv2": 2.574387284030414,
+          "sigma_ap_db": 4.4298781041259305,
+          "frontal_total_uv2": 831.5194131280583,
+          "posterior_total_uv2": 346.430400341501
+        },
+        {
+          "frontal_delta_uv2": 773.7007930102061,
+          "posterior_delta_uv2": 316.5589628090417,
+          "delta_ap_db": 3.337854720249042,
+          "frontal_sigma_uv2": 6.145602902011269,
+          "posterior_sigma_uv2": 2.746015384774867,
+          "sigma_ap_db": 4.4227247403783725,
+          "frontal_total_uv2": 831.8867476285009,
+          "posterior_total_uv2": 346.64364498944053
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78629,
+        "participantSeed": 78515,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "9e8eefe55fdfd181dadab69c7bb2ca1497fc9427cd2944f5eebb50ea274f5476",
+          "be1677a3cfab2f97920244c0bb332cfe030f8d6a19ec6ccae11c5a29580a08c9",
+          "f1f946273bf780ffb05aa99972ba6e0103d1241fd7cff57405145b7404b373ed"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 483.80919967130876,
+          "posterior_delta_uv2": 243.83777497753954,
+          "delta_ap_db": 3.22649584905525,
+          "frontal_sigma_uv2": 6.31343063527521,
+          "posterior_sigma_uv2": 2.6107820933934365,
+          "sigma_ap_db": 3.849838909233044,
+          "frontal_total_uv2": 552.2067839963968,
+          "posterior_total_uv2": 264.7138450459447
+        },
+        {
+          "frontal_delta_uv2": 483.80553982736706,
+          "posterior_delta_uv2": 243.84113011275218,
+          "delta_ap_db": 3.2264904380760893,
+          "frontal_sigma_uv2": 6.452822973376025,
+          "posterior_sigma_uv2": 1.947427393452928,
+          "sigma_ap_db": 5.082602776521416,
+          "frontal_total_uv2": 552.3979975285483,
+          "posterior_total_uv2": 263.83989923201125
+        },
+        {
+          "frontal_delta_uv2": 483.8033598299445,
+          "posterior_delta_uv2": 243.83935058509746,
+          "delta_ap_db": 3.226437386561743,
+          "frontal_sigma_uv2": 6.934113849312878,
+          "posterior_sigma_uv2": 2.2625176737021375,
+          "sigma_ap_db": 4.954318675183017,
+          "frontal_total_uv2": 553.0900745468055,
+          "posterior_total_uv2": 264.2721756544669
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78630,
+        "participantSeed": 78515,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "dab801ff37280ddcf735f27e96e68d418ad04b6a88b5c60ff18c7739d27f8cea",
+          "4ceb2f8d9f4115b005e4be3f6122fff3673337e2002444633dff43cc83a69481",
+          "6ed65aef9d9ce2eeba04f8624750c0a73bbe5cd86f0ee97821cda66639086c88"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 508.42799675593824,
+          "posterior_delta_uv2": 240.27211651165982,
+          "delta_ap_db": 2.939499604495707,
+          "frontal_sigma_uv2": 2.8304949248874776,
+          "posterior_sigma_uv2": 2.513616235614341,
+          "sigma_ap_db": 0.7786097708857057,
+          "frontal_total_uv2": 564.8019823283048,
+          "posterior_total_uv2": 264.5140058244349
+        },
+        {
+          "frontal_delta_uv2": 508.42386980034223,
+          "posterior_delta_uv2": 240.2706559503577,
+          "delta_ap_db": 2.9396230290697942,
+          "frontal_sigma_uv2": 3.069096575008154,
+          "posterior_sigma_uv2": 1.7698321919679771,
+          "sigma_ap_db": 2.5627932814350505,
+          "frontal_total_uv2": 565.0558384752237,
+          "posterior_total_uv2": 263.6857394530566
+        },
+        {
+          "frontal_delta_uv2": 508.4262743908045,
+          "posterior_delta_uv2": 240.27091229276957,
+          "delta_ap_db": 2.939574967091652,
+          "frontal_sigma_uv2": 3.804259856096036,
+          "posterior_sigma_uv2": 2.1429258719500397,
+          "sigma_ap_db": 2.6867834049816812,
+          "frontal_total_uv2": 565.9944514178032,
+          "posterior_total_uv2": 264.09552546003806
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78631,
+        "participantSeed": 78516,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "468004301a40ce26eeea737a9ff568be3fdc88d8f9eff2096addbf1215451bbf",
+          "348aa7ecb7e8b35ce963192377d3f297d8b1969b7916bf37f1a70418bc8573b5",
+          "835f58cd1567a8bb0f8d5c484305131bf1b1d26afb9a98f9c6985c961bf789c7"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 797.4303190417746,
+          "posterior_delta_uv2": 364.6160184108474,
+          "delta_ap_db": 3.3528051370261336,
+          "frontal_sigma_uv2": 7.009986885722043,
+          "posterior_sigma_uv2": 2.3792409474347265,
+          "sigma_ap_db": 4.835088708849417,
+          "frontal_total_uv2": 856.4704093607135,
+          "posterior_total_uv2": 392.4033904219218
+        },
+        {
+          "frontal_delta_uv2": 797.43147408082,
+          "posterior_delta_uv2": 364.6157157210729,
+          "delta_ap_db": 3.352816109487211,
+          "frontal_sigma_uv2": 6.696851834116691,
+          "posterior_sigma_uv2": 2.6336534136904284,
+          "sigma_ap_db": 4.052141610604085,
+          "frontal_total_uv2": 856.1698825257893,
+          "posterior_total_uv2": 392.79487714455377
+        },
+        {
+          "frontal_delta_uv2": 797.4303776533831,
+          "posterior_delta_uv2": 364.6161950047016,
+          "delta_ap_db": 3.352809743480681,
+          "frontal_sigma_uv2": 6.983462775634612,
+          "posterior_sigma_uv2": 2.760479191821563,
+          "sigma_ap_db": 4.050442007362649,
+          "frontal_total_uv2": 856.46973232381,
+          "posterior_total_uv2": 392.9735078429065
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78632,
+        "participantSeed": 78516,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "7348979f77c3e69979dc43519b72fe357a6c32171a6d3c91f287a326a0b2e5b8",
+          "accbae7577eafa5245f83ec3cd853728056927feb28308c9850b3ded35ca2813",
+          "fa7ef50cca189c9e9d7e6b62a9760f662d89db18148c431de2e1513f4bd518bd"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 866.9397663122711,
+          "posterior_delta_uv2": 423.2441866813126,
+          "delta_ap_db": 2.3697598651541414,
+          "frontal_sigma_uv2": 5.323686402839195,
+          "posterior_sigma_uv2": 1.8716324809580878,
+          "sigma_ap_db": 4.628747404719308,
+          "frontal_total_uv2": 915.216955573909,
+          "posterior_total_uv2": 452.32104271390347
+        },
+        {
+          "frontal_delta_uv2": 866.9361696006581,
+          "posterior_delta_uv2": 423.24364362051836,
+          "delta_ap_db": 2.3697565926662527,
+          "frontal_sigma_uv2": 4.925108123754006,
+          "posterior_sigma_uv2": 2.1910353257494712,
+          "sigma_ap_db": 3.8432659894629886,
+          "frontal_total_uv2": 914.7373656383481,
+          "posterior_total_uv2": 452.58978060600884
+        },
+        {
+          "frontal_delta_uv2": 866.9383725736573,
+          "posterior_delta_uv2": 423.24316424827396,
+          "delta_ap_db": 2.3697798913223154,
+          "frontal_sigma_uv2": 5.296371155281833,
+          "posterior_sigma_uv2": 2.351799349789969,
+          "sigma_ap_db": 3.8523252178019547,
+          "frontal_total_uv2": 915.194801291859,
+          "posterior_total_uv2": 452.7174758077888
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78633,
+        "participantSeed": 78517,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "3067577887eb40dacedf478c30d0a6432d3ef6d04b3bd65756ee4f8921435f77",
+          "7b0b6e3f973d26511cc18ae44a52b7723594ee8d629ae1ae723153abf607f9a2",
+          "88cc281a115543fafd803c567f851d9bfbc06d252c465be5dc2716f70bd88a01"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 640.1378040367729,
+          "posterior_delta_uv2": 380.8376113824362,
+          "delta_ap_db": 3.0062323075710684,
+          "frontal_sigma_uv2": 10.662345534636916,
+          "posterior_sigma_uv2": 2.7997304578927578,
+          "sigma_ap_db": 5.153964123987654,
+          "frontal_total_uv2": 687.6798451180916,
+          "posterior_total_uv2": 403.0737515584508
+        },
+        {
+          "frontal_delta_uv2": 640.1366683180009,
+          "posterior_delta_uv2": 380.8360476712512,
+          "delta_ap_db": 3.0062144929578514,
+          "frontal_sigma_uv2": 10.80168006215575,
+          "posterior_sigma_uv2": 2.598971538699389,
+          "sigma_ap_db": 5.563286527340774,
+          "frontal_total_uv2": 687.8245534244802,
+          "posterior_total_uv2": 402.7981889524467
+        },
+        {
+          "frontal_delta_uv2": 640.1292785584044,
+          "posterior_delta_uv2": 380.8393505140559,
+          "delta_ap_db": 3.006240247653207,
+          "frontal_sigma_uv2": 11.555530028234688,
+          "posterior_sigma_uv2": 2.873080205856086,
+          "sigma_ap_db": 5.395134638801764,
+          "frontal_total_uv2": 688.7521875625273,
+          "posterior_total_uv2": 403.1694994792994
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78634,
+        "participantSeed": 78517,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "cbb7a8b833a58fccf611131786413d1b65ed9237037bffcf5b0809bee0f9373d",
+          "6eba935f613aabb739e819d5c55d09421c81f8977874428660fab42a0ed49c82",
+          "47c7bb605960d7c3beb3bd179d4f7505dceb917535d0f0418a7d98118a3554a2"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 682.8428912339359,
+          "posterior_delta_uv2": 344.2735071994633,
+          "delta_ap_db": 2.4297434975872476,
+          "frontal_sigma_uv2": 3.642554684357547,
+          "posterior_sigma_uv2": 2.16813662840471,
+          "sigma_ap_db": 2.670511342208126,
+          "frontal_total_uv2": 770.9830669187894,
+          "posterior_total_uv2": 373.10497408026595
+        },
+        {
+          "frontal_delta_uv2": 682.8419162530777,
+          "posterior_delta_uv2": 344.2734301036614,
+          "delta_ap_db": 2.4298542131732455,
+          "frontal_sigma_uv2": 3.775265161276443,
+          "posterior_sigma_uv2": 1.8584243943673873,
+          "sigma_ap_db": 3.5353904067801194,
+          "frontal_total_uv2": 771.15312796717,
+          "posterior_total_uv2": 372.733698818931
+        },
+        {
+          "frontal_delta_uv2": 682.8460029244266,
+          "posterior_delta_uv2": 344.2734259620596,
+          "delta_ap_db": 2.4297739582884916,
+          "frontal_sigma_uv2": 4.586329566470519,
+          "posterior_sigma_uv2": 2.2727257457872936,
+          "sigma_ap_db": 3.511994703081975,
+          "frontal_total_uv2": 772.2313667804109,
+          "posterior_total_uv2": 373.2439596493333
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78635,
+        "participantSeed": 78518,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "770e1ed770f7d46ffbc6ec31c112f1264ac6c90e704cbed003887a04dc110a60",
+          "e16baa0016e916ebce3fbc5552557790536ce59a5865fce367efe6b91584f3bc",
+          "1e0898f0f3715b1b5b8bb699f65d1aacba7ccfcce9c6b557a41297e5b94fc74a"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 660.7872273808198,
+          "posterior_delta_uv2": 290.6678597966941,
+          "delta_ap_db": 3.549033641230692,
+          "frontal_sigma_uv2": 5.988465465177783,
+          "posterior_sigma_uv2": 4.28542304917473,
+          "sigma_ap_db": 2.064436550790294,
+          "frontal_total_uv2": 738.0558145322354,
+          "posterior_total_uv2": 320.8334270333014
+        },
+        {
+          "frontal_delta_uv2": 660.7928697055361,
+          "posterior_delta_uv2": 290.66218344934214,
+          "delta_ap_db": 3.549124860078261,
+          "frontal_sigma_uv2": 6.570587595301236,
+          "posterior_sigma_uv2": 3.224354622974763,
+          "sigma_ap_db": 3.8804344740814267,
+          "frontal_total_uv2": 738.4431128926922,
+          "posterior_total_uv2": 319.694860535321
+        },
+        {
+          "frontal_delta_uv2": 660.7854526437388,
+          "posterior_delta_uv2": 290.6587371428519,
+          "delta_ap_db": 3.5491610370029893,
+          "frontal_sigma_uv2": 4.980030161680441,
+          "posterior_sigma_uv2": 2.649048237480164,
+          "sigma_ap_db": 3.806557961612899,
+          "frontal_total_uv2": 737.0951197487702,
+          "posterior_total_uv2": 319.0673971938826
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78636,
+        "participantSeed": 78518,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "7de3f575f9f8ded9c7dbdb872d380ad0d80bb4d8872b8219894ceb8c668296c9",
+          "3615106560018084ca6a18e19777dfeb0a717d4267d00f276b2a09496aebb591",
+          "87fa6e36f92dd2f3d3c8b5bb55bef66a1fd13f3f9c5f0c89a3bc909737d6df67"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 687.7503033722189,
+          "posterior_delta_uv2": 495.27522649486355,
+          "delta_ap_db": 1.8897239881235097,
+          "frontal_sigma_uv2": 8.851216124708522,
+          "posterior_sigma_uv2": 4.309993420416034,
+          "sigma_ap_db": 3.1402361355076858,
+          "frontal_total_uv2": 751.8685769015317,
+          "posterior_total_uv2": 524.8166756805092
+        },
+        {
+          "frontal_delta_uv2": 687.7500176114518,
+          "posterior_delta_uv2": 495.28654982865777,
+          "delta_ap_db": 1.8895616289284005,
+          "frontal_sigma_uv2": 9.31672986284493,
+          "posterior_sigma_uv2": 3.3191740904197733,
+          "sigma_ap_db": 4.304671782593141,
+          "frontal_total_uv2": 752.2634056799459,
+          "posterior_total_uv2": 523.7064764659906
+        },
+        {
+          "frontal_delta_uv2": 687.7500121718449,
+          "posterior_delta_uv2": 495.2924163283383,
+          "delta_ap_db": 1.889500834925894,
+          "frontal_sigma_uv2": 7.976907775729127,
+          "posterior_sigma_uv2": 2.772993887906578,
+          "sigma_ap_db": 4.564531088140464,
+          "frontal_total_uv2": 751.0453832780104,
+          "posterior_total_uv2": 523.102716362651
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78637,
+        "participantSeed": 78519,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "35f5e9f990b8dddbb36ba86eac7ebd9365af37041dc100485d4a6d9f9338d736",
+          "ad5bcd706df3317eff625d1a66e9bb52f393a46053496f98c44a477b87b2861c",
+          "773798d9448f7db729a8410439fdf0f3e49f9b44a3c519dae6e28c82cb5638f5"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 622.0319407584059,
+          "posterior_delta_uv2": 255.62353079781766,
+          "delta_ap_db": 2.8348798269611537,
+          "frontal_sigma_uv2": 4.838607919560623,
+          "posterior_sigma_uv2": 1.6690926508528356,
+          "sigma_ap_db": 4.708825337429775,
+          "frontal_total_uv2": 694.4142391226859,
+          "posterior_total_uv2": 281.5547783481352
+        },
+        {
+          "frontal_delta_uv2": 622.0299678008366,
+          "posterior_delta_uv2": 255.6232524196671,
+          "delta_ap_db": 2.834884692989669,
+          "frontal_sigma_uv2": 4.346546321798481,
+          "posterior_sigma_uv2": 2.0126992222072335,
+          "sigma_ap_db": 3.5812110742936856,
+          "frontal_total_uv2": 693.8437073912037,
+          "posterior_total_uv2": 281.9949310827503
+        },
+        {
+          "frontal_delta_uv2": 622.0360436325477,
+          "posterior_delta_uv2": 255.6219874389952,
+          "delta_ap_db": 2.834889045999012,
+          "frontal_sigma_uv2": 5.730135328889395,
+          "posterior_sigma_uv2": 2.4847111392136316,
+          "sigma_ap_db": 3.681381567870843,
+          "frontal_total_uv2": 695.3917181953486,
+          "posterior_total_uv2": 282.6600981899634
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78638,
+        "participantSeed": 78519,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "e97a8a664bb4b7ce9aa6041bd64042ea7a5c189daa7ced70745c0fce1f1bc22a",
+          "51eb701c94722cff626df5cc096e3e6750b6aa887a6045fb09d0c6cb3fe8bfae",
+          "5810aa32123529b8037cbf300dc0a02be2da3b1fd96009cbcfe3614f477d2603"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 455.8504389153469,
+          "posterior_delta_uv2": 238.97863811182054,
+          "delta_ap_db": 2.6709427407100157,
+          "frontal_sigma_uv2": 3.689932367489689,
+          "posterior_sigma_uv2": 1.470388778189236,
+          "sigma_ap_db": 4.785594425279173,
+          "frontal_total_uv2": 510.12736251116013,
+          "posterior_total_uv2": 260.9262880293204
+        },
+        {
+          "frontal_delta_uv2": 455.85050431828637,
+          "posterior_delta_uv2": 238.97827014396802,
+          "delta_ap_db": 2.6709465291047474,
+          "frontal_sigma_uv2": 3.3709510303256125,
+          "posterior_sigma_uv2": 1.7641813602322687,
+          "sigma_ap_db": 3.503968937534322,
+          "frontal_total_uv2": 509.75281906554955,
+          "posterior_total_uv2": 261.3115366091007
+        },
+        {
+          "frontal_delta_uv2": 455.8468319549444,
+          "posterior_delta_uv2": 238.9760763893484,
+          "delta_ap_db": 2.67092920159668,
+          "frontal_sigma_uv2": 4.244358798546225,
+          "posterior_sigma_uv2": 2.2281469196145878,
+          "sigma_ap_db": 3.62209508617696,
+          "frontal_total_uv2": 510.7367021012568,
+          "posterior_total_uv2": 261.8999725539772
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78639,
+        "participantSeed": 78520,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "d337bdfe331cdfd961f60c2deef6c84efbaf148a5506db1064e0f82f444937da",
+          "df4537b07b971e6ee1ef1491020ddf3e617466d5bb0ad1477bef735e3246b60e",
+          "848f241abbb66b4c8a4051e601d7ec1200414915ff614f260fee1f7e2e40ab23"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 432.3525740982657,
+          "posterior_delta_uv2": 186.3657264440512,
+          "delta_ap_db": 4.883239333219493,
+          "frontal_sigma_uv2": 3.5149706327404013,
+          "posterior_sigma_uv2": 2.052088337261539,
+          "sigma_ap_db": 2.8186509191516675,
+          "frontal_total_uv2": 490.6750518320697,
+          "posterior_total_uv2": 213.79054844592784
+        },
+        {
+          "frontal_delta_uv2": 432.35313843492486,
+          "posterior_delta_uv2": 186.36553953200035,
+          "delta_ap_db": 4.8832433939146975,
+          "frontal_sigma_uv2": 3.5627325377017867,
+          "posterior_sigma_uv2": 1.9364541419555208,
+          "sigma_ap_db": 3.1082623336964517,
+          "frontal_total_uv2": 490.75924792163033,
+          "posterior_total_uv2": 213.64165920814423
+        },
+        {
+          "frontal_delta_uv2": 432.35970990204527,
+          "posterior_delta_uv2": 186.3657586818815,
+          "delta_ap_db": 4.883244174795109,
+          "frontal_sigma_uv2": 4.168632013859317,
+          "posterior_sigma_uv2": 2.339877392766774,
+          "sigma_ap_db": 3.102943264218894,
+          "frontal_total_uv2": 491.64420800899825,
+          "posterior_total_uv2": 214.16022546268175
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78640,
+        "participantSeed": 78520,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "6cd212964b10f45f7515f87ed477b72bad8129885162e95e0d2d287ebe27db1b",
+          "30275886974f18724bf8044bf1d59c3e11bfb6e8962f7721d4c892dbdff80dae",
+          "73d3f57a59385097224c95ecb82225d1cf505b2f7cf7fb51f00b90970f9bb9f1"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 596.171768533705,
+          "posterior_delta_uv2": 278.160465221153,
+          "delta_ap_db": 3.386366368726097,
+          "frontal_sigma_uv2": 3.931826474237424,
+          "posterior_sigma_uv2": 2.417869812145636,
+          "sigma_ap_db": 2.3863010590092104,
+          "frontal_total_uv2": 656.1808889012841,
+          "posterior_total_uv2": 306.72311176141625
+        },
+        {
+          "frontal_delta_uv2": 596.1724076893511,
+          "posterior_delta_uv2": 278.1596157019874,
+          "delta_ap_db": 3.386364566856437,
+          "frontal_sigma_uv2": 3.9902231186091033,
+          "posterior_sigma_uv2": 2.285263139707018,
+          "sigma_ap_db": 2.709679714775875,
+          "frontal_total_uv2": 656.2604639048977,
+          "posterior_total_uv2": 306.560299271255
+        },
+        {
+          "frontal_delta_uv2": 596.1763079637267,
+          "posterior_delta_uv2": 278.16149526574486,
+          "delta_ap_db": 3.3863682328088265,
+          "frontal_sigma_uv2": 4.689394622600476,
+          "posterior_sigma_uv2": 2.7559922361320774,
+          "sigma_ap_db": 2.7672132683008623,
+          "frontal_total_uv2": 657.1097721111412,
+          "posterior_total_uv2": 307.1052912511633
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78641,
+        "participantSeed": 78521,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "bbbdaa1e0eb3e2979f493be4bee1c673747da2cfc90f335df3b0ea1b7571ebe8",
+          "5af3c05a3f0cda18c44fd815fe111a60e1668a6990188c2a5dd73148dedb8658",
+          "7111dbc4fdb281fcee65d526cb000d692a3bab9949198bb57f8e89f342870c29"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 1345.5966699072228,
+          "posterior_delta_uv2": 554.4163371667303,
+          "delta_ap_db": 4.442326817542389,
+          "frontal_sigma_uv2": 13.48670100184816,
+          "posterior_sigma_uv2": 3.7326668324393735,
+          "sigma_ap_db": 4.309193738596751,
+          "frontal_total_uv2": 1397.4938967248945,
+          "posterior_total_uv2": 584.0715697869346
+        },
+        {
+          "frontal_delta_uv2": 1345.5965558614332,
+          "posterior_delta_uv2": 554.4162177111486,
+          "delta_ap_db": 4.44232795358058,
+          "frontal_sigma_uv2": 13.499500586238469,
+          "posterior_sigma_uv2": 3.7156121014572108,
+          "sigma_ap_db": 4.323673844158803,
+          "frontal_total_uv2": 1397.5068742624217,
+          "posterior_total_uv2": 584.0518880001421
+        },
+        {
+          "frontal_delta_uv2": 1345.5955000976985,
+          "posterior_delta_uv2": 554.4050844975133,
+          "delta_ap_db": 4.4423995640002865,
+          "frontal_sigma_uv2": 11.125171859852426,
+          "posterior_sigma_uv2": 2.648717766104098,
+          "sigma_ap_db": 4.686742524418056,
+          "frontal_total_uv2": 1394.7814358916407,
+          "posterior_total_uv2": 582.6615929169473
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78642,
+        "participantSeed": 78521,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "a5eaa24abef0d9612b458a0a6a24ad87b9aa42e728a57ee3004e7c2350f69de1",
+          "02ce290a31ecf7c3b6e6079580245a7e1d4fe719eaf3a8a0f28d9192f8d1ada0",
+          "19ff4e9859f1ae7ac8c37eee9d2d90bb7ebd4d72596d82dec9b3d6ceb7764cbf"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 1011.0717212728283,
+          "posterior_delta_uv2": 664.0485275587168,
+          "delta_ap_db": 1.4045744399018425,
+          "frontal_sigma_uv2": 10.40018295425549,
+          "posterior_sigma_uv2": 4.052953024763785,
+          "sigma_ap_db": 3.868237908866352,
+          "frontal_total_uv2": 1067.7017476667081,
+          "posterior_total_uv2": 690.3294254687146
+        },
+        {
+          "frontal_delta_uv2": 1011.0716895468877,
+          "posterior_delta_uv2": 664.0485816320777,
+          "delta_ap_db": 1.4045738602620284,
+          "frontal_sigma_uv2": 10.41045727945146,
+          "posterior_sigma_uv2": 4.032127859787862,
+          "sigma_ap_db": 3.8973890551213906,
+          "frontal_total_uv2": 1067.7152980318976,
+          "posterior_total_uv2": 690.3130262887717
+        },
+        {
+          "frontal_delta_uv2": 1011.0763671614341,
+          "posterior_delta_uv2": 664.0494706534816,
+          "delta_ap_db": 1.4046212249071321,
+          "frontal_sigma_uv2": 8.516558065943418,
+          "posterior_sigma_uv2": 2.714327313130398,
+          "sigma_ap_db": 4.327412580892452,
+          "frontal_total_uv2": 1064.9997418332218,
+          "posterior_total_uv2": 689.1864849843128
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78643,
+        "participantSeed": 78522,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "9cd1f83358e0a851ecd8b57581e37482d87bb6fbc47f525e55a0e046b2255595",
+          "6b710bd98c125b3b017de350b18ad9c96ee4cf70c8ef37adac5974d02d835a15",
+          "95268290dadb328798a6d0bcb0340783d426fb9fe2da17e09be5c4984c07e784"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 242.64542074949128,
+          "posterior_delta_uv2": 168.62118800933501,
+          "delta_ap_db": 1.8054586307148837,
+          "frontal_sigma_uv2": 6.050337003135882,
+          "posterior_sigma_uv2": 2.180583635157301,
+          "sigma_ap_db": 4.595369184001841,
+          "frontal_total_uv2": 318.19431770388525,
+          "posterior_total_uv2": 199.92355217353764
+        },
+        {
+          "frontal_delta_uv2": 242.64715660535623,
+          "posterior_delta_uv2": 168.62085745767394,
+          "delta_ap_db": 1.8054907448218556,
+          "frontal_sigma_uv2": 5.581530730583193,
+          "posterior_sigma_uv2": 2.5781587050287733,
+          "sigma_ap_db": 3.667324012729625,
+          "frontal_total_uv2": 317.61619494323764,
+          "posterior_total_uv2": 200.43068368572153
+        },
+        {
+          "frontal_delta_uv2": 242.64850941786858,
+          "posterior_delta_uv2": 168.62116637452903,
+          "delta_ap_db": 1.8055202789326241,
+          "frontal_sigma_uv2": 5.053355669657753,
+          "posterior_sigma_uv2": 2.307753984198736,
+          "sigma_ap_db": 3.731881762975531,
+          "frontal_total_uv2": 316.8748370535552,
+          "posterior_total_uv2": 200.09431607034244
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78644,
+        "participantSeed": 78522,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "b1b42afb71a9ed51b0ede4e4b46a7d74ddf50ec83f3b0e265cabeb19c224de44",
+          "4f3b9eed6234e37f3a5bd965fd200b4ba08e0416dd96e2935deb0b514f4bd96f",
+          "5fdf888303c6c7132c29a0a6e6ac5f9dc0d2a721845b4855ec4635fa6f137d07"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 554.1900175781211,
+          "posterior_delta_uv2": 248.08969778902116,
+          "delta_ap_db": 2.473494989486816,
+          "frontal_sigma_uv2": 10.203069074825695,
+          "posterior_sigma_uv2": 2.928189934414292,
+          "sigma_ap_db": 5.417026646255755,
+          "frontal_total_uv2": 617.6312055215953,
+          "posterior_total_uv2": 268.41528063875603
+        },
+        {
+          "frontal_delta_uv2": 554.1925980998552,
+          "posterior_delta_uv2": 248.09146519727312,
+          "delta_ap_db": 2.4734247148852253,
+          "frontal_sigma_uv2": 9.719342360107763,
+          "posterior_sigma_uv2": 3.3544103844738977,
+          "sigma_ap_db": 4.752101726880255,
+          "frontal_total_uv2": 617.1611879168055,
+          "posterior_total_uv2": 268.91333794467556
+        },
+        {
+          "frontal_delta_uv2": 554.1942607557426,
+          "posterior_delta_uv2": 248.0899888612092,
+          "delta_ap_db": 2.473396744328115,
+          "frontal_sigma_uv2": 9.137680048015461,
+          "posterior_sigma_uv2": 3.0571837443569025,
+          "sigma_ap_db": 4.814090252876532,
+          "frontal_total_uv2": 616.5272824912113,
+          "posterior_total_uv2": 268.57331251704215
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78645,
+        "participantSeed": 78523,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "504226324da8fd21c652fa0794bb96fd10a0bede6e906937f41e99b4bd0b16f0",
+          "8e6feea6bfb653cdfc1f5d79ef42b1743bc83014851f8d5a19232174d115644f",
+          "8674ff81612568302da53f7c5b2f5904319a099bdf828058f925cf7106c22e80"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 1015.579360611991,
+          "posterior_delta_uv2": 436.8088330616906,
+          "delta_ap_db": 4.127187286382157,
+          "frontal_sigma_uv2": 6.033736392578777,
+          "posterior_sigma_uv2": 2.1019326963747322,
+          "sigma_ap_db": 5.7605663300816,
+          "frontal_total_uv2": 1072.779057813183,
+          "posterior_total_uv2": 457.2089862467154
+        },
+        {
+          "frontal_delta_uv2": 1015.5773988113503,
+          "posterior_delta_uv2": 436.8094055546334,
+          "delta_ap_db": 4.127144158101214,
+          "frontal_sigma_uv2": 5.189203980968722,
+          "posterior_sigma_uv2": 2.7552790358408212,
+          "sigma_ap_db": 4.4274620379845375,
+          "frontal_total_uv2": 1071.835137022455,
+          "posterior_total_uv2": 457.7975807569238
+        },
+        {
+          "frontal_delta_uv2": 1015.5782696485077,
+          "posterior_delta_uv2": 436.8062087032788,
+          "delta_ap_db": 4.127152790002303,
+          "frontal_sigma_uv2": 3.9651322124414756,
+          "posterior_sigma_uv2": 2.1184182015360564,
+          "sigma_ap_db": 4.462141079013396,
+          "frontal_total_uv2": 1070.4596641317398,
+          "posterior_total_uv2": 457.2216217501169
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78646,
+        "participantSeed": 78523,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "064579363b54570f3a74932df03040e0517954fa8bb25d895cad8039d62958d0",
+          "9f86712e08d540afc2a2cd25adfe66b8f4f335afd40103d9e4680c92e62d8778",
+          "3e547cc0f8e3d2ff4d7b03e1f9ad375c33ce5ae9b2a5eecc4a8974e5a6cc23be"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 536.370119892034,
+          "posterior_delta_uv2": 396.89071658423336,
+          "delta_ap_db": 1.9221836239790964,
+          "frontal_sigma_uv2": 10.186438222676678,
+          "posterior_sigma_uv2": 2.9487278118814357,
+          "sigma_ap_db": 5.554024131988347,
+          "frontal_total_uv2": 605.2719220384029,
+          "posterior_total_uv2": 422.2840738015792
+        },
+        {
+          "frontal_delta_uv2": 536.3645831295607,
+          "posterior_delta_uv2": 396.90151420245917,
+          "delta_ap_db": 1.922331639443518,
+          "frontal_sigma_uv2": 9.682534774760143,
+          "posterior_sigma_uv2": 3.43240205361907,
+          "sigma_ap_db": 4.270864824891277,
+          "frontal_total_uv2": 604.3440536940254,
+          "posterior_total_uv2": 423.01165481995463
+        },
+        {
+          "frontal_delta_uv2": 536.3590627440396,
+          "posterior_delta_uv2": 396.8926984309918,
+          "delta_ap_db": 1.9223472830669661,
+          "frontal_sigma_uv2": 8.954708918995337,
+          "posterior_sigma_uv2": 2.94916379941637,
+          "sigma_ap_db": 4.557506181216008,
+          "frontal_total_uv2": 602.8618178324913,
+          "posterior_total_uv2": 422.31724888608943
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78647,
+        "participantSeed": 78524,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "79d56aa8e0b700c0da37f2d79815112060554aa107828598c90f0fdf42f593af",
+          "8dcc08ffb92885caf0af1289a2fb56c3add7f92e244d5beb49d4bebd5dd82786",
+          "16a95d9ed4238a4c4141849b1a801735019f535263d3d5d864b851966e555ea9"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 650.2928144836869,
+          "posterior_delta_uv2": 435.4146111160063,
+          "delta_ap_db": 2.0814440703645216,
+          "frontal_sigma_uv2": 7.106067697387092,
+          "posterior_sigma_uv2": 2.1915614092220874,
+          "sigma_ap_db": 5.48732570845218,
+          "frontal_total_uv2": 722.2621301974937,
+          "posterior_total_uv2": 463.85324973628394
+        },
+        {
+          "frontal_delta_uv2": 650.2861481870194,
+          "posterior_delta_uv2": 435.4109232529147,
+          "delta_ap_db": 2.081446619585838,
+          "frontal_sigma_uv2": 6.032843937144155,
+          "posterior_sigma_uv2": 2.8085629171349593,
+          "sigma_ap_db": 3.9273199792843823,
+          "frontal_total_uv2": 721.4950055507094,
+          "posterior_total_uv2": 464.5622457887297
+        },
+        {
+          "frontal_delta_uv2": 650.2862598471631,
+          "posterior_delta_uv2": 435.41087002279954,
+          "delta_ap_db": 2.081447473505486,
+          "frontal_sigma_uv2": 6.068617566891577,
+          "posterior_sigma_uv2": 2.825753534119908,
+          "sigma_ap_db": 3.929981338204499,
+          "frontal_total_uv2": 721.5259413996134,
+          "posterior_total_uv2": 464.5814159045547
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78648,
+        "participantSeed": 78524,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "f504f11196ad98b8989f61dfcdfedca928f2ff5177b4b230d370bc95b13731c9",
+          "718974a85af0a3fbe04a0925a459ddd354f5a17c4bbd47d1a403dac7a9ae5873",
+          "dfdf365cad2180364b9e5831e9a7e9f5cb5ca63bafa01a95950597768cdff877"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 454.0626931542942,
+          "posterior_delta_uv2": 281.5113630010537,
+          "delta_ap_db": 1.8216417262710474,
+          "frontal_sigma_uv2": 6.758872821713201,
+          "posterior_sigma_uv2": 1.7695529362407099,
+          "sigma_ap_db": 5.57736667383208,
+          "frontal_total_uv2": 528.3626211437518,
+          "posterior_total_uv2": 308.15761938918297
+        },
+        {
+          "frontal_delta_uv2": 454.06207191810324,
+          "posterior_delta_uv2": 281.5101539586031,
+          "delta_ap_db": 1.8217273306366084,
+          "frontal_sigma_uv2": 5.925163997412071,
+          "posterior_sigma_uv2": 2.24298797891457,
+          "sigma_ap_db": 3.9310185352033953,
+          "frontal_total_uv2": 526.995915082191,
+          "posterior_total_uv2": 308.75511554599234
+        },
+        {
+          "frontal_delta_uv2": 454.062133764255,
+          "posterior_delta_uv2": 281.5101346902986,
+          "delta_ap_db": 1.8217282537693529,
+          "frontal_sigma_uv2": 5.9564666712914995,
+          "posterior_sigma_uv2": 2.257122303842378,
+          "sigma_ap_db": 3.928969090120495,
+          "frontal_total_uv2": 527.0480891082709,
+          "posterior_total_uv2": 308.77198276520943
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78649,
+        "participantSeed": 78525,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "44e051b14e1723d5c5687ba75895c7533f1052a742bc31f7acf74fa424164b44",
+          "872296e0564f8f0fde13f27785b38ed7d21ce47a13bfee7e6ae13ec0d2ffeb11",
+          "0c394e1e6f7708da590558891d8b7bd3432ba135efe4b1fef94a973d6f15df29"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 834.8978788918373,
+          "posterior_delta_uv2": 415.4433280380947,
+          "delta_ap_db": 2.4277880266580505,
+          "frontal_sigma_uv2": 3.9266193213032095,
+          "posterior_sigma_uv2": 1.9773111594932877,
+          "sigma_ap_db": 3.1062797289086137,
+          "frontal_total_uv2": 875.6282123577423,
+          "posterior_total_uv2": 438.6688708046946
+        },
+        {
+          "frontal_delta_uv2": 834.8975943184889,
+          "posterior_delta_uv2": 415.4440235014795,
+          "delta_ap_db": 2.4277815875506836,
+          "frontal_sigma_uv2": 3.8854660278555158,
+          "posterior_sigma_uv2": 2.0403665703771123,
+          "sigma_ap_db": 2.916212509703639,
+          "frontal_total_uv2": 875.568784658056,
+          "posterior_total_uv2": 438.75372767257727
+        },
+        {
+          "frontal_delta_uv2": 834.899746665137,
+          "posterior_delta_uv2": 415.44642100199485,
+          "delta_ap_db": 2.4277615496474114,
+          "frontal_sigma_uv2": 4.270381591283272,
+          "posterior_sigma_uv2": 2.2737995452500948,
+          "sigma_ap_db": 2.924874211925502,
+          "frontal_total_uv2": 876.1319955990537,
+          "posterior_total_uv2": 439.0510959603717
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78650,
+        "participantSeed": 78525,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "93005d1dd3ee8402b10b311ab83547777501dc8dd70dcd3d42bbd72b021f4a27",
+          "8794a01ff9838827c2209286bba4c4015f25c882bdfbdc6ce571a6478c7bf788",
+          "6883a864919ec044f07ed1b3a576bf0d00edba5a7a84179101dec77e2cabfba9"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 1411.257396030293,
+          "posterior_delta_uv2": 797.322294468285,
+          "delta_ap_db": 2.229967707150872,
+          "frontal_sigma_uv2": 4.973964610762653,
+          "posterior_sigma_uv2": 2.184614960695299,
+          "sigma_ap_db": 3.5779590270582977,
+          "frontal_total_uv2": 1470.2524868540609,
+          "posterior_total_uv2": 835.3811767292094
+        },
+        {
+          "frontal_delta_uv2": 1411.2581304432047,
+          "posterior_delta_uv2": 797.3204364430387,
+          "delta_ap_db": 2.229970011853858,
+          "frontal_sigma_uv2": 4.920554915385838,
+          "posterior_sigma_uv2": 2.246026463580176,
+          "sigma_ap_db": 3.3845945894893443,
+          "frontal_total_uv2": 1470.2024401873746,
+          "posterior_total_uv2": 835.4677308293183
+        },
+        {
+          "frontal_delta_uv2": 1411.2564760202317,
+          "posterior_delta_uv2": 797.3158355108692,
+          "delta_ap_db": 2.2299772520660186,
+          "frontal_sigma_uv2": 5.458089071984666,
+          "posterior_sigma_uv2": 2.4515664466227474,
+          "sigma_ap_db": 3.3977945947987287,
+          "frontal_total_uv2": 1470.6931172662362,
+          "posterior_total_uv2": 835.7685601574047
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78651,
+        "participantSeed": 78526,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "eb4d35d74fb928555f6a4905fc9fd4bf99bad967ed72811df7d1d3170e678fa8",
+          "d921db60b636037f81bafe7ad5353696aebad03408bc10e9840ed6a1136494fe",
+          "2bf5ac832fe84cad4be6395775afda42ceee65b859bd3ebe2381481d75d1c5cf"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 938.7024366934727,
+          "posterior_delta_uv2": 456.79663002252994,
+          "delta_ap_db": 2.093901633877949,
+          "frontal_sigma_uv2": 5.985372720264664,
+          "posterior_sigma_uv2": 2.459969761169063,
+          "sigma_ap_db": 4.4227978471594,
+          "frontal_total_uv2": 989.7764554279238,
+          "posterior_total_uv2": 482.51487630242593
+        },
+        {
+          "frontal_delta_uv2": 938.7014191295652,
+          "posterior_delta_uv2": 456.79480933830274,
+          "delta_ap_db": 2.0939083134043557,
+          "frontal_sigma_uv2": 5.727160770448245,
+          "posterior_sigma_uv2": 2.764490128221969,
+          "sigma_ap_db": 3.8059935422557487,
+          "frontal_total_uv2": 989.4809829916574,
+          "posterior_total_uv2": 482.86949667449824
+        },
+        {
+          "frontal_delta_uv2": 938.6990302339623,
+          "posterior_delta_uv2": 456.79714246214064,
+          "delta_ap_db": 2.0938924379808332,
+          "frontal_sigma_uv2": 5.07343241589044,
+          "posterior_sigma_uv2": 2.3924090285573802,
+          "sigma_ap_db": 3.8295279913892584,
+          "frontal_total_uv2": 988.698838062392,
+          "posterior_total_uv2": 482.4256372825281
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78652,
+        "participantSeed": 78526,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "a7bf73d56f50c99515874537dcd9d2371069353d779a313d11644f14515f616a",
+          "e27eaad51573cb979d742b473ee941c751f97c456ba461d08746ccf81c776dca",
+          "cb3e920df8d8e160594e27beffdf865b123a325897a6d42622cbaf414e8385e8"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 687.028886393808,
+          "posterior_delta_uv2": 374.6433387940068,
+          "delta_ap_db": 1.9187743101851753,
+          "frontal_sigma_uv2": 5.652710140537593,
+          "posterior_sigma_uv2": 2.370438182896989,
+          "sigma_ap_db": 4.314774703986222,
+          "frontal_total_uv2": 752.6291543532232,
+          "posterior_total_uv2": 396.9698470587182
+        },
+        {
+          "frontal_delta_uv2": 687.027927809151,
+          "posterior_delta_uv2": 374.64424771212157,
+          "delta_ap_db": 1.9187639396648737,
+          "frontal_sigma_uv2": 5.381442800280137,
+          "posterior_sigma_uv2": 2.6460410743156597,
+          "sigma_ap_db": 3.7489037722850673,
+          "frontal_total_uv2": 752.3332196153499,
+          "posterior_total_uv2": 397.2899568395171
+        },
+        {
+          "frontal_delta_uv2": 687.0285496268732,
+          "posterior_delta_uv2": 374.6431657758735,
+          "delta_ap_db": 1.9187590116658595,
+          "frontal_sigma_uv2": 4.738477386081449,
+          "posterior_sigma_uv2": 2.3082774328820337,
+          "sigma_ap_db": 3.7829287559564144,
+          "frontal_total_uv2": 751.5307050076592,
+          "posterior_total_uv2": 396.90804581924385
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78653,
+        "participantSeed": 78527,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "f926cfc7818e0f8c5369b4eb7bf820939c38cf379cf6f21f7b1d4e3e1a538085",
+          "74bbe9ba33c9aa98400baaedb114e239b5cb7c536a6e4e7bd0e19f1e3c6d85f0",
+          "f15e307e3face5cecc7af08b7c9e743642a4524a6aae508e5b2f739e122290db"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 1160.7481636050434,
+          "posterior_delta_uv2": 531.4629033269181,
+          "delta_ap_db": 3.8009855613834875,
+          "frontal_sigma_uv2": 8.334649836103262,
+          "posterior_sigma_uv2": 2.5029248213627744,
+          "sigma_ap_db": 4.798594420269184,
+          "frontal_total_uv2": 1218.0744210331068,
+          "posterior_total_uv2": 557.6221218260316
+        },
+        {
+          "frontal_delta_uv2": 1160.7481944098438,
+          "posterior_delta_uv2": 531.4629076887654,
+          "delta_ap_db": 3.800985507414781,
+          "frontal_sigma_uv2": 8.333230803099852,
+          "posterior_sigma_uv2": 2.5048129203837,
+          "sigma_ap_db": 4.794722109695237,
+          "frontal_total_uv2": 1218.0722149153469,
+          "posterior_total_uv2": 557.6246859833107
+        },
+        {
+          "frontal_delta_uv2": 1160.735187089811,
+          "posterior_delta_uv2": 531.4643932321281,
+          "delta_ap_db": 3.801008954872903,
+          "frontal_sigma_uv2": 9.489875521291355,
+          "posterior_sigma_uv2": 3.040066312565403,
+          "sigma_ap_db": 4.521603352160922,
+          "frontal_total_uv2": 1219.7958178951972,
+          "posterior_total_uv2": 558.3248213447871
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78654,
+        "participantSeed": 78527,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "fe0bbd0ded73ce82e9554a0d1e9ab2c3d6fba85df0c19a0dfcd26925228ce11e",
+          "009ddeb21e2b3df36e1a2d9cfc312a3b4d471ad830e19b93a66e7453e77a8e13",
+          "66dcb60972ecf3120f77cc8d3a4115af33a0b65fe03f0ad5d87b8424830275cd"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 1527.103099221027,
+          "posterior_delta_uv2": 816.5903345495205,
+          "delta_ap_db": 2.975625368536034,
+          "frontal_sigma_uv2": 10.73778738749515,
+          "posterior_sigma_uv2": 3.1042044438801497,
+          "sigma_ap_db": 5.537613560834714,
+          "frontal_total_uv2": 1601.6074938216295,
+          "posterior_total_uv2": 847.9369126386679
+        },
+        {
+          "frontal_delta_uv2": 1527.1030992172841,
+          "posterior_delta_uv2": 816.5903588171843,
+          "delta_ap_db": 2.975625681993252,
+          "frontal_sigma_uv2": 10.736181967252367,
+          "posterior_sigma_uv2": 3.1060973122988855,
+          "sigma_ap_db": 5.533343607288327,
+          "frontal_total_uv2": 1601.6061687770275,
+          "posterior_total_uv2": 847.9401710902482
+        },
+        {
+          "frontal_delta_uv2": 1527.1079894877012,
+          "posterior_delta_uv2": 816.600508457211,
+          "delta_ap_db": 2.9756823147300953,
+          "frontal_sigma_uv2": 11.86919866793309,
+          "posterior_sigma_uv2": 3.636295824963542,
+          "sigma_ap_db": 5.152943474056064,
+          "frontal_total_uv2": 1602.6640806262194,
+          "posterior_total_uv2": 848.8136724699717
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78655,
+        "participantSeed": 78528,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "4bd4a691cc928755c9171967d9326857a10aee492166b1e71686023f22b94f99",
+          "1c914f41426b86f2aa2f22e3836c4d41575dacd89e0e42401a6e34df45c6b103",
+          "6008e2a20d1f5b1b39d5fa6637027defaac295af0e933d2847e6bd1aadba79f6"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 995.7932759629382,
+          "posterior_delta_uv2": 481.1936387304182,
+          "delta_ap_db": 2.969513593198298,
+          "frontal_sigma_uv2": 8.609681503512641,
+          "posterior_sigma_uv2": 3.166742293063101,
+          "sigma_ap_db": 4.331342471231558,
+          "frontal_total_uv2": 1075.3463787960454,
+          "posterior_total_uv2": 509.8815368354314
+        },
+        {
+          "frontal_delta_uv2": 995.7932093839913,
+          "posterior_delta_uv2": 481.1936905072372,
+          "delta_ap_db": 2.969513798389934,
+          "frontal_sigma_uv2": 8.604691528514891,
+          "posterior_sigma_uv2": 3.1767569727919858,
+          "sigma_ap_db": 4.3163556275686705,
+          "frontal_total_uv2": 1075.3387895948204,
+          "posterior_total_uv2": 509.89490949993746
+        },
+        {
+          "frontal_delta_uv2": 995.7828045881467,
+          "posterior_delta_uv2": 481.1927137724668,
+          "delta_ap_db": 2.969557459058324,
+          "frontal_sigma_uv2": 7.594517321324563,
+          "posterior_sigma_uv2": 2.509529743708945,
+          "sigma_ap_db": 4.630932541294755,
+          "frontal_total_uv2": 1073.7381086296627,
+          "posterior_total_uv2": 508.9467718254051
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78656,
+        "participantSeed": 78528,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "cb094265d7e7bd1551356389c224dbe28f984ed5f4175b784a2067cfa128e43a",
+          "bff98291c73c93e23b3b1109bafdbc272e0a43c4a20ca6ece36b5e4d937bb59d",
+          "255d0de433743b087c6621c878d4e1191a46afde86c905074a022f4c678c221a"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 877.5355778803264,
+          "posterior_delta_uv2": 308.1436613433003,
+          "delta_ap_db": 3.3372426054852236,
+          "frontal_sigma_uv2": 6.895802743432205,
+          "posterior_sigma_uv2": 2.834849210934588,
+          "sigma_ap_db": 3.2784224717845256,
+          "frontal_total_uv2": 940.7954015929413,
+          "posterior_total_uv2": 331.96418335255265
+        },
+        {
+          "frontal_delta_uv2": 877.5354888331692,
+          "posterior_delta_uv2": 308.1436246141077,
+          "delta_ap_db": 3.337241583753192,
+          "frontal_sigma_uv2": 6.88610791181018,
+          "posterior_sigma_uv2": 2.8457723701923214,
+          "sigma_ap_db": 3.25710868942476,
+          "frontal_total_uv2": 940.7882223852362,
+          "posterior_total_uv2": 331.9742521209073
+        },
+        {
+          "frontal_delta_uv2": 877.5124623949276,
+          "posterior_delta_uv2": 308.1473155864855,
+          "delta_ap_db": 3.337230128358784,
+          "frontal_sigma_uv2": 5.054201125657446,
+          "posterior_sigma_uv2": 2.253335734957111,
+          "sigma_ap_db": 3.2031168141174438,
+          "frontal_total_uv2": 939.200032049851,
+          "posterior_total_uv2": 331.2425835962755
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78657,
+        "participantSeed": 78529,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "2250c14489d8e7865cbf25cffff194c46ab7f8bc2811333e5eb87e314df61dad",
+          "0fc612ff0fc0bc7a0d2b024e58a6c74adf7e50daaf0dfba33bf0f2d16dbcd06d",
+          "601bc53a00af9792d7de280c6e5b55cb7060c4882526c9cc8130c6ef69847275"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 408.1201989305025,
+          "posterior_delta_uv2": 330.11824957641727,
+          "delta_ap_db": 1.9357449155384143,
+          "frontal_sigma_uv2": 6.210149701582882,
+          "posterior_sigma_uv2": 2.461367421747357,
+          "sigma_ap_db": 4.336733124386262,
+          "frontal_total_uv2": 475.57609513402105,
+          "posterior_total_uv2": 354.7489250411946
+        },
+        {
+          "frontal_delta_uv2": 408.12087439433674,
+          "posterior_delta_uv2": 330.1162430271738,
+          "delta_ap_db": 1.9357587366222582,
+          "frontal_sigma_uv2": 5.713256989998163,
+          "posterior_sigma_uv2": 2.9321845660904478,
+          "sigma_ap_db": 3.419923141061741,
+          "frontal_total_uv2": 474.94585884503294,
+          "posterior_total_uv2": 355.21237372259634
+        },
+        {
+          "frontal_delta_uv2": 408.1206068384491,
+          "posterior_delta_uv2": 330.11650998803896,
+          "delta_ap_db": 1.9357740859966053,
+          "frontal_sigma_uv2": 4.147948362219663,
+          "posterior_sigma_uv2": 2.1821542082988676,
+          "sigma_ap_db": 3.398582540134714,
+          "frontal_total_uv2": 473.029731236434,
+          "posterior_total_uv2": 354.4534490993219
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78658,
+        "participantSeed": 78529,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "cfe1b90c72cc2300711c9a1eefd708f265f06c8edc3366cf40d2aa2de71c56ac",
+          "ea2cdba117595bbd408bc0e44aabe6ce53490eb88dc1dd1c4257a08ec0104388",
+          "90d4e79437add5473113b0fb608aa43e5d52a6b96b7f161651fcf65ab49c27d5"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 543.6324100567834,
+          "posterior_delta_uv2": 195.52827981175813,
+          "delta_ap_db": 3.581730397344183,
+          "frontal_sigma_uv2": 7.1538216021747285,
+          "posterior_sigma_uv2": 2.503398414773765,
+          "sigma_ap_db": 4.62618629429619,
+          "frontal_total_uv2": 607.001019956213,
+          "posterior_total_uv2": 217.45087400302975
+        },
+        {
+          "frontal_delta_uv2": 543.6297724027655,
+          "posterior_delta_uv2": 195.5289208545815,
+          "delta_ap_db": 3.581775109291483,
+          "frontal_sigma_uv2": 6.691566975808231,
+          "posterior_sigma_uv2": 2.9656769600673334,
+          "sigma_ap_db": 3.688550233868545,
+          "frontal_total_uv2": 606.3928922379912,
+          "posterior_total_uv2": 217.93084476063638
+        },
+        {
+          "frontal_delta_uv2": 543.6283361136832,
+          "posterior_delta_uv2": 195.52836526660943,
+          "delta_ap_db": 3.58176622801699,
+          "frontal_sigma_uv2": 4.952407322338221,
+          "posterior_sigma_uv2": 2.2106370332588545,
+          "sigma_ap_db": 3.7348442955742707,
+          "frontal_total_uv2": 604.4381712572247,
+          "posterior_total_uv2": 217.1372224619743
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78659,
+        "participantSeed": 78530,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "503954cf43a966d00fd2c3963a770c1ff325d7e4875a952edc61a27612289873",
+          "c82cf02da0e6e16281ebd80b8865841f4e1d6e2f75f621064f258bbdb4c010e0",
+          "c7911aeff748490bf884cf033d7b2967b8116db10105a369c01c990089d3abde"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 780.4755488971455,
+          "posterior_delta_uv2": 362.34050514006947,
+          "delta_ap_db": 3.5498345409829026,
+          "frontal_sigma_uv2": 5.517224805813056,
+          "posterior_sigma_uv2": 2.382821275193861,
+          "sigma_ap_db": 3.8288121405226656,
+          "frontal_total_uv2": 870.4914743968448,
+          "posterior_total_uv2": 386.61793794639743
+        },
+        {
+          "frontal_delta_uv2": 780.4746359046417,
+          "posterior_delta_uv2": 362.3408855929987,
+          "delta_ap_db": 3.549836329083724,
+          "frontal_sigma_uv2": 5.4644477315885975,
+          "posterior_sigma_uv2": 2.4364509309235842,
+          "sigma_ap_db": 3.7058002343036645,
+          "frontal_total_uv2": 870.4529255773452,
+          "posterior_total_uv2": 386.6699544139862
+        },
+        {
+          "frontal_delta_uv2": 780.4840245302698,
+          "posterior_delta_uv2": 362.34219214210987,
+          "delta_ap_db": 3.5498243270797447,
+          "frontal_sigma_uv2": 6.256519394145946,
+          "posterior_sigma_uv2": 2.7668322569840162,
+          "sigma_ap_db": 3.6804489315542264,
+          "frontal_total_uv2": 871.1135803824292,
+          "posterior_total_uv2": 386.9828208840328
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78660,
+        "participantSeed": 78530,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "2dac019153992bd0957e8a62eaaf1d7f4affbf8630c488a7b615609af8ac77a7",
+          "cc5fc036f935480decd98c8065f962ca28cfdb3fed6377b4e192f73e0e1cb5ec",
+          "13839d963bb075ebb8ba1897b4b09ac025b768cadb7970222a2be388659980f1"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 910.2438276726562,
+          "posterior_delta_uv2": 366.5802455940145,
+          "delta_ap_db": 3.9267126304343805,
+          "frontal_sigma_uv2": 10.57511328799362,
+          "posterior_sigma_uv2": 3.3035474188880953,
+          "sigma_ap_db": 5.066930194795743,
+          "frontal_total_uv2": 976.7002213543476,
+          "posterior_total_uv2": 398.00972956154055
+        },
+        {
+          "frontal_delta_uv2": 910.2437896406595,
+          "posterior_delta_uv2": 366.5810728705162,
+          "delta_ap_db": 3.926710063937113,
+          "frontal_sigma_uv2": 10.533752877142255,
+          "posterior_sigma_uv2": 3.3522293146658644,
+          "sigma_ap_db": 4.977562256842514,
+          "frontal_total_uv2": 976.6469400978303,
+          "posterior_total_uv2": 398.0742425104371
+        },
+        {
+          "frontal_delta_uv2": 910.2451308296476,
+          "posterior_delta_uv2": 366.586195376256,
+          "delta_ap_db": 3.926691971811402,
+          "frontal_sigma_uv2": 11.222307812424688,
+          "posterior_sigma_uv2": 3.6555292904357612,
+          "sigma_ap_db": 4.858426920233671,
+          "frontal_total_uv2": 977.5479473890829,
+          "posterior_total_uv2": 398.47362253698634
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78661,
+        "participantSeed": 78531,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "6982cc18e59052be1cebc00df856315fcec32410d9bc636cd9578d13f25c7824",
+          "1e42a503333054e3271bd79b6e06cb114d4910957c92e6e75891ae12f16ee22a",
+          "0caefe6eb808006689ae71d56f89b12df814ee55339b7bd0040acb16a87a554e"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 546.472850372258,
+          "posterior_delta_uv2": 224.83596397615753,
+          "delta_ap_db": 3.5450663060208187,
+          "frontal_sigma_uv2": 6.521306162079581,
+          "posterior_sigma_uv2": 4.2968207085719,
+          "sigma_ap_db": 2.051783370076542,
+          "frontal_total_uv2": 607.1742551752324,
+          "posterior_total_uv2": 256.5722128796284
+        },
+        {
+          "frontal_delta_uv2": 546.4745564327154,
+          "posterior_delta_uv2": 224.8286236718915,
+          "delta_ap_db": 3.544980023805789,
+          "frontal_sigma_uv2": 6.969649427946663,
+          "posterior_sigma_uv2": 3.1941049852246857,
+          "sigma_ap_db": 3.6928749654576905,
+          "frontal_total_uv2": 607.5896018821613,
+          "posterior_total_uv2": 255.0641280858443
+        },
+        {
+          "frontal_delta_uv2": 546.4734905413784,
+          "posterior_delta_uv2": 224.82463635862956,
+          "delta_ap_db": 3.5449212480874905,
+          "frontal_sigma_uv2": 5.658403069076057,
+          "posterior_sigma_uv2": 2.6090428788283724,
+          "sigma_ap_db": 3.734183024087738,
+          "frontal_total_uv2": 606.1483129810799,
+          "posterior_total_uv2": 254.24923631015793
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78662,
+        "participantSeed": 78531,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "9e516f70a55bbf14fb98d348a8a27b229386c0b400b50870648d00df2675b0da",
+          "3ad27e922a5de1eca88450bfa357bbb430573950e66d9ecea1703f22783bd0c6",
+          "b61cbf4c11543c188d3c614dd5c82b78b7a83b1d4e077252a44fe250c298f3ff"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 471.524622924343,
+          "posterior_delta_uv2": 324.7521915094718,
+          "delta_ap_db": 0.7920693370771386,
+          "frontal_sigma_uv2": 4.951414678299409,
+          "posterior_sigma_uv2": 3.689981642291558,
+          "sigma_ap_db": 1.4052112937631998,
+          "frontal_total_uv2": 522.2593031146562,
+          "posterior_total_uv2": 343.95829045866714
+        },
+        {
+          "frontal_delta_uv2": 471.5241642185863,
+          "posterior_delta_uv2": 324.75064993504435,
+          "delta_ap_db": 0.7920445477720309,
+          "frontal_sigma_uv2": 5.307206143212305,
+          "posterior_sigma_uv2": 2.7511632848397327,
+          "sigma_ap_db": 3.158482625340843,
+          "frontal_total_uv2": 522.5728590127883,
+          "posterior_total_uv2": 342.67773858566983
+        },
+        {
+          "frontal_delta_uv2": 471.5273744222165,
+          "posterior_delta_uv2": 324.74919077345544,
+          "delta_ap_db": 0.7920477518790174,
+          "frontal_sigma_uv2": 4.262607808218528,
+          "posterior_sigma_uv2": 2.2453031544364426,
+          "sigma_ap_db": 3.082001726530461,
+          "frontal_total_uv2": 521.5647511532293,
+          "posterior_total_uv2": 341.99921696131935
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78663,
+        "participantSeed": 78532,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "fea31f3ca74f24c1acccbc9dd41dee62ec4b5362f7b8f777e91640cf60dfec37",
+          "96fec79258d256ebfbfea3ae04f9bcff430ec37d80beef91ef34ed7508d8af24",
+          "8c1dfcfabc73e9b470e1ed305c809af0c1b57ea3999d4432bc9c34097060c5ec"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 692.0616319955084,
+          "posterior_delta_uv2": 381.487805611161,
+          "delta_ap_db": 2.9338259201584425,
+          "frontal_sigma_uv2": 5.693099429334769,
+          "posterior_sigma_uv2": 2.9664546039405244,
+          "sigma_ap_db": 3.192222179248116,
+          "frontal_total_uv2": 749.0233509519146,
+          "posterior_total_uv2": 410.5760789750001
+        },
+        {
+          "frontal_delta_uv2": 692.0626537582169,
+          "posterior_delta_uv2": 381.487810341771,
+          "delta_ap_db": 2.933832165308126,
+          "frontal_sigma_uv2": 5.923272537288534,
+          "posterior_sigma_uv2": 2.1473485164726713,
+          "sigma_ap_db": 4.525157452077837,
+          "frontal_total_uv2": 749.4224769788461,
+          "posterior_total_uv2": 409.52469558578576
+        },
+        {
+          "frontal_delta_uv2": 692.0651151541965,
+          "posterior_delta_uv2": 381.4871627708451,
+          "delta_ap_db": 2.9338611898074047,
+          "frontal_sigma_uv2": 6.357811607081696,
+          "posterior_sigma_uv2": 2.325742280181609,
+          "sigma_ap_db": 4.461309222891864,
+          "frontal_total_uv2": 749.993143451158,
+          "posterior_total_uv2": 409.7939047722603
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78664,
+        "participantSeed": 78532,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "2fd23c41b70663845c216a0de4de1c7a02cdc24c0358ecb2aeb407d2ac646e47",
+          "c88c3337c9303eeda3c0aa68930c723ba266ba70d1a5ca3a5522d374b704b394",
+          "00978dabe80961b5c3db39afb5a37346d76a54a4daeef6201c2236300e4300c9"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 598.4578336524796,
+          "posterior_delta_uv2": 372.51838069220764,
+          "delta_ap_db": 1.2093465752660775,
+          "frontal_sigma_uv2": 7.717257771016659,
+          "posterior_sigma_uv2": 3.6990511366086665,
+          "sigma_ap_db": 2.6361924480219017,
+          "frontal_total_uv2": 642.9683411901422,
+          "posterior_total_uv2": 395.0356057780773
+        },
+        {
+          "frontal_delta_uv2": 598.4567707869196,
+          "posterior_delta_uv2": 372.5180136078079,
+          "delta_ap_db": 1.2094467347732079,
+          "frontal_sigma_uv2": 7.876647006343714,
+          "posterior_sigma_uv2": 3.0172995707343304,
+          "sigma_ap_db": 3.9562845330404905,
+          "frontal_total_uv2": 643.1473733204855,
+          "posterior_total_uv2": 394.35440522928496
+        },
+        {
+          "frontal_delta_uv2": 598.4533417251484,
+          "posterior_delta_uv2": 372.51755285132907,
+          "delta_ap_db": 1.2094199987732335,
+          "frontal_sigma_uv2": 8.269540481036387,
+          "posterior_sigma_uv2": 3.193701038596388,
+          "sigma_ap_db": 3.855074967196674,
+          "frontal_total_uv2": 643.5542825282105,
+          "posterior_total_uv2": 394.53405332654313
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78665,
+        "participantSeed": 78533,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "facd6e9ba4823ce31489fa9ea333149a02cfd3ad1ac16572dc85ff9533ef4421",
+          "fdb2dd117aa1a3ea5ce728bc48788559ae56909e783e05c14cafb76a0fd2a1b4",
+          "0d87a524cb36dc657dbe8821e6d97413542b9daa0e61232e603c5d2517d8b9f1"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 425.15665426915257,
+          "posterior_delta_uv2": 222.20503519923105,
+          "delta_ap_db": 2.291688523699432,
+          "frontal_sigma_uv2": 4.8926342358884485,
+          "posterior_sigma_uv2": 3.0686177055642325,
+          "sigma_ap_db": 1.7315597684981365,
+          "frontal_total_uv2": 499.9316790302678,
+          "posterior_total_uv2": 243.05960855066218
+        },
+        {
+          "frontal_delta_uv2": 425.1536134592394,
+          "posterior_delta_uv2": 222.20258693575317,
+          "delta_ap_db": 2.291590475686764,
+          "frontal_sigma_uv2": 5.166118567304277,
+          "posterior_sigma_uv2": 2.2927402590038013,
+          "sigma_ap_db": 3.287476484169524,
+          "frontal_total_uv2": 500.31818437944133,
+          "posterior_total_uv2": 242.12740967618367
+        },
+        {
+          "frontal_delta_uv2": 425.15594010662113,
+          "posterior_delta_uv2": 222.20163750413326,
+          "delta_ap_db": 2.2915384789781115,
+          "frontal_sigma_uv2": 4.7184701003791485,
+          "posterior_sigma_uv2": 2.0856077785961293,
+          "sigma_ap_db": 3.263599579265708,
+          "frontal_total_uv2": 499.6674035239869,
+          "posterior_total_uv2": 241.88010972795678
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78666,
+        "participantSeed": 78533,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "b5692178bdcb5b20fc0327024569b33d124294119659163f69d9510cd3e0d417",
+          "de368ad775752a0fb862f23a0eb5b5dce7cc86cf6be9fa4c89cbbbab8918a592",
+          "1d7d51a868a3c8bd010ae84347456f1825751e985ccd13037b4f2366f7de8e84"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 318.2397327808258,
+          "posterior_delta_uv2": 228.13679092954536,
+          "delta_ap_db": 2.1573268263784335,
+          "frontal_sigma_uv2": 7.054572754858938,
+          "posterior_sigma_uv2": 3.6280422060818225,
+          "sigma_ap_db": 3.2918572501479586,
+          "frontal_total_uv2": 393.1327279273065,
+          "posterior_total_uv2": 257.9747647733118
+        },
+        {
+          "frontal_delta_uv2": 318.2373169881495,
+          "posterior_delta_uv2": 228.12980140815597,
+          "delta_ap_db": 2.1572643042416755,
+          "frontal_sigma_uv2": 7.367972415234007,
+          "posterior_sigma_uv2": 2.8173572864010223,
+          "sigma_ap_db": 4.361668789044776,
+          "frontal_total_uv2": 393.38848622163846,
+          "posterior_total_uv2": 257.04561862922594
+        },
+        {
+          "frontal_delta_uv2": 318.2391326774925,
+          "posterior_delta_uv2": 228.12824346978957,
+          "delta_ap_db": 2.157279055980413,
+          "frontal_sigma_uv2": 6.908393073612761,
+          "posterior_sigma_uv2": 2.588480320084942,
+          "sigma_ap_db": 4.423133198694228,
+          "frontal_total_uv2": 392.970279451275,
+          "posterior_total_uv2": 256.78255141412063
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78667,
+        "participantSeed": 78534,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "21c9b98f1c2f385101581aabe5c29d8ecd4175631332a2ebe0b26558d4fc252a",
+          "0527f3691f75f407b3076ec52054cf8fb5e66c756e1b996d3e74070eb651cde2",
+          "584a8eba403d19632390b892bca3f3f154bdfbfe8063bbd81de617b92af37114"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 688.7042939881397,
+          "posterior_delta_uv2": 423.77904195313226,
+          "delta_ap_db": 1.901561664790289,
+          "frontal_sigma_uv2": 4.23348342283729,
+          "posterior_sigma_uv2": 2.299186360009018,
+          "sigma_ap_db": 2.3375522568094826,
+          "frontal_total_uv2": 738.0686274348122,
+          "posterior_total_uv2": 448.6907416391781
+        },
+        {
+          "frontal_delta_uv2": 688.7053082072225,
+          "posterior_delta_uv2": 423.7744271922907,
+          "delta_ap_db": 1.9015436936282688,
+          "frontal_sigma_uv2": 4.500823272664644,
+          "posterior_sigma_uv2": 1.7477035854431482,
+          "sigma_ap_db": 3.727475806598044,
+          "frontal_total_uv2": 738.3317855513658,
+          "posterior_total_uv2": 448.0429538805623
+        },
+        {
+          "frontal_delta_uv2": 688.7106689734724,
+          "posterior_delta_uv2": 423.7787797869786,
+          "delta_ap_db": 1.9016060544644753,
+          "frontal_sigma_uv2": 5.458286372632967,
+          "posterior_sigma_uv2": 2.189837233078013,
+          "sigma_ap_db": 3.78099597457339,
+          "frontal_total_uv2": 739.5730706036043,
+          "posterior_total_uv2": 448.5382744037619
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78668,
+        "participantSeed": 78534,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "99e37dd2a1b8180771761a39a3b609d655a799be8a84139dcd417aa6de2a29b8",
+          "25743d86575e2dfcbd00408c600ce9cbd659fad43fc72e3a8963b597d472c9d3",
+          "30f830ab656dec789f064f0b0b17e32d84619a65e32eb1f460c0df276dbb92bd"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 841.6203384559603,
+          "posterior_delta_uv2": 382.6232086646012,
+          "delta_ap_db": 3.049132271669492,
+          "frontal_sigma_uv2": 7.1772600815820375,
+          "posterior_sigma_uv2": 3.0877494574553133,
+          "sigma_ap_db": 3.9403313134565336,
+          "frontal_total_uv2": 904.9928210402647,
+          "posterior_total_uv2": 409.6976688775421
+        },
+        {
+          "frontal_delta_uv2": 841.6193808447115,
+          "posterior_delta_uv2": 382.6179969646105,
+          "delta_ap_db": 3.0491165380074143,
+          "frontal_sigma_uv2": 7.449656665638475,
+          "posterior_sigma_uv2": 2.362020496919788,
+          "sigma_ap_db": 5.11399458327373,
+          "frontal_total_uv2": 905.237904589263,
+          "posterior_total_uv2": 409.0875814873112
+        },
+        {
+          "frontal_delta_uv2": 841.6120157264127,
+          "posterior_delta_uv2": 382.62230360970943,
+          "delta_ap_db": 3.0491073132391278,
+          "frontal_sigma_uv2": 8.404092761014754,
+          "posterior_sigma_uv2": 2.91089562648978,
+          "sigma_ap_db": 4.908494929548933,
+          "frontal_total_uv2": 906.236138033622,
+          "posterior_total_uv2": 409.5680206183314
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78669,
+        "participantSeed": 78535,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "290b5890489c1e078d460dd738aca2c1aa2079ec512b7cf21d52b76cd07f800a",
+          "cae7120aa905f1e2211f3278d3d8760ca394715949b8c2edd42937269d7be38a",
+          "d4c272c9b68afaca050d59e32a7b007e3d028670928706b8fa760ed72c737e76"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 320.95872443859685,
+          "posterior_delta_uv2": 260.12075106737166,
+          "delta_ap_db": 0.7839056852461743,
+          "frontal_sigma_uv2": 9.30060232232374,
+          "posterior_sigma_uv2": 2.8034024939524196,
+          "sigma_ap_db": 4.0200081772886245,
+          "frontal_total_uv2": 381.25810937692927,
+          "posterior_total_uv2": 284.5431833087431
+        },
+        {
+          "frontal_delta_uv2": 320.95874162643554,
+          "posterior_delta_uv2": 260.1207598585771,
+          "delta_ap_db": 0.7839040190697135,
+          "frontal_sigma_uv2": 9.281848372975972,
+          "posterior_sigma_uv2": 2.8211702048683227,
+          "sigma_ap_db": 3.9687498105431587,
+          "frontal_total_uv2": 381.2344014008765,
+          "posterior_total_uv2": 284.5835427384471
+        },
+        {
+          "frontal_delta_uv2": 320.9577931537745,
+          "posterior_delta_uv2": 260.11968290657944,
+          "delta_ap_db": 0.7839165684236729,
+          "frontal_sigma_uv2": 9.887536681026624,
+          "posterior_sigma_uv2": 3.011686948534262,
+          "sigma_ap_db": 3.8484301786213715,
+          "frontal_total_uv2": 381.9456945806305,
+          "posterior_total_uv2": 284.977577113894
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78670,
+        "participantSeed": 78535,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "369cffc5828bb3e310f2394b9dc4e5a818f39bf5f444cc26b349c551e6dc1d32",
+          "8de788e7b5447d5b6f8a037d7fa9b4d97128345825f23c9ed08fbf1d35c436cf",
+          "552c1c2a0026b8103e2dad2ab45dc265325bff88c94d0afeffe225fe3ed94e36"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 660.8672133602029,
+          "posterior_delta_uv2": 200.57903929729406,
+          "delta_ap_db": 4.206072630605778,
+          "frontal_sigma_uv2": 4.412307461247846,
+          "posterior_sigma_uv2": 2.368596900345282,
+          "sigma_ap_db": 2.679992603244953,
+          "frontal_total_uv2": 714.9740610323574,
+          "posterior_total_uv2": 222.27822296614443
+        },
+        {
+          "frontal_delta_uv2": 660.8670866969019,
+          "posterior_delta_uv2": 200.57897155619114,
+          "delta_ap_db": 4.206071583184668,
+          "frontal_sigma_uv2": 4.389492638664772,
+          "posterior_sigma_uv2": 2.4018354003980065,
+          "sigma_ap_db": 2.5850446576192434,
+          "frontal_total_uv2": 714.9529043099204,
+          "posterior_total_uv2": 222.31021960213255
+        },
+        {
+          "frontal_delta_uv2": 660.8703138581582,
+          "posterior_delta_uv2": 200.5782318529213,
+          "delta_ap_db": 4.206022214235124,
+          "frontal_sigma_uv2": 5.134068453415917,
+          "posterior_sigma_uv2": 2.7467035044725305,
+          "sigma_ap_db": 2.592561888150941,
+          "frontal_total_uv2": 715.6495952093976,
+          "posterior_total_uv2": 222.62901245918601
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78671,
+        "participantSeed": 78536,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "ab1ae25a5327cade52d801d2a559dbd51ca7cfdb55b616cb49f8c989fca01fe7",
+          "3a0775ddbb18bb0152fe0233eb722d03365fe27b8ee2969010169b7c6367a549",
+          "46f8eede8d59dbaffefe5cb4a202fa4c9b3e466e6d2f8268a21c9e3c1c803255"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 641.0099327400835,
+          "posterior_delta_uv2": 358.0454758573653,
+          "delta_ap_db": 2.757392351598087,
+          "frontal_sigma_uv2": 8.810754254968947,
+          "posterior_sigma_uv2": 4.520724564715108,
+          "sigma_ap_db": 4.557637081343998,
+          "frontal_total_uv2": 706.3912283281053,
+          "posterior_total_uv2": 387.42506298360405
+        },
+        {
+          "frontal_delta_uv2": 641.0090752048977,
+          "posterior_delta_uv2": 358.0427627767119,
+          "delta_ap_db": 2.75739953864376,
+          "frontal_sigma_uv2": 9.032687647759335,
+          "posterior_sigma_uv2": 3.6325127040746676,
+          "sigma_ap_db": 5.330178438616061,
+          "frontal_total_uv2": 706.6960473032814,
+          "posterior_total_uv2": 386.767798558085
+        },
+        {
+          "frontal_delta_uv2": 641.0089558789305,
+          "posterior_delta_uv2": 358.04295920260813,
+          "delta_ap_db": 2.757397423641695,
+          "frontal_sigma_uv2": 9.115294845699257,
+          "posterior_sigma_uv2": 3.6944965270006946,
+          "sigma_ap_db": 5.320455567811514,
+          "frontal_total_uv2": 706.8108225890486,
+          "posterior_total_uv2": 386.81479638829103
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78672,
+        "participantSeed": 78536,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "7fb505f04241c6fdd6638370453768433def1a5bba2b8dd2c508920dfd8c6df1",
+          "0bb0d9b355ec3693d9d552fc7c29907b60d8e983f04e67f278ec53695f0d75de",
+          "e1ef6d476efec33c709ce251bfa64ca2d0d050a93833b4332c67b52ebf6dc1c1"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 645.5315932083979,
+          "posterior_delta_uv2": 392.71984054108924,
+          "delta_ap_db": 1.3170038970605016,
+          "frontal_sigma_uv2": 5.926475699101737,
+          "posterior_sigma_uv2": 2.644876267117277,
+          "sigma_ap_db": 2.8000819318931147,
+          "frontal_total_uv2": 692.0361910203536,
+          "posterior_total_uv2": 419.21064213009225
+        },
+        {
+          "frontal_delta_uv2": 645.5347561197487,
+          "posterior_delta_uv2": 392.7200664073679,
+          "delta_ap_db": 1.3169923778407897,
+          "frontal_sigma_uv2": 6.107121514823019,
+          "posterior_sigma_uv2": 2.2257842254008953,
+          "sigma_ap_db": 3.863367700069432,
+          "frontal_total_uv2": 692.3393128933078,
+          "posterior_total_uv2": 418.6613681809738
+        },
+        {
+          "frontal_delta_uv2": 645.5345296555097,
+          "posterior_delta_uv2": 392.7201284813781,
+          "delta_ap_db": 1.3169908091796823,
+          "frontal_sigma_uv2": 6.171632413353444,
+          "posterior_sigma_uv2": 2.2551931630416036,
+          "sigma_ap_db": 3.843660977177641,
+          "frontal_total_uv2": 692.4333728612543,
+          "posterior_total_uv2": 418.701618377911
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78673,
+        "participantSeed": 78537,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "41db461b68592ac6f6f8d7b6c97498f0172ed782162052549b3486a2937161f3",
+          "054dbea66fd0002a1ad4a6247d467a4c250f8adf7c856adef18534122bd80274",
+          "abb8d36d497fcd94ecc12cfea0f2d700d499438e8e4d3aaedfda6af241c9dd1f"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 589.8754642951055,
+          "posterior_delta_uv2": 357.97324592538473,
+          "delta_ap_db": 2.1653145841585064,
+          "frontal_sigma_uv2": 16.184843181287977,
+          "posterior_sigma_uv2": 4.528236737809828,
+          "sigma_ap_db": 5.932015692667095,
+          "frontal_total_uv2": 669.100731930798,
+          "posterior_total_uv2": 386.50073093361095
+        },
+        {
+          "frontal_delta_uv2": 589.8719091945868,
+          "posterior_delta_uv2": 357.97753443332147,
+          "delta_ap_db": 2.1652697057020642,
+          "frontal_sigma_uv2": 15.604452648452412,
+          "posterior_sigma_uv2": 5.022154350524674,
+          "sigma_ap_db": 5.408451451319305,
+          "frontal_total_uv2": 668.4377445741188,
+          "posterior_total_uv2": 387.0961098335945
+        },
+        {
+          "frontal_delta_uv2": 589.8642831649494,
+          "posterior_delta_uv2": 357.9723136038424,
+          "delta_ap_db": 2.1653122405283223,
+          "frontal_sigma_uv2": 14.178351146580965,
+          "posterior_sigma_uv2": 4.196089547762028,
+          "sigma_ap_db": 5.7666750239370135,
+          "frontal_total_uv2": 666.491075178066,
+          "posterior_total_uv2": 386.1460619026518
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78674,
+        "participantSeed": 78537,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "1a39b4a608889fe8b9002155e113aaf79e1b27bd2184f2c199d6896642763110",
+          "c4adbc37ac46546080cb84ff2778a884268cc4536076c187528231670b772cc4",
+          "aa065044d40c489b14a883a585135aaf012a83e3d55e2cf65ad353c53d8b1cf1"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 489.7687005870989,
+          "posterior_delta_uv2": 284.4190342873886,
+          "delta_ap_db": 1.4833622629953207,
+          "frontal_sigma_uv2": 6.013970207329244,
+          "posterior_sigma_uv2": 2.042702979312394,
+          "sigma_ap_db": 4.407277855842045,
+          "frontal_total_uv2": 542.2907141810932,
+          "posterior_total_uv2": 306.98173240968026
+        },
+        {
+          "frontal_delta_uv2": 489.7660713994999,
+          "posterior_delta_uv2": 284.4147558215476,
+          "delta_ap_db": 1.4833514483258736,
+          "frontal_sigma_uv2": 5.5893923376723045,
+          "posterior_sigma_uv2": 2.472851999391948,
+          "sigma_ap_db": 3.149067540736712,
+          "frontal_total_uv2": 541.7148477778113,
+          "posterior_total_uv2": 307.5286371399285
+        },
+        {
+          "frontal_delta_uv2": 489.7568057719684,
+          "posterior_delta_uv2": 284.4212598800154,
+          "delta_ap_db": 1.4834278187082979,
+          "frontal_sigma_uv2": 4.348285254058076,
+          "posterior_sigma_uv2": 1.8213380058939057,
+          "sigma_ap_db": 3.1500193084452786,
+          "frontal_total_uv2": 540.114198350235,
+          "posterior_total_uv2": 306.67743793075624
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78675,
+        "participantSeed": 78538,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "d1da1a131ae4a58427eac51ed243c6d0c7e33c952283221ed5681fb992f60c85",
+          "c5d3f24237b57aecd9a8f55d80d08c565c6c2ce28bc0ed56e2083aab7d7e3712",
+          "e92b4b425658e44a40f26ffe5cb5e6e48bf5a0837688713080fce40ccc1c75e7"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 681.4990472394695,
+          "posterior_delta_uv2": 383.3524993472089,
+          "delta_ap_db": 1.807383893715282,
+          "frontal_sigma_uv2": 6.713390018783563,
+          "posterior_sigma_uv2": 2.807273013860353,
+          "sigma_ap_db": 3.8125493134011794,
+          "frontal_total_uv2": 745.7565700609535,
+          "posterior_total_uv2": 406.73002699297075
+        },
+        {
+          "frontal_delta_uv2": 681.4989041862311,
+          "posterior_delta_uv2": 383.35594684093263,
+          "delta_ap_db": 1.8073688737325633,
+          "frontal_sigma_uv2": 6.853842700177437,
+          "posterior_sigma_uv2": 2.5876480472696124,
+          "sigma_ap_db": 4.303711304871658,
+          "frontal_total_uv2": 745.871086627933,
+          "posterior_total_uv2": 406.400609052067
+        },
+        {
+          "frontal_delta_uv2": 681.4988431503001,
+          "posterior_delta_uv2": 383.3554148437464,
+          "delta_ap_db": 1.8073681141803086,
+          "frontal_sigma_uv2": 6.929084407384195,
+          "posterior_sigma_uv2": 2.617186530538099,
+          "sigma_ap_db": 4.297562097577251,
+          "frontal_total_uv2": 745.9301435739751,
+          "posterior_total_uv2": 406.4463653218045
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78676,
+        "participantSeed": 78538,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "03b0e0c68783128beb82c6eee29887f8762926851a4e1a4063254c2d8614a3d6",
+          "6fa684c72b46c0905f8839c67c1a1b29acc04da3a3b025d7f69849d8a833d06b",
+          "bd985831b6e3361efbb23894af8bb2c53f417fbf1979a1341c497c2a156037f0"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 946.6563487993249,
+          "posterior_delta_uv2": 256.9543349028007,
+          "delta_ap_db": 5.719811016706713,
+          "frontal_sigma_uv2": 9.245555297257432,
+          "posterior_sigma_uv2": 2.94840053171625,
+          "sigma_ap_db": 4.56974795056531,
+          "frontal_total_uv2": 1002.3699918177584,
+          "posterior_total_uv2": 286.7377226297126
+        },
+        {
+          "frontal_delta_uv2": 946.653602016546,
+          "posterior_delta_uv2": 256.9555482542732,
+          "delta_ap_db": 5.719788969456032,
+          "frontal_sigma_uv2": 9.32805694588166,
+          "posterior_sigma_uv2": 2.684534470816166,
+          "sigma_ap_db": 4.972526894839294,
+          "frontal_total_uv2": 1002.521365848421,
+          "posterior_total_uv2": 286.4594653465315
+        },
+        {
+          "frontal_delta_uv2": 946.6527936551612,
+          "posterior_delta_uv2": 256.9553608781132,
+          "delta_ap_db": 5.719789334037651,
+          "frontal_sigma_uv2": 9.378137235503653,
+          "posterior_sigma_uv2": 2.7202317594698213,
+          "sigma_ap_db": 4.9553414690162185,
+          "frontal_total_uv2": 1002.6026233398106,
+          "posterior_total_uv2": 286.49884593509955
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78677,
+        "participantSeed": 78539,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "2c8beb588711f2fd407bc11e3d64bd0217eda1b05a6b904c26367e2a62003113",
+          "04bf48a3435a5b8e62b92396b2198d49a204d434e8d5ca7195c9b5db89e6a026",
+          "114b3efa4298e34a801a7b2cfe1f0046bde3f25cb2d6161a4996d321d4818e1b"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 366.51676357378955,
+          "posterior_delta_uv2": 155.00960467048344,
+          "delta_ap_db": 2.6447825737928654,
+          "frontal_sigma_uv2": 4.657998837681582,
+          "posterior_sigma_uv2": 3.331241262923253,
+          "sigma_ap_db": 1.978668994313798,
+          "frontal_total_uv2": 414.7131918871323,
+          "posterior_total_uv2": 180.87353332620347
+        },
+        {
+          "frontal_delta_uv2": 366.5154172697156,
+          "posterior_delta_uv2": 155.01118902720953,
+          "delta_ap_db": 2.644821727395983,
+          "frontal_sigma_uv2": 4.9418750021005655,
+          "posterior_sigma_uv2": 2.8825624588123144,
+          "sigma_ap_db": 3.2404112162026064,
+          "frontal_total_uv2": 415.03856713094865,
+          "posterior_total_uv2": 179.76912596951667
+        },
+        {
+          "frontal_delta_uv2": 366.5191415887916,
+          "posterior_delta_uv2": 155.01219046290777,
+          "delta_ap_db": 2.644867370296189,
+          "frontal_sigma_uv2": 4.299630911998353,
+          "posterior_sigma_uv2": 2.6720716757049496,
+          "sigma_ap_db": 3.1804156318604755,
+          "frontal_total_uv2": 414.33018909040436,
+          "posterior_total_uv2": 179.25500678513583
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78678,
+        "participantSeed": 78539,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "06a2269351aeb62501d93eef891bd2b6f27f86dd3c09de4d5235c2fcf647aa68",
+          "552b4e055641e242f528c2be948346518133ef0070dd6875e72ffcb572825a7f",
+          "9e14752f1b8d9960ee714b4f09ba627d15c7acb49f135c2d2b5277f84b845fba"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 401.6769426475114,
+          "posterior_delta_uv2": 210.56244057091968,
+          "delta_ap_db": 2.645045133654779,
+          "frontal_sigma_uv2": 5.5239309307473325,
+          "posterior_sigma_uv2": 3.192555697318755,
+          "sigma_ap_db": 2.735289033635601,
+          "frontal_total_uv2": 478.4336646305468,
+          "posterior_total_uv2": 238.77487566436997
+        },
+        {
+          "frontal_delta_uv2": 401.6762946376716,
+          "posterior_delta_uv2": 210.56201720213448,
+          "delta_ap_db": 2.645080638230822,
+          "frontal_sigma_uv2": 5.785961690192492,
+          "posterior_sigma_uv2": 2.668524379295596,
+          "sigma_ap_db": 3.7970164414448404,
+          "frontal_total_uv2": 478.7786799582871,
+          "posterior_total_uv2": 238.16501139098608
+        },
+        {
+          "frontal_delta_uv2": 401.67683689325975,
+          "posterior_delta_uv2": 210.56131169201916,
+          "delta_ap_db": 2.645064331063921,
+          "frontal_sigma_uv2": 5.149955206060019,
+          "posterior_sigma_uv2": 2.4115118674793012,
+          "sigma_ap_db": 3.826797014915851,
+          "frontal_total_uv2": 478.0393437949805,
+          "posterior_total_uv2": 237.87776852070516
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78679,
+        "participantSeed": 78540,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "39f5a8c0205091799af981b651085fd1107440cb117b7bb862f61031aec25ef1",
+          "7ae8c16871bbb2ebd536e405552234a51f72d097f626669a1719c2d68b6bd57d",
+          "0711f340c5a2a6142ac54ce0d15ab231459b37217351be7d5afbd8984e4d606a"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 708.5455812465091,
+          "posterior_delta_uv2": 343.04430350204245,
+          "delta_ap_db": 2.9029700308395214,
+          "frontal_sigma_uv2": 5.418920816634915,
+          "posterior_sigma_uv2": 1.8298207956051584,
+          "sigma_ap_db": 4.865419959079514,
+          "frontal_total_uv2": 767.0345570791683,
+          "posterior_total_uv2": 364.35089390560415
+        },
+        {
+          "frontal_delta_uv2": 708.5539085473328,
+          "posterior_delta_uv2": 343.04712068158665,
+          "delta_ap_db": 2.903000978528347,
+          "frontal_sigma_uv2": 4.645056913013337,
+          "posterior_sigma_uv2": 2.3148370107668605,
+          "sigma_ap_db": 3.125141283457138,
+          "frontal_total_uv2": 766.3089307750247,
+          "posterior_total_uv2": 364.71982712758455
+        },
+        {
+          "frontal_delta_uv2": 708.5555079261799,
+          "posterior_delta_uv2": 343.0466616667344,
+          "delta_ap_db": 2.9030018359236296,
+          "frontal_sigma_uv2": 4.480162552769896,
+          "posterior_sigma_uv2": 2.241379092113701,
+          "sigma_ap_db": 3.111144599530477,
+          "frontal_total_uv2": 766.1614675669167,
+          "posterior_total_uv2": 364.6646904285252
+        }
+      ]
+    },
+    {
+      "meta": {
+        "seed": 78680,
+        "participantSeed": 78540,
+        "fs": 256,
+        "n": 76800,
+        "channels": [
+          "Fp1",
+          "Fp2",
+          "F7",
+          "F3",
+          "Fz",
+          "F4",
+          "F8",
+          "T3",
+          "C3",
+          "Cz",
+          "C4",
+          "T4",
+          "T5",
+          "P3",
+          "Pz",
+          "P4",
+          "T6",
+          "O1",
+          "O2",
+          "A1",
+          "A2"
+        ],
+        "hashes": [
+          "a3ca43f9c7d586a2cd8d3436d76fa66cfae794ef5c60457fb6aa02c7703c24ff",
+          "a8fafe6aa28c3ba6060bf4ab047ca0df9ea75231b8fbcccdb10dca74ff09940d",
+          "a1c61bf60233ed8fd3c37bb274a8b2bcd9e6e1e185c9c8890d8b879f5267042f"
+        ],
+        "partition": "trait"
+      },
+      "metrics": [
+        {
+          "frontal_delta_uv2": 693.6499440209336,
+          "posterior_delta_uv2": 347.95750995012173,
+          "delta_ap_db": 2.5666389392875812,
+          "frontal_sigma_uv2": 5.084477770490757,
+          "posterior_sigma_uv2": 2.014546378834136,
+          "sigma_ap_db": 4.448101567828083,
+          "frontal_total_uv2": 769.8757232748053,
+          "posterior_total_uv2": 377.23543504917586
+        },
+        {
+          "frontal_delta_uv2": 693.650653196411,
+          "posterior_delta_uv2": 347.9594677672537,
+          "delta_ap_db": 2.5666705382989035,
+          "frontal_sigma_uv2": 4.373610855089602,
+          "posterior_sigma_uv2": 2.463581730296192,
+          "sigma_ap_db": 2.5885391110246214,
+          "frontal_total_uv2": 768.8601790955083,
+          "posterior_total_uv2": 377.8964863682462
+        },
+        {
+          "frontal_delta_uv2": 693.6513137966341,
+          "posterior_delta_uv2": 347.95908547461016,
+          "delta_ap_db": 2.566669584718251,
+          "frontal_sigma_uv2": 4.215599375353397,
+          "posterior_sigma_uv2": 2.3970900519935636,
+          "sigma_ap_db": 2.573376544258806,
+          "frontal_total_uv2": 768.6397966344578,
+          "posterior_total_uv2": 377.79781031290133
+        }
+      ]
+    }
+  ]
+}

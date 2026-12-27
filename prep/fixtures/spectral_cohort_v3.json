@@ -1,0 +1,30 @@
+{
+  "protocol": "hmc-spectral-cohort-v3",
+  "frozen_on": "2026-12-13",
+  "source": "https://physionet.org/content/hmc-sleep-staging/1.1/",
+  "membership": "state_realism_protocol.json",
+  "scope": "Retain the v2 development and previously evaluated reserve split. Fit on development only. Reserve results are descriptive and may not inform model selection.",
+  "epochs": {
+    "duration_s": 30,
+    "minimum": 20,
+    "night_bins": 12,
+    "per_bin": 10,
+    "sampling": "Assign complete scored epochs by midpoint to equal clock-time bins spanning the recording. Within each state take up to ten per bin, redistribute unused slots evenly among bins with surplus, then take order-statistic midpoints. Select before inspecting voltages. Reuse the same sample for quality sensitivity without replacements."
+  },
+  "signals": {
+    "eeg": ["EEG F4-M1", "EEG C4-M1", "EEG O2-M1", "EEG C3-M2"],
+    "eog": ["EOG E1-M2", "EOG E2-M2"],
+    "emg": ["EMG chin"],
+    "fs_hz": 256,
+    "filter": "Apply the v2 0.3 to 35 Hz fourth-order zero-phase Butterworth bandpass to continuous EEG before epoch selection. Record the EDF prefilter of each derivation and stratify by its low-pass setting. Scored wake does not specify eye closure."
+  },
+  "quality": {
+    "role": "An independent sensitivity analysis. Keep all sampled epochs in the primary report. Require at least 20 retained epochs per person and state for the restricted comparison. Flags can reflect physiology including real eye movements, muscle activity and slow waves. These are prespecified engineering cutoffs, not validated artifact labels.",
+    "policy": "Flag on any channel of the indicated family in any fixed one-second window using native EDF signals in microvolts before analysis filtering. Also flag abrupt adjacent-sample EEG jumps, including the epoch boundaries. Reject discontinuous EDF files, conflicting annotations and nonfinite recordings rather than interpolating or bridging breaks.",
+    "eeg_flat_ptp_uv_below": 1,
+    "eeg_extreme_ptp_uv_above": 500,
+    "eeg_step_uv_above": 150,
+    "eog_ptp_uv_above": 300,
+    "emg_sd_uv_above": 60
+  }
+}

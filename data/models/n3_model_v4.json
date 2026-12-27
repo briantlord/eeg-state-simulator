@@ -1,0 +1,20 @@
+{
+  "id": "hmc-v4",
+  "stage": "frozen",
+  "recipe": {
+    "ratePerMin": 6,
+    "amplitudeScale": 1.25,
+    "periodScale": 0.9,
+    "trainProbability": 0.45,
+    "envelopeDepth": 1,
+    "envelopeKnotS": 24,
+    "deltaScale": 1
+  },
+  "inputs": {
+    "n3_fit_v4.json": "6a21535dc7cc770efaefc09c099e36c78282ffb70f4a7fa2df944c25195163e0",
+    "spectral_fit_v3.json": "a6330cafc0a4410f18b1366d293109830332a20fb9ee360a9362319c15f260bb",
+    "n3_observed_v1.json": "e9e29264d0a2b52f60ce7323f9a0af3413748ea1567ca04506bd3e97781f17a7",
+    "development-report.json": "f38b5d9cb277c2a0aa558036b84f377ffb980d38b5a44d38288d291127465049",
+    "observed.json": "da6b567457431e3edb0ed8ef384caf56b083b5d2858d5e6cbf06448490ee8bce"
+  }
+}

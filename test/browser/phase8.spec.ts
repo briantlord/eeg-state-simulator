@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+test('Phase 8 offline paired power panel preserves the shared baseline', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('request', req => { if (/^https?:/.test(req.url())) errors.push('External request'); });
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(pathToFileURL(resolve('docs/validation/0.18.1/Slow-Wave-Comparison.html')).href);
+  await expect(page.locator('#ratio')).toContainText('Released 2.92×');
+  await expect(page.locator('#ratio')).toContainText('Balanced 0.54×');
+  await expect(page.locator('#chart circle')).toHaveCount(48);
+  await expect(page.locator('#stats')).toContainText('-3.692');
+  await page.locator('summary').click();
+  await expect(page.locator('#rows tr')).toHaveCount(24);
+  await page.locator('#model').selectOption('individual-v8');
+  await expect(page.locator('#ratio')).toContainText('Released 3.61×');
+  await page.locator('#s').uncheck();
+  await expect(page.locator('#stats div').last()).toContainText('0.000');
+  await page.setViewportSize({width:375, height:900});
+  await page.locator('#a').uncheck();
+  await page.locator('#g').uncheck();
+  await page.locator('#band').selectOption('1');
+  await page.locator('#ref').selectOption('linked-mastoid');
+  await page.locator('#electrode').selectOption('Pz');
+  await expect(page.locator('#stats div').last()).toContainText('0.000');
+  await page.locator('#reset').click();
+  await expect(page.locator('#stats div').last()).toContainText('-0.096');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});

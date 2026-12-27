@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /> <!-- @lit-ok text-encoding name, not a number -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EEG State Simulator — synthetic multichannel EEG</title>
+    <link rel="stylesheet" href="/src/tokens/tokens.css" />
+  </head>
+  <body>
+    <main>
+      <header class="studio-head">
+        <div class="studio-brand">
+          <svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"> <!-- @lit-ok brand mark dimensions -->
+            <path d="M0 19h6l3-6 4 14L18 3l4 29 4-19 4 10 3-4h7"/> <!-- @lit-ok waveform icon coordinates -->
+          </svg>
+          <div><h1>EEG State Simulator</h1><span class="studio-edition" id="studio-edition">Synthetic EEG</span></div>
+        </div>
+        <div class="studio-actions">
+          <select id="studio-size" aria-label="Plot size" title="Plot height">
+            <option value="compact">Compact</option><option value="standard" selected>Standard</option><option value="tall">Tall</option>
+          </select>
+          <button id="studio-gallery" aria-haspopup="dialog">Examples</button>
+          <button id="studio-open" title="Open experiment ZIP, project, mixer preset or processing report">Open</button>
+          <input id="studio-file" type="file" accept=".json,.zip,application/json,application/zip" hidden>
+          <button id="studio-save" class="studio-primary" title="Save all branches to a project file">Save project</button>
+          <button id="studio-help" aria-haspopup="dialog" title="Workflow and keyboard shortcuts">Help</button>
+        </div>
+      </header>
+      <div class="studio-dock">
+      <div class="studio-project">
+        <div class="studio-fields">
+          <input id="studio-name" aria-label="Experiment name" maxlength="64" autocomplete="off"> <!-- @lit-ok branch label limit -->
+          <select id="studio-branch" aria-label="Experiment branch"></select>
+          <button id="studio-fork" title="Duplicate the active branch and keep the original">Duplicate</button>
+          <button id="studio-delete" title="Delete the active branch" hidden disabled>Delete branch</button>
+          <button id="studio-undo" title="Undo experiment edit (Ctrl+Z)">Undo</button>
+          <button id="studio-redo" title="Redo experiment edit (Ctrl+Shift+Z)">Redo</button>
+        </div>
+        <span id="studio-record"></span>
+      </div>
+      <div id="modes" role="group" aria-label="Workspace">
+        <button id="mode-live" aria-controls="live-mode" aria-pressed="true" title="Explore a live preview"><span aria-hidden="true">01</span> Generate</button>
+        <button id="mode-fixed" aria-controls="fixed-mode" aria-pressed="false" title="Analyze a separate continuous recording"><span aria-hidden="true">02</span> Fixed</button>
+        <button id="mode-mixer" aria-controls="mixer-mode" aria-pressed="false" title="Edit sources, artifacts and the timeline"><span aria-hidden="true">03</span> Compose</button>
+        <button id="mode-inspect" aria-controls="inspect-mode" aria-pressed="false" title="Examine the frozen mix"><span aria-hidden="true">04</span> Inspect</button>
+        <button id="mode-lab" aria-controls="lab-mode" aria-pressed="false" title="Apply processing pipeline A"><span aria-hidden="true">05</span> Process</button>
+        <button id="mode-compare" aria-controls="compare-mode" aria-pressed="false" title="Compare matched pipelines A and B"><span aria-hidden="true">06</span> Compare</button>
+        <button id="mode-export" aria-controls="export-mode" aria-pressed="false" title="Save settings or measurements"><span aria-hidden="true">07</span> Export</button>
+      </div>
+      </div>
+      <div class="studio-context">
+        <span id="studio-hint"></span>
+        <button id="studio-use-live" title="Start a Reference mix from this state, seed and reference">Compose from preview →</button>
+        <span id="studio-status" role="status"></span>
+        <button id="studio-stop" hidden>Cancel file operation</button>
+      </div>
+      <p class="subtitle"><span id="version"></span></p>
+      <dialog class="studio-dialog" id="studio-dialog" aria-labelledby="studio-title">
+        <div class="studio-dialog-head"><h2 id="studio-title"></h2><button id="studio-close">Close</button></div>
+        <div id="studio-content"></div>
+      </dialog>
+      <section id="inspect-mode" aria-label="Inspect experiment" hidden></section>
+      <section id="compare-mode" aria-label="Compare processing pipelines" hidden></section>
+      <section id="export-mode" aria-label="Export experiment" hidden></section>
+      <section id="lab-mode" aria-label="Processing lab" hidden></section>
+      <section id="mixer-mode" aria-label="Source mixer" hidden></section>
+      <div class="layout" id="live-mode">
+        <div>
+          <div class="transport">
+            <button id="play" aria-pressed="true">pause</button>
+            <button id="reset" title="Start this seed over from t = 0">reset</button>
+            <label for="window" class="inline">window</label>
+            <select id="window" class="inline-sel"></select>
+            <label for="sens" class="inline">µV/mm</label>
+            <select id="sens" class="inline-sel"></select>
+            <button id="showref" aria-pressed="false">show A1/A2</button>
+            <button id="showaux" aria-pressed="true">hide resp/ECG</button>
+            <button id="linenoise" aria-pressed="false">mains off</button>
+            <select id="linefreq" class="inline-sel" aria-label="mains frequency"></select>
+            <span class="clock" id="clock"></span>
+          </div>
+          <div class="preview-stage">
+            <canvas id="trace" role="img" aria-describedby="trace-status" aria-busy="true" data-busy="true"></canvas>
+            <div id="preview-message" role="status">Preparing EEG…</div>
+          </div>
+          <!-- max and value are set by app.ts from the stream (display_buffer_s). -->
+          <input id="scrub" aria-label="Position in segment" type="range" min="0" step="0.1" value="0" /> <!-- @lit-ok scrub granularity (s); a UI control step, not a signal parameter -->
+          <p class="note" id="trace-status"></p>
+          <details id="trace-guide"><summary>Reading the scrolling chart</summary>
+          <p class="note">
+            The trace scrolls: new signal arrives at the right-hand edge and older signal
+            leaves at the left, as on a paper chart. Drag the slider to scrub — that pauses.
+            <strong>Changing µV/mm is not autoscaling:</strong> the scale is stated, and it is
+            the same for every channel and every state, so the amplitude difference between N3
+            delta and waking alpha survives.
+          </p>
+          <p class="note">
+            The <span class="swatch-event">pink bands</span> mark <strong>injected events</strong> — the ground-truth
+            spindles, K-complexes and slow oscillations, at the exact times the generator placed
+            them. <strong>Mains</strong> adds 60 Hz interference with a per-channel phase and
+            gain, so it cannot be removed by changing the reference.
+          </p>
+          <p class="note">
+            Below the heavier rule sit <strong>respiration</strong> (belt displacement) and
+            <strong>ECG</strong>. They are not EEG and are not in the montage: each is scaled to
+            its own lane and states its full-scale range, because an ECG R wave is around 1000 µV
+            and would be 14 cm tall at the scale above. Watch the heart rate rise on inspiration
+            and fall on expiration — that is respiratory sinus arrhythmia, driven from the same
+            respiratory phase that also modulates EEG spectral slope and NREM event timing.
+          </p>
+
+          </details>
+          <details id="fullband" class="panel">
+            <summary>Continuous full-band view</summary>
+            <p class="note">Explore slow voltage in one continuous record, with a fixed high-pass
+              comparison. This record is generated separately from the scrolling display.</p>
+            <div class="control">
+              <label for="fullband-duration">Duration (seconds)</label>
+              <select id="fullband-duration" class="inline-sel"></select>
+            </div>
+            <div class="control">
+              <label><input id="isf-cortical" type="checkbox" checked /> cortical infra-slow voltage</label>
+              <label><input id="isf-modulation" type="checkbox" checked /> infra-slow source gain</label>
+            </div>
+            <p class="note" id="fullband-status" role="status">Open to generate the continuous view.</p>
+            <canvas id="fullband-trace" aria-label="Continuous Fz voltage and high-pass comparison"></canvas>
+            <canvas id="fullband-spectrum" aria-label="Continuous full-band Fz spectrum"></canvas>
+          </details>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h2>State</h2>
+            <div class="control">
+              <select id="state" aria-label="State"></select>
+            </div>
+            <details id="advanced-models">
+              <summary>Advanced sleep models</summary>
+            <div class="control">
+              <label for="spectral-model">Sleep spectrum</label>
+              <select id="spectral-model" aria-describedby="model-status">
+                <option value="reference">Reference</option>
+                <option value="hmc-v3">HMC v3 · experimental</option>
+                <option value="hmc-v4">HMC v4 · experimental</option>
+                <option value="regional-v5">Regional v5 · experimental</option>
+                <option value="traveling-v6">Traveling v6 · experimental</option>
+                <option value="adaptive-v7">Adaptive v7 · experimental</option>
+                <option value="individual-v8">Individual v8 · experimental</option>
+              </select>
+              <p class="note" id="model-status" role="status"></p>
+            </div>
+            <div class="control" id="participant-control" hidden>
+              <label for="participant-seed">Participant seed (optional)</label>
+              <input id="participant-seed" type="text" inputmode="numeric" autocomplete="off"
+                placeholder="Standard prototype" aria-describedby="participant-note participant-status" />
+              <span id="participant-status" role="status"></span>
+              <p class="note" id="participant-note">
+                Reuse this seed to keep the same slow-wave gains across N3 recordings and models.
+                Leave blank for the standard prototype.
+              </p>
+              <table class="gain-table" id="participant-gains">
+                <caption>Continuous slow source gains vs. prototype</caption>
+                <thead><tr><th scope="col">Anterior</th><th scope="col">Central</th><th scope="col">Posterior</th></tr></thead>
+                <tbody><tr><td id="gain-anterior"></td><td id="gain-central"></td><td id="gain-posterior"></td></tr></tbody>
+              </table>
+              <p class="note" id="participant-sigma" hidden>
+                <label for="gain-sigma">Sigma gain vs. prototype</label>
+                <output id="gain-sigma" for="participant-seed"></output>
+              </p>
+              <table class="gain-table" id="regional-sigma" hidden>
+                <caption>Continuous sigma gains vs. v7 prototype</caption>
+                <thead><tr>
+                  <th scope="col" id="sigma-front-label">Frontal</th>
+                  <th scope="col" id="sigma-back-label">Posterior</th>
+                </tr></thead>
+                <tbody><tr>
+                  <td><output id="gain-sigma-frontal" aria-labelledby="sigma-front-label" for="participant-seed"></output></td>
+                  <td><output id="gain-sigma-posterior" aria-labelledby="sigma-back-label" for="participant-seed"></output></td>
+                </tr></tbody>
+              </table>
+            </div>
+            </details>
+            <div class="control">
+              <label for="seed">Recording seed</label>
+              <!-- value is set by app.ts from snr_calibration_seed on mount. -->
+              <input id="seed" type="number" step="1" required aria-describedby="seed-status" />
+              <button id="newseed">new seed</button>
+              <span class="note" id="seed-status" role="status"></span>
+              <p class="note">
+                Change the recording seed for new random draws. Reuse the seed and
+                settings to replay a recording.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Respiration</h2>
+            <div class="control">
+              <div class="seg" id="resp-mode">
+                <button data-v="natural" aria-pressed="true">natural</button>
+                <button data-v="regular" aria-pressed="false">regular</button>
+              </div>
+            </div>
+            <div class="control">
+              <button id="movement-artifact" aria-pressed="true">movement artifact on</button>
+            </div>
+            <p class="note">
+              <strong>Natural</strong> gives each state its registered mean rate plus
+              breath-to-breath timing, depth and shape variability. <strong>Regular</strong>
+              keeps that state mean but removes the variability as a teaching contrast.
+              Movement artifact is electrode motion at the respiratory rate; switching it off
+              does not disable neural coupling or respiratory sinus arrhythmia.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h2>Reference montage</h2>
+            <div class="control">
+              <select id="reference"></select>
+              <p class="note" id="ref-note"></p>
+            </div>
+            <p class="note">
+              Referencing is a linear operator on the data, not a display preference — average
+              reference removes exactly one dimension by construction, and a Laplacian is a
+              spatial high-pass. The trace and spectrum both use the selected reference.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h2>Filter panel</h2>
+            <div class="control filt-row">
+              <label for="spectrum-scope">Pz spectrum</label>
+              <select id="spectrum-scope">
+                <option value="segment">Segment summary</option>
+                <option value="trailing">Trace to playhead</option>
+              </select>
+            </div>
+            <canvas id="spectrum" aria-label="Pz power density in microvolts squared per hertz"
+                    aria-describedby="filter-status"></canvas>
+            <p class="note" id="filter-status"></p>
+            <p class="note">
+              Drag the <strong>HP</strong> and <strong>LP</strong> handles on the spectrum. The
+              faint curve shows raw power and the dark curve shows filtered power. The dashed
+              line shows <strong>steady-state gain</strong>. Short records and filter edges can
+              produce a different response.
+            </p>
+            <div class="control filt-row">
+              <label><input type="checkbox" id="hp-on" checked /> high-pass</label>
+              <input type="range" id="hp-slider" min="0" max="1000" step="1" /> <!-- @lit-ok max is set by app.ts from SLIDER_MAX; this is a fallback -->
+              <span class="filt-val" id="hp-val">—</span>
+            </div>
+            <div class="control filt-row">
+              <label><input type="checkbox" id="lp-on" /> low-pass</label>
+              <input type="range" id="lp-slider" min="0" max="1000" step="1" /> <!-- @lit-ok as above -->
+              <span class="filt-val" id="lp-val">—</span>
+            </div>
+            <div class="control filt-row">
+              <label for="forder" class="inline">order</label>
+              <select id="forder" class="inline-sel"></select>
+              <div class="seg" id="ftype">
+                <button data-v="zeroPhase" aria-pressed="true">zero-phase</button>
+                <button data-v="causal" aria-pressed="false">causal IIR</button>
+              </div>
+            </div>
+            <div class="control">
+              <button id="showraw" aria-pressed="false">overlay raw on trace</button>
+            </div>
+            <p class="note">
+              <strong>Zero-phase runs the cascade twice</strong>, forwards then backwards, so it
+              has no phase distortion but the stopband of double the order. Causal is what an
+              acquisition system actually does and it distorts phase near the cutoff. A higher
+              order rolls off faster <em>and</em> can produce longer ringing around transients.
+            </p>
+            <p class="note">
+              Alternatives to high-pass filtering exist — <em>robust detrending</em> (de
+              Cheveigné &amp; Arzounian) fits and removes a slow polynomial instead. High-pass
+              filtering trades a known artifact for a known distortion; it is not a mistake.
+            </p>
+          </div>
+
+
+
+        </div>
+      </div>
+      <section id="fixed-mode" aria-label="Fixed recording" data-busy="false" data-generations="0" hidden>
+        <div class="fx-line">
+          <h2>Breathing and the high-pass filter</h2>
+          <button id="fixed-edit" hidden>New recording</button>
+        </div>
+        <p class="fx-sub">How much breathing-related voltage survives a change in cutoff? Compare two filters on the same continuous synthetic EEG.</p>
+
+        <form id="fixed-setup" class="fx-box">
+          <h3>Recording settings</h3>
+          <div class="fx-fields">
+            <label>Recording state<select id="fixed-state"></select></label>
+            <label>Model for sleep<select id="fixed-model"></select></label>
+            <label id="fixed-participant-label" hidden>Seed for participant<input id="fixed-participant" type="number" min="0" step="1" placeholder="Prototype"></label>
+            <label>Seed for this record<input type="number" required min="0" step="1" id="fixed-seed"></label>
+            <label>Record length (s)<select id="fixed-duration"></select></label>
+            <label>Breathing<select id="fixed-resp"><option value="natural">Natural</option><option value="regular">Regular</option></select></label>
+            <label>Mains noise<select id="fixed-line"><option value="0">Off</option></select></label>
+          </div>
+          <div class="fx-line fx-checks">
+            <label><input type="checkbox" id="fixed-movement"> Electrode movement</label>
+            <label><input type="checkbox" id="fixed-isf"> Cortical infra-slow voltage</label>
+            <label><input type="checkbox" id="fixed-modulation"> Infra-slow modulation</label>
+          </div>
+          <p class="fx-sub">The first setup uses your live settings. This creates a new continuous record. Even with the same seed, its samples can differ from the live preview.</p>
+          <div class="fx-line">
+            <button type="submit" id="fixed-generate" class="fx-primary">Generate recording</button>
+            <button type="button" id="fixed-replay">Replay saved report</button>
+            <input id="fixed-file" type="file" accept=".json,application/json" aria-label="Saved recording report" hidden>
+            <button type="button" id="fixed-back" hidden>Keep current recording</button>
+          </div>
+        </form>
+
+        <div id="fixed-info" class="fx-box" hidden>
+          <div class="fx-line">
+            <strong id="fixed-title"></strong>
+            <span id="fixed-verified" hidden>Exact replay verified</span>
+            <code id="fixed-id"></code>
+          </div>
+          <div id="fixed-options"></div>
+        </div>
+        <div id="fixed-controls" class="fx-box" hidden>
+          <div class="fx-fields">
+            <label>Scalp lead<select id="fixed-channel"></select></label>
+            <label>Shared reference<select id="fixed-reference"></select></label>
+            <label class="fx-a">A · High-pass (Hz)<input type="number" min="0" step="any" id="fixed-hp-a" value="0" required></label>
+            <label class="fx-b">B · High-pass (Hz)<input type="number" min="0" step="any" id="fixed-hp-b" value="0.5" required></label>
+            <label>Crop start (s)<input type="number" min="0" step="any" id="fixed-start" value="0" required></label>
+            <label>Crop end (s)<input type="number" min="0" step="any" id="fixed-end" required></label>
+          </div>
+          <div class="fx-line">
+            <span id="fixed-method"></span>
+            <button id="fixed-reset">Reset comparison</button>
+          </div>
+        </div>
+        <div class="fx-line" id="fixed-progress">
+          <span role="status" id="fixed-status"></span>
+          <button id="fixed-cancel" hidden>Cancel</button>
+        </div>
+
+        <div id="fixed-results" hidden>
+          <div id="fixed-support" aria-hidden="true"><div></div></div>
+          <div class="fx-line fx-caption">
+            <span id="fixed-bounds"></span>
+            <label><input type="checkbox" id="fixed-reveal" checked> Show generator truth</label>
+          </div>
+          <div class="fx-grid">
+            <section class="fx-chart">
+              <div class="fx-line">
+                <h3 id="fixed-trace-title">Synchronized traces</h3>
+                <div class="fx-line fx-compact">
+                  <label>View (s)<select id="fixed-window"></select></label>
+                  <label>µV/mm<select id="fixed-scale"></select></label>
+                </div>
+              </div>
+              <canvas id="fixed-traces" role="img" aria-labelledby="fixed-trace-title" aria-describedby="fixed-point"></canvas>
+              <input id="fixed-cursor" type="range" step="1" aria-label="Shared sample cursor">
+              <output for="fixed-cursor" id="fixed-point"></output>
+            </section>
+            <section class="fx-box fx-metrics">
+              <h3>Breathing-related voltage</h3>
+              <p>Amplitude fitted to respiratory phase in the measured EEG, in µV.</p>
+              <div id="fixed-values">
+                <div class="fx-a"><span>A</span><strong id="fixed-a"></strong></div>
+                <div class="fx-b"><span>B</span><strong id="fixed-b"></strong></div>
+                <div><span>B − A</span><strong id="fixed-diff"></strong></div>
+              </div>
+              <p id="fixed-caution"></p>
+              <div id="fixed-truth">
+                <h4>Known electrode movement</h4>
+                <p id="fixed-injection"></p>
+                <p id="fixed-isolated"></p>
+              </div>
+              <p id="fixed-predict" hidden>Predict how much of the fitted signal comes from electrode movement, then reveal the generator truth.</p>
+            </section>
+            <section class="fx-chart">
+              <div class="fx-line">
+                <h3>Power spectrum</h3>
+                <span id="fixed-legend"></span>
+              </div>
+              <canvas id="fixed-spectrum" role="img" aria-label="Power spectra of A and B over the shared interval" aria-describedby="fixed-resolution"></canvas>
+              <p id="fixed-resolution"></p>
+            </section>
+            <section class="fx-box fx-metrics">
+              <h3>Spectral modulation</h3>
+              <p>Breathing also changes the shape of the background spectrum. This separate estimate tracks the fitted exponent χ over the breathing cycle.</p>
+              <p id="fixed-chi"></p>
+              <p id="fixed-chi-input"></p>
+              <p id="fixed-chi-method"></p>
+            </section>
+          </div>
+          <div class="fx-box fx-download">
+            <h3>Save this experiment</h3>
+            <div class="fx-line">
+              <button id="fixed-json">Report · JSON</button>
+              <button id="fixed-csv">Paired samples · CSV</button>
+              <button id="fixed-raw">Full EEG · F64</button>
+              <span id="fixed-export-status" role="status"></span>
+            </div>
+            <p>The report includes settings, generator truth and checksums. CSV contains the selected lead, A, B and breathing over the shared interval. F64 contains the entire original 21-lead record in channel order, little-endian float64. Save the report with it. To check an exact replay, open the JSON using the same simulator version and browser.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/ui/app.ts"></script>
+  </body>
+</html>

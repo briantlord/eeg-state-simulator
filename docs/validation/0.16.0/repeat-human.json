@@ -1,0 +1,2574 @@
+{
+  "protocol": {
+    "id": "repeat-nights-v1",
+    "date": "2026-12-13",
+    "source": "Sleep-EDF Database Expanded v1.0.0, Sleep Cassette, doi:10.13026/C2X676",
+    "license": "Open Data Commons Attribution License 1.0",
+    "publisher": "https://physionet.org/files/sleep-edfx/1.0.0/",
+    "manifest_sha256": "1bc88e19e2e921f7851d7cf61e31ceb8f6d670211ca546a323e9db5a77525edf",
+    "subjects": [
+      "SC400",
+      "SC401",
+      "SC402",
+      "SC403",
+      "SC404",
+      "SC405",
+      "SC406",
+      "SC407",
+      "SC408",
+      "SC409",
+      "SC410",
+      "SC411",
+      "SC412",
+      "SC414",
+      "SC415",
+      "SC416",
+      "SC417",
+      "SC418",
+      "SC419",
+      "SC420"
+    ],
+    "roster": "First 20 numeric Sleep Cassette participants with both PSG and hypnogram files for each night. SC413 lacks night two. Select before inspecting stages or voltages. No replacement or tuning. Hold out all recordings for confirmation only.",
+    "epoch_s": 30,
+    "epochs": 10,
+    "fs": 100,
+    "selection": "Require both nights with at least ten complete R&K stage 3 or 4 epochs on the recording grid. For each night sample midpoint ranks floor((i+0.5)*n/10) for i=0..9 across eligible times. Retain all selected epochs. No voltage-based exclusion, imputation or reselection. Abort on invalid timing, missing, flat or nonfinite data.",
+    "sensitivity": "Also take the central ten epochs of the longest contiguous stage 3 or 4 run, earliest tie and floor start. This matched-duration sensitivity uses participants with this block on both nights only.",
+    "derivations": "Human Fpz-Cz and Pz-Oz. Synthetic mean(Fp1,Fp2)-Cz and Pz-mean(O1,O2), resampled separately within each epoch from 256 to 100 Hz with reflected polyphase antialiasing. Virtual midline electrodes only approximate the originals.",
+    "measurement": "For each 30 s epoch and lead, integrate the averaged PSD of 15 adjacent 2 s periodic Hann windows with window-wise mean removal and 0.5 Hz bin width. Delta [0.5,4), sigma [11,16), total [0.5,30] in microvolts squared. Delta and sigma AP contrasts are 10 log10(frontal/posterior) per epoch. Take each endpoint median across the ten epochs to summarize a night. No additional hardware matching.",
+    "aggregation": "Equal participant weights. Between = IQR across participant medians of two nights. Within = median across participant IQRs over two nights (half the absolute difference using linear quartiles). Also report median absolute night change. Spearman correlation of night 1 and night 2 ranks with tied ranks averaged. Percentile interval from paired bootstrap of whole participants. Report undefined estimates as null and count valid bootstrap draws. No equivalence test.",
+    "draws": 4000,
+    "bootstrap_seed": 76981
+  },
+  "protocol_sha256": "cd1d37d9148eb4feae8cda2b73f13793e642588e2c602fb753e15e4e5b24b419",
+  "frozen_model_sha256": "f22fc5e0d961864581502cf558c024c060b5944d99a4bdc782f5f2c31a63ad7d",
+  "tools": {
+    "mne": "1.12.1",
+    "numpy": "1.26.4",
+    "scipy": "1.15.3"
+  },
+  "n_verified": 80,
+  "records": [
+    {
+      "subject": "SC400",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4001E0-PSG.edf",
+          "psg_sha256": "2b40a18adf76af69a42d6db1f30f31d26b369f6d27ca0050ef30147ef892b131",
+          "hypnogram": "SC4001EC-Hypnogram.edf",
+          "hypnogram_sha256": "a4cf67694ade1b52a0ddd06d5817fd45d2d3e8bac5302f640f3e9cfbbf12a996",
+          "selection_s": {
+            "eligible": 220,
+            "longest": 69,
+            "primary": [
+              31500,
+              32460,
+              33450,
+              34110,
+              34770,
+              35460,
+              38970,
+              39630,
+              43950,
+              48240
+            ],
+            "contiguous": [
+              34200,
+              34230,
+              34260,
+              34290,
+              34320,
+              34350,
+              34380,
+              34410,
+              34440,
+              34470
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 734.0676432340402,
+              "posterior_delta_uv2": 312.9511168680459,
+              "delta_ap_db": 4.666409425784428,
+              "frontal_sigma_uv2": 4.905628134117622,
+              "posterior_sigma_uv2": 1.730290663562533,
+              "sigma_ap_db": 4.989720640489507,
+              "frontal_total_uv2": 797.6231876886902,
+              "posterior_total_uv2": 339.3163683824976
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 1657.4066319672174,
+              "posterior_delta_uv2": 605.7626287095841,
+              "delta_ap_db": 4.5557754403899295,
+              "frontal_sigma_uv2": 4.456505046813966,
+              "posterior_sigma_uv2": 1.4222010863380388,
+              "sigma_ap_db": 5.014874911290338,
+              "frontal_total_uv2": 1728.9990427549014,
+              "posterior_total_uv2": 634.4372894482115
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4002E0-PSG.edf",
+          "psg_sha256": "bf91934cdbf7c9577bc91b411462ddb51c418e17e10a2f59a15feeeb917b0a5f",
+          "hypnogram": "SC4002EC-Hypnogram.edf",
+          "hypnogram_sha256": "76e8457a67eaaaa62c7f6cc6e098fbe1c0a9c3fa02fa90ea01460aa481d71e82",
+          "selection_s": {
+            "eligible": 297,
+            "longest": 75,
+            "primary": [
+              27090,
+              27990,
+              28920,
+              31620,
+              32520,
+              33420,
+              39060,
+              49230,
+              50130,
+              51030
+            ],
+            "contiguous": [
+              50190,
+              50220,
+              50250,
+              50280,
+              50310,
+              50340,
+              50370,
+              50400,
+              50430,
+              50460
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 1306.9852225149887,
+              "posterior_delta_uv2": 376.14813018506175,
+              "delta_ap_db": 4.896314992145845,
+              "frontal_sigma_uv2": 9.153081695547177,
+              "posterior_sigma_uv2": 2.708077724351579,
+              "sigma_ap_db": 4.992522206183933,
+              "frontal_total_uv2": 1398.5476256814072,
+              "posterior_total_uv2": 430.7123062019628
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 1555.7656515972549,
+              "posterior_delta_uv2": 488.01357096680226,
+              "delta_ap_db": 5.083381680052733,
+              "frontal_sigma_uv2": 6.589983942615157,
+              "posterior_sigma_uv2": 2.465875227856154,
+              "sigma_ap_db": 4.294655219742383,
+              "frontal_total_uv2": 1625.647401071843,
+              "posterior_total_uv2": 523.2187214260698
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC401",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4011E0-PSG.edf",
+          "psg_sha256": "9e4c34f3f631275990fd7a2d61a24e998c7b03eb9b37ebe5cd7c8323d8310a15",
+          "hypnogram": "SC4011EH-Hypnogram.edf",
+          "hypnogram_sha256": "5bbf7b4ed8a95c8d20e4347b08c2ded2ee21e2dac4680dedf629795adc2edc83",
+          "selection_s": {
+            "eligible": 105,
+            "longest": 32,
+            "primary": [
+              24150,
+              24450,
+              24810,
+              25110,
+              25440,
+              31530,
+              31890,
+              32190,
+              41340,
+              41970
+            ],
+            "contiguous": [
+              25080,
+              25110,
+              25140,
+              25170,
+              25200,
+              25230,
+              25260,
+              25290,
+              25320,
+              25350
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 429.36078445095086,
+              "posterior_delta_uv2": 192.5538327303999,
+              "delta_ap_db": 3.9201401228847663,
+              "frontal_sigma_uv2": 3.3701039655845655,
+              "posterior_sigma_uv2": 1.8272706009097512,
+              "sigma_ap_db": 2.5794551608582346,
+              "frontal_total_uv2": 468.00465589982025,
+              "posterior_total_uv2": 218.81004107036293
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 639.1014735620321,
+              "posterior_delta_uv2": 221.69105713125975,
+              "delta_ap_db": 4.615334824628052,
+              "frontal_sigma_uv2": 3.457101109072875,
+              "posterior_sigma_uv2": 2.0205749389784886,
+              "sigma_ap_db": 2.4213399539845084,
+              "frontal_total_uv2": 678.7854912699734,
+              "posterior_total_uv2": 254.3143351187703
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4012E0-PSG.edf",
+          "psg_sha256": "1aa575e87d16f6c8f73c186d7a64a212de919bb9cbb62ac7c1750d3896852095",
+          "hypnogram": "SC4012EC-Hypnogram.edf",
+          "hypnogram_sha256": "b6323df8b3867a5fdbd80f0cd8233b59659ac496fa48c8c7277f48bfbb1d9a0e",
+          "selection_s": {
+            "eligible": 96,
+            "longest": 24,
+            "primary": [
+              21030,
+              21330,
+              22140,
+              22620,
+              23310,
+              28020,
+              28590,
+              28890,
+              29160,
+              37530
+            ],
+            "contiguous": [
+              28740,
+              28770,
+              28800,
+              28830,
+              28860,
+              28890,
+              28920,
+              28950,
+              28980,
+              29010
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 576.3120163875958,
+              "posterior_delta_uv2": 332.84432055954915,
+              "delta_ap_db": 2.274127862759097,
+              "frontal_sigma_uv2": 3.483545339674688,
+              "posterior_sigma_uv2": 2.8190471758086453,
+              "sigma_ap_db": 0.26741650608343337,
+              "frontal_total_uv2": 608.0121052698266,
+              "posterior_total_uv2": 384.88309046892505
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 539.6216938797392,
+              "posterior_delta_uv2": 387.63092276832276,
+              "delta_ap_db": 1.3738575763993306,
+              "frontal_sigma_uv2": 2.5220637115980553,
+              "posterior_sigma_uv2": 2.2469779533398495,
+              "sigma_ap_db": 0.6181577503097648,
+              "frontal_total_uv2": 571.2477400826563,
+              "posterior_total_uv2": 424.61934375477506
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC402",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4021E0-PSG.edf",
+          "psg_sha256": "810adaedf42621e389ca767274045fbafb123bbc5d99bc15ce2c5bacb52e378c",
+          "hypnogram": "SC4021EH-Hypnogram.edf",
+          "hypnogram_sha256": "62b49b26bf08941cb0e974cfeeb0a820bf7dd43fb0c66dd89b4c3a6c0ee45dd8",
+          "selection_s": {
+            "eligible": 95,
+            "longest": 23,
+            "primary": [
+              24720,
+              25110,
+              25380,
+              27750,
+              28080,
+              28380,
+              28650,
+              30360,
+              33660,
+              39120
+            ],
+            "contiguous": [
+              28200,
+              28230,
+              28260,
+              28290,
+              28320,
+              28350,
+              28380,
+              28410,
+              28440,
+              28470
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 443.3285384089031,
+              "posterior_delta_uv2": 571.7691130213,
+              "delta_ap_db": -1.0472230173199186,
+              "frontal_sigma_uv2": 1.6260014611829576,
+              "posterior_sigma_uv2": 2.729594273787355,
+              "sigma_ap_db": -2.2104876868255428,
+              "frontal_total_uv2": 465.8019121447105,
+              "posterior_total_uv2": 610.9634318366068
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 546.4223425885368,
+              "posterior_delta_uv2": 748.0137496210477,
+              "delta_ap_db": -1.8789674453279486,
+              "frontal_sigma_uv2": 1.6053788735557801,
+              "posterior_sigma_uv2": 2.3144065369541282,
+              "sigma_ap_db": -1.620812559573448,
+              "frontal_total_uv2": 560.9085334870296,
+              "posterior_total_uv2": 778.6514015920957
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4022E0-PSG.edf",
+          "psg_sha256": "8573b32d49ff646b8c1c3589380346be02dc4f25ebcbabb05626cbdffd96d93a",
+          "hypnogram": "SC4022EJ-Hypnogram.edf",
+          "hypnogram_sha256": "5289ca8a9417307cbbf8b2a4e511909ac742c69d45c17aee7f1731a2a98c49ce",
+          "selection_s": {
+            "eligible": 119,
+            "longest": 25,
+            "primary": [
+              24420,
+              24810,
+              25170,
+              28440,
+              28800,
+              29580,
+              34080,
+              34950,
+              35340,
+              35700
+            ],
+            "contiguous": [
+              35220,
+              35250,
+              35280,
+              35310,
+              35340,
+              35370,
+              35400,
+              35430,
+              35460,
+              35490
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 629.025951666199,
+              "posterior_delta_uv2": 211.3292234406914,
+              "delta_ap_db": 4.317417803096129,
+              "frontal_sigma_uv2": 2.6450163519335588,
+              "posterior_sigma_uv2": 0.8288910688368818,
+              "sigma_ap_db": 5.224822410240829,
+              "frontal_total_uv2": 660.1423974084721,
+              "posterior_total_uv2": 221.71031451024137
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 664.9345076553412,
+              "posterior_delta_uv2": 422.4445123805958,
+              "delta_ap_db": 2.334609798173111,
+              "frontal_sigma_uv2": 2.4241124771709472,
+              "posterior_sigma_uv2": 0.9279254724096272,
+              "sigma_ap_db": 4.189656638505456,
+              "frontal_total_uv2": 693.1738142073543,
+              "posterior_total_uv2": 433.3227972747673
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC403",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4031E0-PSG.edf",
+          "psg_sha256": "ce2314a60dd6e1437f9cd720c2e59c23aabe471e4821f9544593109a9b0715dd",
+          "hypnogram": "SC4031EC-Hypnogram.edf",
+          "hypnogram_sha256": "7ec3d3c8d8f1a89d48df4cc85be374fbdf70d4b5ec5ec321c03d586dd2cc1617",
+          "selection_s": {
+            "eligible": 57,
+            "longest": 13,
+            "primary": [
+              27840,
+              28020,
+              28290,
+              30600,
+              30930,
+              31140,
+              31320,
+              34800,
+              35130,
+              43830
+            ],
+            "contiguous": [
+              27840,
+              27870,
+              27900,
+              27930,
+              27960,
+              27990,
+              28020,
+              28050,
+              28080,
+              28110
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 442.51093895703013,
+              "posterior_delta_uv2": 802.3100199054279,
+              "delta_ap_db": -2.988035594868557,
+              "frontal_sigma_uv2": 5.458233582143308,
+              "posterior_sigma_uv2": 11.177513272785347,
+              "sigma_ap_db": -3.1391654711936043,
+              "frontal_total_uv2": 476.668450223131,
+              "posterior_total_uv2": 875.2296371258112
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 495.0192612373045,
+              "posterior_delta_uv2": 1184.293143067552,
+              "delta_ap_db": -3.931044738779539,
+              "frontal_sigma_uv2": 5.9973644279793366,
+              "posterior_sigma_uv2": 13.98035296074712,
+              "sigma_ap_db": -3.574750728970341,
+              "frontal_total_uv2": 524.0957233816812,
+              "posterior_total_uv2": 1284.0615408005597
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4032E0-PSG.edf",
+          "psg_sha256": "a2ae46bb9b9752bff538e1e9a0ad95f5a5eab8f654a4cd22d9f503b11b584b9d",
+          "hypnogram": "SC4032EP-Hypnogram.edf",
+          "hypnogram_sha256": "0ef073c5cfba31459732be96cc51e7106d5650c1db1b9669f10c0482844c5641",
+          "selection_s": {
+            "eligible": 131,
+            "longest": 52,
+            "primary": [
+              29070,
+              29460,
+              29850,
+              30240,
+              33150,
+              34380,
+              36540,
+              41100,
+              41490,
+              41880
+            ],
+            "contiguous": [
+              29520,
+              29550,
+              29580,
+              29610,
+              29640,
+              29670,
+              29700,
+              29730,
+              29760,
+              29790
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 1057.4987151175965,
+              "posterior_delta_uv2": 483.6570687513177,
+              "delta_ap_db": 3.299584472831818,
+              "frontal_sigma_uv2": 16.77597902517956,
+              "posterior_sigma_uv2": 7.624609063182164,
+              "sigma_ap_db": 3.922190628451765,
+              "frontal_total_uv2": 1164.1357398767873,
+              "posterior_total_uv2": 534.7383319758236
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 1229.6701747678271,
+              "posterior_delta_uv2": 532.9037363563098,
+              "delta_ap_db": 3.5217494492274817,
+              "frontal_sigma_uv2": 20.057779403200072,
+              "posterior_sigma_uv2": 8.678194293071025,
+              "sigma_ap_db": 3.8298571472084815,
+              "frontal_total_uv2": 1340.9529095479863,
+              "posterior_total_uv2": 590.2008622326815
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC404",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4041E0-PSG.edf",
+          "psg_sha256": "28ae3a51cca93bb1502a2c613b4a84758d09feee042b925a09a7cdce0c1bf4f5",
+          "hypnogram": "SC4041EC-Hypnogram.edf",
+          "hypnogram_sha256": "da33d90216e031a6b04c9ebaddcdf7abc223f1e61fd5899093815c7aea65e39a",
+          "selection_s": {
+            "eligible": 53,
+            "longest": 20,
+            "primary": [
+              28020,
+              30060,
+              30540,
+              30690,
+              30840,
+              31020,
+              31230,
+              38190,
+              38430,
+              38580
+            ],
+            "contiguous": [
+              30600,
+              30630,
+              30660,
+              30690,
+              30720,
+              30750,
+              30780,
+              30810,
+              30840,
+              30870
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 505.912706909697,
+              "posterior_delta_uv2": 169.14659578682972,
+              "delta_ap_db": 5.3948775770601785,
+              "frontal_sigma_uv2": 15.778315412041575,
+              "posterior_sigma_uv2": 2.8817247685442116,
+              "sigma_ap_db": 7.542818894648839,
+              "frontal_total_uv2": 569.6632836489403,
+              "posterior_total_uv2": 186.47417663965655
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 526.1291099754526,
+              "posterior_delta_uv2": 154.2118769608812,
+              "delta_ap_db": 5.775927617078526,
+              "frontal_sigma_uv2": 15.659118862700565,
+              "posterior_sigma_uv2": 2.6545326190766003,
+              "sigma_ap_db": 7.542818894648839,
+              "frontal_total_uv2": 586.558212229808,
+              "posterior_total_uv2": 174.95861694766606
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4042E0-PSG.edf",
+          "psg_sha256": "a03fad405e182599e3204aeeedfde56e5f0ccc9107e63d1747317371bcccb20d",
+          "hypnogram": "SC4042EC-Hypnogram.edf",
+          "hypnogram_sha256": "28ece9383d5c49f375a34d63c1226cd0eb8c5a4bb9f887eb80c18caccd3bc544",
+          "selection_s": {
+            "eligible": 94,
+            "longest": 18,
+            "primary": [
+              36930,
+              37290,
+              40680,
+              41010,
+              41520,
+              42120,
+              42420,
+              43050,
+              43350,
+              43650
+            ],
+            "contiguous": [
+              42090,
+              42120,
+              42150,
+              42180,
+              42210,
+              42240,
+              42270,
+              42300,
+              42330,
+              42360
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 539.4942497966889,
+              "posterior_delta_uv2": 127.34469899818754,
+              "delta_ap_db": 6.185593255978521,
+              "frontal_sigma_uv2": 19.621802502604112,
+              "posterior_sigma_uv2": 4.2666588676781405,
+              "sigma_ap_db": 7.000229555206026,
+              "frontal_total_uv2": 611.9063857899081,
+              "posterior_total_uv2": 145.4973141181978
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 606.8177922046132,
+              "posterior_delta_uv2": 153.56544977519974,
+              "delta_ap_db": 6.54754520365908,
+              "frontal_sigma_uv2": 15.759262126863621,
+              "posterior_sigma_uv2": 2.81782532953346,
+              "sigma_ap_db": 7.016569446246894,
+              "frontal_total_uv2": 682.8299243901685,
+              "posterior_total_uv2": 172.0206987102104
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC405",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4051E0-PSG.edf",
+          "psg_sha256": "e460a9589726f19a1fe544fb79c46f82562229f19696e0c0fb5ffd9f959dab7c",
+          "hypnogram": "SC4051EC-Hypnogram.edf",
+          "hypnogram_sha256": "3551410c52b819efbe6297d333ee729e4f5c7ba11c0cae6d321feee79a39ed43",
+          "selection_s": {
+            "eligible": 135,
+            "longest": 40,
+            "primary": [
+              40140,
+              40710,
+              41130,
+              41580,
+              41970,
+              42390,
+              49860,
+              50640,
+              51120,
+              51600
+            ],
+            "contiguous": [
+              41910,
+              41940,
+              41970,
+              42000,
+              42030,
+              42060,
+              42090,
+              42120,
+              42150,
+              42180
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 693.9497647284027,
+              "posterior_delta_uv2": 213.91186987192896,
+              "delta_ap_db": 4.342252861892911,
+              "frontal_sigma_uv2": 10.457340894168116,
+              "posterior_sigma_uv2": 2.88520559087401,
+              "sigma_ap_db": 5.500553866624333,
+              "frontal_total_uv2": 768.1924993468019,
+              "posterior_total_uv2": 242.98034332852794
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 782.0666634081706,
+              "posterior_delta_uv2": 291.9643842019721,
+              "delta_ap_db": 4.091204303864559,
+              "frontal_sigma_uv2": 9.368205560007915,
+              "posterior_sigma_uv2": 2.6534753525021273,
+              "sigma_ap_db": 5.446312739741302,
+              "frontal_total_uv2": 858.9990523882074,
+              "posterior_total_uv2": 325.78052130193885
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4052E0-PSG.edf",
+          "psg_sha256": "a3f7bb20aa097b1865b9851ab414892396525414e014c310555de1ee1de1705b",
+          "hypnogram": "SC4052EC-Hypnogram.edf",
+          "hypnogram_sha256": "4b3f236c98808407386c5c815ee0e2f68330e902dba3b744625981858cb668d9",
+          "selection_s": {
+            "eligible": 114,
+            "longest": 80,
+            "primary": [
+              34830,
+              35190,
+              35520,
+              38130,
+              38490,
+              38820,
+              39180,
+              39510,
+              39840,
+              40200
+            ],
+            "contiguous": [
+              38970,
+              39000,
+              39030,
+              39060,
+              39090,
+              39120,
+              39150,
+              39180,
+              39210,
+              39240
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 539.2212836585272,
+              "posterior_delta_uv2": 289.1325232418693,
+              "delta_ap_db": 2.3504990505347916,
+              "frontal_sigma_uv2": 7.149755345032632,
+              "posterior_sigma_uv2": 3.604853757619921,
+              "sigma_ap_db": 3.1841006887430154,
+              "frontal_total_uv2": 596.0845929469956,
+              "posterior_total_uv2": 328.61941623674574
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 549.3199923272107,
+              "posterior_delta_uv2": 424.2236901335326,
+              "delta_ap_db": 1.6394079612687245,
+              "frontal_sigma_uv2": 6.6150682933234,
+              "posterior_sigma_uv2": 3.4997978665968352,
+              "sigma_ap_db": 2.5257781502131005,
+              "frontal_total_uv2": 593.7230055922262,
+              "posterior_total_uv2": 461.7166299053242
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC406",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4061E0-PSG.edf",
+          "psg_sha256": "8a1c1d812f3207e006c8f1ae7b7a9d5625a8aaba09869aea42562ac61d1c984a",
+          "hypnogram": "SC4061EC-Hypnogram.edf",
+          "hypnogram_sha256": "a99705c2b75462acb6d422681526265e476f0b01708eee2e845d0d89b5aa1ae8",
+          "selection_s": {
+            "eligible": 136,
+            "longest": 76,
+            "primary": [
+              31560,
+              31980,
+              32790,
+              37230,
+              37650,
+              38040,
+              38460,
+              38880,
+              39270,
+              45030
+            ],
+            "contiguous": [
+              38040,
+              38070,
+              38100,
+              38130,
+              38160,
+              38190,
+              38220,
+              38250,
+              38280,
+              38310
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 1996.397638358897,
+              "posterior_delta_uv2": 96.63749035574375,
+              "delta_ap_db": 13.131812357042179,
+              "frontal_sigma_uv2": 9.143840236427492,
+              "posterior_sigma_uv2": 0.646323692584958,
+              "sigma_ap_db": 11.170247777815673,
+              "frontal_total_uv2": 2080.749453556315,
+              "posterior_total_uv2": 103.20023362500545
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 2445.370514713243,
+              "posterior_delta_uv2": 113.81407110951237,
+              "delta_ap_db": 13.320341903845945,
+              "frontal_sigma_uv2": 6.79239563395479,
+              "posterior_sigma_uv2": 0.5994135941623202,
+              "sigma_ap_db": 10.618519273875023,
+              "frontal_total_uv2": 2521.042693997434,
+              "posterior_total_uv2": 121.36384873242724
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4062E0-PSG.edf",
+          "psg_sha256": "1b5e626a290030f334c5e5bf5e31b1960e3d63fdaf9a6c0f1227a3b1a045c328",
+          "hypnogram": "SC4062EC-Hypnogram.edf",
+          "hypnogram_sha256": "2f22cf8744e481f3fcb08b22ed884a7b382f5a7d88fea5a13afb6f526ad55e40",
+          "selection_s": {
+            "eligible": 129,
+            "longest": 69,
+            "primary": [
+              27870,
+              28260,
+              28650,
+              29040,
+              29430,
+              36090,
+              36480,
+              42540,
+              42930,
+              43320
+            ],
+            "contiguous": [
+              28560,
+              28590,
+              28620,
+              28650,
+              28680,
+              28710,
+              28740,
+              28770,
+              28800,
+              28830
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 489.5008825610736,
+              "posterior_delta_uv2": 1005.3220577037475,
+              "delta_ap_db": -2.847675557343962,
+              "frontal_sigma_uv2": 2.908093773008269,
+              "posterior_sigma_uv2": 5.823726330885917,
+              "sigma_ap_db": -3.6656795141418175,
+              "frontal_total_uv2": 516.8740610476707,
+              "posterior_total_uv2": 1059.1637439223357
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 683.715110913287,
+              "posterior_delta_uv2": 1214.0024134481214,
+              "delta_ap_db": -2.114298653387027,
+              "frontal_sigma_uv2": 2.977285043636794,
+              "posterior_sigma_uv2": 5.778691270862631,
+              "sigma_ap_db": -3.505180000342821,
+              "frontal_total_uv2": 714.5574858424576,
+              "posterior_total_uv2": 1297.2766402934853
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC407",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4071E0-PSG.edf",
+          "psg_sha256": "417081e551fb60e3a735059c5df4ee2cf320cb342c563e666cb2b3fde98f64e3",
+          "hypnogram": "SC4071EC-Hypnogram.edf",
+          "hypnogram_sha256": "f81cfe51fa83a91096e4ba0538168ada9f604e8cb5f9c40849ebdd22c1cfeafd",
+          "selection_s": {
+            "eligible": 162,
+            "longest": 60,
+            "primary": [
+              29730,
+              30210,
+              33330,
+              33810,
+              34620,
+              35130,
+              35610,
+              39810,
+              40350,
+              45150
+            ],
+            "contiguous": [
+              35010,
+              35040,
+              35070,
+              35100,
+              35130,
+              35160,
+              35190,
+              35220,
+              35250,
+              35280
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 552.8470628268303,
+              "posterior_delta_uv2": 216.40815794399776,
+              "delta_ap_db": 4.854060946775586,
+              "frontal_sigma_uv2": 4.662840087757374,
+              "posterior_sigma_uv2": 2.266846190966322,
+              "sigma_ap_db": 3.19590851756827,
+              "frontal_total_uv2": 583.7109302479824,
+              "posterior_total_uv2": 238.8331947861168
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 949.6975561202722,
+              "posterior_delta_uv2": 313.23003402958375,
+              "delta_ap_db": 5.066832114110163,
+              "frontal_sigma_uv2": 3.682146420633726,
+              "posterior_sigma_uv2": 1.8202832906791229,
+              "sigma_ap_db": 3.080375911031939,
+              "frontal_total_uv2": 976.679703520123,
+              "posterior_total_uv2": 330.85692520384055
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4072E0-PSG.edf",
+          "psg_sha256": "98a17086389930ded26aacbf80f87edf64c575db03f81397aacd85da605c1a0d",
+          "hypnogram": "SC4072EH-Hypnogram.edf",
+          "hypnogram_sha256": "a87fa7816b6b5c82b2d4d1f9d4b7ff3984232ab2af2a54eeb4b705cfba446f5a",
+          "selection_s": {
+            "eligible": 222,
+            "longest": 55,
+            "primary": [
+              29430,
+              30090,
+              30750,
+              33360,
+              34320,
+              39480,
+              40620,
+              47520,
+              48210,
+              48870
+            ],
+            "contiguous": [
+              29820,
+              29850,
+              29880,
+              29910,
+              29940,
+              29970,
+              30000,
+              30030,
+              30060,
+              30090
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 1117.0509687007202,
+              "posterior_delta_uv2": 281.6668704340716,
+              "delta_ap_db": 5.5358614868695675,
+              "frontal_sigma_uv2": 12.87997508961753,
+              "posterior_sigma_uv2": 5.80511830109115,
+              "sigma_ap_db": 3.302566419089805,
+              "frontal_total_uv2": 1200.8193769878162,
+              "posterior_total_uv2": 339.36697580376784
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 1233.692978882329,
+              "posterior_delta_uv2": 540.0870789401365,
+              "delta_ap_db": 3.5714823031780316,
+              "frontal_sigma_uv2": 10.677746046641241,
+              "posterior_sigma_uv2": 4.913105685372625,
+              "sigma_ap_db": 3.3358066766699226,
+              "frontal_total_uv2": 1335.782090024433,
+              "posterior_total_uv2": 591.4603872171706
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC408",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4081E0-PSG.edf",
+          "psg_sha256": "3210ff3851996b1d04fb879765ebb3de6012152fab6fcbb11896c7636068e6dc",
+          "hypnogram": "SC4081EC-Hypnogram.edf",
+          "hypnogram_sha256": "626b6c685079aa3d185f7af69098b973940733e0cbe9c5d7435495afafdcca2f",
+          "selection_s": {
+            "eligible": 350,
+            "longest": 57,
+            "primary": [
+              31920,
+              32970,
+              34080,
+              35400,
+              36780,
+              41490,
+              43230,
+              48270,
+              49470,
+              53970
+            ],
+            "contiguous": [
+              32100,
+              32130,
+              32160,
+              32190,
+              32220,
+              32250,
+              32280,
+              32310,
+              32340,
+              32370
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 977.5454419273033,
+              "posterior_delta_uv2": 325.6294208941231,
+              "delta_ap_db": 4.4113104710121975,
+              "frontal_sigma_uv2": 12.834311958286346,
+              "posterior_sigma_uv2": 3.08683396374604,
+              "sigma_ap_db": 6.235959282950933,
+              "frontal_total_uv2": 1058.5162048318396,
+              "posterior_total_uv2": 355.77582959028524
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 1471.8188727624315,
+              "posterior_delta_uv2": 757.6971992584026,
+              "delta_ap_db": 2.412160761796131,
+              "frontal_sigma_uv2": 8.925082803708035,
+              "posterior_sigma_uv2": 2.7785794753778603,
+              "sigma_ap_db": 5.143153190487134,
+              "frontal_total_uv2": 1558.0160913572083,
+              "posterior_total_uv2": 787.2800225216595
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4082E0-PSG.edf",
+          "psg_sha256": "50a97c156be1ba5af3383d50610c98d1c9610cd2adbf725f011fb11fcb5c4970",
+          "hypnogram": "SC4082EP-Hypnogram.edf",
+          "hypnogram_sha256": "6e51f4ff704d9d0d82fdfd0faf32fa746c596a7f9647708ca5e7a3c0736ac841",
+          "selection_s": {
+            "eligible": 282,
+            "longest": 77,
+            "primary": [
+              26820,
+              27720,
+              28740,
+              31410,
+              32250,
+              33240,
+              38010,
+              38850,
+              39690,
+              44520
+            ],
+            "contiguous": [
+              38550,
+              38580,
+              38610,
+              38640,
+              38670,
+              38700,
+              38730,
+              38760,
+              38790,
+              38820
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 2411.2976904129687,
+              "posterior_delta_uv2": 539.9301544913388,
+              "delta_ap_db": 7.490546281877173,
+              "frontal_sigma_uv2": 14.68108893552952,
+              "posterior_sigma_uv2": 3.120527073962094,
+              "sigma_ap_db": 7.347496477860311,
+              "frontal_total_uv2": 2514.6555039819787,
+              "posterior_total_uv2": 573.9360301802569
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 3299.0855651899656,
+              "posterior_delta_uv2": 715.0305103996236,
+              "delta_ap_db": 7.051333354957489,
+              "frontal_sigma_uv2": 11.194376985394234,
+              "posterior_sigma_uv2": 1.9482629601317847,
+              "sigma_ap_db": 7.745589887533955,
+              "frontal_total_uv2": 3397.3826702796878,
+              "posterior_total_uv2": 739.6675839025829
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC409",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4091E0-PSG.edf",
+          "psg_sha256": "db5ac16a5438a0ff1e67dbf4c729e3b42ffc131c3e586370c8f8297591960476",
+          "hypnogram": "SC4091EC-Hypnogram.edf",
+          "hypnogram_sha256": "6200f80f2314fc7aefc05c1c7a745776d2631f20115d818b6dcecae663c590d9",
+          "selection_s": {
+            "eligible": 170,
+            "longest": 49,
+            "primary": [
+              25140,
+              25800,
+              26310,
+              26820,
+              28950,
+              30390,
+              30900,
+              31410,
+              39240,
+              44520
+            ],
+            "contiguous": [
+              30660,
+              30690,
+              30720,
+              30750,
+              30780,
+              30810,
+              30840,
+              30870,
+              30900,
+              30930
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 454.90026228247694,
+              "posterior_delta_uv2": 327.88847072843623,
+              "delta_ap_db": 1.9004269455794218,
+              "frontal_sigma_uv2": 6.946126361917154,
+              "posterior_sigma_uv2": 3.269844651874287,
+              "sigma_ap_db": 3.0620596512541867,
+              "frontal_total_uv2": 488.5254760907861,
+              "posterior_total_uv2": 356.77345694444534
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 633.4229605485359,
+              "posterior_delta_uv2": 430.50815749745186,
+              "delta_ap_db": 2.0061163688000567,
+              "frontal_sigma_uv2": 5.617188434981198,
+              "posterior_sigma_uv2": 3.033138888236371,
+              "sigma_ap_db": 2.6810687432225553,
+              "frontal_total_uv2": 668.3317452921359,
+              "posterior_total_uv2": 455.6962477333565
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4092E0-PSG.edf",
+          "psg_sha256": "f7156e1468052f57ce9e4d5b9f378e792663f962805d6b754951139f484ddaff",
+          "hypnogram": "SC4092EC-Hypnogram.edf",
+          "hypnogram_sha256": "d8798c39a56fafbfbb54b371308e4f87913582666fabb3e4b8d765bf0fc4eb21",
+          "selection_s": {
+            "eligible": 107,
+            "longest": 56,
+            "primary": [
+              28680,
+              33060,
+              33360,
+              33690,
+              34020,
+              34320,
+              38700,
+              39180,
+              39480,
+              39810
+            ],
+            "contiguous": [
+              33630,
+              33660,
+              33690,
+              33720,
+              33750,
+              33780,
+              33810,
+              33840,
+              33870,
+              33900
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 844.6274636643824,
+              "posterior_delta_uv2": 499.68357729893495,
+              "delta_ap_db": 2.7325734175421106,
+              "frontal_sigma_uv2": 12.48292405154087,
+              "posterior_sigma_uv2": 5.556052009146563,
+              "sigma_ap_db": 3.7692654443129667,
+              "frontal_total_uv2": 919.5136668352036,
+              "posterior_total_uv2": 539.3250960046649
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 900.6102282025407,
+              "posterior_delta_uv2": 512.890145076041,
+              "delta_ap_db": 2.683761585351892,
+              "frontal_sigma_uv2": 12.14729736293731,
+              "posterior_sigma_uv2": 5.241369450881631,
+              "sigma_ap_db": 3.784508832298309,
+              "frontal_total_uv2": 975.0070704224985,
+              "posterior_total_uv2": 552.795165309239
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC410",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4101E0-PSG.edf",
+          "psg_sha256": "90f0cb69b101e60f7ebc1d52216677a5aa420fbd2dce3909eaaca373d921a099",
+          "hypnogram": "SC4101EC-Hypnogram.edf",
+          "hypnogram_sha256": "1dc87ff1ee449fd66c3254df2073a66c4e1e902ec11143434a82db30eb1622d7",
+          "selection_s": {
+            "eligible": 6,
+            "longest": 1,
+            "primary": [],
+            "contiguous": []
+          },
+          "measures": {}
+        },
+        {
+          "night": 2,
+          "psg": "SC4102E0-PSG.edf",
+          "psg_sha256": "39f77131435557473aafaba59bf8f21c3d76886f570b1df5bfada40f0bb6f9af",
+          "hypnogram": "SC4102EC-Hypnogram.edf",
+          "hypnogram_sha256": "b87e8a1e4068d0f6784bfd36c5c6fefbf852418941ed6491e50d1ba4e2376f8e",
+          "selection_s": {
+            "eligible": 25,
+            "longest": 11,
+            "primary": [
+              28830,
+              28890,
+              29670,
+              34650,
+              34800,
+              34860,
+              34950,
+              35010,
+              46320,
+              46440
+            ],
+            "contiguous": [
+              34770,
+              34800,
+              34830,
+              34860,
+              34890,
+              34920,
+              34950,
+              34980,
+              35010,
+              35040
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 388.9346550623083,
+              "posterior_delta_uv2": 130.39681338300443,
+              "delta_ap_db": 4.674280808850068,
+              "frontal_sigma_uv2": 2.96663670628503,
+              "posterior_sigma_uv2": 0.954264238087567,
+              "sigma_ap_db": 4.844832237809084,
+              "frontal_total_uv2": 413.0108757551736,
+              "posterior_total_uv2": 138.966806697817
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 423.1860473081044,
+              "posterior_delta_uv2": 130.39681338300443,
+              "delta_ap_db": 5.680655600864755,
+              "frontal_sigma_uv2": 2.8465588044767065,
+              "posterior_sigma_uv2": 0.8980873338365158,
+              "sigma_ap_db": 5.043850200556985,
+              "frontal_total_uv2": 444.2774690900144,
+              "posterior_total_uv2": 138.966806697817
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC411",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4111E0-PSG.edf",
+          "psg_sha256": "6bb1ba9fdf0bfab05aeba98edded640ce65a05d286115ceadb38dd8d4dfae0b8",
+          "hypnogram": "SC4111EC-Hypnogram.edf",
+          "hypnogram_sha256": "da132682072ae2998ef82d3737a3220685e2483b90cf7042ae819cce675cd6d6",
+          "selection_s": {
+            "eligible": 129,
+            "longest": 57,
+            "primary": [
+              30300,
+              31740,
+              32190,
+              32580,
+              32970,
+              33330,
+              36000,
+              37170,
+              37920,
+              51600
+            ],
+            "contiguous": [
+              32550,
+              32580,
+              32610,
+              32640,
+              32670,
+              32700,
+              32730,
+              32760,
+              32790,
+              32820
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 366.1407815138574,
+              "posterior_delta_uv2": 220.97393980688292,
+              "delta_ap_db": 3.1302886351843138,
+              "frontal_sigma_uv2": 2.9918042412869,
+              "posterior_sigma_uv2": 1.2256982918728943,
+              "sigma_ap_db": 3.687076863682263,
+              "frontal_total_uv2": 384.73487791141287,
+              "posterior_total_uv2": 230.6670079340456
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 503.2910560212823,
+              "posterior_delta_uv2": 208.66220493748085,
+              "delta_ap_db": 3.865989990945717,
+              "frontal_sigma_uv2": 3.0437518605876477,
+              "posterior_sigma_uv2": 1.1982933465534067,
+              "sigma_ap_db": 3.9776996948252696,
+              "frontal_total_uv2": 523.8281112536458,
+              "posterior_total_uv2": 220.6324515916724
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4112E0-PSG.edf",
+          "psg_sha256": "a255c27825e388c0c309a92e23fa94931dbaa6dffbdb1f49988ce46106e99b70",
+          "hypnogram": "SC4112EC-Hypnogram.edf",
+          "hypnogram_sha256": "fbba528361798834f24b7476672ef4958cb695ff9d17c6ea48117c266491a3d3",
+          "selection_s": {
+            "eligible": 111,
+            "longest": 47,
+            "primary": [
+              38850,
+              40260,
+              40860,
+              44580,
+              45180,
+              45540,
+              45870,
+              46200,
+              48480,
+              53880
+            ],
+            "contiguous": [
+              45540,
+              45570,
+              45600,
+              45630,
+              45660,
+              45690,
+              45720,
+              45750,
+              45780,
+              45810
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 494.39605858253464,
+              "posterior_delta_uv2": 218.24473478524928,
+              "delta_ap_db": 3.760944457848353,
+              "frontal_sigma_uv2": 5.696846189923225,
+              "posterior_sigma_uv2": 1.9536505551007588,
+              "sigma_ap_db": 4.413002554535495,
+              "frontal_total_uv2": 527.844232754696,
+              "posterior_total_uv2": 235.40211844133665
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 582.923416155875,
+              "posterior_delta_uv2": 218.32380893073736,
+              "delta_ap_db": 4.364903144773817,
+              "frontal_sigma_uv2": 5.611411759601648,
+              "posterior_sigma_uv2": 2.27752939532969,
+              "sigma_ap_db": 4.309136057553571,
+              "frontal_total_uv2": 620.0901600336351,
+              "posterior_total_uv2": 233.71148691722976
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC412",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4121E0-PSG.edf",
+          "psg_sha256": "2453150077736b8f4817bb5c20e58d6160fc6cd9e8e47531982847a71c9be4e0",
+          "hypnogram": "SC4121EC-Hypnogram.edf",
+          "hypnogram_sha256": "ad90e2e20a9ee3d61e8434f2c2efab49583b31c6ed8350157535a5cb085c88ad",
+          "selection_s": {
+            "eligible": 107,
+            "longest": 38,
+            "primary": [
+              30300,
+              30630,
+              30930,
+              31260,
+              34950,
+              42690,
+              43710,
+              44040,
+              44340,
+              49920
+            ],
+            "contiguous": [
+              30570,
+              30600,
+              30630,
+              30660,
+              30690,
+              30720,
+              30750,
+              30780,
+              30810,
+              30840
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 501.0285863539058,
+              "posterior_delta_uv2": 234.01674884015108,
+              "delta_ap_db": 4.381007098624471,
+              "frontal_sigma_uv2": 2.290503941364356,
+              "posterior_sigma_uv2": 0.6820269960308771,
+              "sigma_ap_db": 5.9174881763633564,
+              "frontal_total_uv2": 534.3883973818255,
+              "posterior_total_uv2": 254.83674334341055
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 604.5061084877697,
+              "posterior_delta_uv2": 263.03451006687743,
+              "delta_ap_db": 3.481822634113471,
+              "frontal_sigma_uv2": 2.387026762473095,
+              "posterior_sigma_uv2": 0.6566529596754968,
+              "sigma_ap_db": 5.236246261297104,
+              "frontal_total_uv2": 648.9578657126981,
+              "posterior_total_uv2": 281.2143688052175
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4122E0-PSG.edf",
+          "psg_sha256": "d73a3d5eeb27ca58b0481fe5b821e3661ac8118943918bb450fcda5b9426b219",
+          "hypnogram": "SC4122EV-Hypnogram.edf",
+          "hypnogram_sha256": "47a19bf81c9bb6d16afc8f3f7296324420d07bd144372abb97e7aac5637a093c",
+          "selection_s": {
+            "eligible": 80,
+            "longest": 59,
+            "primary": [
+              42060,
+              42390,
+              48690,
+              48930,
+              49170,
+              49410,
+              49650,
+              49890,
+              50130,
+              50370
+            ],
+            "contiguous": [
+              49410,
+              49440,
+              49470,
+              49500,
+              49530,
+              49560,
+              49590,
+              49620,
+              49650,
+              49680
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 577.6161732161547,
+              "posterior_delta_uv2": 239.10833584292428,
+              "delta_ap_db": 3.701414187565049,
+              "frontal_sigma_uv2": 1.7381008052032478,
+              "posterior_sigma_uv2": 0.7500493661353023,
+              "sigma_ap_db": 3.664473369615276,
+              "frontal_total_uv2": 609.8344863944271,
+              "posterior_total_uv2": 248.48522804852593
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 563.9174449175492,
+              "posterior_delta_uv2": 281.6327372209224,
+              "delta_ap_db": 2.8550910698022136,
+              "frontal_sigma_uv2": 1.6654972551736558,
+              "posterior_sigma_uv2": 0.7991940406963917,
+              "sigma_ap_db": 3.1752900167790643,
+              "frontal_total_uv2": 596.8673625427493,
+              "posterior_total_uv2": 295.7291869596303
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC414",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4141E0-PSG.edf",
+          "psg_sha256": "eb14f483f5675798fdda51954d6914c9442884cda02cebb6af44c96ac3cd12e5",
+          "hypnogram": "SC4141EU-Hypnogram.edf",
+          "hypnogram_sha256": "1e8dc03d9a2159752db262cc5ef1b3140f147445de969b9820292eb3861e2b32",
+          "selection_s": {
+            "eligible": 151,
+            "longest": 52,
+            "primary": [
+              27030,
+              27480,
+              27930,
+              28410,
+              33300,
+              33780,
+              34230,
+              34680,
+              46440,
+              46890
+            ],
+            "contiguous": [
+              27450,
+              27480,
+              27510,
+              27540,
+              27570,
+              27600,
+              27630,
+              27660,
+              27690,
+              27720
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 721.9784480197254,
+              "posterior_delta_uv2": 229.06193695612944,
+              "delta_ap_db": 5.0295042543225525,
+              "frontal_sigma_uv2": 16.701194970936342,
+              "posterior_sigma_uv2": 3.87301600059803,
+              "sigma_ap_db": 6.214327934160204,
+              "frontal_total_uv2": 802.5476324978354,
+              "posterior_total_uv2": 250.7675808182421
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 714.7601417003456,
+              "posterior_delta_uv2": 262.8138764719222,
+              "delta_ap_db": 4.31957005237609,
+              "frontal_sigma_uv2": 20.00066390046594,
+              "posterior_sigma_uv2": 4.921637071925683,
+              "sigma_ap_db": 6.034713806748089,
+              "frontal_total_uv2": 816.9883512584324,
+              "posterior_total_uv2": 294.4845678111806
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4142E0-PSG.edf",
+          "psg_sha256": "82c964718136068b1c477caef3cb5476662f67fc2677019335ae7c5548e9804c",
+          "hypnogram": "SC4142EU-Hypnogram.edf",
+          "hypnogram_sha256": "a0e130492b73876fd7cb6a1607a9f83dea31428e14fbba6ebcf28a771aecf3bb",
+          "selection_s": {
+            "eligible": 145,
+            "longest": 90,
+            "primary": [
+              30810,
+              31230,
+              31680,
+              35700,
+              36180,
+              36600,
+              37050,
+              37470,
+              37920,
+              38340
+            ],
+            "contiguous": [
+              36990,
+              37020,
+              37050,
+              37080,
+              37110,
+              37140,
+              37170,
+              37200,
+              37230,
+              37260
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 599.2745811644322,
+              "posterior_delta_uv2": 276.66832074489434,
+              "delta_ap_db": 3.7704870182193,
+              "frontal_sigma_uv2": 11.812219630932063,
+              "posterior_sigma_uv2": 3.39557337113595,
+              "sigma_ap_db": 5.452317097612667,
+              "frontal_total_uv2": 655.5939518862743,
+              "posterior_total_uv2": 297.33106505724766
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 700.9224636987233,
+              "posterior_delta_uv2": 291.8032984863562,
+              "delta_ap_db": 3.671463624546155,
+              "frontal_sigma_uv2": 8.273961862929234,
+              "posterior_sigma_uv2": 2.4476367268032515,
+              "sigma_ap_db": 5.226436735554028,
+              "frontal_total_uv2": 753.1654657080721,
+              "posterior_total_uv2": 312.90169755774434
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC415",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4151E0-PSG.edf",
+          "psg_sha256": "e2d4dda6a1aa7b58394e102e44ba03924f14f4a19bdff1808d96e0d09fd0f74e",
+          "hypnogram": "SC4151EC-Hypnogram.edf",
+          "hypnogram_sha256": "72e8bf03e6400baac7af5980c340450ebe59a97fca1f5f7ddbe1c94464ddfbf9",
+          "selection_s": {
+            "eligible": 177,
+            "longest": 54,
+            "primary": [
+              29280,
+              32280,
+              32850,
+              33450,
+              33990,
+              34530,
+              40890,
+              47730,
+              48270,
+              48810
+            ],
+            "contiguous": [
+              33780,
+              33810,
+              33840,
+              33870,
+              33900,
+              33930,
+              33960,
+              33990,
+              34020,
+              34050
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 601.8609186022655,
+              "posterior_delta_uv2": 231.7448664292913,
+              "delta_ap_db": 3.786974652397314,
+              "frontal_sigma_uv2": 4.159225042017992,
+              "posterior_sigma_uv2": 0.9406876171049778,
+              "sigma_ap_db": 6.083551211525174,
+              "frontal_total_uv2": 638.2427633358184,
+              "posterior_total_uv2": 242.3488407111384
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 709.0178676468488,
+              "posterior_delta_uv2": 275.46110188416117,
+              "delta_ap_db": 3.6975111359647093,
+              "frontal_sigma_uv2": 3.9652186202648223,
+              "posterior_sigma_uv2": 0.9180757079294859,
+              "sigma_ap_db": 5.959856908902994,
+              "frontal_total_uv2": 743.5846812918414,
+              "posterior_total_uv2": 284.56541657663894
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4152E0-PSG.edf",
+          "psg_sha256": "936ef842d001ae64e5b85c542435b1c79856391059ab7dd375205afffa818660",
+          "hypnogram": "SC4152EC-Hypnogram.edf",
+          "hypnogram_sha256": "299112b745b5caf02a95ea00c7cc0b007c0f6fe5ce317d2d52d77011bc16f095",
+          "selection_s": {
+            "eligible": 178,
+            "longest": 90,
+            "primary": [
+              33330,
+              33900,
+              34440,
+              34980,
+              35520,
+              36030,
+              39930,
+              41220,
+              46980,
+              47520
+            ],
+            "contiguous": [
+              34590,
+              34620,
+              34650,
+              34680,
+              34710,
+              34740,
+              34770,
+              34800,
+              34830,
+              34860
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 531.8992983975694,
+              "posterior_delta_uv2": 210.69520372764364,
+              "delta_ap_db": 4.666160711346155,
+              "frontal_sigma_uv2": 8.681383942567475,
+              "posterior_sigma_uv2": 3.1428188340136556,
+              "sigma_ap_db": 4.418520484745194,
+              "frontal_total_uv2": 580.8985701044844,
+              "posterior_total_uv2": 229.65706172796092
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 681.4498118059713,
+              "posterior_delta_uv2": 337.5006803604192,
+              "delta_ap_db": 2.9430995053870594,
+              "frontal_sigma_uv2": 11.386155912187714,
+              "posterior_sigma_uv2": 3.969078528092356,
+              "sigma_ap_db": 4.254748831416977,
+              "frontal_total_uv2": 759.319376976194,
+              "posterior_total_uv2": 361.46228704768373
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC416",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4161E0-PSG.edf",
+          "psg_sha256": "60a3e257b0dd97893415fa46c79c2ffad63d37445f3b6e0e0b0f67b5e71eeee6",
+          "hypnogram": "SC4161EC-Hypnogram.edf",
+          "hypnogram_sha256": "407ff5ffa150e618c90ab27dc64e459312b6a05352fd7c39b98cc2d34fc7846f",
+          "selection_s": {
+            "eligible": 165,
+            "longest": 50,
+            "primary": [
+              23670,
+              24270,
+              24780,
+              25260,
+              29580,
+              30060,
+              30570,
+              34980,
+              36090,
+              40950
+            ],
+            "contiguous": [
+              24480,
+              24510,
+              24540,
+              24570,
+              24600,
+              24630,
+              24660,
+              24690,
+              24720,
+              24750
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 618.3163382427891,
+              "posterior_delta_uv2": 227.71761599781473,
+              "delta_ap_db": 4.43221564104178,
+              "frontal_sigma_uv2": 15.333780708131851,
+              "posterior_sigma_uv2": 7.15695662740554,
+              "sigma_ap_db": 3.3615694133427265,
+              "frontal_total_uv2": 665.263221915018,
+              "posterior_total_uv2": 250.72970265107347
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 822.7181239939628,
+              "posterior_delta_uv2": 403.698218769053,
+              "delta_ap_db": 3.920545111235796,
+              "frontal_sigma_uv2": 15.364968717296478,
+              "posterior_sigma_uv2": 6.666505658285889,
+              "sigma_ap_db": 3.383409899817349,
+              "frontal_total_uv2": 878.3206114372954,
+              "posterior_total_uv2": 431.4038692726747
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4162E0-PSG.edf",
+          "psg_sha256": "1e31f71efcd3956d93f48c3102c847badc648198cb45e9c3f621d491ffd42287",
+          "hypnogram": "SC4162EC-Hypnogram.edf",
+          "hypnogram_sha256": "a2c9b668ff1a85d607e49ea092f8def51f9c139d4add01b0033dccdcf09c01ba",
+          "selection_s": {
+            "eligible": 128,
+            "longest": 38,
+            "primary": [
+              34650,
+              35070,
+              35460,
+              35820,
+              38640,
+              39300,
+              40410,
+              44400,
+              45270,
+              50670
+            ],
+            "contiguous": [
+              35310,
+              35340,
+              35370,
+              35400,
+              35430,
+              35460,
+              35490,
+              35520,
+              35550,
+              35580
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 731.6315320153017,
+              "posterior_delta_uv2": 279.7787801010078,
+              "delta_ap_db": 3.6094896966270786,
+              "frontal_sigma_uv2": 12.457038509077044,
+              "posterior_sigma_uv2": 4.735935163910895,
+              "sigma_ap_db": 4.609862594485641,
+              "frontal_total_uv2": 795.9607509673742,
+              "posterior_total_uv2": 299.02374358134364
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 654.1071172823085,
+              "posterior_delta_uv2": 214.01473483460046,
+              "delta_ap_db": 4.852263860301855,
+              "frontal_sigma_uv2": 14.253971016987443,
+              "posterior_sigma_uv2": 4.62994850471561,
+              "sigma_ap_db": 4.733273799246209,
+              "frontal_total_uv2": 705.4654754215626,
+              "posterior_total_uv2": 232.15332272064592
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC417",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4171E0-PSG.edf",
+          "psg_sha256": "01acc3f69ecf38052eac9bc04b0e8154010e111de707aeda3fd40af6a5267ae8",
+          "hypnogram": "SC4171EU-Hypnogram.edf",
+          "hypnogram_sha256": "648653db6ced819f659c8cb3cbd3952a60cac1705b87209fd033268b6b38b749",
+          "selection_s": {
+            "eligible": 215,
+            "longest": 73,
+            "primary": [
+              30090,
+              30780,
+              31410,
+              32070,
+              33780,
+              35100,
+              36420,
+              42990,
+              45780,
+              46470
+            ],
+            "contiguous": [
+              31110,
+              31140,
+              31170,
+              31200,
+              31230,
+              31260,
+              31290,
+              31320,
+              31350,
+              31380
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 594.2870894042294,
+              "posterior_delta_uv2": 96.08483858062311,
+              "delta_ap_db": 7.9124577730171595,
+              "frontal_sigma_uv2": 3.0084399205299652,
+              "posterior_sigma_uv2": 0.9812444160248054,
+              "sigma_ap_db": 4.96505439264341,
+              "frontal_total_uv2": 645.5121500422349,
+              "posterior_total_uv2": 110.3728978588972
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 633.1922553180191,
+              "posterior_delta_uv2": 168.36767475442338,
+              "delta_ap_db": 5.706179918190779,
+              "frontal_sigma_uv2": 3.80136190142039,
+              "posterior_sigma_uv2": 1.1400231435170172,
+              "sigma_ap_db": 4.887882189013321,
+              "frontal_total_uv2": 682.7996495368739,
+              "posterior_total_uv2": 187.00780698700987
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4172E0-PSG.edf",
+          "psg_sha256": "16bc7ac608ec6c3ee0525f8edae17ecb79a940a0734031312712bd0feafc1755",
+          "hypnogram": "SC4172EC-Hypnogram.edf",
+          "hypnogram_sha256": "77dd452951e38478a061d5c7f03528670e8eb943091856db3b86ac690229af5f",
+          "selection_s": {
+            "eligible": 188,
+            "longest": 32,
+            "primary": [
+              11490,
+              13650,
+              14730,
+              15270,
+              35070,
+              35640,
+              39450,
+              40140,
+              49380,
+              57840
+            ],
+            "contiguous": [
+              14910,
+              14940,
+              14970,
+              15000,
+              15030,
+              15060,
+              15090,
+              15120,
+              15150,
+              15180
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 651.1001481031572,
+              "posterior_delta_uv2": 146.2335454645812,
+              "delta_ap_db": 6.2542811129502764,
+              "frontal_sigma_uv2": 5.945322910148032,
+              "posterior_sigma_uv2": 2.0417965113011345,
+              "sigma_ap_db": 4.73796548698915,
+              "frontal_total_uv2": 712.0950057531495,
+              "posterior_total_uv2": 173.15199821244673
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 955.888015050668,
+              "posterior_delta_uv2": 247.27335975094104,
+              "delta_ap_db": 6.079702468292317,
+              "frontal_sigma_uv2": 6.606209372847764,
+              "posterior_sigma_uv2": 1.8566992652383478,
+              "sigma_ap_db": 5.3085591728600425,
+              "frontal_total_uv2": 1048.6443734128698,
+              "posterior_total_uv2": 276.17606147536594
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC418",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4181E0-PSG.edf",
+          "psg_sha256": "f98d5e2c97aa99c57adc886445c23d52dc97541f2b2f84efbc08afb86b7adba5",
+          "hypnogram": "SC4181EC-Hypnogram.edf",
+          "hypnogram_sha256": "9091676b473587c7ec9d35d64464cc0ad3890b6b010418b62aa00d8b6801c5c1",
+          "selection_s": {
+            "eligible": 291,
+            "longest": 70,
+            "primary": [
+              28110,
+              29340,
+              30420,
+              32040,
+              33000,
+              33990,
+              34860,
+              38820,
+              43530,
+              50940
+            ],
+            "contiguous": [
+              34260,
+              34290,
+              34320,
+              34350,
+              34380,
+              34410,
+              34440,
+              34470,
+              34500,
+              34530
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 554.3171711979255,
+              "posterior_delta_uv2": 208.87818240203376,
+              "delta_ap_db": 3.9087793762510437,
+              "frontal_sigma_uv2": 2.6657652093162554,
+              "posterior_sigma_uv2": 0.8768612408927587,
+              "sigma_ap_db": 4.840898117603379,
+              "frontal_total_uv2": 591.2563456408873,
+              "posterior_total_uv2": 220.8246260529911
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 977.9042509893766,
+              "posterior_delta_uv2": 260.689004644346,
+              "delta_ap_db": 5.141625300455978,
+              "frontal_sigma_uv2": 1.6720461260389021,
+              "posterior_sigma_uv2": 0.5760151138320968,
+              "sigma_ap_db": 4.513770417621664,
+              "frontal_total_uv2": 1012.8697086625318,
+              "posterior_total_uv2": 272.8053136551679
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4182E0-PSG.edf",
+          "psg_sha256": "c0a059d973b6f414eeb56cf0a06f7cb223c15a3d9caa97c0f02038137fd18606",
+          "hypnogram": "SC4182EC-Hypnogram.edf",
+          "hypnogram_sha256": "07b098b1d478ff8352d0061cdd122e1b5ab0cecf55444a334e4b1c208c79d602",
+          "selection_s": {
+            "eligible": 216,
+            "longest": 63,
+            "primary": [
+              31800,
+              32460,
+              33720,
+              34590,
+              39150,
+              39810,
+              44520,
+              45360,
+              45990,
+              46650
+            ],
+            "contiguous": [
+              45840,
+              45870,
+              45900,
+              45930,
+              45960,
+              45990,
+              46020,
+              46050,
+              46080,
+              46110
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 609.3790703851859,
+              "posterior_delta_uv2": 260.9193298381894,
+              "delta_ap_db": 3.37435554440105,
+              "frontal_sigma_uv2": 3.134020722849019,
+              "posterior_sigma_uv2": 1.6686838583804064,
+              "sigma_ap_db": 3.308313291771899,
+              "frontal_total_uv2": 642.7737784577996,
+              "posterior_total_uv2": 294.960653190511
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 715.028108435014,
+              "posterior_delta_uv2": 243.03470610950367,
+              "delta_ap_db": 4.473165809121779,
+              "frontal_sigma_uv2": 3.023774520654202,
+              "posterior_sigma_uv2": 1.2932537632215095,
+              "sigma_ap_db": 3.698825264638377,
+              "frontal_total_uv2": 743.0397440345625,
+              "posterior_total_uv2": 261.48756117944237
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC419",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4191E0-PSG.edf",
+          "psg_sha256": "b3d8e9d75fa2f54b1aa1dc936b482733e70bdd5b9f0a5809edf57c7ce4c406e2",
+          "hypnogram": "SC4191EP-Hypnogram.edf",
+          "hypnogram_sha256": "bf48c5ddcb7a7e8eff489f273e9d3ffe38f693af0843b727df962572a47a3e24",
+          "selection_s": {
+            "eligible": 110,
+            "longest": 42,
+            "primary": [
+              36840,
+              37170,
+              37530,
+              37860,
+              38190,
+              46410,
+              46890,
+              47250,
+              47580,
+              47940
+            ],
+            "contiguous": [
+              37710,
+              37740,
+              37770,
+              37800,
+              37830,
+              37860,
+              37890,
+              37920,
+              37950,
+              37980
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 461.92282902078273,
+              "posterior_delta_uv2": 129.77473578131037,
+              "delta_ap_db": 4.969101999919088,
+              "frontal_sigma_uv2": 12.615898033966314,
+              "posterior_sigma_uv2": 2.264506856308077,
+              "sigma_ap_db": 6.708165003491666,
+              "frontal_total_uv2": 539.1400260237062,
+              "posterior_total_uv2": 144.4594528977433
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 503.79951284992416,
+              "posterior_delta_uv2": 150.28689909760044,
+              "delta_ap_db": 5.435937833461215,
+              "frontal_sigma_uv2": 10.978621021464228,
+              "posterior_sigma_uv2": 2.534592859431628,
+              "sigma_ap_db": 6.462863113287355,
+              "frontal_total_uv2": 560.6131425975018,
+              "posterior_total_uv2": 166.6352240536787
+            }
+          }
+        },
+        {
+          "night": 2,
+          "psg": "SC4192E0-PSG.edf",
+          "psg_sha256": "5ef27675d0844242a36c1760f731ae16b75352a16c2f93bbd62eea9cbc22cb0e",
+          "hypnogram": "SC4192EV-Hypnogram.edf",
+          "hypnogram_sha256": "59bd5ea5c5a74356a284fab834e4e8130e7b95b37566419cc8de057594dc0474",
+          "selection_s": {
+            "eligible": 60,
+            "longest": 18,
+            "primary": [
+              45300,
+              45690,
+              45870,
+              46050,
+              46320,
+              46530,
+              46710,
+              46890,
+              59490,
+              59940
+            ],
+            "contiguous": [
+              46590,
+              46620,
+              46650,
+              46680,
+              46710,
+              46740,
+              46770,
+              46800,
+              46830,
+              46860
+            ]
+          },
+          "measures": {
+            "primary": {
+              "frontal_delta_uv2": 492.65473982147904,
+              "posterior_delta_uv2": 195.96866400838817,
+              "delta_ap_db": 4.598010204546492,
+              "frontal_sigma_uv2": 13.150731428778787,
+              "posterior_sigma_uv2": 2.85394933442049,
+              "sigma_ap_db": 6.679396046197597,
+              "frontal_total_uv2": 548.2137806246468,
+              "posterior_total_uv2": 213.50773028429603
+            },
+            "contiguous": {
+              "frontal_delta_uv2": 497.2267796077687,
+              "posterior_delta_uv2": 200.80394874483682,
+              "delta_ap_db": 4.302892020134157,
+              "frontal_sigma_uv2": 12.627290496618587,
+              "posterior_sigma_uv2": 2.8617876205318926,
+              "sigma_ap_db": 6.64322747265828,
+              "frontal_total_uv2": 559.1115682431428,
+              "posterior_total_uv2": 217.68914880049974
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject": "SC420",
+      "nights": [
+        {
+          "night": 1,
+          "psg": "SC4201E0-PSG.edf",
+          "psg_sha256": "3ba17c53120b655bfa977f315a1d169d1f19df4af72aa3d7c0d73811fc7820eb",
+          "hypnogram": "SC4201EC-Hypnogram.edf",
+          "hypnogram_sha256": "c277cc95d8808860c79a62116f28b9f2e1ee381bac8ba268b94495069c7a8872",
+          "selection_s": {
+            "eligible": 4,
+            "longest": 2,
+            "primary": [],
+            "contiguous": []
+          },
+          "measures": {}
+        },
+        {
+          "night": 2,
+          "psg": "SC4202E0-PSG.edf",
+          "psg_sha256": "a355b79ddda28e0ca8c2620cf8b381eee15d303748b54b1ab36ee76de7c30d35",
+          "hypnogram": "SC4202EC-Hypnogram.edf",
+          "hypnogram_sha256": "442624c325fed3858e64a0c444c66862df6395d4d424bfb465858103f35aa33d",
+          "selection_s": {
+            "eligible": 0,
+            "longest": 0,
+            "primary": [],
+            "contiguous": []
+          },
+          "measures": {}
+        }
+      ]
+    }
+  ],
+  "primary": {
+    "included": [
+      "SC400",
+      "SC401",
+      "SC402",
+      "SC403",
+      "SC404",
+      "SC405",
+      "SC406",
+      "SC407",
+      "SC408",
+      "SC409",
+      "SC411",
+      "SC412",
+      "SC414",
+      "SC415",
+      "SC416",
+      "SC417",
+      "SC418",
+      "SC419"
+    ],
+    "excluded": {
+      "SC410": {
+        "reason": "insufficient eligible epochs",
+        "nights": [
+          1
+        ]
+      },
+      "SC420": {
+        "reason": "insufficient eligible epochs",
+        "nights": [
+          1,
+          2
+        ]
+      }
+    },
+    "summary": {
+      "frontal_delta_uv2": {
+        "n": 18,
+        "between_iqr": 194.2835753358254,
+        "within_iqr": 68.80162725133054,
+        "median_abs_change": 137.6032545026611,
+        "spearman": 0.12693498452012383,
+        "spearman_interval": [
+          -0.44027239459342477,
+          0.662189940742472
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_delta_uv2": {
+        "n": 18,
+        "between_iqr": 155.15956671600674,
+        "within_iqr": 32.113931451772416,
+        "median_abs_change": 64.22786290354483,
+        "spearman": 0.3415892672858617,
+        "spearman_interval": [
+          -0.26471662777846,
+          0.8020942752100841
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_sigma_uv2": {
+        "n": 18,
+        "between_iqr": 8.064298358906225,
+        "within_iqr": 1.5611171346883876,
+        "median_abs_change": 3.1222342693767753,
+        "spearman": 0.7110423116615067,
+        "spearman_interval": [
+          0.34093919622015356,
+          0.9242961728468544
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_sigma_uv2": {
+        "n": 18,
+        "between_iqr": 1.7743986590541185,
+        "within_iqr": 0.5130821675438058,
+        "median_abs_change": 1.0261643350876115,
+        "spearman": 0.5067079463364293,
+        "spearman_interval": [
+          -0.05896271242369246,
+          0.8984764516896059
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_total_uv2": {
+        "n": 18,
+        "between_iqr": 221.17477780181753,
+        "within_iqr": 72.51575886371104,
+        "median_abs_change": 145.03151772742208,
+        "spearman": 0.15376676986584106,
+        "spearman_interval": [
+          -0.39773340689984593,
+          0.6865367202643821
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_total_uv2": {
+        "n": 18,
+        "between_iqr": 168.58877936447126,
+        "within_iqr": 39.94377501143442,
+        "median_abs_change": 79.88755002286884,
+        "spearman": 0.35190918472652216,
+        "spearman_interval": [
+          -0.24898667002563035,
+          0.8375455866807613
+        ],
+        "valid_resamples": 4000
+      },
+      "delta_ap_db": {
+        "n": 18,
+        "between_iqr": 1.681254221655557,
+        "within_iqr": 0.4278331327278825,
+        "median_abs_change": 0.855666265455765,
+        "spearman": 0.33539731682146545,
+        "spearman_interval": [
+          -0.20762474697908356,
+          0.7675514122995619
+        ],
+        "valid_resamples": 4000
+      },
+      "sigma_ap_db": {
+        "n": 18,
+        "between_iqr": 1.6862392981386538,
+        "within_iqr": 0.589957594013073,
+        "median_abs_change": 1.179915188026146,
+        "spearman": 0.3106295149638803,
+        "spearman_interval": [
+          -0.2649512359721784,
+          0.8081607435243299
+        ],
+        "valid_resamples": 4000
+      }
+    }
+  },
+  "contiguous": {
+    "included": [
+      "SC400",
+      "SC401",
+      "SC402",
+      "SC403",
+      "SC404",
+      "SC405",
+      "SC406",
+      "SC407",
+      "SC408",
+      "SC409",
+      "SC411",
+      "SC412",
+      "SC414",
+      "SC415",
+      "SC416",
+      "SC417",
+      "SC418",
+      "SC419"
+    ],
+    "excluded": {
+      "SC410": {
+        "reason": "insufficient eligible epochs",
+        "nights": [
+          1
+        ]
+      },
+      "SC420": {
+        "reason": "insufficient eligible epochs",
+        "nights": [
+          1,
+          2
+        ]
+      }
+    },
+    "summary": {
+      "frontal_delta_uv2": {
+        "n": 18,
+        "between_iqr": 264.9342893588241,
+        "within_iqr": 71.78079294461466,
+        "median_abs_change": 143.56158588922932,
+        "spearman": 0.434468524251806,
+        "spearman_interval": [
+          -0.0640151393691045,
+          0.7905923116440229
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_delta_uv2": {
+        "n": 18,
+        "between_iqr": 271.11106525666287,
+        "within_iqr": 40.3219181437767,
+        "median_abs_change": 80.6438362875534,
+        "spearman": 0.5067079463364293,
+        "spearman_interval": [
+          -0.05566329529784696,
+          0.9182389937106918
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_sigma_uv2": {
+        "n": 18,
+        "between_iqr": 6.900252850648905,
+        "within_iqr": 1.2092385201750497,
+        "median_abs_change": 2.4184770403500995,
+        "spearman": 0.6945304437564499,
+        "spearman_interval": [
+          0.32636889225674276,
+          0.9068089142614
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_sigma_uv2": {
+        "n": 18,
+        "between_iqr": 1.532840906667089,
+        "within_iqr": 0.5307275475735995,
+        "median_abs_change": 1.061455095147199,
+        "spearman": 0.3746130030959752,
+        "spearman_interval": [
+          -0.19720564069247523,
+          0.7966955648920164
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_total_uv2": {
+        "n": 18,
+        "between_iqr": 289.92752147287115,
+        "within_iqr": 76.28010418401439,
+        "median_abs_change": 152.56020836802878,
+        "spearman": 0.434468524251806,
+        "spearman_interval": [
+          -0.06922366352201256,
+          0.7893748799640625
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_total_uv2": {
+        "n": 18,
+        "between_iqr": 287.7046581745951,
+        "within_iqr": 46.56679301605965,
+        "median_abs_change": 93.1335860321193,
+        "spearman": 0.5067079463364293,
+        "spearman_interval": [
+          -0.05957685216142048,
+          0.918584616388309
+        ],
+        "valid_resamples": 4000
+      },
+      "delta_ap_db": {
+        "n": 18,
+        "between_iqr": 1.7784714454884893,
+        "within_iqr": 0.42583408391165334,
+        "median_abs_change": 0.8516681678233067,
+        "spearman": 0.18472652218782248,
+        "spearman_interval": [
+          -0.3785516260325803,
+          0.7202650922059848
+        ],
+        "valid_resamples": 4000
+      },
+      "sigma_ap_db": {
+        "n": 18,
+        "between_iqr": 1.7912733228423106,
+        "within_iqr": 0.6133259971261535,
+        "median_abs_change": 1.226651994252307,
+        "spearman": 0.23426212590299278,
+        "spearman_interval": [
+          -0.3070562273493846,
+          0.7220003638285155
+        ],
+        "valid_resamples": 4000
+      }
+    }
+  }
+}

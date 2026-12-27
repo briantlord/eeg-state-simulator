@@ -1,0 +1,146 @@
+{
+  "development": {
+    "wake_ec": {
+      "people": 19,
+      "epochs": 1864,
+      "flagged_by_rule": {
+        "eeg_flat": 19,
+        "eeg_extreme": 556,
+        "eeg_step": 427,
+        "eog": 610,
+        "emg": 671
+      },
+      "unflagged": 928,
+      "eligible_people": 17,
+      "eligible_epochs": 910
+    },
+    "n1": {
+      "people": 18,
+      "epochs": 1632,
+      "flagged_by_rule": {
+        "eeg_flat": 8,
+        "eeg_extreme": 272,
+        "eeg_step": 214,
+        "eog": 258,
+        "emg": 369
+      },
+      "unflagged": 1098,
+      "eligible_people": 18,
+      "eligible_epochs": 1098
+    },
+    "n2": {
+      "people": 19,
+      "epochs": 2280,
+      "flagged_by_rule": {
+        "eeg_flat": 2,
+        "eeg_extreme": 152,
+        "eeg_step": 125,
+        "eog": 123,
+        "emg": 302
+      },
+      "unflagged": 1842,
+      "eligible_people": 18,
+      "eligible_epochs": 1828
+    },
+    "n3": {
+      "people": 18,
+      "epochs": 1924,
+      "flagged_by_rule": {
+        "eeg_flat": 0,
+        "eeg_extreme": 33,
+        "eeg_step": 23,
+        "eog": 25,
+        "emg": 167
+      },
+      "unflagged": 1735,
+      "eligible_people": 18,
+      "eligible_epochs": 1735
+    },
+    "rem": {
+      "people": 19,
+      "epochs": 2023,
+      "flagged_by_rule": {
+        "eeg_flat": 6,
+        "eeg_extreme": 136,
+        "eeg_step": 98,
+        "eog": 362,
+        "emg": 212
+      },
+      "unflagged": 1454,
+      "eligible_people": 18,
+      "eligible_epochs": 1437
+    }
+  },
+  "holdout": {
+    "wake_ec": {
+      "people": 5,
+      "epochs": 595,
+      "flagged_by_rule": {
+        "eeg_flat": 4,
+        "eeg_extreme": 168,
+        "eeg_step": 212,
+        "eog": 208,
+        "emg": 215
+      },
+      "unflagged": 284,
+      "eligible_people": 4,
+      "eligible_epochs": 267
+    },
+    "n1": {
+      "people": 5,
+      "epochs": 498,
+      "flagged_by_rule": {
+        "eeg_flat": 0,
+        "eeg_extreme": 85,
+        "eeg_step": 99,
+        "eog": 109,
+        "emg": 144
+      },
+      "unflagged": 315,
+      "eligible_people": 5,
+      "eligible_epochs": 315
+    },
+    "n2": {
+      "people": 5,
+      "epochs": 600,
+      "flagged_by_rule": {
+        "eeg_flat": 0,
+        "eeg_extreme": 23,
+        "eeg_step": 29,
+        "eog": 34,
+        "emg": 106
+      },
+      "unflagged": 474,
+      "eligible_people": 5,
+      "eligible_epochs": 474
+    },
+    "n3": {
+      "people": 5,
+      "epochs": 600,
+      "flagged_by_rule": {
+        "eeg_flat": 0,
+        "eeg_extreme": 9,
+        "eeg_step": 12,
+        "eog": 16,
+        "emg": 122
+      },
+      "unflagged": 472,
+      "eligible_people": 5,
+      "eligible_epochs": 472
+    },
+    "rem": {
+      "people": 5,
+      "epochs": 490,
+      "flagged_by_rule": {
+        "eeg_flat": 0,
+        "eeg_extreme": 22,
+        "eeg_step": 24,
+        "eog": 55,
+        "emg": 126
+      },
+      "unflagged": 342,
+      "eligible_people": 4,
+      "eligible_epochs": 337
+    }
+  }
+}

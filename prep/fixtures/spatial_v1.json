@@ -1,0 +1,47 @@
+{
+  "id": "spatial-n3-pilot-v1",
+  "date": "2026-12-13",
+  "purpose": "Independent descriptive pilot. No fitting, thresholds, promotion decision or claim of equivalence.",
+  "source": "ANPHY-Sleep, doi:10.17605/OSF.IO/R26FH",
+  "cohort": "First three public recordings in numerical order. No substitution.",
+  "artifactZipSha256": "bcf984d07a5e2702459d5e813b329b7010d813ed991913bf596118cf45c8c615",
+  "recordings": [
+    {
+      "archive": "EPCTL01-2025.zip",
+      "zipSha256": "b0c123743cbad21ef81a715b7bfeaface30fa5dead268013bf75766dd57e8d57",
+      "edf": "EPCTL01/EPCTL01 - fixed.edf",
+      "edfBytes": 5348568452,
+      "stages": "EPCTL01/test1.txt",
+      "stagesSha256": "f389ae90d0ae41b8348696c296040f97efccecd995f595b29455753204fd0a69"
+    },
+    {
+      "archive": "EPCTL02.zip",
+      "zipSha256": "feae07afea8dac723fd79f8c5908b793a6266439969c9ff7db7d592158289593",
+      "edf": "EPCTL02/EPCTL02.edf",
+      "edfBytes": 5987497814,
+      "stages": "EPCTL02/test2.txt",
+      "stagesSha256": "3e705dce3c9866e11cd03f5f204b6db41e3188897751eaa253019ae6b397fd64"
+    },
+    {
+      "archive": "EPCTL03.zip",
+      "zipSha256": "650923fbc8c2dc2ebc9ce385d796620e0064eb022f210522aaa33a779721d837",
+      "edf": "EPCTL03/EPCTL03.edf",
+      "edfBytes": 4707033494,
+      "stages": "EPCTL03/EPCTL03.txt",
+      "stagesSha256": "198c46216c80b2702376b98f1b1772e12af3f06e4a0b3c65e026138a47564223"
+    }
+  ],
+  "stage": "n3",
+  "models": ["reference", "hmc-v3", "hmc-v4"],
+  "pairedSeeds": [74201, 74202, 74203, 74204, 74205, 74206],
+  "epochsPerUnit": 10,
+  "epochSeconds": 30,
+  "sourceHz": 1000,
+  "analysisHz": 256,
+  "contextSeconds": 10,
+  "eligibility": "Complete N3 epochs on the original 30 s grid, TXT and visnum agreeing, all 83 artndxn entries equal to 1. Require full context and at least ten eligible epochs per recording.",
+  "selection": "Ten midpoint ranks across eligible epochs in time order, floor((i+0.5) * nEligible / 10), i = 0..9. Abort on missing, invalid or flat selected signals.",
+  "processing": "Direct matched 19 leads. Resample real continuous intervals with polyphase antialiasing and 10 s context both sides. Apply 19-lead CAR and 0.5-45 Hz filtering before cropping. Use all ten epochs of each continuous synthetic run.",
+  "metrics": "spatial-metrics-v1",
+  "aggregation": "Median within recording or seed, then unweighted median across those units. Report synthetic minus human by metric, including the mean absolute difference between the 19 marginal median shares per band. No pooled epoch inference."
+}

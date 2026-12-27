@@ -1,0 +1,4798 @@
+{
+  "frozen_model_sha256": "f22fc5e0d961864581502cf558c024c060b5944d99a4bdc782f5f2c31a63ad7d",
+  "identity": {
+    "spatial": {
+      "protocol": "regional-human-v1",
+      "planSha256": "1b00f1ab3e14b48b8a3a77daa46696fad33f2debbc4ee39a915093d3fbde2b8b",
+      "benchmarkSha256": "ce9c8da16f6410adeb4f8319bc9935f17e2c5f7d6d8bf3bdbeef07aa00fc8899",
+      "metrics": "spatial-metrics-v1",
+      "metricsSha256": "d41d89c7ff781844e448ce91482487d7bf562a15a1c91a3f61873594571917a8",
+      "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+      "stage": "n3",
+      "epochsPerUnit": 10,
+      "epochSeconds": 30,
+      "analysisHz": 256,
+      "leads": [
+        "Fp1",
+        "Fp2",
+        "F7",
+        "F3",
+        "Fz",
+        "F4",
+        "F8",
+        "T3",
+        "C3",
+        "Cz",
+        "C4",
+        "T4",
+        "T5",
+        "P3",
+        "Pz",
+        "P4",
+        "T6",
+        "O1",
+        "O2"
+      ],
+      "pairCounts": {
+        "near": 26,
+        "mid": 80,
+        "far": 65
+      },
+      "pilotPlanSha256": "ffb2f030e2dfb1f5a4286290113e34e1b80322debdfc667dcc31c01c6e3a451f",
+      "regionalSha256": "76864cb5adcb60b9386a5b1c1ccdb686aaeded217b19534e73176cae0771f9d4"
+    },
+    "timing": "56f29f2015d6e76e7408235d6c0700b574ec3cbdb901d2bc96d355ac9ade8fbd",
+    "timing_version": "traveling-metrics-v1",
+    "plan": "f4577f4bc83c0bffd8fe2606a4be882553f02fd4f9eebbae7f1fa3494e065e1f",
+    "repeats": "12fb680fc7bb6a5ff1ca8853499fb93c23878bfd8709820fcfa32edb3b3d97e1",
+    "repeat_protocol": "a9f31f8f7998d0d56063ccfe43490b68d0c6a8892a269c8c3c64e91fc6e6a789"
+  },
+  "provenance": {
+    "registrySha256": "cde4a7c59942cc31f3b772a13ead01d19fcd311058d7b0c428b1245d4ed55565",
+    "projectionSha256": "0454a32c37f49967036111aaea4650092356796473043736a292f0587f5e3167",
+    "montageSha256": "4d1f35a4560d5182bfd49e6fafd7e8835ddce6c817e92bb52242f0ca5ffbaa45",
+    "implementationSha256": "a1680177d9febc59f7ab23d7f88d1f56e8f670aa160e3da90a133c4037bc8949",
+    "calibrationSha256": "45b8e9f5b9f04fcd622a6ca533cb22fdce7e077c0ded808ed349d476c91b4655"
+  },
+  "version": "0.16.0",
+  "duration_s": 300,
+  "yasa_version": "0.7.0",
+  "records": [
+    {
+      "seed": 76501,
+      "arm": "regional-v5",
+      "participant_seed": 76401,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76401,
+        "traits": {
+          "global": 0.7703332708329076,
+          "anterior": 1.0469377548269296,
+          "central": 0.9367769699240154,
+          "posterior": 1.0196307700624732
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "da6c6dd3c6be61d5cabcd85059e516e08a4b59f85b325bd4668b45a1b7991e85",
+      "auxiliary_sha256": "e8fa08082608fa6136d1a062f5ea82d7358d25626ab0eb005bb3c85bed10a415",
+      "signal_sha256": "95d4c701abe021d584e3ae8a878f4240a594a325cdc3e27ef34aedd870ba78fb",
+      "metrics": {
+        "frontal_delta_uv2": 471.96641351092467,
+        "posterior_delta_uv2": 146.259498706074,
+        "delta_ap_db": 5.1555847158294075,
+        "frontal_sigma_uv2": 7.187340164738495,
+        "posterior_sigma_uv2": 3.3244263754558223,
+        "sigma_ap_db": 2.8551072628267313,
+        "frontal_total_uv2": 535.4134259789793,
+        "posterior_total_uv2": 172.83210552303746
+      }
+    },
+    {
+      "seed": 76501,
+      "arm": "traveling-v6",
+      "participant_seed": 76401,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76401,
+        "traits": {
+          "global": 0.7703332708329076,
+          "anterior": 1.0469377548269296,
+          "central": 0.9367769699240154,
+          "posterior": 1.0196307700624732
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "da6c6dd3c6be61d5cabcd85059e516e08a4b59f85b325bd4668b45a1b7991e85",
+      "auxiliary_sha256": "e8fa08082608fa6136d1a062f5ea82d7358d25626ab0eb005bb3c85bed10a415",
+      "signal_sha256": "21eaa91a6f86721538a88954ae521a84e91b38c320536b975d30aed406f89d1d",
+      "metrics": {
+        "frontal_delta_uv2": 489.90671659415455,
+        "posterior_delta_uv2": 166.65509818863592,
+        "delta_ap_db": 4.9012828431355535,
+        "frontal_sigma_uv2": 7.629605248039978,
+        "posterior_sigma_uv2": 4.5453143062311,
+        "sigma_ap_db": 1.4190208597195841,
+        "frontal_total_uv2": 557.8699386172018,
+        "posterior_total_uv2": 201.37193401099552
+      }
+    },
+    {
+      "seed": 76501,
+      "arm": "neutral-v6",
+      "participant_seed": 76401,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "da6c6dd3c6be61d5cabcd85059e516e08a4b59f85b325bd4668b45a1b7991e85",
+      "auxiliary_sha256": "e8fa08082608fa6136d1a062f5ea82d7358d25626ab0eb005bb3c85bed10a415",
+      "signal_sha256": "f4db459b4b9359535cf54bf2c8076cbd4c3d4dcf1fc5713e1991531ddad58144",
+      "metrics": {
+        "frontal_delta_uv2": 623.8994980204611,
+        "posterior_delta_uv2": 273.85809752638676,
+        "delta_ap_db": 3.7198769927337283,
+        "frontal_sigma_uv2": 7.807703908046923,
+        "posterior_sigma_uv2": 4.637247373605213,
+        "sigma_ap_db": 1.3933585457090683,
+        "frontal_total_uv2": 689.0699626304877,
+        "posterior_total_uv2": 310.14556115267544
+      }
+    },
+    {
+      "seed": 76502,
+      "arm": "regional-v5",
+      "participant_seed": 76401,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76401,
+        "traits": {
+          "global": 0.7703332708329076,
+          "anterior": 1.0469377548269296,
+          "central": 0.9367769699240154,
+          "posterior": 1.0196307700624732
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0e641d9d910c3e3cca33e6d241878d9205d0b3322eadf92ff5b4bc5ee565b095",
+      "auxiliary_sha256": "e04f011ca8e0ededcab91f83185d7a3f0d71ee4336c1d6d1b88a362176b538cd",
+      "signal_sha256": "c6761e083ace56ba9e4305903dc1ab74371bde9e772a330f663d1c62dad23a02",
+      "metrics": {
+        "frontal_delta_uv2": 256.1816113724398,
+        "posterior_delta_uv2": 111.6271646794004,
+        "delta_ap_db": 3.106772897317689,
+        "frontal_sigma_uv2": 6.467356800380792,
+        "posterior_sigma_uv2": 3.550433833430349,
+        "sigma_ap_db": 2.558712080239112,
+        "frontal_total_uv2": 309.8698609637278,
+        "posterior_total_uv2": 143.22382802520173
+      }
+    },
+    {
+      "seed": 76502,
+      "arm": "traveling-v6",
+      "participant_seed": 76401,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76401,
+        "traits": {
+          "global": 0.7703332708329076,
+          "anterior": 1.0469377548269296,
+          "central": 0.9367769699240154,
+          "posterior": 1.0196307700624732
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0e641d9d910c3e3cca33e6d241878d9205d0b3322eadf92ff5b4bc5ee565b095",
+      "auxiliary_sha256": "e04f011ca8e0ededcab91f83185d7a3f0d71ee4336c1d6d1b88a362176b538cd",
+      "signal_sha256": "b1d9b79060ab434e0e125f26b4937b47a67fdbc918d6361f7bfdde924528f1fb",
+      "metrics": {
+        "frontal_delta_uv2": 288.0632433459166,
+        "posterior_delta_uv2": 153.61529947217474,
+        "delta_ap_db": 2.2361692430468847,
+        "frontal_sigma_uv2": 6.6031477501597795,
+        "posterior_sigma_uv2": 4.603777748262539,
+        "sigma_ap_db": 1.1866199269053541,
+        "frontal_total_uv2": 348.4484273541972,
+        "posterior_total_uv2": 195.95980637000736
+      }
+    },
+    {
+      "seed": 76502,
+      "arm": "neutral-v6",
+      "participant_seed": 76401,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0e641d9d910c3e3cca33e6d241878d9205d0b3322eadf92ff5b4bc5ee565b095",
+      "auxiliary_sha256": "e04f011ca8e0ededcab91f83185d7a3f0d71ee4336c1d6d1b88a362176b538cd",
+      "signal_sha256": "3b0620abe6ae9363f4d0cc4eb7b7a36555e5440d479e1798cc8dd706f65835af",
+      "metrics": {
+        "frontal_delta_uv2": 432.01139826882763,
+        "posterior_delta_uv2": 248.1113407334207,
+        "delta_ap_db": 2.051240356626572,
+        "frontal_sigma_uv2": 6.737552341365737,
+        "posterior_sigma_uv2": 4.69864927716848,
+        "sigma_ap_db": 1.145324489109134,
+        "frontal_total_uv2": 493.6766781273677,
+        "posterior_total_uv2": 292.0766141974867
+      }
+    },
+    {
+      "seed": 76503,
+      "arm": "regional-v5",
+      "participant_seed": 76402,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76402,
+        "traits": {
+          "global": 1.0659257882059694,
+          "anterior": 0.93717795188611,
+          "central": 0.9934307228319558,
+          "posterior": 1.0740892014363004
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "cfff5ba18676a2a0a90e875808fb977b2fb9abc60db4b0ab63310d82903218c8",
+      "auxiliary_sha256": "c7f1d39d54a2dd6d40de91c265b4dba6c4716f20eaafb1ecab1ae0f6c32199e4",
+      "signal_sha256": "8e5bb4b04f09937bc886c89a4f6d217c159a590590d3858d6359926953055d4e",
+      "metrics": {
+        "frontal_delta_uv2": 579.2568808862865,
+        "posterior_delta_uv2": 170.3880153339344,
+        "delta_ap_db": 4.870053060798931,
+        "frontal_sigma_uv2": 10.707237649889876,
+        "posterior_sigma_uv2": 4.293806519531989,
+        "sigma_ap_db": 3.7883077241795133,
+        "frontal_total_uv2": 652.2563429097457,
+        "posterior_total_uv2": 195.0378057615552
+      }
+    },
+    {
+      "seed": 76503,
+      "arm": "traveling-v6",
+      "participant_seed": 76402,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76402,
+        "traits": {
+          "global": 1.0659257882059694,
+          "anterior": 0.93717795188611,
+          "central": 0.9934307228319558,
+          "posterior": 1.0740892014363004
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "cfff5ba18676a2a0a90e875808fb977b2fb9abc60db4b0ab63310d82903218c8",
+      "auxiliary_sha256": "c7f1d39d54a2dd6d40de91c265b4dba6c4716f20eaafb1ecab1ae0f6c32199e4",
+      "signal_sha256": "3e9f77f9677368e99ac610c44dbc1648351e36452ab385692c144ffbd3976b65",
+      "metrics": {
+        "frontal_delta_uv2": 543.0952977810321,
+        "posterior_delta_uv2": 218.5264187483816,
+        "delta_ap_db": 3.8026728295261774,
+        "frontal_sigma_uv2": 10.760851632581975,
+        "posterior_sigma_uv2": 6.078168114172282,
+        "sigma_ap_db": 3.0450236239566797,
+        "frontal_total_uv2": 607.2239246635758,
+        "posterior_total_uv2": 254.70506279838136
+      }
+    },
+    {
+      "seed": 76503,
+      "arm": "neutral-v6",
+      "participant_seed": 76402,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "cfff5ba18676a2a0a90e875808fb977b2fb9abc60db4b0ab63310d82903218c8",
+      "auxiliary_sha256": "c7f1d39d54a2dd6d40de91c265b4dba6c4716f20eaafb1ecab1ae0f6c32199e4",
+      "signal_sha256": "6f51308f465e99c1e07cacca4c1bab58f30ed23af27517175233246b2a3f01fc",
+      "metrics": {
+        "frontal_delta_uv2": 506.7671338590717,
+        "posterior_delta_uv2": 184.05190853693153,
+        "delta_ap_db": 4.593604880446838,
+        "frontal_sigma_uv2": 10.741805572925323,
+        "posterior_sigma_uv2": 6.023118877191883,
+        "sigma_ap_db": 3.050482654419894,
+        "frontal_total_uv2": 578.8728076433225,
+        "posterior_total_uv2": 219.2902478220195
+      }
+    },
+    {
+      "seed": 76504,
+      "arm": "regional-v5",
+      "participant_seed": 76402,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76402,
+        "traits": {
+          "global": 1.0659257882059694,
+          "anterior": 0.93717795188611,
+          "central": 0.9934307228319558,
+          "posterior": 1.0740892014363004
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "590aa39a24d06851a79c8654aeb52c768735fd578504fed23fc963816d619a07",
+      "auxiliary_sha256": "8c16a3d858161894508336160d40436658ac45cd276666bb27aaab8844345099",
+      "signal_sha256": "8e925378d61421936feb771a362308a0adfeb5ff8e8c22364cdbfcb2c99e2860",
+      "metrics": {
+        "frontal_delta_uv2": 276.9525356482876,
+        "posterior_delta_uv2": 125.78028290629938,
+        "delta_ap_db": 3.8384065707301405,
+        "frontal_sigma_uv2": 6.673915192358097,
+        "posterior_sigma_uv2": 3.4025882718138765,
+        "sigma_ap_db": 2.7738409603638416,
+        "frontal_total_uv2": 329.6375455798468,
+        "posterior_total_uv2": 151.2432809213583
+      }
+    },
+    {
+      "seed": 76504,
+      "arm": "traveling-v6",
+      "participant_seed": 76402,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76402,
+        "traits": {
+          "global": 1.0659257882059694,
+          "anterior": 0.93717795188611,
+          "central": 0.9934307228319558,
+          "posterior": 1.0740892014363004
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "590aa39a24d06851a79c8654aeb52c768735fd578504fed23fc963816d619a07",
+      "auxiliary_sha256": "8c16a3d858161894508336160d40436658ac45cd276666bb27aaab8844345099",
+      "signal_sha256": "7d06de4e21bda5d527386d3c3ca5947147bda1d931d2c85d5e85cb7db6dc9cf9",
+      "metrics": {
+        "frontal_delta_uv2": 298.10728680660907,
+        "posterior_delta_uv2": 168.61378234785047,
+        "delta_ap_db": 2.5169229149126604,
+        "frontal_sigma_uv2": 6.979589922195046,
+        "posterior_sigma_uv2": 4.992135721964571,
+        "sigma_ap_db": 1.5433224606448857,
+        "frontal_total_uv2": 351.48647879456234,
+        "posterior_total_uv2": 205.83979998138472
+      }
+    },
+    {
+      "seed": 76504,
+      "arm": "neutral-v6",
+      "participant_seed": 76402,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "590aa39a24d06851a79c8654aeb52c768735fd578504fed23fc963816d619a07",
+      "auxiliary_sha256": "8c16a3d858161894508336160d40436658ac45cd276666bb27aaab8844345099",
+      "signal_sha256": "31358f6e64f236b98c51a017861058ec4181bb1c594e7cdd76e85fffe13487d7",
+      "metrics": {
+        "frontal_delta_uv2": 277.9340665840573,
+        "posterior_delta_uv2": 141.35597544635712,
+        "delta_ap_db": 2.9094356141700537,
+        "frontal_sigma_uv2": 6.963396256212418,
+        "posterior_sigma_uv2": 4.9601325412376855,
+        "sigma_ap_db": 1.5495051930725032,
+        "frontal_total_uv2": 340.3380954939592,
+        "posterior_total_uv2": 178.24020176618006
+      }
+    },
+    {
+      "seed": 76505,
+      "arm": "regional-v5",
+      "participant_seed": 76403,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76403,
+        "traits": {
+          "global": 0.8616780157922067,
+          "anterior": 0.9708331631894943,
+          "central": 1.0521410248012482,
+          "posterior": 0.9789971825974437
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "cd638943569c6144a60593ffc17f7e2196f94072ffcadccb7c5ecaeee3679065",
+      "auxiliary_sha256": "b0f453921962cc1d75c6498bbd5d869bc0c8c7db3a8b4597afd9472e7fbabfa7",
+      "signal_sha256": "7349dea1a0a36928dba732a1a07db9ba106b05905adab6541eef78f9e35bc1d8",
+      "metrics": {
+        "frontal_delta_uv2": 317.86719949746094,
+        "posterior_delta_uv2": 129.640481093606,
+        "delta_ap_db": 3.7649716625493816,
+        "frontal_sigma_uv2": 5.830159857049283,
+        "posterior_sigma_uv2": 2.9506774242626483,
+        "sigma_ap_db": 3.1400252675541847,
+        "frontal_total_uv2": 376.6698397574263,
+        "posterior_total_uv2": 152.64129336755582
+      }
+    },
+    {
+      "seed": 76505,
+      "arm": "traveling-v6",
+      "participant_seed": 76403,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76403,
+        "traits": {
+          "global": 0.8616780157922067,
+          "anterior": 0.9708331631894943,
+          "central": 1.0521410248012482,
+          "posterior": 0.9789971825974437
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "cd638943569c6144a60593ffc17f7e2196f94072ffcadccb7c5ecaeee3679065",
+      "auxiliary_sha256": "b0f453921962cc1d75c6498bbd5d869bc0c8c7db3a8b4597afd9472e7fbabfa7",
+      "signal_sha256": "6f962ce8725d0216a04a89fe0180ccacf26b0516c0296643a01c71dc2f66fe2b",
+      "metrics": {
+        "frontal_delta_uv2": 338.0429773489132,
+        "posterior_delta_uv2": 137.57597263889977,
+        "delta_ap_db": 3.640576491275053,
+        "frontal_sigma_uv2": 6.579221097308536,
+        "posterior_sigma_uv2": 4.720615016912748,
+        "sigma_ap_db": 1.5272632125867205,
+        "frontal_total_uv2": 393.9414304146025,
+        "posterior_total_uv2": 174.46821691366077
+      }
+    },
+    {
+      "seed": 76505,
+      "arm": "neutral-v6",
+      "participant_seed": 76403,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "cd638943569c6144a60593ffc17f7e2196f94072ffcadccb7c5ecaeee3679065",
+      "auxiliary_sha256": "b0f453921962cc1d75c6498bbd5d869bc0c8c7db3a8b4597afd9472e7fbabfa7",
+      "signal_sha256": "e88a9c7ab119087576d053cfc1a8331dfb02d4a9ab743467471a931849a6b1a1",
+      "metrics": {
+        "frontal_delta_uv2": 370.44681509714513,
+        "posterior_delta_uv2": 157.72881157549716,
+        "delta_ap_db": 3.2334073664981706,
+        "frontal_sigma_uv2": 6.629397650354431,
+        "posterior_sigma_uv2": 4.757058804654767,
+        "sigma_ap_db": 1.5176017925478056,
+        "frontal_total_uv2": 434.0829309147595,
+        "posterior_total_uv2": 196.9992293375248
+      }
+    },
+    {
+      "seed": 76506,
+      "arm": "regional-v5",
+      "participant_seed": 76403,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76403,
+        "traits": {
+          "global": 0.8616780157922067,
+          "anterior": 0.9708331631894943,
+          "central": 1.0521410248012482,
+          "posterior": 0.9789971825974437
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "5fe269519250b4ccee4832a1c331d87e5279fa32a76a4a82b47210d92346456d",
+      "auxiliary_sha256": "55f73c2cdba3920a55876a07112795513bd85beb33a4fd705ae1cde748e3880c",
+      "signal_sha256": "e00286cad2f00932e865a53fd51c172e95c4a8c24ec8ffbc17ebb37852df918f",
+      "metrics": {
+        "frontal_delta_uv2": 424.07694589308164,
+        "posterior_delta_uv2": 156.40252262469863,
+        "delta_ap_db": 4.176998822870445,
+        "frontal_sigma_uv2": 6.758300859399573,
+        "posterior_sigma_uv2": 4.075978635304028,
+        "sigma_ap_db": 3.8276423019179706,
+        "frontal_total_uv2": 476.32883273051687,
+        "posterior_total_uv2": 183.95292165959916
+      }
+    },
+    {
+      "seed": 76506,
+      "arm": "traveling-v6",
+      "participant_seed": 76403,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76403,
+        "traits": {
+          "global": 0.8616780157922067,
+          "anterior": 0.9708331631894943,
+          "central": 1.0521410248012482,
+          "posterior": 0.9789971825974437
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "5fe269519250b4ccee4832a1c331d87e5279fa32a76a4a82b47210d92346456d",
+      "auxiliary_sha256": "55f73c2cdba3920a55876a07112795513bd85beb33a4fd705ae1cde748e3880c",
+      "signal_sha256": "6622f9b17e7be0be15a664f1acf9e15339c864019044ccfb7436f3b926d5a6c9",
+      "metrics": {
+        "frontal_delta_uv2": 455.29492888948704,
+        "posterior_delta_uv2": 194.07598978823893,
+        "delta_ap_db": 3.7793052391080524,
+        "frontal_sigma_uv2": 8.4818092281576,
+        "posterior_sigma_uv2": 5.518823528950762,
+        "sigma_ap_db": 1.7164619368782195,
+        "frontal_total_uv2": 510.6885934031538,
+        "posterior_total_uv2": 231.39177076032956
+      }
+    },
+    {
+      "seed": 76506,
+      "arm": "neutral-v6",
+      "participant_seed": 76403,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "5fe269519250b4ccee4832a1c331d87e5279fa32a76a4a82b47210d92346456d",
+      "auxiliary_sha256": "55f73c2cdba3920a55876a07112795513bd85beb33a4fd705ae1cde748e3880c",
+      "signal_sha256": "b5608ef8872af38b403f5a835c50287529c8f09af5c2219734c6da1ddeab70ec",
+      "metrics": {
+        "frontal_delta_uv2": 508.3739609817894,
+        "posterior_delta_uv2": 252.72720495378246,
+        "delta_ap_db": 3.4104889271468304,
+        "frontal_sigma_uv2": 8.562574971629138,
+        "posterior_sigma_uv2": 5.591558890041705,
+        "sigma_ap_db": 1.715955280447706,
+        "frontal_total_uv2": 572.3655145343953,
+        "posterior_total_uv2": 290.7304872522287
+      }
+    },
+    {
+      "seed": 76507,
+      "arm": "regional-v5",
+      "participant_seed": 76404,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76404,
+        "traits": {
+          "global": 0.656716690281499,
+          "anterior": 1.026988847234912,
+          "central": 0.955534293871806,
+          "posterior": 1.019032404055493
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "c8669c4004777fee49cb84ebf02518e64a93728a03aa34a202a02ffce05630c4",
+      "auxiliary_sha256": "bdec30c636c699bec116038605f35dccc3710ecafa4a23f4a4cd590817c22e05",
+      "signal_sha256": "49ac97d4fdbb8b6823e8ac7a8718ab80b77725bb6f89c63ef57d95e8b16e4e80",
+      "metrics": {
+        "frontal_delta_uv2": 286.69702716061437,
+        "posterior_delta_uv2": 70.82815406264385,
+        "delta_ap_db": 3.2983871964779845,
+        "frontal_sigma_uv2": 4.78084872868318,
+        "posterior_sigma_uv2": 2.91675848706915,
+        "sigma_ap_db": 2.1431699152630266,
+        "frontal_total_uv2": 341.28016122112217,
+        "posterior_total_uv2": 95.25043928781986
+      }
+    },
+    {
+      "seed": 76507,
+      "arm": "traveling-v6",
+      "participant_seed": 76404,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76404,
+        "traits": {
+          "global": 0.656716690281499,
+          "anterior": 1.026988847234912,
+          "central": 0.955534293871806,
+          "posterior": 1.019032404055493
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "c8669c4004777fee49cb84ebf02518e64a93728a03aa34a202a02ffce05630c4",
+      "auxiliary_sha256": "bdec30c636c699bec116038605f35dccc3710ecafa4a23f4a4cd590817c22e05",
+      "signal_sha256": "a9ff9a77053bf1558c46cc8abbe0ccc88581325d07781401be3e09951bac6e84",
+      "metrics": {
+        "frontal_delta_uv2": 289.1184728726829,
+        "posterior_delta_uv2": 89.4844837839378,
+        "delta_ap_db": 2.332242093965528,
+        "frontal_sigma_uv2": 5.211192006859381,
+        "posterior_sigma_uv2": 4.450247692988064,
+        "sigma_ap_db": 1.144395782541297,
+        "frontal_total_uv2": 345.12423708157837,
+        "posterior_total_uv2": 125.39077506309579
+      }
+    },
+    {
+      "seed": 76507,
+      "arm": "neutral-v6",
+      "participant_seed": 76404,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "c8669c4004777fee49cb84ebf02518e64a93728a03aa34a202a02ffce05630c4",
+      "auxiliary_sha256": "bdec30c636c699bec116038605f35dccc3710ecafa4a23f4a4cd590817c22e05",
+      "signal_sha256": "b230dfe8b44c3df45aa47434523699ebd864db78d4f0460c0cbb9f02772b81b5",
+      "metrics": {
+        "frontal_delta_uv2": 467.1611376554348,
+        "posterior_delta_uv2": 163.60232902979953,
+        "delta_ap_db": 1.0199780597198655,
+        "frontal_sigma_uv2": 5.295242800870264,
+        "posterior_sigma_uv2": 4.474942909494473,
+        "sigma_ap_db": 1.1182005272814082,
+        "frontal_total_uv2": 524.2773308075057,
+        "posterior_total_uv2": 199.46206216791768
+      }
+    },
+    {
+      "seed": 76508,
+      "arm": "regional-v5",
+      "participant_seed": 76404,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76404,
+        "traits": {
+          "global": 0.656716690281499,
+          "anterior": 1.026988847234912,
+          "central": 0.955534293871806,
+          "posterior": 1.019032404055493
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "8422db6a9937fa6f2b29703753ab4dca01898862fe969f291ea0f16380edf717",
+      "auxiliary_sha256": "d5afc6aab6aa2cdb015ece34c4019237d355d960887cacce91798d93a2f38f1b",
+      "signal_sha256": "d5da12199035a5c9b1d4c52486d3bf9cf1134b9ddeb13a283f056d4707b787bc",
+      "metrics": {
+        "frontal_delta_uv2": 522.4729745484414,
+        "posterior_delta_uv2": 71.3664181162489,
+        "delta_ap_db": 7.214399722640925,
+        "frontal_sigma_uv2": 6.1483521523620706,
+        "posterior_sigma_uv2": 3.4547236910658383,
+        "sigma_ap_db": 3.795656639274435,
+        "frontal_total_uv2": 575.1049481416809,
+        "posterior_total_uv2": 96.1422488244063
+      }
+    },
+    {
+      "seed": 76508,
+      "arm": "traveling-v6",
+      "participant_seed": 76404,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76404,
+        "traits": {
+          "global": 0.656716690281499,
+          "anterior": 1.026988847234912,
+          "central": 0.955534293871806,
+          "posterior": 1.019032404055493
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "8422db6a9937fa6f2b29703753ab4dca01898862fe969f291ea0f16380edf717",
+      "auxiliary_sha256": "d5afc6aab6aa2cdb015ece34c4019237d355d960887cacce91798d93a2f38f1b",
+      "signal_sha256": "210b461cd12868702c8221d725e9d120c0ffc5d4cf86ad47748dcc47959769f5",
+      "metrics": {
+        "frontal_delta_uv2": 543.4366138507976,
+        "posterior_delta_uv2": 90.28978519461748,
+        "delta_ap_db": 6.7493501696783085,
+        "frontal_sigma_uv2": 7.0410865061370025,
+        "posterior_sigma_uv2": 5.221910091287037,
+        "sigma_ap_db": 1.8007507482365654,
+        "frontal_total_uv2": 599.3949450283442,
+        "posterior_total_uv2": 126.9280062653037
+      }
+    },
+    {
+      "seed": 76508,
+      "arm": "neutral-v6",
+      "participant_seed": 76404,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "8422db6a9937fa6f2b29703753ab4dca01898862fe969f291ea0f16380edf717",
+      "auxiliary_sha256": "d5afc6aab6aa2cdb015ece34c4019237d355d960887cacce91798d93a2f38f1b",
+      "signal_sha256": "c6085f3726d8da12f1d567eddbb635303f5f75dc5d77fd03b872b1cff25c5410",
+      "metrics": {
+        "frontal_delta_uv2": 722.1958035381263,
+        "posterior_delta_uv2": 145.0724002825496,
+        "delta_ap_db": 6.008440159827565,
+        "frontal_sigma_uv2": 7.089157394129657,
+        "posterior_sigma_uv2": 5.227122442121571,
+        "sigma_ap_db": 1.8409629408423447,
+        "frontal_total_uv2": 780.038093146189,
+        "posterior_total_uv2": 174.60777103351086
+      }
+    },
+    {
+      "seed": 76509,
+      "arm": "regional-v5",
+      "participant_seed": 76405,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76405,
+        "traits": {
+          "global": 1.353341856829345,
+          "anterior": 1.1000586319944938,
+          "central": 0.9431689953842487,
+          "posterior": 0.963817152523586
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "3011537cc8381201539016b982f72d725dd6406ae97f59a44f2b4709513fc2e5",
+      "auxiliary_sha256": "eecf87ead00a9d83a17aee04c2eb59f3d5fc0427dc299d190e0544beabec3a30",
+      "signal_sha256": "9942e2b2027a5f001f9a7ca637e5be376287ecbee4cfe858d95a55ffbb6e0960",
+      "metrics": {
+        "frontal_delta_uv2": 388.8900988971862,
+        "posterior_delta_uv2": 202.17146443541463,
+        "delta_ap_db": 2.429476884747928,
+        "frontal_sigma_uv2": 5.912317122902028,
+        "posterior_sigma_uv2": 4.021314359305777,
+        "sigma_ap_db": 2.1989767828995763,
+        "frontal_total_uv2": 445.34673206621585,
+        "posterior_total_uv2": 229.96971729759537
+      }
+    },
+    {
+      "seed": 76509,
+      "arm": "traveling-v6",
+      "participant_seed": 76405,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76405,
+        "traits": {
+          "global": 1.353341856829345,
+          "anterior": 1.1000586319944938,
+          "central": 0.9431689953842487,
+          "posterior": 0.963817152523586
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "3011537cc8381201539016b982f72d725dd6406ae97f59a44f2b4709513fc2e5",
+      "auxiliary_sha256": "eecf87ead00a9d83a17aee04c2eb59f3d5fc0427dc299d190e0544beabec3a30",
+      "signal_sha256": "5472cdf5028586c47123c75162b6b6aaa6ce99eb8aa07fb4d976884f7d7b0c18",
+      "metrics": {
+        "frontal_delta_uv2": 439.55899137974495,
+        "posterior_delta_uv2": 314.391306345726,
+        "delta_ap_db": 1.5836515462232386,
+        "frontal_sigma_uv2": 6.423605771081108,
+        "posterior_sigma_uv2": 5.940050590233156,
+        "sigma_ap_db": 1.3138375843837395,
+        "frontal_total_uv2": 490.854293728888,
+        "posterior_total_uv2": 364.3115697665994
+      }
+    },
+    {
+      "seed": 76509,
+      "arm": "neutral-v6",
+      "participant_seed": 76405,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "3011537cc8381201539016b982f72d725dd6406ae97f59a44f2b4709513fc2e5",
+      "auxiliary_sha256": "eecf87ead00a9d83a17aee04c2eb59f3d5fc0427dc299d190e0544beabec3a30",
+      "signal_sha256": "0179963e445512105cb1c2ca9f121684373b27d9471ae0e928a5276f13412b36",
+      "metrics": {
+        "frontal_delta_uv2": 272.1765260562629,
+        "posterior_delta_uv2": 203.4341982469892,
+        "delta_ap_db": 1.6326169178276009,
+        "frontal_sigma_uv2": 6.313473536921691,
+        "posterior_sigma_uv2": 5.7993444314025755,
+        "sigma_ap_db": 1.3423031979161077,
+        "frontal_total_uv2": 330.50277914371503,
+        "posterior_total_uv2": 250.19238004871755
+      }
+    },
+    {
+      "seed": 76510,
+      "arm": "regional-v5",
+      "participant_seed": 76405,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76405,
+        "traits": {
+          "global": 1.353341856829345,
+          "anterior": 1.1000586319944938,
+          "central": 0.9431689953842487,
+          "posterior": 0.963817152523586
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "f22c67891e8410d1bcf899ba688ec9aad8609a85cee7348c68611b7df3a8074c",
+      "auxiliary_sha256": "2472ddfb5bcc3a17b19b2140667d3bc85299bd259b3cb1212a17c9a1961578ff",
+      "signal_sha256": "0084eb26f8f6a4b05a40071d8f0065298c4d107713ff03953c5bd6257c1cfbb9",
+      "metrics": {
+        "frontal_delta_uv2": 575.118323149388,
+        "posterior_delta_uv2": 158.34163868943062,
+        "delta_ap_db": 6.289939577396822,
+        "frontal_sigma_uv2": 6.403610050165678,
+        "posterior_sigma_uv2": 3.345038606725444,
+        "sigma_ap_db": 2.8941443480868068,
+        "frontal_total_uv2": 648.7209358545839,
+        "posterior_total_uv2": 186.3709806640366
+      }
+    },
+    {
+      "seed": 76510,
+      "arm": "traveling-v6",
+      "participant_seed": 76405,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76405,
+        "traits": {
+          "global": 1.353341856829345,
+          "anterior": 1.1000586319944938,
+          "central": 0.9431689953842487,
+          "posterior": 0.963817152523586
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "f22c67891e8410d1bcf899ba688ec9aad8609a85cee7348c68611b7df3a8074c",
+      "auxiliary_sha256": "2472ddfb5bcc3a17b19b2140667d3bc85299bd259b3cb1212a17c9a1961578ff",
+      "signal_sha256": "ce9bccf82f58603a21a9d2b9e2e0c8ba7b4e0f6f771c9b08304fce9567b034a7",
+      "metrics": {
+        "frontal_delta_uv2": 570.9408877084113,
+        "posterior_delta_uv2": 216.97708178279618,
+        "delta_ap_db": 4.599676196651917,
+        "frontal_sigma_uv2": 8.092427238726936,
+        "posterior_sigma_uv2": 5.148706358807998,
+        "sigma_ap_db": 1.6965829120138909,
+        "frontal_total_uv2": 634.2712029065776,
+        "posterior_total_uv2": 255.44905195380036
+      }
+    },
+    {
+      "seed": 76510,
+      "arm": "neutral-v6",
+      "participant_seed": 76405,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "f22c67891e8410d1bcf899ba688ec9aad8609a85cee7348c68611b7df3a8074c",
+      "auxiliary_sha256": "2472ddfb5bcc3a17b19b2140667d3bc85299bd259b3cb1212a17c9a1961578ff",
+      "signal_sha256": "5c4769b833b68419cf91cd6b88977aa591a4a3ec4299712859afdb3f3fc31b32",
+      "metrics": {
+        "frontal_delta_uv2": 400.2674339348854,
+        "posterior_delta_uv2": 138.58644086342684,
+        "delta_ap_db": 5.134337716903708,
+        "frontal_sigma_uv2": 8.004189192272367,
+        "posterior_sigma_uv2": 5.059149172870431,
+        "sigma_ap_db": 1.7806550520590831,
+        "frontal_total_uv2": 462.30778655796894,
+        "posterior_total_uv2": 180.19796287852782
+      }
+    },
+    {
+      "seed": 76511,
+      "arm": "regional-v5",
+      "participant_seed": 76406,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76406,
+        "traits": {
+          "global": 0.754202582001878,
+          "anterior": 1.0124195511261547,
+          "central": 1.0569707577803165,
+          "posterior": 0.9344939722280226
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "1d77126b3e7dccf57f01ea0095b722127819516be6555e7d45d3f1b5cf85529c",
+      "auxiliary_sha256": "f882c9e50496bd57041f3177d59f78900cb597dc131577134d14d28a285a4be8",
+      "signal_sha256": "f8dada6f63b96d7e991ee8ffb82b7c46ce092a7e866f0f6c69aff4db6924ffe3",
+      "metrics": {
+        "frontal_delta_uv2": 357.9602159602498,
+        "posterior_delta_uv2": 112.04231994922719,
+        "delta_ap_db": 4.8869205667777145,
+        "frontal_sigma_uv2": 5.806013048089902,
+        "posterior_sigma_uv2": 3.699181290309851,
+        "sigma_ap_db": 2.565448686651418,
+        "frontal_total_uv2": 408.4077939545801,
+        "posterior_total_uv2": 137.65923569436566
+      }
+    },
+    {
+      "seed": 76511,
+      "arm": "traveling-v6",
+      "participant_seed": 76406,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76406,
+        "traits": {
+          "global": 0.754202582001878,
+          "anterior": 1.0124195511261547,
+          "central": 1.0569707577803165,
+          "posterior": 0.9344939722280226
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "1d77126b3e7dccf57f01ea0095b722127819516be6555e7d45d3f1b5cf85529c",
+      "auxiliary_sha256": "f882c9e50496bd57041f3177d59f78900cb597dc131577134d14d28a285a4be8",
+      "signal_sha256": "8a450b8726f2e27c19afacb21cd4426336283ceb53f304b463da199cf293da19",
+      "metrics": {
+        "frontal_delta_uv2": 374.50352078354183,
+        "posterior_delta_uv2": 157.07818348016713,
+        "delta_ap_db": 3.812153426531958,
+        "frontal_sigma_uv2": 6.839363387469786,
+        "posterior_sigma_uv2": 4.9884340781937695,
+        "sigma_ap_db": 1.4620058692413052,
+        "frontal_total_uv2": 435.2846547595443,
+        "posterior_total_uv2": 192.31344151040702
+      }
+    },
+    {
+      "seed": 76511,
+      "arm": "neutral-v6",
+      "participant_seed": 76406,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "1d77126b3e7dccf57f01ea0095b722127819516be6555e7d45d3f1b5cf85529c",
+      "auxiliary_sha256": "f882c9e50496bd57041f3177d59f78900cb597dc131577134d14d28a285a4be8",
+      "signal_sha256": "2ba33d46a605df998301ac6f2f910193f6e5b1b84c67c18b33edc0783e06fc40",
+      "metrics": {
+        "frontal_delta_uv2": 469.29559610920404,
+        "posterior_delta_uv2": 249.94363423899676,
+        "delta_ap_db": 2.7307274984078083,
+        "frontal_sigma_uv2": 6.873040518738364,
+        "posterior_sigma_uv2": 5.019487966270642,
+        "sigma_ap_db": 1.4341838002565086,
+        "frontal_total_uv2": 532.1337580604288,
+        "posterior_total_uv2": 283.81001119035267
+      }
+    },
+    {
+      "seed": 76512,
+      "arm": "regional-v5",
+      "participant_seed": 76406,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76406,
+        "traits": {
+          "global": 0.754202582001878,
+          "anterior": 1.0124195511261547,
+          "central": 1.0569707577803165,
+          "posterior": 0.9344939722280226
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "59ff856d83de696766826885cca798a4dfe78baad30608fb904245353eb244f5",
+      "auxiliary_sha256": "f440005713e949b70507156827450c61412cd7c6caf2f661b1f68a94d332cd47",
+      "signal_sha256": "fb89b60c17a9d949f5d99c7d2df7ea3f2fc8fed8461c7656a77ad5ebb3c91f1f",
+      "metrics": {
+        "frontal_delta_uv2": 324.09061288318355,
+        "posterior_delta_uv2": 104.8034078219583,
+        "delta_ap_db": 4.039606240975955,
+        "frontal_sigma_uv2": 6.475149170719855,
+        "posterior_sigma_uv2": 3.414481014889706,
+        "sigma_ap_db": 2.6680872646690306,
+        "frontal_total_uv2": 386.2668734015782,
+        "posterior_total_uv2": 131.0484404084629
+      }
+    },
+    {
+      "seed": 76512,
+      "arm": "traveling-v6",
+      "participant_seed": 76406,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76406,
+        "traits": {
+          "global": 0.754202582001878,
+          "anterior": 1.0124195511261547,
+          "central": 1.0569707577803165,
+          "posterior": 0.9344939722280226
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "59ff856d83de696766826885cca798a4dfe78baad30608fb904245353eb244f5",
+      "auxiliary_sha256": "f440005713e949b70507156827450c61412cd7c6caf2f661b1f68a94d332cd47",
+      "signal_sha256": "60bf455c68eb9f5a278b183208ea9d58aa0c5c89e5d3011a308ca3a712f81dc1",
+      "metrics": {
+        "frontal_delta_uv2": 337.71613166770146,
+        "posterior_delta_uv2": 151.31335163422636,
+        "delta_ap_db": 3.030249992228787,
+        "frontal_sigma_uv2": 6.678199944314799,
+        "posterior_sigma_uv2": 5.193526604793645,
+        "sigma_ap_db": 1.5542487364884539,
+        "frontal_total_uv2": 394.5750960661153,
+        "posterior_total_uv2": 185.83088729635244
+      }
+    },
+    {
+      "seed": 76512,
+      "arm": "neutral-v6",
+      "participant_seed": 76406,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "59ff856d83de696766826885cca798a4dfe78baad30608fb904245353eb244f5",
+      "auxiliary_sha256": "f440005713e949b70507156827450c61412cd7c6caf2f661b1f68a94d332cd47",
+      "signal_sha256": "2ff745d0c4432060795154d07ba633f3ea987e368049adf17b4bb269e1ea5310",
+      "metrics": {
+        "frontal_delta_uv2": 455.7412860577381,
+        "posterior_delta_uv2": 251.68614594560768,
+        "delta_ap_db": 2.7524392244947173,
+        "frontal_sigma_uv2": 6.8030504230146995,
+        "posterior_sigma_uv2": 5.27483822534767,
+        "sigma_ap_db": 1.5245132787831053,
+        "frontal_total_uv2": 514.142397470293,
+        "posterior_total_uv2": 285.1447711174432
+      }
+    },
+    {
+      "seed": 76513,
+      "arm": "regional-v5",
+      "participant_seed": 76407,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76407,
+        "traits": {
+          "global": 0.6064833947395107,
+          "anterior": 1.0458064680070602,
+          "central": 0.9404748147196766,
+          "posterior": 1.016720327502768
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "47bcd7ae8b2d281a3eb885c175b289e6a6bc7ddec6a5113d194c4ccfa4e1f6b0",
+      "auxiliary_sha256": "3358c79b42e36c961fd6fa02547828586349a94afc956d1104dd746aaebcb57b",
+      "signal_sha256": "456c16a842c6b595bf79b7ebc750417fa9f259d1f49a93bcded2d4e496bb7fe3",
+      "metrics": {
+        "frontal_delta_uv2": 201.14588835764994,
+        "posterior_delta_uv2": 75.51508621846105,
+        "delta_ap_db": 3.7037857650466712,
+        "frontal_sigma_uv2": 9.72209249347408,
+        "posterior_sigma_uv2": 4.3099925539059285,
+        "sigma_ap_db": 3.269766869697343,
+        "frontal_total_uv2": 274.44429372366585,
+        "posterior_total_uv2": 97.73783613787842
+      }
+    },
+    {
+      "seed": 76513,
+      "arm": "traveling-v6",
+      "participant_seed": 76407,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76407,
+        "traits": {
+          "global": 0.6064833947395107,
+          "anterior": 1.0458064680070602,
+          "central": 0.9404748147196766,
+          "posterior": 1.016720327502768
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "47bcd7ae8b2d281a3eb885c175b289e6a6bc7ddec6a5113d194c4ccfa4e1f6b0",
+      "auxiliary_sha256": "3358c79b42e36c961fd6fa02547828586349a94afc956d1104dd746aaebcb57b",
+      "signal_sha256": "0bf0b648376c3a3450e40147714d3ae686620ce47f61598dda93f1992b2b0bc9",
+      "metrics": {
+        "frontal_delta_uv2": 195.15589015950064,
+        "posterior_delta_uv2": 103.57413467580162,
+        "delta_ap_db": 2.790159331555476,
+        "frontal_sigma_uv2": 10.030202867460563,
+        "posterior_sigma_uv2": 5.844628438164262,
+        "sigma_ap_db": 2.317926556615018,
+        "frontal_total_uv2": 271.035055881855,
+        "posterior_total_uv2": 136.17520117029892
+      }
+    },
+    {
+      "seed": 76513,
+      "arm": "neutral-v6",
+      "participant_seed": 76407,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "47bcd7ae8b2d281a3eb885c175b289e6a6bc7ddec6a5113d194c4ccfa4e1f6b0",
+      "auxiliary_sha256": "3358c79b42e36c961fd6fa02547828586349a94afc956d1104dd746aaebcb57b",
+      "signal_sha256": "49974717f0734928771a7f363c3de6d939d1674468dd3d737c073e8840653fd8",
+      "metrics": {
+        "frontal_delta_uv2": 453.0337318811108,
+        "posterior_delta_uv2": 207.62320967684872,
+        "delta_ap_db": 2.405317833442008,
+        "frontal_sigma_uv2": 10.125291862609576,
+        "posterior_sigma_uv2": 6.047157656911777,
+        "sigma_ap_db": 2.2929959569889196,
+        "frontal_total_uv2": 537.8711886201299,
+        "posterior_total_uv2": 237.41940107849166
+      }
+    },
+    {
+      "seed": 76514,
+      "arm": "regional-v5",
+      "participant_seed": 76407,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76407,
+        "traits": {
+          "global": 0.6064833947395107,
+          "anterior": 1.0458064680070602,
+          "central": 0.9404748147196766,
+          "posterior": 1.016720327502768
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "a6a4374baa545cfb9f5489293cdc2227a62cf48f42e3b8c1a0d5957eceece61b",
+      "auxiliary_sha256": "57956026e57c79ed6de3876f6a524d5f99586aad1b8e4413a9927427cf4cc6c6",
+      "signal_sha256": "55cd00f62c9730243dc96e264c55a5fab76324ff87d89b5c99236b9a8887df1d",
+      "metrics": {
+        "frontal_delta_uv2": 431.9577054806431,
+        "posterior_delta_uv2": 88.10064363288754,
+        "delta_ap_db": 6.121660438095269,
+        "frontal_sigma_uv2": 9.33312468769359,
+        "posterior_sigma_uv2": 4.816129544700566,
+        "sigma_ap_db": 3.2473452436083208,
+        "frontal_total_uv2": 489.8736551799972,
+        "posterior_total_uv2": 116.566281320999
+      }
+    },
+    {
+      "seed": 76514,
+      "arm": "traveling-v6",
+      "participant_seed": 76407,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76407,
+        "traits": {
+          "global": 0.6064833947395107,
+          "anterior": 1.0458064680070602,
+          "central": 0.9404748147196766,
+          "posterior": 1.016720327502768
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "a6a4374baa545cfb9f5489293cdc2227a62cf48f42e3b8c1a0d5957eceece61b",
+      "auxiliary_sha256": "57956026e57c79ed6de3876f6a524d5f99586aad1b8e4413a9927427cf4cc6c6",
+      "signal_sha256": "cef3755fabad250ed5bc63ba832899948738d60f4f77cf79a733b184df9348cd",
+      "metrics": {
+        "frontal_delta_uv2": 472.7589510316936,
+        "posterior_delta_uv2": 124.82568537555164,
+        "delta_ap_db": 5.110847666352729,
+        "frontal_sigma_uv2": 10.35225502949114,
+        "posterior_sigma_uv2": 6.525690452286836,
+        "sigma_ap_db": 1.8474158304964259,
+        "frontal_total_uv2": 534.9712064917553,
+        "posterior_total_uv2": 164.61555862443373
+      }
+    },
+    {
+      "seed": 76514,
+      "arm": "neutral-v6",
+      "participant_seed": 76407,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "a6a4374baa545cfb9f5489293cdc2227a62cf48f42e3b8c1a0d5957eceece61b",
+      "auxiliary_sha256": "57956026e57c79ed6de3876f6a524d5f99586aad1b8e4413a9927427cf4cc6c6",
+      "signal_sha256": "5bdd7c08ca00898947ed730f6901f40343ff23ccc3e601a5c976789b13f77bff",
+      "metrics": {
+        "frontal_delta_uv2": 675.8339330702847,
+        "posterior_delta_uv2": 259.4918098642842,
+        "delta_ap_db": 3.5033797573583936,
+        "frontal_sigma_uv2": 10.36912370530597,
+        "posterior_sigma_uv2": 6.770327085416151,
+        "sigma_ap_db": 1.8196735892152514,
+        "frontal_total_uv2": 740.3583478898538,
+        "posterior_total_uv2": 301.615829003195
+      }
+    },
+    {
+      "seed": 76515,
+      "arm": "regional-v5",
+      "participant_seed": 76408,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76408,
+        "traits": {
+          "global": 0.7817245403021169,
+          "anterior": 0.9629307872989297,
+          "central": 0.98572820225632,
+          "posterior": 1.0535320340395071
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "e7581634acad944ef70b2df52b71e6bfa45f8ae1752bfedd40e045e11a4a3a74",
+      "auxiliary_sha256": "2f3c7d34998cc330ac656eaaa09698fe2447b8ddfb78516c83cabc6537c47b16",
+      "signal_sha256": "755812107572c51cb429c0948579025d757448304675feac4c3aed3edd00ba3f",
+      "metrics": {
+        "frontal_delta_uv2": 337.42976616434464,
+        "posterior_delta_uv2": 58.61362268427462,
+        "delta_ap_db": 7.19278458684105,
+        "frontal_sigma_uv2": 10.99252653718116,
+        "posterior_sigma_uv2": 4.038003998610879,
+        "sigma_ap_db": 4.162045317648799,
+        "frontal_total_uv2": 406.08311591657684,
+        "posterior_total_uv2": 82.58519938867676
+      }
+    },
+    {
+      "seed": 76515,
+      "arm": "traveling-v6",
+      "participant_seed": 76408,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76408,
+        "traits": {
+          "global": 0.7817245403021169,
+          "anterior": 0.9629307872989297,
+          "central": 0.98572820225632,
+          "posterior": 1.0535320340395071
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "e7581634acad944ef70b2df52b71e6bfa45f8ae1752bfedd40e045e11a4a3a74",
+      "auxiliary_sha256": "2f3c7d34998cc330ac656eaaa09698fe2447b8ddfb78516c83cabc6537c47b16",
+      "signal_sha256": "ce98a6d65e343cb904c27a2c8a755a0b968b22ebc8949b507b2f4ad8b0d1e9a7",
+      "metrics": {
+        "frontal_delta_uv2": 338.7349923483528,
+        "posterior_delta_uv2": 88.3401804954554,
+        "delta_ap_db": 6.043755608090693,
+        "frontal_sigma_uv2": 12.3471698280954,
+        "posterior_sigma_uv2": 5.6391687495150045,
+        "sigma_ap_db": 3.235494525374852,
+        "frontal_total_uv2": 410.3022571726441,
+        "posterior_total_uv2": 124.12469631334355
+      }
+    },
+    {
+      "seed": 76515,
+      "arm": "neutral-v6",
+      "participant_seed": 76408,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "e7581634acad944ef70b2df52b71e6bfa45f8ae1752bfedd40e045e11a4a3a74",
+      "auxiliary_sha256": "2f3c7d34998cc330ac656eaaa09698fe2447b8ddfb78516c83cabc6537c47b16",
+      "signal_sha256": "c618cca5f342ce302c866b5801b0594c49bb49dae4ecc088b18e3a9eef51bcf9",
+      "metrics": {
+        "frontal_delta_uv2": 386.94017388792264,
+        "posterior_delta_uv2": 113.92716607192303,
+        "delta_ap_db": 5.432697551545228,
+        "frontal_sigma_uv2": 12.345271623604866,
+        "posterior_sigma_uv2": 5.649525159198747,
+        "sigma_ap_db": 3.2411456535760017,
+        "frontal_total_uv2": 459.02383021399623,
+        "posterior_total_uv2": 150.4242320069269
+      }
+    },
+    {
+      "seed": 76516,
+      "arm": "regional-v5",
+      "participant_seed": 76408,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76408,
+        "traits": {
+          "global": 0.7817245403021169,
+          "anterior": 0.9629307872989297,
+          "central": 0.98572820225632,
+          "posterior": 1.0535320340395071
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "aa872be3ec1680daafe035a322ab94de3d99669540c9abdf26c0cf537ae79ff8",
+      "auxiliary_sha256": "b827af8e798f999b7dfb0b49771a183ff9a5c7cf83317a67ca80d1cb2e786fa7",
+      "signal_sha256": "f4940333b68abb3dd7a8c2f3736b7f6f41f26becaf26c9944e009deb2ad38c3e",
+      "metrics": {
+        "frontal_delta_uv2": 535.7025711958288,
+        "posterior_delta_uv2": 170.59463084607654,
+        "delta_ap_db": 4.697723034028053,
+        "frontal_sigma_uv2": 11.028058721320594,
+        "posterior_sigma_uv2": 5.189614174823066,
+        "sigma_ap_db": 3.1928421551914425,
+        "frontal_total_uv2": 593.4232269322687,
+        "posterior_total_uv2": 200.94884513763736
+      }
+    },
+    {
+      "seed": 76516,
+      "arm": "traveling-v6",
+      "participant_seed": 76408,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76408,
+        "traits": {
+          "global": 0.7817245403021169,
+          "anterior": 0.9629307872989297,
+          "central": 0.98572820225632,
+          "posterior": 1.0535320340395071
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "aa872be3ec1680daafe035a322ab94de3d99669540c9abdf26c0cf537ae79ff8",
+      "auxiliary_sha256": "b827af8e798f999b7dfb0b49771a183ff9a5c7cf83317a67ca80d1cb2e786fa7",
+      "signal_sha256": "afcaece9bd189d4cac62c35ef326e07a099c8299d402e7eeff157b9b677c06ae",
+      "metrics": {
+        "frontal_delta_uv2": 550.0546826911511,
+        "posterior_delta_uv2": 225.77761708617368,
+        "delta_ap_db": 3.2524955395009627,
+        "frontal_sigma_uv2": 10.99799296560515,
+        "posterior_sigma_uv2": 6.3673013266524014,
+        "sigma_ap_db": 2.4794692397400926,
+        "frontal_total_uv2": 612.8739623886206,
+        "posterior_total_uv2": 260.6012422132229
+      }
+    },
+    {
+      "seed": 76516,
+      "arm": "neutral-v6",
+      "participant_seed": 76408,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "aa872be3ec1680daafe035a322ab94de3d99669540c9abdf26c0cf537ae79ff8",
+      "auxiliary_sha256": "b827af8e798f999b7dfb0b49771a183ff9a5c7cf83317a67ca80d1cb2e786fa7",
+      "signal_sha256": "94e01198998015abbcf321dc79192cb53592de6a9889d7b895fae295cf9b3812",
+      "metrics": {
+        "frontal_delta_uv2": 692.626337746791,
+        "posterior_delta_uv2": 331.9491221865336,
+        "delta_ap_db": 2.7893798302556037,
+        "frontal_sigma_uv2": 11.10195232259159,
+        "posterior_sigma_uv2": 6.416315483821812,
+        "sigma_ap_db": 2.483945140852646,
+        "frontal_total_uv2": 753.5187318090993,
+        "posterior_total_uv2": 368.58090866645205
+      }
+    },
+    {
+      "seed": 76517,
+      "arm": "regional-v5",
+      "participant_seed": 76409,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76409,
+        "traits": {
+          "global": 0.8399203969439437,
+          "anterior": 1.115127277683943,
+          "central": 1.09912368190339,
+          "posterior": 0.8158850873347766
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "9820326c89ddbf6518920c7f5fc30c763a7afc9363e80e92671a72b65450ba5f",
+      "auxiliary_sha256": "ece624ac6007daab7c09b3ada488b0f3c0b1cf356fc3059b1881c4742138e271",
+      "signal_sha256": "3b87b768b7478bc44a3155eee8ff66ca2cc2a7c995996c4d8d6ced1c252d21f8",
+      "metrics": {
+        "frontal_delta_uv2": 568.1958433042158,
+        "posterior_delta_uv2": 162.1920099862828,
+        "delta_ap_db": 5.318244500535393,
+        "frontal_sigma_uv2": 6.359392551110908,
+        "posterior_sigma_uv2": 3.4619363841020596,
+        "sigma_ap_db": 2.8946383003686877,
+        "frontal_total_uv2": 625.8360022735734,
+        "posterior_total_uv2": 193.53711284885657
+      }
+    },
+    {
+      "seed": 76517,
+      "arm": "traveling-v6",
+      "participant_seed": 76409,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76409,
+        "traits": {
+          "global": 0.8399203969439437,
+          "anterior": 1.115127277683943,
+          "central": 1.09912368190339,
+          "posterior": 0.8158850873347766
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "9820326c89ddbf6518920c7f5fc30c763a7afc9363e80e92671a72b65450ba5f",
+      "auxiliary_sha256": "ece624ac6007daab7c09b3ada488b0f3c0b1cf356fc3059b1881c4742138e271",
+      "signal_sha256": "0eea7606c7af6b4a7ba0516700e7c7c6c44ae1be74d220d1758743e1b58b673d",
+      "metrics": {
+        "frontal_delta_uv2": 623.6132818211072,
+        "posterior_delta_uv2": 232.0298213731416,
+        "delta_ap_db": 4.770035562571048,
+        "frontal_sigma_uv2": 6.1065480120328175,
+        "posterior_sigma_uv2": 4.607549146805949,
+        "sigma_ap_db": 1.8038496364100678,
+        "frontal_total_uv2": 683.9751329565211,
+        "posterior_total_uv2": 270.9470584784643
+      }
+    },
+    {
+      "seed": 76517,
+      "arm": "neutral-v6",
+      "participant_seed": 76409,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "9820326c89ddbf6518920c7f5fc30c763a7afc9363e80e92671a72b65450ba5f",
+      "auxiliary_sha256": "ece624ac6007daab7c09b3ada488b0f3c0b1cf356fc3059b1881c4742138e271",
+      "signal_sha256": "9b987d4d2273d3322de0fbb767e39ca0bea82b7b48e2ddbbe5e114ed1fa6af57",
+      "metrics": {
+        "frontal_delta_uv2": 713.3742120419477,
+        "posterior_delta_uv2": 292.44617675643815,
+        "delta_ap_db": 4.383038704182784,
+        "frontal_sigma_uv2": 6.195700026986748,
+        "posterior_sigma_uv2": 4.655670959185239,
+        "sigma_ap_db": 1.755102640258758,
+        "frontal_total_uv2": 770.1375486155412,
+        "posterior_total_uv2": 328.889557224963
+      }
+    },
+    {
+      "seed": 76518,
+      "arm": "regional-v5",
+      "participant_seed": 76409,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76409,
+        "traits": {
+          "global": 0.8399203969439437,
+          "anterior": 1.115127277683943,
+          "central": 1.09912368190339,
+          "posterior": 0.8158850873347766
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0048dd3f162ae82db94b1b09fb3eb72929713704c57f99e62f293a1f61e9113c",
+      "auxiliary_sha256": "1c11622dc389671cb34908214d6b28ffc7046cd4b90b82d30be13bf7aaefff0d",
+      "signal_sha256": "ad57d9bb08512b7caa837b765b6b4f48366a6f233cc3b8d184662b5adb00a51a",
+      "metrics": {
+        "frontal_delta_uv2": 372.32894676783917,
+        "posterior_delta_uv2": 68.42286952182408,
+        "delta_ap_db": 7.353937294467979,
+        "frontal_sigma_uv2": 15.472840775819133,
+        "posterior_sigma_uv2": 5.19051734599117,
+        "sigma_ap_db": 5.194359272068784,
+        "frontal_total_uv2": 445.36661247108566,
+        "posterior_total_uv2": 93.02461136578734
+      }
+    },
+    {
+      "seed": 76518,
+      "arm": "traveling-v6",
+      "participant_seed": 76409,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76409,
+        "traits": {
+          "global": 0.8399203969439437,
+          "anterior": 1.115127277683943,
+          "central": 1.09912368190339,
+          "posterior": 0.8158850873347766
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0048dd3f162ae82db94b1b09fb3eb72929713704c57f99e62f293a1f61e9113c",
+      "auxiliary_sha256": "1c11622dc389671cb34908214d6b28ffc7046cd4b90b82d30be13bf7aaefff0d",
+      "signal_sha256": "9ed0a9b9bdc7830c8841529b8822c0489af58fad6dccc99e18050964461fa923",
+      "metrics": {
+        "frontal_delta_uv2": 409.49633753925986,
+        "posterior_delta_uv2": 88.2373990214607,
+        "delta_ap_db": 6.043792642628979,
+        "frontal_sigma_uv2": 15.526376732959362,
+        "posterior_sigma_uv2": 6.666561932679823,
+        "sigma_ap_db": 3.7962436825539454,
+        "frontal_total_uv2": 483.8078117103222,
+        "posterior_total_uv2": 116.88885351251177
+      }
+    },
+    {
+      "seed": 76518,
+      "arm": "neutral-v6",
+      "participant_seed": 76409,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0048dd3f162ae82db94b1b09fb3eb72929713704c57f99e62f293a1f61e9113c",
+      "auxiliary_sha256": "1c11622dc389671cb34908214d6b28ffc7046cd4b90b82d30be13bf7aaefff0d",
+      "signal_sha256": "b9900c7b74c37268749ac2041a3edbc757abaed9bffa1a2bfb9654cf50bcb5b0",
+      "metrics": {
+        "frontal_delta_uv2": 443.43182031279355,
+        "posterior_delta_uv2": 120.78294346879802,
+        "delta_ap_db": 5.224466354893291,
+        "frontal_sigma_uv2": 15.548329226274454,
+        "posterior_sigma_uv2": 6.714487047864948,
+        "sigma_ap_db": 3.776439150506597,
+        "frontal_total_uv2": 518.0150380914907,
+        "posterior_total_uv2": 159.1248269385146
+      }
+    },
+    {
+      "seed": 76519,
+      "arm": "regional-v5",
+      "participant_seed": 76410,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76410,
+        "traits": {
+          "global": 1.0067918545847743,
+          "anterior": 0.9506450870654416,
+          "central": 1.129374371317419,
+          "posterior": 0.9314159350377241
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "2c194b5ef89c4cd0a1a1f847aa333ba3291347aa0716cc1e4a94bcc7b9d9a7f6",
+      "auxiliary_sha256": "c79bee76d5a80b84c684df912367f552a0d9cc931a74f3b919c07da215e484ef",
+      "signal_sha256": "e35d0724e0b2b39c5a3e5607f6729dc9c93b4f3aa05746d9e24f4738d59c98ae",
+      "metrics": {
+        "frontal_delta_uv2": 357.7321080124072,
+        "posterior_delta_uv2": 126.27847638807916,
+        "delta_ap_db": 4.14205665021166,
+        "frontal_sigma_uv2": 6.146725412137419,
+        "posterior_sigma_uv2": 3.5827655317396987,
+        "sigma_ap_db": 2.781120851395013,
+        "frontal_total_uv2": 418.1821736934752,
+        "posterior_total_uv2": 146.7569128787656
+      }
+    },
+    {
+      "seed": 76519,
+      "arm": "traveling-v6",
+      "participant_seed": 76410,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76410,
+        "traits": {
+          "global": 1.0067918545847743,
+          "anterior": 0.9506450870654416,
+          "central": 1.129374371317419,
+          "posterior": 0.9314159350377241
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "2c194b5ef89c4cd0a1a1f847aa333ba3291347aa0716cc1e4a94bcc7b9d9a7f6",
+      "auxiliary_sha256": "c79bee76d5a80b84c684df912367f552a0d9cc931a74f3b919c07da215e484ef",
+      "signal_sha256": "ebf1c70071b36e0baffc71a3281f7143fa674360c54cc748fb623a31d43e6ce5",
+      "metrics": {
+        "frontal_delta_uv2": 363.7926814013737,
+        "posterior_delta_uv2": 165.95156065047115,
+        "delta_ap_db": 2.1704348163278295,
+        "frontal_sigma_uv2": 6.0549148213526145,
+        "posterior_sigma_uv2": 5.306092398836125,
+        "sigma_ap_db": 1.8533095304357148,
+        "frontal_total_uv2": 430.62836727956085,
+        "posterior_total_uv2": 193.26557766743665
+      }
+    },
+    {
+      "seed": 76519,
+      "arm": "neutral-v6",
+      "participant_seed": 76410,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "2c194b5ef89c4cd0a1a1f847aa333ba3291347aa0716cc1e4a94bcc7b9d9a7f6",
+      "auxiliary_sha256": "c79bee76d5a80b84c684df912367f552a0d9cc931a74f3b919c07da215e484ef",
+      "signal_sha256": "b621508c780bbb9a8d53d6e3dec00ff90617080d0590f5a111dfacfb1c2e4bf1",
+      "metrics": {
+        "frontal_delta_uv2": 334.85575872826627,
+        "posterior_delta_uv2": 157.6508228293173,
+        "delta_ap_db": 1.9388566079952585,
+        "frontal_sigma_uv2": 6.042281208726195,
+        "posterior_sigma_uv2": 5.3096666094967135,
+        "sigma_ap_db": 1.8355795350624524,
+        "frontal_total_uv2": 401.12843628227176,
+        "posterior_total_uv2": 184.84182026009273
+      }
+    },
+    {
+      "seed": 76520,
+      "arm": "regional-v5",
+      "participant_seed": 76410,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76410,
+        "traits": {
+          "global": 1.0067918545847743,
+          "anterior": 0.9506450870654416,
+          "central": 1.129374371317419,
+          "posterior": 0.9314159350377241
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "9f51df3d8a37fdaa428b79d5553924aca0cac57051a108cd39753c56afa49258",
+      "auxiliary_sha256": "4e05e75d4207a6af56510aa44018015eb71f86533fe47ff441dd137907855ba8",
+      "signal_sha256": "e81c6e67436f557111ebe5af20265011226cae23adee94e3c55049358b7065bf",
+      "metrics": {
+        "frontal_delta_uv2": 498.9894547400661,
+        "posterior_delta_uv2": 223.12812942122653,
+        "delta_ap_db": 3.3949899488163515,
+        "frontal_sigma_uv2": 7.013199513695433,
+        "posterior_sigma_uv2": 4.152595322656657,
+        "sigma_ap_db": 2.8632697321340306,
+        "frontal_total_uv2": 552.4762550602316,
+        "posterior_total_uv2": 253.3528254575112
+      }
+    },
+    {
+      "seed": 76520,
+      "arm": "traveling-v6",
+      "participant_seed": 76410,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76410,
+        "traits": {
+          "global": 1.0067918545847743,
+          "anterior": 0.9506450870654416,
+          "central": 1.129374371317419,
+          "posterior": 0.9314159350377241
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "9f51df3d8a37fdaa428b79d5553924aca0cac57051a108cd39753c56afa49258",
+      "auxiliary_sha256": "4e05e75d4207a6af56510aa44018015eb71f86533fe47ff441dd137907855ba8",
+      "signal_sha256": "f6ca3f1508cb4a7420f59f50920c5d40ac9364937f0d3bc08a3f305aed15f853",
+      "metrics": {
+        "frontal_delta_uv2": 567.8727221205302,
+        "posterior_delta_uv2": 290.24076513699936,
+        "delta_ap_db": 2.0521534527705794,
+        "frontal_sigma_uv2": 8.176433623535722,
+        "posterior_sigma_uv2": 5.664103944126416,
+        "sigma_ap_db": 2.2187309239561563,
+        "frontal_total_uv2": 639.3055657470167,
+        "posterior_total_uv2": 330.2871425085911
+      }
+    },
+    {
+      "seed": 76520,
+      "arm": "neutral-v6",
+      "participant_seed": 76410,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "9f51df3d8a37fdaa428b79d5553924aca0cac57051a108cd39753c56afa49258",
+      "auxiliary_sha256": "4e05e75d4207a6af56510aa44018015eb71f86533fe47ff441dd137907855ba8",
+      "signal_sha256": "e6c0ff8fff78aeea2e2af9ee63d7b7c1f3140908b8987a94cea08c9ca0ed9f92",
+      "metrics": {
+        "frontal_delta_uv2": 519.8426519087861,
+        "posterior_delta_uv2": 291.4961175557223,
+        "delta_ap_db": 1.589441755684629,
+        "frontal_sigma_uv2": 8.16777275033093,
+        "posterior_sigma_uv2": 5.65153403639235,
+        "sigma_ap_db": 2.2064940488931866,
+        "frontal_total_uv2": 584.7802046060672,
+        "posterior_total_uv2": 326.3717253208691
+      }
+    },
+    {
+      "seed": 76521,
+      "arm": "regional-v5",
+      "participant_seed": 76411,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76411,
+        "traits": {
+          "global": 1.0207567877443233,
+          "anterior": 0.9868528763088911,
+          "central": 1.0724640717588665,
+          "posterior": 0.9448542845856885
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "354f3f24434356a28a326bc41b9f16eef330346b44812645868f883c8476e681",
+      "auxiliary_sha256": "bea7cf94489d8db0ff5acb6339bb73f692c41675967fcab0ea1660d514a47d79",
+      "signal_sha256": "50d63936052384a23ca12b90d2b01925ad8cba8235c43adb2496923cb3a32b4b",
+      "metrics": {
+        "frontal_delta_uv2": 579.1527152456308,
+        "posterior_delta_uv2": 149.41351603292,
+        "delta_ap_db": 6.367925908249466,
+        "frontal_sigma_uv2": 8.257595068782889,
+        "posterior_sigma_uv2": 3.5293043429564754,
+        "sigma_ap_db": 3.0853283025920426,
+        "frontal_total_uv2": 637.6150005077958,
+        "posterior_total_uv2": 173.53542402393555
+      }
+    },
+    {
+      "seed": 76521,
+      "arm": "traveling-v6",
+      "participant_seed": 76411,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76411,
+        "traits": {
+          "global": 1.0207567877443233,
+          "anterior": 0.9868528763088911,
+          "central": 1.0724640717588665,
+          "posterior": 0.9448542845856885
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "354f3f24434356a28a326bc41b9f16eef330346b44812645868f883c8476e681",
+      "auxiliary_sha256": "bea7cf94489d8db0ff5acb6339bb73f692c41675967fcab0ea1660d514a47d79",
+      "signal_sha256": "0507ae41da320db6e235e30dc73eaf7215f8e70abafcba48e035ac849b6fd5fb",
+      "metrics": {
+        "frontal_delta_uv2": 591.8929180837545,
+        "posterior_delta_uv2": 190.76045263145403,
+        "delta_ap_db": 5.796135570386344,
+        "frontal_sigma_uv2": 8.881038539285939,
+        "posterior_sigma_uv2": 4.862895574160245,
+        "sigma_ap_db": 2.155774142329194,
+        "frontal_total_uv2": 652.202120892731,
+        "posterior_total_uv2": 226.07189454630287
+      }
+    },
+    {
+      "seed": 76521,
+      "arm": "neutral-v6",
+      "participant_seed": 76411,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "354f3f24434356a28a326bc41b9f16eef330346b44812645868f883c8476e681",
+      "auxiliary_sha256": "bea7cf94489d8db0ff5acb6339bb73f692c41675967fcab0ea1660d514a47d79",
+      "signal_sha256": "62be36b8e26fc6ed1f328d77be07e8258ca7cd0bd5d3854e9eaad2e146794773",
+      "metrics": {
+        "frontal_delta_uv2": 588.3774377280156,
+        "posterior_delta_uv2": 187.26340367362712,
+        "delta_ap_db": 5.663209299699257,
+        "frontal_sigma_uv2": 8.866741236717909,
+        "posterior_sigma_uv2": 4.854377106808405,
+        "sigma_ap_db": 2.1513475005444,
+        "frontal_total_uv2": 640.9484534840984,
+        "posterior_total_uv2": 222.4952037223348
+      }
+    },
+    {
+      "seed": 76522,
+      "arm": "regional-v5",
+      "participant_seed": 76411,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76411,
+        "traits": {
+          "global": 1.0207567877443233,
+          "anterior": 0.9868528763088911,
+          "central": 1.0724640717588665,
+          "posterior": 0.9448542845856885
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "3ad62ead258985c09a4a71597ed978e79011453bae281550828883620a8454b1",
+      "auxiliary_sha256": "eb897d9480f5957ed2a16805eb8a250fd07d504287535b12775195433893172b",
+      "signal_sha256": "aa74198cef92f9f060aa9ee703b5280525c4d8f7817a9feffddd04b14b82c7fd",
+      "metrics": {
+        "frontal_delta_uv2": 350.2352140029885,
+        "posterior_delta_uv2": 143.47818887706168,
+        "delta_ap_db": 4.134006087973111,
+        "frontal_sigma_uv2": 9.149982140137293,
+        "posterior_sigma_uv2": 4.845704183682972,
+        "sigma_ap_db": 3.203995992078749,
+        "frontal_total_uv2": 429.42440644741464,
+        "posterior_total_uv2": 167.34197797478993
+      }
+    },
+    {
+      "seed": 76522,
+      "arm": "traveling-v6",
+      "participant_seed": 76411,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76411,
+        "traits": {
+          "global": 1.0207567877443233,
+          "anterior": 0.9868528763088911,
+          "central": 1.0724640717588665,
+          "posterior": 0.9448542845856885
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "3ad62ead258985c09a4a71597ed978e79011453bae281550828883620a8454b1",
+      "auxiliary_sha256": "eb897d9480f5957ed2a16805eb8a250fd07d504287535b12775195433893172b",
+      "signal_sha256": "0dc45ccaa259109b495a0301e8d26beabb2ec8e2398f85badecf2a924ff35177",
+      "metrics": {
+        "frontal_delta_uv2": 352.3451787728053,
+        "posterior_delta_uv2": 193.28522970822925,
+        "delta_ap_db": 2.733827534973697,
+        "frontal_sigma_uv2": 9.915135267867495,
+        "posterior_sigma_uv2": 6.081395790031901,
+        "sigma_ap_db": 2.6706296281457886,
+        "frontal_total_uv2": 438.86660908990825,
+        "posterior_total_uv2": 232.85300237859707
+      }
+    },
+    {
+      "seed": 76522,
+      "arm": "neutral-v6",
+      "participant_seed": 76411,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "3ad62ead258985c09a4a71597ed978e79011453bae281550828883620a8454b1",
+      "auxiliary_sha256": "eb897d9480f5957ed2a16805eb8a250fd07d504287535b12775195433893172b",
+      "signal_sha256": "00273ca319f4a5b3fc1b50c7f3fc6ed05f300825a7e395743427684bc859841b",
+      "metrics": {
+        "frontal_delta_uv2": 328.64047996412796,
+        "posterior_delta_uv2": 181.30441469790117,
+        "delta_ap_db": 2.624050180212471,
+        "frontal_sigma_uv2": 9.89726668367777,
+        "posterior_sigma_uv2": 6.075533378070028,
+        "sigma_ap_db": 2.664452412970862,
+        "frontal_total_uv2": 414.62126175335516,
+        "posterior_total_uv2": 220.73607414951513
+      }
+    },
+    {
+      "seed": 76523,
+      "arm": "regional-v5",
+      "participant_seed": 76412,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76412,
+        "traits": {
+          "global": 0.6628617717424514,
+          "anterior": 0.9950969396860632,
+          "central": 1.0280441515646381,
+          "posterior": 0.9775136770490499
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "acedc29719375b3936d94366fd24f0e5cb7ffec84a78d26b8ff2172c1344b14a",
+      "auxiliary_sha256": "ded58d1004cf15dbf1414f9e68250e19c42a79199fba8bb1a23b93cae749363d",
+      "signal_sha256": "3dfa3d2c10b00d7675a060081fd1e47beeadcd33356725819fb652fe0d2a5af3",
+      "metrics": {
+        "frontal_delta_uv2": 207.53750170648254,
+        "posterior_delta_uv2": 55.18078663833679,
+        "delta_ap_db": 5.192637097036088,
+        "frontal_sigma_uv2": 6.924303526825462,
+        "posterior_sigma_uv2": 3.8149053404907556,
+        "sigma_ap_db": 3.107135550729165,
+        "frontal_total_uv2": 267.61196479912104,
+        "posterior_total_uv2": 79.9313384742392
+      }
+    },
+    {
+      "seed": 76523,
+      "arm": "traveling-v6",
+      "participant_seed": 76412,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76412,
+        "traits": {
+          "global": 0.6628617717424514,
+          "anterior": 0.9950969396860632,
+          "central": 1.0280441515646381,
+          "posterior": 0.9775136770490499
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "acedc29719375b3936d94366fd24f0e5cb7ffec84a78d26b8ff2172c1344b14a",
+      "auxiliary_sha256": "ded58d1004cf15dbf1414f9e68250e19c42a79199fba8bb1a23b93cae749363d",
+      "signal_sha256": "dc9188938b959dd332892bcb0d90ef7ef9eeaa4fdba625b5c4dd9927da1b28a5",
+      "metrics": {
+        "frontal_delta_uv2": 248.20112934293013,
+        "posterior_delta_uv2": 71.37338781124677,
+        "delta_ap_db": 5.257573250807958,
+        "frontal_sigma_uv2": 7.479592289876109,
+        "posterior_sigma_uv2": 5.470431266174757,
+        "sigma_ap_db": 1.5037467392824588,
+        "frontal_total_uv2": 314.47159074425343,
+        "posterior_total_uv2": 108.07182716184063
+      }
+    },
+    {
+      "seed": 76523,
+      "arm": "neutral-v6",
+      "participant_seed": 76412,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "acedc29719375b3936d94366fd24f0e5cb7ffec84a78d26b8ff2172c1344b14a",
+      "auxiliary_sha256": "ded58d1004cf15dbf1414f9e68250e19c42a79199fba8bb1a23b93cae749363d",
+      "signal_sha256": "8caa5845fcfd24b13f1491ab0cdc6fc6a846742a4c080a90ee0fa3e5a6104668",
+      "metrics": {
+        "frontal_delta_uv2": 402.61787733686174,
+        "posterior_delta_uv2": 107.9747577510023,
+        "delta_ap_db": 4.791247336247947,
+        "frontal_sigma_uv2": 7.490403643018144,
+        "posterior_sigma_uv2": 5.55099019596843,
+        "sigma_ap_db": 1.4460705076296991,
+        "frontal_total_uv2": 470.44276391802623,
+        "posterior_total_uv2": 144.24044209979874
+      }
+    },
+    {
+      "seed": 76524,
+      "arm": "regional-v5",
+      "participant_seed": 76412,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76412,
+        "traits": {
+          "global": 0.6628617717424514,
+          "anterior": 0.9950969396860632,
+          "central": 1.0280441515646381,
+          "posterior": 0.9775136770490499
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "f8ad590daf4141319c1c2e5d10e6ab72537488bd82ccc64a06af645048cfe660",
+      "auxiliary_sha256": "452463d43572f17d2eff7c2460673af0b37818e7cfa903e59689a349840eab48",
+      "signal_sha256": "45e16e9dc2603b429a07a44d62c461f2c7fb895515593c72da530a8348d02cd3",
+      "metrics": {
+        "frontal_delta_uv2": 423.5829855553276,
+        "posterior_delta_uv2": 75.88910559613223,
+        "delta_ap_db": 8.464051106044803,
+        "frontal_sigma_uv2": 5.862407032178768,
+        "posterior_sigma_uv2": 3.9638167318933943,
+        "sigma_ap_db": 2.998484371113409,
+        "frontal_total_uv2": 482.83124621823094,
+        "posterior_total_uv2": 100.94228573472606
+      }
+    },
+    {
+      "seed": 76524,
+      "arm": "traveling-v6",
+      "participant_seed": 76412,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76412,
+        "traits": {
+          "global": 0.6628617717424514,
+          "anterior": 0.9950969396860632,
+          "central": 1.0280441515646381,
+          "posterior": 0.9775136770490499
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "f8ad590daf4141319c1c2e5d10e6ab72537488bd82ccc64a06af645048cfe660",
+      "auxiliary_sha256": "452463d43572f17d2eff7c2460673af0b37818e7cfa903e59689a349840eab48",
+      "signal_sha256": "5c47090abf01580ece565527c05511ba250bc17f4180f4061cd070d6e0b2a07d",
+      "metrics": {
+        "frontal_delta_uv2": 430.5702665329632,
+        "posterior_delta_uv2": 102.89140198038146,
+        "delta_ap_db": 6.2308823907518045,
+        "frontal_sigma_uv2": 7.461253698742757,
+        "posterior_sigma_uv2": 5.307077006974375,
+        "sigma_ap_db": 1.9962855405239397,
+        "frontal_total_uv2": 494.9530494840403,
+        "posterior_total_uv2": 138.05763690754918
+      }
+    },
+    {
+      "seed": 76524,
+      "arm": "neutral-v6",
+      "participant_seed": 76412,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "f8ad590daf4141319c1c2e5d10e6ab72537488bd82ccc64a06af645048cfe660",
+      "auxiliary_sha256": "452463d43572f17d2eff7c2460673af0b37818e7cfa903e59689a349840eab48",
+      "signal_sha256": "7ea1177a123cf0b6853110cff7f4b84abc57f06810cc51afd7d55b97ea11a203",
+      "metrics": {
+        "frontal_delta_uv2": 501.2283974072308,
+        "posterior_delta_uv2": 205.7511681790134,
+        "delta_ap_db": 3.854933380098264,
+        "frontal_sigma_uv2": 7.5514309185705155,
+        "posterior_sigma_uv2": 5.366059182574126,
+        "sigma_ap_db": 1.93422767301375,
+        "frontal_total_uv2": 574.894684420656,
+        "posterior_total_uv2": 242.53986550719793
+      }
+    },
+    {
+      "seed": 76525,
+      "arm": "regional-v5",
+      "participant_seed": 76413,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76413,
+        "traits": {
+          "global": 0.8875550821544811,
+          "anterior": 1.023116483938736,
+          "central": 1.152895892772119,
+          "posterior": 0.8477832389916738
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "1837ec7ca1301a0ec68092db5de15754720539d4ad010d48386d017afd132d8e",
+      "auxiliary_sha256": "4a8683807a658df2a00c1309bf432dae394cef4d1c3e83a6d69c560e2b97ed14",
+      "signal_sha256": "0abeeb88accc4aa9f340c78cb8a17bc4e38caac5dd2f772052c8f421669bafd7",
+      "metrics": {
+        "frontal_delta_uv2": 388.7329783178144,
+        "posterior_delta_uv2": 143.6078403823986,
+        "delta_ap_db": 3.719485761242918,
+        "frontal_sigma_uv2": 5.861802911360322,
+        "posterior_sigma_uv2": 4.374374211292797,
+        "sigma_ap_db": 2.258925377965767,
+        "frontal_total_uv2": 445.35646791285774,
+        "posterior_total_uv2": 178.46767722341218
+      }
+    },
+    {
+      "seed": 76525,
+      "arm": "traveling-v6",
+      "participant_seed": 76413,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76413,
+        "traits": {
+          "global": 0.8875550821544811,
+          "anterior": 1.023116483938736,
+          "central": 1.152895892772119,
+          "posterior": 0.8477832389916738
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "1837ec7ca1301a0ec68092db5de15754720539d4ad010d48386d017afd132d8e",
+      "auxiliary_sha256": "4a8683807a658df2a00c1309bf432dae394cef4d1c3e83a6d69c560e2b97ed14",
+      "signal_sha256": "c158e8bd2d3392031f02f2faadf019d7f27376db8b8aff16094d1a18018a6ac5",
+      "metrics": {
+        "frontal_delta_uv2": 372.9577980397006,
+        "posterior_delta_uv2": 185.01010693720934,
+        "delta_ap_db": 2.9683858317634018,
+        "frontal_sigma_uv2": 6.7437558637604145,
+        "posterior_sigma_uv2": 5.25437362965288,
+        "sigma_ap_db": 0.7616438448143847,
+        "frontal_total_uv2": 442.56863014901694,
+        "posterior_total_uv2": 234.26318187782414
+      }
+    },
+    {
+      "seed": 76525,
+      "arm": "neutral-v6",
+      "participant_seed": 76413,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "1837ec7ca1301a0ec68092db5de15754720539d4ad010d48386d017afd132d8e",
+      "auxiliary_sha256": "4a8683807a658df2a00c1309bf432dae394cef4d1c3e83a6d69c560e2b97ed14",
+      "signal_sha256": "45f3564525aa1dfa7f118f5c4f1acf8d02afb597087f0723d176cb8f94258bb5",
+      "metrics": {
+        "frontal_delta_uv2": 409.14759018787856,
+        "posterior_delta_uv2": 215.80442852603193,
+        "delta_ap_db": 2.4898207165682655,
+        "frontal_sigma_uv2": 6.745774375488837,
+        "posterior_sigma_uv2": 5.287513049858996,
+        "sigma_ap_db": 0.7618919157519469,
+        "frontal_total_uv2": 471.3155742539793,
+        "posterior_total_uv2": 265.17283077211926
+      }
+    },
+    {
+      "seed": 76526,
+      "arm": "regional-v5",
+      "participant_seed": 76413,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76413,
+        "traits": {
+          "global": 0.8875550821544811,
+          "anterior": 1.023116483938736,
+          "central": 1.152895892772119,
+          "posterior": 0.8477832389916738
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "b2be764fb55c2e593217127574c29786ce32c788357b0d98598cbdf29d346a3a",
+      "auxiliary_sha256": "b7f94fc405c2c326f1dd143113a15616e209006b18901a345a7198cb5f8cf59e",
+      "signal_sha256": "07da611314bad30d973faaace63fc989221f11525855135fdee949c18090f54e",
+      "metrics": {
+        "frontal_delta_uv2": 766.9681105292973,
+        "posterior_delta_uv2": 192.8210563714514,
+        "delta_ap_db": 5.622393215698425,
+        "frontal_sigma_uv2": 8.857103406598721,
+        "posterior_sigma_uv2": 4.306694514410415,
+        "sigma_ap_db": 3.1950483237538903,
+        "frontal_total_uv2": 820.6512449554675,
+        "posterior_total_uv2": 225.24970162487236
+      }
+    },
+    {
+      "seed": 76526,
+      "arm": "traveling-v6",
+      "participant_seed": 76413,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76413,
+        "traits": {
+          "global": 0.8875550821544811,
+          "anterior": 1.023116483938736,
+          "central": 1.152895892772119,
+          "posterior": 0.8477832389916738
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "b2be764fb55c2e593217127574c29786ce32c788357b0d98598cbdf29d346a3a",
+      "auxiliary_sha256": "b7f94fc405c2c326f1dd143113a15616e209006b18901a345a7198cb5f8cf59e",
+      "signal_sha256": "bb7448145119f2dba17f134d55cffccdfd27facc0e58045e7a3505568a19620e",
+      "metrics": {
+        "frontal_delta_uv2": 760.5660997901578,
+        "posterior_delta_uv2": 226.4552610880425,
+        "delta_ap_db": 5.140124082177884,
+        "frontal_sigma_uv2": 9.972418327037712,
+        "posterior_sigma_uv2": 5.325932488779413,
+        "sigma_ap_db": 2.319900659123194,
+        "frontal_total_uv2": 825.1140001659951,
+        "posterior_total_uv2": 263.98115850266703
+      }
+    },
+    {
+      "seed": 76526,
+      "arm": "neutral-v6",
+      "participant_seed": 76413,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "b2be764fb55c2e593217127574c29786ce32c788357b0d98598cbdf29d346a3a",
+      "auxiliary_sha256": "b7f94fc405c2c326f1dd143113a15616e209006b18901a345a7198cb5f8cf59e",
+      "signal_sha256": "3203cf234df66130f8c5ab9b82e9b7015715476c816ddbbee28f6b403106f051",
+      "metrics": {
+        "frontal_delta_uv2": 801.6288203820736,
+        "posterior_delta_uv2": 265.04465234179287,
+        "delta_ap_db": 4.371714025675107,
+        "frontal_sigma_uv2": 10.00388112284248,
+        "posterior_sigma_uv2": 5.4554862039382686,
+        "sigma_ap_db": 2.316682923486495,
+        "frontal_total_uv2": 870.6821172093082,
+        "posterior_total_uv2": 310.4526602831668
+      }
+    },
+    {
+      "seed": 76527,
+      "arm": "regional-v5",
+      "participant_seed": 76414,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76414,
+        "traits": {
+          "global": 1.191123666434286,
+          "anterior": 0.978929731428867,
+          "central": 1.1814520845289342,
+          "posterior": 0.8646341174405143
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "24ddbaeaa509f2bae60bb9339509fe88e5a12ee8b56f2a9510289483526b7573",
+      "auxiliary_sha256": "74b73a6164c282c2ca9a33875295735f831edeea2d83f65921c3a9a33235c9e1",
+      "signal_sha256": "0260168e6452906d427331ade4d5bc9c3fc11ab5d36354c18794db0d2ef0f85c",
+      "metrics": {
+        "frontal_delta_uv2": 568.9310513578844,
+        "posterior_delta_uv2": 172.03389240305643,
+        "delta_ap_db": 5.07335897836219,
+        "frontal_sigma_uv2": 10.52845712785412,
+        "posterior_sigma_uv2": 4.781067749461533,
+        "sigma_ap_db": 4.003546681351584,
+        "frontal_total_uv2": 640.7142436288711,
+        "posterior_total_uv2": 201.96659781074484
+      }
+    },
+    {
+      "seed": 76527,
+      "arm": "traveling-v6",
+      "participant_seed": 76414,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76414,
+        "traits": {
+          "global": 1.191123666434286,
+          "anterior": 0.978929731428867,
+          "central": 1.1814520845289342,
+          "posterior": 0.8646341174405143
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "24ddbaeaa509f2bae60bb9339509fe88e5a12ee8b56f2a9510289483526b7573",
+      "auxiliary_sha256": "74b73a6164c282c2ca9a33875295735f831edeea2d83f65921c3a9a33235c9e1",
+      "signal_sha256": "f1922d11929ce0c736c9fd41423b55a4a1f93aebdb7a8754566aad1b74ee9904",
+      "metrics": {
+        "frontal_delta_uv2": 545.9825305153377,
+        "posterior_delta_uv2": 243.59340273117812,
+        "delta_ap_db": 4.133442319369471,
+        "frontal_sigma_uv2": 10.372277796193003,
+        "posterior_sigma_uv2": 5.517154666901477,
+        "sigma_ap_db": 2.7154368332436967,
+        "frontal_total_uv2": 616.3335372434256,
+        "posterior_total_uv2": 290.92979605134224
+      }
+    },
+    {
+      "seed": 76527,
+      "arm": "neutral-v6",
+      "participant_seed": 76414,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "24ddbaeaa509f2bae60bb9339509fe88e5a12ee8b56f2a9510289483526b7573",
+      "auxiliary_sha256": "74b73a6164c282c2ca9a33875295735f831edeea2d83f65921c3a9a33235c9e1",
+      "signal_sha256": "6589bdb01aedfcb0b04309cf4591360b33bc70f8ce95004fee0ae322c5eef1c4",
+      "metrics": {
+        "frontal_delta_uv2": 494.6861682075332,
+        "posterior_delta_uv2": 170.33624789906077,
+        "delta_ap_db": 4.597031948036804,
+        "frontal_sigma_uv2": 10.322503302220202,
+        "posterior_sigma_uv2": 5.486038630407467,
+        "sigma_ap_db": 2.718942378310481,
+        "frontal_total_uv2": 564.6863427260971,
+        "posterior_total_uv2": 213.39343279394302
+      }
+    },
+    {
+      "seed": 76528,
+      "arm": "regional-v5",
+      "participant_seed": 76414,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76414,
+        "traits": {
+          "global": 1.191123666434286,
+          "anterior": 0.978929731428867,
+          "central": 1.1814520845289342,
+          "posterior": 0.8646341174405143
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "064f537b0540b554579242e56f1fc301808f179f1f0ffa057ef9312b3c3c361f",
+      "auxiliary_sha256": "b8d1fce17ba143a4b229e54aca7fb257d15b4d568c64e455d35b6dfca7cdf434",
+      "signal_sha256": "9db07063dc4d7411143007b74d48a5e2f6e81031a70e4c99467b4d42b35327c2",
+      "metrics": {
+        "frontal_delta_uv2": 699.8934649674338,
+        "posterior_delta_uv2": 201.48312178863415,
+        "delta_ap_db": 4.420625083806992,
+        "frontal_sigma_uv2": 5.46527873530648,
+        "posterior_sigma_uv2": 3.3196821756552426,
+        "sigma_ap_db": 2.6624495353978896,
+        "frontal_total_uv2": 750.590010425871,
+        "posterior_total_uv2": 228.5649987554021
+      }
+    },
+    {
+      "seed": 76528,
+      "arm": "traveling-v6",
+      "participant_seed": 76414,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76414,
+        "traits": {
+          "global": 1.191123666434286,
+          "anterior": 0.978929731428867,
+          "central": 1.1814520845289342,
+          "posterior": 0.8646341174405143
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "064f537b0540b554579242e56f1fc301808f179f1f0ffa057ef9312b3c3c361f",
+      "auxiliary_sha256": "b8d1fce17ba143a4b229e54aca7fb257d15b4d568c64e455d35b6dfca7cdf434",
+      "signal_sha256": "dc2c90c837360b66cd09e2afe559f62fe3de060829ddc0030b3491b42568824f",
+      "metrics": {
+        "frontal_delta_uv2": 764.0768935627575,
+        "posterior_delta_uv2": 270.22118469700047,
+        "delta_ap_db": 3.1963481328674406,
+        "frontal_sigma_uv2": 6.54282536848401,
+        "posterior_sigma_uv2": 5.342270896816501,
+        "sigma_ap_db": 1.2424073412556011,
+        "frontal_total_uv2": 827.4080096419498,
+        "posterior_total_uv2": 306.4893048807283
+      }
+    },
+    {
+      "seed": 76528,
+      "arm": "neutral-v6",
+      "participant_seed": 76414,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "064f537b0540b554579242e56f1fc301808f179f1f0ffa057ef9312b3c3c361f",
+      "auxiliary_sha256": "b8d1fce17ba143a4b229e54aca7fb257d15b4d568c64e455d35b6dfca7cdf434",
+      "signal_sha256": "3ea41733ec720bc9d7740c5c5de5b585b6b2e471e3d0116e41a23fd6ce5b5593",
+      "metrics": {
+        "frontal_delta_uv2": 553.9910430043093,
+        "posterior_delta_uv2": 177.07263830019167,
+        "delta_ap_db": 3.265938055553785,
+        "frontal_sigma_uv2": 6.328241033946526,
+        "posterior_sigma_uv2": 5.283251233221027,
+        "sigma_ap_db": 1.1730455364918613,
+        "frontal_total_uv2": 610.1018569150992,
+        "posterior_total_uv2": 207.3252915190644
+      }
+    },
+    {
+      "seed": 76529,
+      "arm": "regional-v5",
+      "participant_seed": 76415,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76415,
+        "traits": {
+          "global": 1.2225328128816466,
+          "anterior": 1.10805603836728,
+          "central": 0.8657953696568013,
+          "posterior": 1.042372670737874
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0db294b32dfbfa1b58775646b483bb636f0a3bf934346cf5661fae8d1d785926",
+      "auxiliary_sha256": "f1225258ea011be38eb8a998467fabaff3a0e978d06887275aecc9f801587ab8",
+      "signal_sha256": "9aaae209a9dfad2b8dddf7b81bf7ebb00181752c47d92abfe2056956f1146631",
+      "metrics": {
+        "frontal_delta_uv2": 597.5277515912394,
+        "posterior_delta_uv2": 355.0414836445873,
+        "delta_ap_db": 2.2745220818070324,
+        "frontal_sigma_uv2": 5.012087927459577,
+        "posterior_sigma_uv2": 3.242668267524854,
+        "sigma_ap_db": 1.845764484129346,
+        "frontal_total_uv2": 667.2168575297975,
+        "posterior_total_uv2": 384.3426530523828
+      }
+    },
+    {
+      "seed": 76529,
+      "arm": "traveling-v6",
+      "participant_seed": 76415,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76415,
+        "traits": {
+          "global": 1.2225328128816466,
+          "anterior": 1.10805603836728,
+          "central": 0.8657953696568013,
+          "posterior": 1.042372670737874
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0db294b32dfbfa1b58775646b483bb636f0a3bf934346cf5661fae8d1d785926",
+      "auxiliary_sha256": "f1225258ea011be38eb8a998467fabaff3a0e978d06887275aecc9f801587ab8",
+      "signal_sha256": "930d56dedd9a17164145f12aa2f3e831620affb1cc971d81688fb48d3093b2c3",
+      "metrics": {
+        "frontal_delta_uv2": 562.4666534383622,
+        "posterior_delta_uv2": 415.586358290381,
+        "delta_ap_db": 1.7913903707431196,
+        "frontal_sigma_uv2": 6.299553063257996,
+        "posterior_sigma_uv2": 4.522088255166403,
+        "sigma_ap_db": 1.370665241940975,
+        "frontal_total_uv2": 653.3289012646694,
+        "posterior_total_uv2": 456.24146726706147
+      }
+    },
+    {
+      "seed": 76529,
+      "arm": "neutral-v6",
+      "participant_seed": 76415,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0db294b32dfbfa1b58775646b483bb636f0a3bf934346cf5661fae8d1d785926",
+      "auxiliary_sha256": "f1225258ea011be38eb8a998467fabaff3a0e978d06887275aecc9f801587ab8",
+      "signal_sha256": "05339c05e65b8b5387d3603c21a2fcfeb08485406ca43b1b0592376075cd7f03",
+      "metrics": {
+        "frontal_delta_uv2": 448.89477832839157,
+        "posterior_delta_uv2": 308.508651625989,
+        "delta_ap_db": 1.8568833764974841,
+        "frontal_sigma_uv2": 6.211042108611389,
+        "posterior_sigma_uv2": 4.449101951028878,
+        "sigma_ap_db": 1.4139021628286645,
+        "frontal_total_uv2": 538.5127310806936,
+        "posterior_total_uv2": 347.40476104488397
+      }
+    },
+    {
+      "seed": 76530,
+      "arm": "regional-v5",
+      "participant_seed": 76415,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76415,
+        "traits": {
+          "global": 1.2225328128816466,
+          "anterior": 1.10805603836728,
+          "central": 0.8657953696568013,
+          "posterior": 1.042372670737874
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0203ea30cc380cf17487a3ea4e619a0ed9221c1aad21cd4c0429ae7f4073a8a7",
+      "auxiliary_sha256": "fa328f80dc9acb3572691322139f20ff747a428e32f123ec9d14ec87127bf4f8",
+      "signal_sha256": "bbf70700f0fa193b09be7655bdf3d406443752dcede9c561818d7a8941d4d51c",
+      "metrics": {
+        "frontal_delta_uv2": 635.0588036427446,
+        "posterior_delta_uv2": 239.6511438159189,
+        "delta_ap_db": 4.118746373120295,
+        "frontal_sigma_uv2": 9.619686505324989,
+        "posterior_sigma_uv2": 3.949645884896249,
+        "sigma_ap_db": 3.5788602161766487,
+        "frontal_total_uv2": 686.2061356920861,
+        "posterior_total_uv2": 264.1120099736921
+      }
+    },
+    {
+      "seed": 76530,
+      "arm": "traveling-v6",
+      "participant_seed": 76415,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76415,
+        "traits": {
+          "global": 1.2225328128816466,
+          "anterior": 1.10805603836728,
+          "central": 0.8657953696568013,
+          "posterior": 1.042372670737874
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0203ea30cc380cf17487a3ea4e619a0ed9221c1aad21cd4c0429ae7f4073a8a7",
+      "auxiliary_sha256": "fa328f80dc9acb3572691322139f20ff747a428e32f123ec9d14ec87127bf4f8",
+      "signal_sha256": "1c86398483abbc3aa5fca4b464d43ee903af233e63ccab27ccea5b08cc30243b",
+      "metrics": {
+        "frontal_delta_uv2": 672.8477624231317,
+        "posterior_delta_uv2": 310.2749796638632,
+        "delta_ap_db": 2.6110766270942776,
+        "frontal_sigma_uv2": 9.424905849550393,
+        "posterior_sigma_uv2": 5.3699317546782055,
+        "sigma_ap_db": 2.2589202193586715,
+        "frontal_total_uv2": 735.3889801063714,
+        "posterior_total_uv2": 346.5510676864357
+      }
+    },
+    {
+      "seed": 76530,
+      "arm": "neutral-v6",
+      "participant_seed": 76415,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "0203ea30cc380cf17487a3ea4e619a0ed9221c1aad21cd4c0429ae7f4073a8a7",
+      "auxiliary_sha256": "fa328f80dc9acb3572691322139f20ff747a428e32f123ec9d14ec87127bf4f8",
+      "signal_sha256": "ae5ff0d3944d839377caad49beac24ef402e257b5823eb2153c29fe6713960bc",
+      "metrics": {
+        "frontal_delta_uv2": 580.4438471526689,
+        "posterior_delta_uv2": 216.37055031480497,
+        "delta_ap_db": 3.433947138582177,
+        "frontal_sigma_uv2": 9.380481799130866,
+        "posterior_sigma_uv2": 5.328765464950164,
+        "sigma_ap_db": 2.255161796299122,
+        "frontal_total_uv2": 641.6592034717546,
+        "posterior_total_uv2": 250.42560550660394
+      }
+    },
+    {
+      "seed": 76531,
+      "arm": "regional-v5",
+      "participant_seed": 76416,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76416,
+        "traits": {
+          "global": 0.5982426854142167,
+          "anterior": 0.9700001524669224,
+          "central": 1.0442174639660986,
+          "posterior": 0.9872729662002057
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "769503be54d1c7391602173e146e68dfe86562d848614a7a9d81ed8cfb168193",
+      "auxiliary_sha256": "5dece5ac2c57068f8b772ba358e37b7715efe2bd6ec50259bb490671f22a09d4",
+      "signal_sha256": "b5c2e0a8a82d102d0064f9018f9cc9ff68a451ab3a39656f125b0b0d97293ec1",
+      "metrics": {
+        "frontal_delta_uv2": 148.7006609159853,
+        "posterior_delta_uv2": 52.515178996518074,
+        "delta_ap_db": 4.840549705787925,
+        "frontal_sigma_uv2": 6.048684451135046,
+        "posterior_sigma_uv2": 3.39573186244861,
+        "sigma_ap_db": 2.7620383812944285,
+        "frontal_total_uv2": 188.35651683304576,
+        "posterior_total_uv2": 81.69952095829535
+      }
+    },
+    {
+      "seed": 76531,
+      "arm": "traveling-v6",
+      "participant_seed": 76416,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76416,
+        "traits": {
+          "global": 0.5982426854142167,
+          "anterior": 0.9700001524669224,
+          "central": 1.0442174639660986,
+          "posterior": 0.9872729662002057
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "769503be54d1c7391602173e146e68dfe86562d848614a7a9d81ed8cfb168193",
+      "auxiliary_sha256": "5dece5ac2c57068f8b772ba358e37b7715efe2bd6ec50259bb490671f22a09d4",
+      "signal_sha256": "45eba26d979d12f2d18b58f0cb485b6795b6d7225df4959dee9bc0e49ea9d11f",
+      "metrics": {
+        "frontal_delta_uv2": 151.15071920115602,
+        "posterior_delta_uv2": 71.6897063481881,
+        "delta_ap_db": 3.6404981095224054,
+        "frontal_sigma_uv2": 7.53755509335368,
+        "posterior_sigma_uv2": 4.865435903550943,
+        "sigma_ap_db": 0.9778369383750964,
+        "frontal_total_uv2": 195.35471743302867,
+        "posterior_total_uv2": 115.00643321991083
+      }
+    },
+    {
+      "seed": 76531,
+      "arm": "neutral-v6",
+      "participant_seed": 76416,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "769503be54d1c7391602173e146e68dfe86562d848614a7a9d81ed8cfb168193",
+      "auxiliary_sha256": "5dece5ac2c57068f8b772ba358e37b7715efe2bd6ec50259bb490671f22a09d4",
+      "signal_sha256": "711d6f9a695e9d54122c621958d84b320725fa5ce6bbdd73b94db80159164f69",
+      "metrics": {
+        "frontal_delta_uv2": 242.97078289656008,
+        "posterior_delta_uv2": 147.30880507033177,
+        "delta_ap_db": 2.9035070466777695,
+        "frontal_sigma_uv2": 7.710231583144555,
+        "posterior_sigma_uv2": 4.958984910728292,
+        "sigma_ap_db": 0.9619846340514067,
+        "frontal_total_uv2": 288.19755359541625,
+        "posterior_total_uv2": 192.73680165304137
+      }
+    },
+    {
+      "seed": 76532,
+      "arm": "regional-v5",
+      "participant_seed": 76416,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76416,
+        "traits": {
+          "global": 0.5982426854142167,
+          "anterior": 0.9700001524669224,
+          "central": 1.0442174639660986,
+          "posterior": 0.9872729662002057
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "afade215c14f0408f8723591e86ed4611011fe8ee5deb75c966353df7eca1ce4",
+      "auxiliary_sha256": "b5f7cd9e6ebefc36e5c2a8a37d20a0cfb989efe974b383e86b1adb3a2024354d",
+      "signal_sha256": "ec4330537cbbc852d593ca505016dbfef5448626296f798dc97ed1bd7e6acf4a",
+      "metrics": {
+        "frontal_delta_uv2": 237.5312408705326,
+        "posterior_delta_uv2": 78.0926138611449,
+        "delta_ap_db": 6.0994672865889115,
+        "frontal_sigma_uv2": 8.295799755672814,
+        "posterior_sigma_uv2": 3.69825706441366,
+        "sigma_ap_db": 3.196866144243181,
+        "frontal_total_uv2": 287.048288761168,
+        "posterior_total_uv2": 104.98320897235159
+      }
+    },
+    {
+      "seed": 76532,
+      "arm": "traveling-v6",
+      "participant_seed": 76416,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76416,
+        "traits": {
+          "global": 0.5982426854142167,
+          "anterior": 0.9700001524669224,
+          "central": 1.0442174639660986,
+          "posterior": 0.9872729662002057
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "afade215c14f0408f8723591e86ed4611011fe8ee5deb75c966353df7eca1ce4",
+      "auxiliary_sha256": "b5f7cd9e6ebefc36e5c2a8a37d20a0cfb989efe974b383e86b1adb3a2024354d",
+      "signal_sha256": "480b7fb89501183ad96d924e68e7799fe76b7de0c81fd1c37dde197c3d17c920",
+      "metrics": {
+        "frontal_delta_uv2": 246.2817106490149,
+        "posterior_delta_uv2": 100.8923466174401,
+        "delta_ap_db": 5.110625418716357,
+        "frontal_sigma_uv2": 11.108360111462,
+        "posterior_sigma_uv2": 6.097006204400634,
+        "sigma_ap_db": 2.0577444152472255,
+        "frontal_total_uv2": 303.8077710822694,
+        "posterior_total_uv2": 134.7809486451754
+      }
+    },
+    {
+      "seed": 76532,
+      "arm": "neutral-v6",
+      "participant_seed": 76416,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "afade215c14f0408f8723591e86ed4611011fe8ee5deb75c966353df7eca1ce4",
+      "auxiliary_sha256": "b5f7cd9e6ebefc36e5c2a8a37d20a0cfb989efe974b383e86b1adb3a2024354d",
+      "signal_sha256": "51457d0cc32fcc37c984106cb2bc50c5748db48330eba72b063924cd63789f8a",
+      "metrics": {
+        "frontal_delta_uv2": 388.12431961225997,
+        "posterior_delta_uv2": 198.31832094339512,
+        "delta_ap_db": 3.3090910863031073,
+        "frontal_sigma_uv2": 11.397391107547097,
+        "posterior_sigma_uv2": 6.334039268915476,
+        "sigma_ap_db": 1.9952624233733667,
+        "frontal_total_uv2": 444.34647980072214,
+        "posterior_total_uv2": 243.24037240140598
+      }
+    },
+    {
+      "seed": 76533,
+      "arm": "regional-v5",
+      "participant_seed": 76417,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76417,
+        "traits": {
+          "global": 1.5092376668286194,
+          "anterior": 0.8961284072797314,
+          "central": 0.8976570698162837,
+          "posterior": 1.2431378785099354
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "ad9e2bec2fd38012fda7a503b6c79781d44b2bc54bad2417bfc5e137e5ea2452",
+      "auxiliary_sha256": "8e3e114d7142c4206e40e4ef720eddad5ad555a821f35b799defcdd6037b4937",
+      "signal_sha256": "f721d2e5b0503533b6cafeae009e24e4401e1bea9ee3f435004bf9d25382e6d9",
+      "metrics": {
+        "frontal_delta_uv2": 551.4481311472091,
+        "posterior_delta_uv2": 198.0751050103092,
+        "delta_ap_db": 4.621666510581537,
+        "frontal_sigma_uv2": 8.004857817881762,
+        "posterior_sigma_uv2": 4.293306293501198,
+        "sigma_ap_db": 3.064293276196902,
+        "frontal_total_uv2": 593.3120568822014,
+        "posterior_total_uv2": 227.45962574475163
+      }
+    },
+    {
+      "seed": 76533,
+      "arm": "traveling-v6",
+      "participant_seed": 76417,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76417,
+        "traits": {
+          "global": 1.5092376668286194,
+          "anterior": 0.8961284072797314,
+          "central": 0.8976570698162837,
+          "posterior": 1.2431378785099354
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "ad9e2bec2fd38012fda7a503b6c79781d44b2bc54bad2417bfc5e137e5ea2452",
+      "auxiliary_sha256": "8e3e114d7142c4206e40e4ef720eddad5ad555a821f35b799defcdd6037b4937",
+      "signal_sha256": "b1421020b1a1195d17b83b26da620b9db93ddb600b24bfe6697a420aa0d9cc1f",
+      "metrics": {
+        "frontal_delta_uv2": 494.23555353485256,
+        "posterior_delta_uv2": 273.48516206436227,
+        "delta_ap_db": 3.4847370705871916,
+        "frontal_sigma_uv2": 8.042579033520838,
+        "posterior_sigma_uv2": 5.57415699827094,
+        "sigma_ap_db": 1.953035181880017,
+        "frontal_total_uv2": 553.3253700617859,
+        "posterior_total_uv2": 311.548068416142
+      }
+    },
+    {
+      "seed": 76533,
+      "arm": "neutral-v6",
+      "participant_seed": 76417,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "ad9e2bec2fd38012fda7a503b6c79781d44b2bc54bad2417bfc5e137e5ea2452",
+      "auxiliary_sha256": "8e3e114d7142c4206e40e4ef720eddad5ad555a821f35b799defcdd6037b4937",
+      "signal_sha256": "041c1b6ea812802c6cdd0f569f834d6bb773feb12156f0e36a42429974d104a3",
+      "metrics": {
+        "frontal_delta_uv2": 311.44293599630385,
+        "posterior_delta_uv2": 136.39350119190124,
+        "delta_ap_db": 4.9248539437517085,
+        "frontal_sigma_uv2": 7.864519080761135,
+        "posterior_sigma_uv2": 5.517592644094849,
+        "sigma_ap_db": 1.9938614853832544,
+        "frontal_total_uv2": 401.59971452013735,
+        "posterior_total_uv2": 172.333763079694
+      }
+    },
+    {
+      "seed": 76534,
+      "arm": "regional-v5",
+      "participant_seed": 76417,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76417,
+        "traits": {
+          "global": 1.5092376668286194,
+          "anterior": 0.8961284072797314,
+          "central": 0.8976570698162837,
+          "posterior": 1.2431378785099354
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "40c90d555bd651a8f9532309bb749e5c7507d6888b20303c31727ef58172651e",
+      "auxiliary_sha256": "4c174bae85833c8339a9f829acfceb4b30ab633029e05c75b26ff16375ade065",
+      "signal_sha256": "374be17adf7f3779ba376e45358828840faf1239f74594f727190525502f67ec",
+      "metrics": {
+        "frontal_delta_uv2": 869.4048668157338,
+        "posterior_delta_uv2": 302.26538861291306,
+        "delta_ap_db": 3.6622911970605747,
+        "frontal_sigma_uv2": 6.634391579137988,
+        "posterior_sigma_uv2": 3.502627712940556,
+        "sigma_ap_db": 2.928053038227996,
+        "frontal_total_uv2": 925.9820145029197,
+        "posterior_total_uv2": 327.19461871632666
+      }
+    },
+    {
+      "seed": 76534,
+      "arm": "traveling-v6",
+      "participant_seed": 76417,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76417,
+        "traits": {
+          "global": 1.5092376668286194,
+          "anterior": 0.8961284072797314,
+          "central": 0.8976570698162837,
+          "posterior": 1.2431378785099354
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "40c90d555bd651a8f9532309bb749e5c7507d6888b20303c31727ef58172651e",
+      "auxiliary_sha256": "4c174bae85833c8339a9f829acfceb4b30ab633029e05c75b26ff16375ade065",
+      "signal_sha256": "7e8fa1a6016f93ae11fc129b5bbc27bc05a1757132e035e33a5fb3fd4cc7ba6a",
+      "metrics": {
+        "frontal_delta_uv2": 905.4633025295,
+        "posterior_delta_uv2": 427.49421910088574,
+        "delta_ap_db": 2.2175817956762933,
+        "frontal_sigma_uv2": 6.236302745689258,
+        "posterior_sigma_uv2": 4.3884157625615945,
+        "sigma_ap_db": 1.5119696372978473,
+        "frontal_total_uv2": 966.7272743098835,
+        "posterior_total_uv2": 465.0428632150348
+      }
+    },
+    {
+      "seed": 76534,
+      "arm": "neutral-v6",
+      "participant_seed": 76417,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "40c90d555bd651a8f9532309bb749e5c7507d6888b20303c31727ef58172651e",
+      "auxiliary_sha256": "4c174bae85833c8339a9f829acfceb4b30ab633029e05c75b26ff16375ade065",
+      "signal_sha256": "d824d6cdf8f0e0b74433a1cc7324ec5bdefcab7dd406ee33cd00086d6c734a85",
+      "metrics": {
+        "frontal_delta_uv2": 780.3027251335386,
+        "posterior_delta_uv2": 177.3561650718986,
+        "delta_ap_db": 4.996589732098515,
+        "frontal_sigma_uv2": 6.10119702704633,
+        "posterior_sigma_uv2": 4.238778661505854,
+        "sigma_ap_db": 1.4322495942431952,
+        "frontal_total_uv2": 839.8326835852238,
+        "posterior_total_uv2": 211.53636001327095
+      }
+    },
+    {
+      "seed": 76535,
+      "arm": "regional-v5",
+      "participant_seed": 76418,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76418,
+        "traits": {
+          "global": 1.0590657931141738,
+          "anterior": 0.9835770135270909,
+          "central": 1.064219207068418,
+          "posterior": 0.9553456634523282
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "dad76d6fd4b539747af7c7545b4586d35f199a5d554f21f47340b6df6a4ac21a",
+      "auxiliary_sha256": "c70a8945820736f0fd4f9bd40a5793a89f28e65cf393adf9d0942cf4dd63c348",
+      "signal_sha256": "bfcb9c8c2e9677bf90d8f6864e7ea9a572226b133e309d26934388077074ddec",
+      "metrics": {
+        "frontal_delta_uv2": 417.16653640245613,
+        "posterior_delta_uv2": 184.70389122179557,
+        "delta_ap_db": 4.2747775923139795,
+        "frontal_sigma_uv2": 7.788189885527933,
+        "posterior_sigma_uv2": 3.492760038131428,
+        "sigma_ap_db": 3.503843070336183,
+        "frontal_total_uv2": 478.73256060571583,
+        "posterior_total_uv2": 208.2339058718868
+      }
+    },
+    {
+      "seed": 76535,
+      "arm": "traveling-v6",
+      "participant_seed": 76418,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76418,
+        "traits": {
+          "global": 1.0590657931141738,
+          "anterior": 0.9835770135270909,
+          "central": 1.064219207068418,
+          "posterior": 0.9553456634523282
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "dad76d6fd4b539747af7c7545b4586d35f199a5d554f21f47340b6df6a4ac21a",
+      "auxiliary_sha256": "c70a8945820736f0fd4f9bd40a5793a89f28e65cf393adf9d0942cf4dd63c348",
+      "signal_sha256": "4f587c68302fd10650e872e40e3d34cf5ff56f9d98974a795d70b1fc7f874002",
+      "metrics": {
+        "frontal_delta_uv2": 476.2757711993031,
+        "posterior_delta_uv2": 301.5540067700392,
+        "delta_ap_db": 2.595890005225264,
+        "frontal_sigma_uv2": 8.803046498502685,
+        "posterior_sigma_uv2": 5.011138584068383,
+        "sigma_ap_db": 2.8406594075980798,
+        "frontal_total_uv2": 535.8478505708267,
+        "posterior_total_uv2": 336.82414816503916
+      }
+    },
+    {
+      "seed": 76535,
+      "arm": "neutral-v6",
+      "participant_seed": 76418,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "dad76d6fd4b539747af7c7545b4586d35f199a5d554f21f47340b6df6a4ac21a",
+      "auxiliary_sha256": "c70a8945820736f0fd4f9bd40a5793a89f28e65cf393adf9d0942cf4dd63c348",
+      "signal_sha256": "1766f4bef51b6723aefe06a89ef0e80d023a377febd97a10c85189219b75b8c3",
+      "metrics": {
+        "frontal_delta_uv2": 423.52156696447383,
+        "posterior_delta_uv2": 281.17987286494775,
+        "delta_ap_db": 2.576041171248579,
+        "frontal_sigma_uv2": 8.73077780242138,
+        "posterior_sigma_uv2": 4.992195943930728,
+        "sigma_ap_db": 2.8302027649059536,
+        "frontal_total_uv2": 482.46079273113946,
+        "posterior_total_uv2": 315.85952947989455
+      }
+    },
+    {
+      "seed": 76536,
+      "arm": "regional-v5",
+      "participant_seed": 76418,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76418,
+        "traits": {
+          "global": 1.0590657931141738,
+          "anterior": 0.9835770135270909,
+          "central": 1.064219207068418,
+          "posterior": 0.9553456634523282
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "9b372d6ef9d436afd513883ab0983221536957e25c854723ec0b7f0ef35de311",
+      "auxiliary_sha256": "cf8a43f738cd8d3e0a05a435c830b861887f3886665ea478249bbb4d02368135",
+      "signal_sha256": "f6e035c98df7a8585d25deaa10679a0113f44d3ac2e6c4ffa670a503e3bcfa79",
+      "metrics": {
+        "frontal_delta_uv2": 382.74747547537265,
+        "posterior_delta_uv2": 122.28829167755322,
+        "delta_ap_db": 6.56322193480827,
+        "frontal_sigma_uv2": 6.146741314889811,
+        "posterior_sigma_uv2": 3.6628833288001026,
+        "sigma_ap_db": 2.9813621618667088,
+        "frontal_total_uv2": 434.42719248232316,
+        "posterior_total_uv2": 158.25848760058142
+      }
+    },
+    {
+      "seed": 76536,
+      "arm": "traveling-v6",
+      "participant_seed": 76418,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76418,
+        "traits": {
+          "global": 1.0590657931141738,
+          "anterior": 0.9835770135270909,
+          "central": 1.064219207068418,
+          "posterior": 0.9553456634523282
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "9b372d6ef9d436afd513883ab0983221536957e25c854723ec0b7f0ef35de311",
+      "auxiliary_sha256": "cf8a43f738cd8d3e0a05a435c830b861887f3886665ea478249bbb4d02368135",
+      "signal_sha256": "d9770f0112bf0ef13b19c69dac8959c598c2eb23e1d3ebbbd6567a0aeb9edbce",
+      "metrics": {
+        "frontal_delta_uv2": 387.6735751167786,
+        "posterior_delta_uv2": 169.06900732871452,
+        "delta_ap_db": 5.8526927673109626,
+        "frontal_sigma_uv2": 7.850691618579422,
+        "posterior_sigma_uv2": 5.599892614292159,
+        "sigma_ap_db": 1.7946752279970786,
+        "frontal_total_uv2": 444.4629866295581,
+        "posterior_total_uv2": 204.8943605179835
+      }
+    },
+    {
+      "seed": 76536,
+      "arm": "neutral-v6",
+      "participant_seed": 76418,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "9b372d6ef9d436afd513883ab0983221536957e25c854723ec0b7f0ef35de311",
+      "auxiliary_sha256": "cf8a43f738cd8d3e0a05a435c830b861887f3886665ea478249bbb4d02368135",
+      "signal_sha256": "42eb7f6d8d7a99cdddbf304177d2d04140036bafc8bcb8653d0c7054599549fe",
+      "metrics": {
+        "frontal_delta_uv2": 367.7276285941148,
+        "posterior_delta_uv2": 155.39321303885157,
+        "delta_ap_db": 5.945950129428519,
+        "frontal_sigma_uv2": 7.825668686141601,
+        "posterior_sigma_uv2": 5.58875853803128,
+        "sigma_ap_db": 1.7825584004936512,
+        "frontal_total_uv2": 424.2730938723507,
+        "posterior_total_uv2": 190.85986328685044
+      }
+    },
+    {
+      "seed": 76537,
+      "arm": "regional-v5",
+      "participant_seed": 76419,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76419,
+        "traits": {
+          "global": 0.8176010932907992,
+          "anterior": 1.0424988713556462,
+          "central": 1.03395645239951,
+          "posterior": 0.9277311923343333
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "bf634b13873f4cbc4176f6f9e757f0f57e69f3751b553c948451bb1e09a6f0f0",
+      "auxiliary_sha256": "51eaa112c89044afaa325ca5078a24fc62d8c936862d18bd0b3b366dcfb99016",
+      "signal_sha256": "b57e23e91e6f51f4f864f906c0afb1515a85d46fb64641b1718a787667ee75d8",
+      "metrics": {
+        "frontal_delta_uv2": 288.943038766164,
+        "posterior_delta_uv2": 71.5623286623194,
+        "delta_ap_db": 4.6213447532253955,
+        "frontal_sigma_uv2": 9.345006957024474,
+        "posterior_sigma_uv2": 4.0438616788975885,
+        "sigma_ap_db": 3.13784087977187,
+        "frontal_total_uv2": 359.04315800983784,
+        "posterior_total_uv2": 95.54026352471053
+      }
+    },
+    {
+      "seed": 76537,
+      "arm": "traveling-v6",
+      "participant_seed": 76419,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76419,
+        "traits": {
+          "global": 0.8176010932907992,
+          "anterior": 1.0424988713556462,
+          "central": 1.03395645239951,
+          "posterior": 0.9277311923343333
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "bf634b13873f4cbc4176f6f9e757f0f57e69f3751b553c948451bb1e09a6f0f0",
+      "auxiliary_sha256": "51eaa112c89044afaa325ca5078a24fc62d8c936862d18bd0b3b366dcfb99016",
+      "signal_sha256": "b7fafa886ade1e1507d8d65046e7d7641874bd320f39fe4f899884befe2b56e6",
+      "metrics": {
+        "frontal_delta_uv2": 303.0212698134789,
+        "posterior_delta_uv2": 93.76856645873744,
+        "delta_ap_db": 3.3371716983006126,
+        "frontal_sigma_uv2": 8.384804041254101,
+        "posterior_sigma_uv2": 5.549765653959586,
+        "sigma_ap_db": 1.3349743207239133,
+        "frontal_total_uv2": 375.0673192013944,
+        "posterior_total_uv2": 128.29061417649706
+      }
+    },
+    {
+      "seed": 76537,
+      "arm": "neutral-v6",
+      "participant_seed": 76419,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "bf634b13873f4cbc4176f6f9e757f0f57e69f3751b553c948451bb1e09a6f0f0",
+      "auxiliary_sha256": "51eaa112c89044afaa325ca5078a24fc62d8c936862d18bd0b3b366dcfb99016",
+      "signal_sha256": "34d8b21859638019d154284b64ce0b23cc49a6892fbda4780179562fa3c90428",
+      "metrics": {
+        "frontal_delta_uv2": 347.68137331586826,
+        "posterior_delta_uv2": 127.10507055700144,
+        "delta_ap_db": 2.4872581542897416,
+        "frontal_sigma_uv2": 8.392307110143348,
+        "posterior_sigma_uv2": 5.620269371335116,
+        "sigma_ap_db": 1.3173516888670131,
+        "frontal_total_uv2": 420.18044280921157,
+        "posterior_total_uv2": 162.30707850821295
+      }
+    },
+    {
+      "seed": 76538,
+      "arm": "regional-v5",
+      "participant_seed": 76419,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76419,
+        "traits": {
+          "global": 0.8176010932907992,
+          "anterior": 1.0424988713556462,
+          "central": 1.03395645239951,
+          "posterior": 0.9277311923343333
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "039c2a6d37d05beb71940c62ae11ac35de181f3acc3138254d8e52cfbb1e069b",
+      "auxiliary_sha256": "59468d78954899c8738ce3a06216e5222d0896abbabca071ef256cf809c6569d",
+      "signal_sha256": "8f6a18dc22d3bdf811fcfc3b40093f9d4b3ac66d128c779179e5b92803f66ec2",
+      "metrics": {
+        "frontal_delta_uv2": 297.88664705278757,
+        "posterior_delta_uv2": 162.02472457569843,
+        "delta_ap_db": 3.88095190268867,
+        "frontal_sigma_uv2": 10.030247014414286,
+        "posterior_sigma_uv2": 4.5449700446157575,
+        "sigma_ap_db": 4.038002710348478,
+        "frontal_total_uv2": 372.42615301791295,
+        "posterior_total_uv2": 187.56110512028377
+      }
+    },
+    {
+      "seed": 76538,
+      "arm": "traveling-v6",
+      "participant_seed": 76419,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76419,
+        "traits": {
+          "global": 0.8176010932907992,
+          "anterior": 1.0424988713556462,
+          "central": 1.03395645239951,
+          "posterior": 0.9277311923343333
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "039c2a6d37d05beb71940c62ae11ac35de181f3acc3138254d8e52cfbb1e069b",
+      "auxiliary_sha256": "59468d78954899c8738ce3a06216e5222d0896abbabca071ef256cf809c6569d",
+      "signal_sha256": "484a3a49a58701637fda911de781f2afc82448b5e033a984ecfd72df36c391fa",
+      "metrics": {
+        "frontal_delta_uv2": 300.31454491826514,
+        "posterior_delta_uv2": 190.01299993361272,
+        "delta_ap_db": 3.231666610238018,
+        "frontal_sigma_uv2": 9.653772043826416,
+        "posterior_sigma_uv2": 5.884020495333949,
+        "sigma_ap_db": 2.927647830951403,
+        "frontal_total_uv2": 379.0503104828707,
+        "posterior_total_uv2": 225.37165032321855
+      }
+    },
+    {
+      "seed": 76538,
+      "arm": "neutral-v6",
+      "participant_seed": 76419,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "039c2a6d37d05beb71940c62ae11ac35de181f3acc3138254d8e52cfbb1e069b",
+      "auxiliary_sha256": "59468d78954899c8738ce3a06216e5222d0896abbabca071ef256cf809c6569d",
+      "signal_sha256": "5c8c07b5c1248b5aeaf23e07d7546d1b2dec3657a7009c7d54a61c911a0e0743",
+      "metrics": {
+        "frontal_delta_uv2": 355.18060548595474,
+        "posterior_delta_uv2": 261.63130279772514,
+        "delta_ap_db": 2.6098717168373424,
+        "frontal_sigma_uv2": 9.737762012532244,
+        "posterior_sigma_uv2": 5.952776117680754,
+        "sigma_ap_db": 2.9070890321581575,
+        "frontal_total_uv2": 434.77260749761786,
+        "posterior_total_uv2": 301.98490737372293
+      }
+    },
+    {
+      "seed": 76539,
+      "arm": "regional-v5",
+      "participant_seed": 76420,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76420,
+        "traits": {
+          "global": 1.0501420699336936,
+          "anterior": 0.976228473070314,
+          "central": 1.0539223547439196,
+          "posterior": 0.9719410237895258
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "ef63482033a1346795f0b00c44bcc8ee187d6faa1dd7c2c6e545aec0c70c7499",
+      "auxiliary_sha256": "29d5ad42c32884224b47cf5c12741c0a5de125f78ec529831e55c5de28ede9d7",
+      "signal_sha256": "6aac12ab082befd511421211d8b59f35f6dabc6662573f27e16db25263ff8e3f",
+      "metrics": {
+        "frontal_delta_uv2": 379.7814178180404,
+        "posterior_delta_uv2": 172.22819676255915,
+        "delta_ap_db": 3.853639473329319,
+        "frontal_sigma_uv2": 5.396433389285178,
+        "posterior_sigma_uv2": 3.465123915286406,
+        "sigma_ap_db": 2.009612783819236,
+        "frontal_total_uv2": 440.52606428900833,
+        "posterior_total_uv2": 196.29215285768802
+      }
+    },
+    {
+      "seed": 76539,
+      "arm": "traveling-v6",
+      "participant_seed": 76420,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76420,
+        "traits": {
+          "global": 1.0501420699336936,
+          "anterior": 0.976228473070314,
+          "central": 1.0539223547439196,
+          "posterior": 0.9719410237895258
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "ef63482033a1346795f0b00c44bcc8ee187d6faa1dd7c2c6e545aec0c70c7499",
+      "auxiliary_sha256": "29d5ad42c32884224b47cf5c12741c0a5de125f78ec529831e55c5de28ede9d7",
+      "signal_sha256": "09b89388ffbb4ad2bc20ab8af3dffff8d1a0ff8596a71af9d4ade5ce639a7ca8",
+      "metrics": {
+        "frontal_delta_uv2": 442.75019811522145,
+        "posterior_delta_uv2": 222.57856116383016,
+        "delta_ap_db": 3.4387499706326734,
+        "frontal_sigma_uv2": 5.398879939737583,
+        "posterior_sigma_uv2": 5.493604768667193,
+        "sigma_ap_db": 0.33537442525989125,
+        "frontal_total_uv2": 495.3023247364224,
+        "posterior_total_uv2": 256.6123788595854
+      }
+    },
+    {
+      "seed": 76539,
+      "arm": "neutral-v6",
+      "participant_seed": 76420,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "ef63482033a1346795f0b00c44bcc8ee187d6faa1dd7c2c6e545aec0c70c7499",
+      "auxiliary_sha256": "29d5ad42c32884224b47cf5c12741c0a5de125f78ec529831e55c5de28ede9d7",
+      "signal_sha256": "842e1b4f9a565cc58cdc07e579ea4015e417a3cf30b291932a2873befc952506",
+      "metrics": {
+        "frontal_delta_uv2": 397.1149241158264,
+        "posterior_delta_uv2": 198.3750055607681,
+        "delta_ap_db": 3.3079264965167487,
+        "frontal_sigma_uv2": 5.388057486320478,
+        "posterior_sigma_uv2": 5.4738983886441215,
+        "sigma_ap_db": 0.339373333251882,
+        "frontal_total_uv2": 448.81038870325415,
+        "posterior_total_uv2": 231.8460742906227
+      }
+    },
+    {
+      "seed": 76540,
+      "arm": "regional-v5",
+      "participant_seed": 76420,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76420,
+        "traits": {
+          "global": 1.0501420699336936,
+          "anterior": 0.976228473070314,
+          "central": 1.0539223547439196,
+          "posterior": 0.9719410237895258
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "566531c33f02cadcf3a87da299f6ca8cfdf792ec40f6b9ecef80529a517a5ddf",
+      "auxiliary_sha256": "cb6f1b8fc03d599d1c6435d3975ad2c35f1b7fc857e5a4fe7b23c0fecab1f98d",
+      "signal_sha256": "c0f54a14f63063357afd8282009c59d8b84e8ccafc52b51f0e27adea7be97e5b",
+      "metrics": {
+        "frontal_delta_uv2": 625.8700681153734,
+        "posterior_delta_uv2": 179.70897234365904,
+        "delta_ap_db": 3.319157027818915,
+        "frontal_sigma_uv2": 7.51178439027738,
+        "posterior_sigma_uv2": 3.72572210672726,
+        "sigma_ap_db": 2.7907113359804825,
+        "frontal_total_uv2": 687.4719096362282,
+        "posterior_total_uv2": 208.62858924331363
+      }
+    },
+    {
+      "seed": 76540,
+      "arm": "traveling-v6",
+      "participant_seed": 76420,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": 76420,
+        "traits": {
+          "global": 1.0501420699336936,
+          "anterior": 0.976228473070314,
+          "central": 1.0539223547439196,
+          "posterior": 0.9719410237895258
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "566531c33f02cadcf3a87da299f6ca8cfdf792ec40f6b9ecef80529a517a5ddf",
+      "auxiliary_sha256": "cb6f1b8fc03d599d1c6435d3975ad2c35f1b7fc857e5a4fe7b23c0fecab1f98d",
+      "signal_sha256": "c1c35b134dbe145d34704a7c27c2ffcf127d4136d2fadf8d8f056aad69dd30d7",
+      "metrics": {
+        "frontal_delta_uv2": 618.5283356911734,
+        "posterior_delta_uv2": 240.20661979484154,
+        "delta_ap_db": 2.462805321058667,
+        "frontal_sigma_uv2": 8.185320480964275,
+        "posterior_sigma_uv2": 5.205424616333376,
+        "sigma_ap_db": 1.7643923035346554,
+        "frontal_total_uv2": 680.8862421740064,
+        "posterior_total_uv2": 280.7194002560491
+      }
+    },
+    {
+      "seed": 76540,
+      "arm": "neutral-v6",
+      "participant_seed": 76420,
+      "regional_model": {
+        "recipe": {
+          "regionalShare": 1,
+          "centralShare": 0.3,
+          "posteriorShare": 0.4,
+          "broadbandShare": 0.75,
+          "slowScale": 0.9,
+          "amplitudeSpread": 0.2959706,
+          "regionalSpread": 0.11933536
+        },
+        "participantSeed": null,
+        "traits": {
+          "global": 1,
+          "anterior": 1,
+          "central": 1,
+          "posterior": 1
+        }
+      },
+      "graphoelement_gain": 1.4934159788431296,
+      "events_sha256": "566531c33f02cadcf3a87da299f6ca8cfdf792ec40f6b9ecef80529a517a5ddf",
+      "auxiliary_sha256": "cb6f1b8fc03d599d1c6435d3975ad2c35f1b7fc857e5a4fe7b23c0fecab1f98d",
+      "signal_sha256": "caa899e6ff98f801a960ae9e8dfc2f5b031e40a62c7c86d4a11f33efb29c2b9c",
+      "metrics": {
+        "frontal_delta_uv2": 582.9697399584759,
+        "posterior_delta_uv2": 218.05851895835264,
+        "delta_ap_db": 2.4492068269629894,
+        "frontal_sigma_uv2": 8.161464643689712,
+        "posterior_sigma_uv2": 5.169717257438689,
+        "sigma_ap_db": 1.7842725565766737,
+        "frontal_total_uv2": 644.8520163304502,
+        "posterior_total_uv2": 258.09901280483757
+      }
+    }
+  ],
+  "summary": {
+    "regional-v5": {
+      "frontal_delta_uv2": {
+        "n": 20,
+        "between_iqr": 128.89773107245117,
+        "within_iqr": 98.5349253919652,
+        "median_abs_change": 197.0698507839304,
+        "spearman": 0.18045112781954886,
+        "spearman_interval": [
+          -0.3599085365853658,
+          0.6396775239300662
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_delta_uv2": {
+        "n": 20,
+        "between_iqr": 61.96081227148704,
+        "within_iqr": 19.615539943164404,
+        "median_abs_change": 39.23107988632881,
+        "spearman": 0.49624060150375937,
+        "spearman_interval": [
+          0.012812220522829383,
+          0.8056188306757783
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_sigma_uv2": {
+        "n": 20,
+        "between_iqr": 2.254958979746524,
+        "within_iqr": 0.6073499795813959,
+        "median_abs_change": 1.2146999591627918,
+        "spearman": 0.10225563909774436,
+        "spearman_interval": [
+          -0.38312731349122753,
+          0.5750375037503751
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_sigma_uv2": {
+        "n": 20,
+        "between_iqr": 0.6416581121796927,
+        "within_iqr": 0.2769487487284116,
+        "median_abs_change": 0.5538974974568232,
+        "spearman": -0.05112781954887218,
+        "spearman_interval": [
+          -0.5335365853658537,
+          0.44150854264879874
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_total_uv2": {
+        "n": 20,
+        "between_iqr": 134.95955618791953,
+        "within_iqr": 97.67857870101497,
+        "median_abs_change": 195.35715740202994,
+        "spearman": 0.20150375939849624,
+        "spearman_interval": [
+          -0.323184715878622,
+          0.6481634648916654
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_total_uv2": {
+        "n": 20,
+        "between_iqr": 62.257637076005494,
+        "within_iqr": 18.727591231400524,
+        "median_abs_change": 37.45518246280105,
+        "spearman": 0.5278195488721804,
+        "spearman_interval": [
+          0.048324418693209456,
+          0.8338570175936167
+        ],
+        "valid_resamples": 4000
+      },
+      "delta_ap_db": {
+        "n": 20,
+        "between_iqr": 1.1577661935506924,
+        "within_iqr": 0.9367829364421925,
+        "median_abs_change": 1.873565872884385,
+        "spearman": -0.039097744360902256,
+        "spearman_interval": [
+          -0.5289880025055936,
+          0.4296576925205712
+        ],
+        "valid_resamples": 4000
+      },
+      "sigma_ap_db": {
+        "n": 20,
+        "between_iqr": 0.5707370581143212,
+        "within_iqr": 0.3456961498877541,
+        "median_abs_change": 0.6913922997755082,
+        "spearman": -0.04360902255639098,
+        "spearman_interval": [
+          -0.48667174409748665,
+          0.4307458143074581
+        ],
+        "valid_resamples": 4000
+      }
+    },
+    "traveling-v6": {
+      "frontal_delta_uv2": {
+        "n": 20,
+        "between_iqr": 139.30973245200494,
+        "within_iqr": 101.4808784918486,
+        "median_abs_change": 202.9617569836972,
+        "spearman": 0.17293233082706766,
+        "spearman_interval": [
+          -0.3095599393019727,
+          0.630422366970523
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_delta_uv2": {
+        "n": 20,
+        "between_iqr": 81.25279815490478,
+        "within_iqr": 22.83944763784107,
+        "median_abs_change": 45.67889527568214,
+        "spearman": 0.5112781954887218,
+        "spearman_interval": [
+          0.04607796716713254,
+          0.8276892409731141
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_sigma_uv2": {
+        "n": 20,
+        "between_iqr": 1.961530640528398,
+        "within_iqr": 0.9090426967773002,
+        "median_abs_change": 1.8180853935546004,
+        "spearman": -0.05413533834586466,
+        "spearman_interval": [
+          -0.4966069750965299,
+          0.4438175207076968
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_sigma_uv2": {
+        "n": 20,
+        "between_iqr": 0.42492401710922145,
+        "within_iqr": 0.35229864781499276,
+        "median_abs_change": 0.7045972956299855,
+        "spearman": -0.11278195488721804,
+        "spearman_interval": [
+          -0.611856482126167,
+          0.42795949935890665
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_total_uv2": {
+        "n": 20,
+        "between_iqr": 141.97344732900382,
+        "within_iqr": 100.68475661554385,
+        "median_abs_change": 201.3695132310877,
+        "spearman": 0.1774436090225564,
+        "spearman_interval": [
+          -0.3106321345069454,
+          0.6270504593600194
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_total_uv2": {
+        "n": 20,
+        "between_iqr": 83.20232438874152,
+        "within_iqr": 19.7127681406763,
+        "median_abs_change": 39.4255362813526,
+        "spearman": 0.5157894736842106,
+        "spearman_interval": [
+          0.05189661743137278,
+          0.8386758683242114
+        ],
+        "valid_resamples": 4000
+      },
+      "delta_ap_db": {
+        "n": 20,
+        "between_iqr": 1.1498622335159019,
+        "within_iqr": 0.6398767486678619,
+        "median_abs_change": 1.2797534973357239,
+        "spearman": -0.045112781954887216,
+        "spearman_interval": [
+          -0.5404588532359701,
+          0.42949803421161564
+        ],
+        "valid_resamples": 4000
+      },
+      "sigma_ap_db": {
+        "n": 20,
+        "between_iqr": 0.6566517341288485,
+        "within_iqr": 0.353095062832507,
+        "median_abs_change": 0.706190125665014,
+        "spearman": -0.09774436090225563,
+        "spearman_interval": [
+          -0.5098811941557518,
+          0.3314000218255339
+        ],
+        "valid_resamples": 4000
+      }
+    },
+    "neutral-v6": {
+      "frontal_delta_uv2": {
+        "n": 20,
+        "between_iqr": 121.88759607052964,
+        "within_iqr": 92.71042725579234,
+        "median_abs_change": 185.42085451158468,
+        "spearman": -0.16842105263157894,
+        "spearman_interval": [
+          -0.5993907660872309,
+          0.32423003834148806
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_delta_uv2": {
+        "n": 20,
+        "between_iqr": 54.45672794308189,
+        "within_iqr": 25.719529015124714,
+        "median_abs_change": 51.43905803024943,
+        "spearman": -0.2556390977443609,
+        "spearman_interval": [
+          -0.6735206683245909,
+          0.22639016666102327
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_sigma_uv2": {
+        "n": 20,
+        "between_iqr": 1.9988966427228938,
+        "within_iqr": 0.8893091617435496,
+        "median_abs_change": 1.7786183234870991,
+        "spearman": -0.05263157894736842,
+        "spearman_interval": [
+          -0.4946985001512849,
+          0.4534684336955747
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_sigma_uv2": {
+        "n": 20,
+        "between_iqr": 0.36282489490309366,
+        "within_iqr": 0.36584117175912945,
+        "median_abs_change": 0.7316823435182589,
+        "spearman": 0.006015037593984963,
+        "spearman_interval": [
+          -0.5496487275423091,
+          0.504987110031758
+        ],
+        "valid_resamples": 4000
+      },
+      "frontal_total_uv2": {
+        "n": 20,
+        "between_iqr": 125.26540729654369,
+        "within_iqr": 94.76126320672884,
+        "median_abs_change": 189.52252641345768,
+        "spearman": -0.14285714285714285,
+        "spearman_interval": [
+          -0.553915862594208,
+          0.33535223632286865
+        ],
+        "valid_resamples": 4000
+      },
+      "posterior_total_uv2": {
+        "n": 20,
+        "between_iqr": 48.02011237588499,
+        "within_iqr": 28.67499966826699,
+        "median_abs_change": 57.34999933653398,
+        "spearman": -0.24962406015037594,
+        "spearman_interval": [
+          -0.6758103123121878,
+          0.23978321634378183
+        ],
+        "valid_resamples": 4000
+      },
+      "delta_ap_db": {
+        "n": 20,
+        "between_iqr": 1.2353757817191977,
+        "within_iqr": 0.6072889540998512,
+        "median_abs_change": 1.2145779081997023,
+        "spearman": -0.23007518796992482,
+        "spearman_interval": [
+          -0.6699678445493923,
+          0.2620109332494532
+        ],
+        "valid_resamples": 4000
+      },
+      "sigma_ap_db": {
+        "n": 20,
+        "between_iqr": 0.6348027530911036,
+        "within_iqr": 0.3699907315710731,
+        "median_abs_change": 0.7399814631421462,
+        "spearman": -0.13233082706766916,
+        "spearman_interval": [
+          -0.5360440950260967,
+          0.3050455235204857
+        ],
+        "valid_resamples": 4000
+      }
+    }
+  }
+}
